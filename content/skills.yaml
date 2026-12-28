@@ -1,0 +1,217 @@
+# value 是占位数值，发布前由本人确认
+- id: logic
+  stat: mind
+  name:
+    zh: 逻辑思维
+    en: Logical Thinking
+  cares:
+    zh: 前一句能不能推出后一句
+    en: Whether the second thing follows from the first
+  value: 5
+- id: grain
+  stat: mind
+  name:
+    zh: 标新立异
+    en: Against the Grain
+  cares:
+    zh: 大家都这么做，那就换一种
+    en: Everyone does it this way, so do it another
+  value: 5
+- id: occam
+  stat: mind
+  name:
+    zh: 奥卡姆剃刀
+    en: Occam’s Razor
+  cares:
+    zh: 能少一个假设就少一个
+    en: One fewer assumption, wherever possible
+  value: 5
+- id: picky
+  stat: mind
+  name:
+    zh: 挑剔
+    en: Fastidious
+  cares:
+    zh: 东西好不好，差在哪
+    en: Whether it’s good, and where it falls short
+  value: 7
+- id: teardown
+  stat: mind
+  name:
+    zh: 拆解
+    en: Teardown
+  cares:
+    zh: 它是怎么做出来的
+    en: How the thing was made
+  value: 5
+- id: unsaid
+  stat: mind
+  name:
+    zh: 留白
+    en: Unsaid
+  cares:
+    zh: 有些事说不清，就别硬说
+    en: Some things won’t be put into words. Leave them be
+  value: 5
+- id: inland
+  stat: spirit
+  name:
+    zh: 内陆帝国
+    en: Inland Empire
+  cares:
+    zh: 离海最远的那块地方，住着没发生过的事
+    en: The place furthest from the sea, where things that never happened live
+  value: 5
+- id: trial
+  stat: spirit
+  name:
+    zh: 审判
+    en: The Trial
+  cares:
+    zh: 总觉得有人在给你记账，罪名没写
+    en: Somebody is keeping a file on you. The charge is blank
+  value: 5
+- id: nostalgia
+  stat: spirit
+  name:
+    zh: 怀旧
+    en: Nostalgia
+  cares:
+    zh: 以前是什么样
+    en: How it used to be
+  value: 8
+- id: insomnia
+  stat: spirit
+  name:
+    zh: 失眠
+    en: Insomnia
+  cares:
+    zh: 半夜才会想的问题
+    en: Questions that only turn up at night
+  value: 5
+- id: whatif
+  stat: spirit
+  name:
+    zh: 如果当初
+    en: What If
+  cares:
+    zh: 换一个选择会怎样
+    en: How it would have gone the other way
+  value: 5
+- id: solitude
+  stat: spirit
+  name:
+    zh: 独处
+    en: Solitude
+  cares:
+    zh: 一个人待着就很好
+    en: Being alone, and that being fine
+  value: 5
+- id: balance
+  stat: body
+  name:
+    zh: 平衡感
+    en: Balance
+  cares:
+    zh: 脚下稳不稳
+    en: Whether the ground is steady
+  value: 3
+- id: appetite
+  stat: body
+  name:
+    zh: 胃口
+    en: Appetite
+  cares:
+    zh: 饿、馋、想要
+    en: Hungry, greedy, wanting
+  value: 5
+- id: snooze
+  stat: body
+  name:
+    zh: 赖床
+    en: Snooze
+  cares:
+    zh: 再躺五分钟
+    en: Five more minutes
+  value: 5
+- id: pulse
+  stat: body
+  name:
+    zh: 节拍
+    en: Pulse
+  cares:
+    zh: 身体先于脑子跟上音乐
+    en: The body catching the beat before the head does
+  value: 5
+- id: walk
+  stat: body
+  name:
+    zh: 走路
+    en: Long Walk
+  cares:
+    zh: 想不通就出去走走
+    en: When stuck, go out and walk
+  value: 5
+- id: throat
+  stat: body
+  name:
+    zh: 嗓子
+    en: Throat
+  cares:
+    zh: 想唱，又怕人听见
+    en: Wanting to sing, dreading being heard
+  value: 5
+- id: itchy
+  stat: hands
+  name:
+    zh: 手痒
+    en: Itchy Hands
+  cares:
+    zh: 想拆开看看，想自己做
+    en: Wanting to open it up, or build one
+  value: 5
+- id: detour
+  stat: hands
+  name:
+    zh: 绕路
+    en: Detour
+  cares:
+    zh: 不走最近的那条
+    en: Never the shortest way
+  value: 5
+- id: heckler
+  stat: hands
+  name:
+    zh: 打岔
+    en: Heckler
+  cares:
+    zh: 气氛太沉时说句怪话
+    en: Something odd to say when it gets too heavy
+  value: 5
+- id: later
+  stat: hands
+  name:
+    zh: 拖延
+    en: Later
+  cares:
+    zh: 明天一定
+    en: Tomorrow, definitely
+  value: 5
+- id: tidy
+  stat: hands
+  name:
+    zh: 整理
+    en: Tidy
+  cares:
+    zh: 把东西摆回该在的地方
+    en: Putting things back where they belong
+  value: 5
+- id: shutter
+  stat: hands
+  name:
+    zh: 快门
+    en: Shutter
+  cares:
+    zh: 这一刻想留下来
+    en: Wanting to keep this moment
+  value: 5

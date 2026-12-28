@@ -1,0 +1,59 @@
+id: koibito-e
+kind: album
+room: record-shop
+featured: true
+title:
+  zh: 恋人へ
+  en: 恋人へ
+by: Lamp
+year: 2004
+image: koibito-e.jpg
+links:
+  - name: Spotify
+    url: https://open.spotify.com/search/Lamp%20%E6%81%8B%E4%BA%BA%E3%81%B8
+note:
+  zh: 听得最多的乐队，听得最多的一张。带着巴萨诺瓦步子的流行乐。
+  en: The band and the record I’ve played most. Pop with a bossa nova walk.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 纸套的边角磨圆了。这张被抽出来的次数，比另外两张加起来还多。
+        en: The corners have worn round. This one has been taken out more often than the other two together.
+      - who: nostalgia
+        zh: 先是一把很轻的吉他，巴萨诺瓦的步子，然后有人开口，好像怕吵醒谁。
+        en: A light guitar first, a bossa nova walk, and then someone sings as if trying not to wake anybody.
+      - who: jazzy
+        zh: Lamp，2004 年。店里放得最多的乐队，放得最多的一张！我为它换过两根唱针，不心疼。
+        en: Lamp, 2004. Most-played band in the shop, most-played record in the shop! I’ve gone through two needles on it and I regret nothing.
+      - who: picky
+        zh: 说它“清新”的人没有听完。那些和弦一直在往暗处拐。
+        en: People who call it breezy didn’t finish it. Those chords keep turning towards the dark.
+      - who: nostalgia
+        zh: 你记得的不是歌，是听歌时窗外的光。
+        en: It isn’t the song you remember. It’s the light outside while it played.
+    choices:
+      - zh: 放来听听
+        en: Put it on
+        links: true
+      - zh: 这是写给谁的？
+        en: Who was it written to?
+        go: towhom
+      - zh: 放回墙上。
+        en: Put it back on the wall.
+        end: true
+  towhom:
+    lines:
+      - who: narr
+        zh: 标题的意思是“致恋人”。收件人那一栏是空的。
+        en: The title means “to my love”. The line for the addressee is blank.
+      - who: nostalgia
+        zh: 所以每次听，都像是拆了别人的信。
+        en: So each time you play it, you’re opening somebody else’s letter.
+      - who: balance
+        zh: 吊灯又晃了一下。没有风。
+        en: The lamp sways again. There’s no wind.
+    choices:
+      - zh: 放回墙上。
+        en: Put it back on the wall.
+        end: true

@@ -1,0 +1,87 @@
+intro:
+  start:
+    lines:
+      - who: snooze
+        zh: 再躺一会儿。醒着的时候，你又没有做得更好。
+        en: Stay down a bit. You weren’t doing any better awake.
+      - who: balance
+        zh: 背后是石头。你躺的地方不是床。
+        en: That’s rock under your back. This isn’t a bed.
+      - who: snooze
+        zh: 别听它的。听海。
+        en: Ignore it. Listen to the sea.
+    choices:
+      - &a1
+        zh: 睁开眼睛。
+        en: Open your eyes.
+        go: wake
+      - zh: 再听一会儿。
+        en: Listen a little longer.
+        go: listen
+  listen:
+    lines:
+      - who: inland
+        zh: 海只是外面。里面更大，你很久没去了。
+        en: The sea’s only the outside. The inside is bigger. You haven’t been in a while.
+      - who: balance
+        zh: 它在动。……我是说海。
+        en: It’s moving. …The sea, I mean.
+      - who: snooze
+        zh: 好吧。五分钟也算睡过了。
+        en: Fine. Five minutes counts as sleep.
+    choices:
+      - *a1
+  wake:
+    lines:
+      - who: narr
+        zh: 傍晚。远处有四盏灯，都没亮。
+        en: Evening. Four lamps in the distance, none of them lit.
+      - who: narr
+        zh: 你摸了摸口袋，空的。可你的手还在找什么。
+        en: You check your pockets. Empty. Your hand goes on looking.
+      - who: logic
+        zh: 没有人会去找自己从没有过的东西。
+        en: Nobody searches for a thing they never had.
+    choices:
+      - zh: 站起来。
+        en: Get up.
+        end: true
+sea:
+  start:
+    lines:
+      - who: narr
+        zh: 没有船，也没有别的岸。
+        en: No ship. No other shore.
+      - who: balance
+        zh: 水在往后退。
+        en: The water’s going backwards.
+      - who: occam
+        zh: 是潮水。
+        en: It’s the tide.
+    choices:
+      - &a2
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+rocks:
+  start:
+    lines:
+      - who: narr
+        zh: 石头很平，边缘齐得像裁过。
+        en: The rock is flat, its edge as neat as if it had been cut.
+      - who: teardown
+        zh: 石头不会自己长成直线。
+        en: Rock doesn’t grow in straight lines.
+    choices:
+      - *a2
+lamps:
+  start:
+    lines:
+      - who: narr
+        zh: 四盏灯，四扇门。总得有人去开。
+        en: Four lamps, four doors. Somebody has to open them.
+      - who: snooze
+        zh: 明天也行。
+        en: Tomorrow would do.
+    choices:
+      - *a2

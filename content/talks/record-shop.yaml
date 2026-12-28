@@ -1,0 +1,286 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 门在你身后合上。灰尘、暖灯，还有一种纸套受潮后的甜味。
+        en: The door shuts behind you. Dust, warm light, the sweetish smell of sleeves that have been damp.
+      - who: nostalgia
+        zh: 你来过这里。别问我什么时候，我只记得那首歌快放完了。
+        en: You’ve been here. Don’t ask me when. I only remember that the song was nearly over.
+      - who: jazzy
+        zh: 客人！真的客人！等等，先别说话，第三首正到安静的地方……好，过去了。你好！
+        en: A visitor! An actual visitor! Wait, don’t talk yet, track three’s at the quiet part… and we’re through. Hello!
+      - who: picky
+        zh: 它没有问你想听什么。好店都这样。
+        en: It didn’t ask what you’d like to hear. Good shops don’t.
+    choices:
+      - &a1
+        zh: “你一晃就响。”
+        en: “You rattle when you move.”
+        go: rattle
+        needs:
+          anyWork: record-shop
+          lacksKey: record-shop-key
+      - &a2
+        zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: record-shop
+      - zh: “这是谁的店？”
+        en: “Whose shop is this?”
+        go: whose
+      - zh: “能跳到下一首吗？”
+        en: “Could you skip to the next one?”
+        go: skip
+      - zh: （打量它。）
+        en: (Look it over.)
+        go: again
+      - &a3
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  again:
+    lines:
+      - who: narr
+        zh: 一面军鼓，三条腿，脑袋是朵黄铜喇叭花，花心里只有一只眼睛。它一直在打拍子，自己好像没发觉。
+        en: A snare drum on three legs, with a brass gramophone flower for a head and a single eye in the middle of it. It’s keeping time and doesn’t seem to know.
+      - who: jazzy
+        zh: 你刚才走路是四三拍！平常人走四四拍。你是在难过，还是鞋子不合脚？
+        en: You walked in in three-four! Most people walk in four. Are you sad, or is it the shoes?
+    choices:
+      - *a1
+      - *a2
+      - zh: “这是谁的店？”
+        en: “Whose shop is this?”
+        go: whose
+      - zh: “能跳到下一首吗？”
+        en: “Could you skip to the next one?”
+        go: skip
+      - zh: “墙上为什么只有三张？”
+        en: “Why only three on the wall?”
+        go: three
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  whose:
+    lines:
+      - who: jazzy
+        zh: 登记簿上写的是“店主”！没有名字。字很丑，我练了好久才认出来。
+        en: The ledger says “the owner”! No name. Awful handwriting. It took me ages to read it.
+      - who: you
+        zh: 他去哪了？
+        en: Where did they go?
+      - who: jazzy
+        zh: 说出去透透气。钟走了好多圈，我没有数哦。数了就像是在等了。
+        en: Popped out for some air. The clock’s gone round lots of times. I haven’t been counting! Counting would make it waiting.
+      - who: nostalgia
+        zh: 你的手在口袋里握了一下，像在找一把钥匙。
+        en: Your hand closes in your pocket, as if around a key.
+    choices:
+      - zh: “墙上为什么只有三张？”
+        en: “Why only three on the wall?”
+        go: three
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  skip:
+    lines:
+      - who: jazzy
+        zh: 不行！
+        en: Nope!
+      - who: narr
+        zh: 铜眼皮合上，又弹开。
+        en: The brass eyelid shuts, then springs open again.
+      - who: jazzy
+        zh: 一张唱片是一条路，你跳着走，会掉进缝里的！不喜欢也没关系，那就从头不喜欢到尾。
+        en: A record’s a road. Hop about on it and you’ll fall down the cracks! You’re allowed to hate it. You just have to hate it all the way through.
+      - who: picky
+        zh: 我同意它。这让我有点不安。
+        en: I agree with it. That worries me slightly.
+    choices:
+      - zh: “墙上为什么只有三张？”
+        en: “Why only three on the wall?”
+        go: three
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  three:
+    lines:
+      - who: jazzy
+        zh: 架子上的是“我有”，墙上的是“我是”。这话是店主说的，我觉得很酷，就背下来了。
+        en: The shelves are “things I have”. The wall is “things I am”. The owner said that. I thought it was cool, so I learned it by heart.
+      - who: jazzy
+        zh: 还说，要是船——要是屋子漏水，先救这三张，再救我。我排第四！很靠前了。
+        en: Also, if the ship — if the house ever leaks, save those three first and then me. I’m fourth! That’s really high up.
+      - who: balance
+        zh: 它刚才说漏了一个词。
+        en: It let a word slip just then.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  hint:
+    lines:
+      - who: jazzy
+        zh: 钥匙？没有哦。这里只有唱片、灰尘和我。
+        en: A key? Nope. There’s only records, dust and me.
+      - who: jazzy
+        zh: 不过我最近转身的时候，节奏感特别强！
+        en: My rhythm’s been really strong lately when I turn round, though!
+    choices:
+      - zh: “转一下，我听听。”
+        en: “Turn round. Let me hear.”
+        go: rattle
+  rattle:
+    lines:
+      - who: jazzy
+        zh: 听见没有！这是我的节奏感，天生的！
+        en: Hear that? That’s my sense of rhythm. I was born with it!
+      - who: pulse
+        zh: 不在拍子上。每次都晚半拍。
+        en: It’s off the beat. Half a beat late, every time.
+      - who: occam
+        zh: 鼓里有东西。
+        en: There’s something in the drum.
+    choices:
+      - zh: “我能看看里面吗？”
+        en: “Can I look inside?”
+        go: open
+      - zh: “是挺有节奏的。”
+        en: “Very rhythmic.”
+        end: true
+  open:
+    lines:
+      - who: narr
+        zh: 爵士并拢三条腿，郑重地弯下来，让你拧松鼓边的螺丝。
+        en: Jazzy draws its three legs together and bows, very solemnly, so you can loosen the lugs.
+      - who: narr
+        zh: 一把铜钥匙滑进你手里，匙柄是一张小唱片。
+        en: A brass key slides into your hand. Its bow is a tiny record.
+      - who: jazzy
+        zh: 那……我以后就不响了？
+        en: So… I won’t rattle any more?
+      - who: narr
+        zh: 它晃了晃，很安静。又晃了晃，这次自己哼了一声“叮”。
+        en: It wiggles. Silence. It wiggles again, and this time hums the clink itself.
+      - who: nostalgia
+        zh: 你的手比你先认出这把钥匙。
+        en: Your hand knew this key before you did.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: record-shop-key
+        end: true
+turntable:
+  start:
+    lines:
+      - who: narr
+        zh: 唱机底下垫着四块橡胶，桌面还拧了螺丝。
+        en: Four rubber feet under the turntable, and it’s bolted to the counter as well.
+      - who: balance
+        zh: 谁会把唱机固定得这么牢？
+        en: Who fastens a turntable down that hard?
+      - who: teardown
+        zh: 四颗防锈螺丝。装它的人怕的不是灰。
+        en: Four rustproof screws. Whoever fitted this wasn’t worried about dust.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+window:
+  start:
+    lines:
+      - who: narr
+        zh: 海。傍晚。没有别的岛，也没有船。
+        en: Sea. Evening. No other island, no ship.
+      - who: balance
+        zh: 水在往后走。盯久了都会这样，对吧。
+        en: The water is moving backwards. It does that if you stare. Doesn’t it.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+chair:
+  start:
+    lines:
+      - who: narr
+        zh: 坐垫中间陷下去一块，正好是一个人的形状。
+        en: The cushion has sunk in the middle, to the shape of one person.
+      - who: nostalgia
+        zh: 合身。
+        en: It fits.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 绿灯，装在东墙。玻璃罩擦得很干净，像有人每天检查。
+        en: A green lamp on the east wall. The glass is spotless, as though somebody inspects it daily.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 红灯，装在西墙。对面那盏是绿的。
+        en: A red lamp on the west wall. The one opposite is green.
+      - who: picky
+        zh: 这配色不是为了好看。
+        en: Nobody chose those colours for looks.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+clock:
+  start:
+    lines:
+      - who: narr
+        zh: 表盘上只有八个数字。
+        en: There are only eight numbers on the dial.
+      - who: jazzy
+        zh: 我们按更值班！敲八下就换人。不过从来没人来换，所以我一直是八下。
+        en: We do watches here! Eight bells and somebody takes over. Nobody ever has, so for me it’s always eight bells.
+    choices:
+      - zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 门槛很高，得抬腿才能跨过去。外面是岛上别的灯。
+        en: The sill is high; you’d have to step over it. Outside are the island’s other lamps.
+    choices:
+      - zh: 跨过去。
+        en: Step over it.
+        map: true
+      - zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+bins:
+  start:
+    lines:
+      - who: narr
+        zh: 箱子里全是空纸套，标签还没写。
+        en: Nothing in the bins but blank sleeves, labels still unwritten.
+    choices:
+      - *a3
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 唱片店的灯稳稳地亮了。
+        en: The record shop’s lamp steadies, and stays on.
+      - who: inland
+        zh: 一盏了。你把这里忘得很整齐，像收拾过行李。
+        en: That’s one. You forgot this place so neatly, as if you’d packed.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

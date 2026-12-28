@@ -1,0 +1,29 @@
+id: the-unattended
+kind: album
+room: record-shop
+featured: true
+title:
+  zh: The Unattended
+  en: The Unattended
+by: ……
+image: the-unattended.jpg
+links: []
+note:
+  zh: 最喜欢的日本电子乐。
+  en: My favourite Japanese electronic record.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 侧标上作者的名字被水泡开了，认不出来。
+        en: Water has got at the artist’s name on the spine. You can’t make it out.
+      - who: jazzy
+        zh: 日本的电子乐。店主最喜欢的一张！你要是想起名字，借我的鼓面写上去好不好？
+        en: Electronic, Japanese. The owner’s favourite of its kind! If the name comes back to you, will you write it on my drumhead?
+      - who: nostalgia
+        zh: 无人看管。像这座岛，也像凌晨还亮着的那块屏幕。
+        en: Unattended. Like this island. Like a screen left on at four in the morning.
+    choices:
+      - zh: 放回墙上。
+        en: Put it back on the wall.
+        end: true

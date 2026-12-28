@@ -1,0 +1,38 @@
+id: ants-from-up-there
+kind: album
+room: record-shop
+featured: true
+title:
+  zh: Ants From Up There
+  en: Ants From Up There
+by: Black Country, New Road
+year: 2022
+image: ants-from-up-there.jpg
+links:
+  - name: Spotify
+    url: https://open.spotify.com/search/Ants%20From%20Up%20There
+note:
+  zh: 情感很满的艺术摇滚。
+  en: Art rock, full to the brim with feeling.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 拿起来比看上去沉。
+        en: Heavier than it looks.
+      - who: jazzy
+        zh: 你先坐下！这张站着听会腿软。我有三条腿，也软。
+        en: Sit down first! This one makes your legs go. I’ve got three and they all went.
+      - who: nostalgia
+        zh: 它一直在忍，忍到最后一首才肯哭出来。
+        en: It holds on and holds on, and only lets itself cry in the last song.
+      - who: picky
+        zh: 艺术摇滚通常会让人看见它有多聪明。这张顾不上。
+        en: Art rock usually wants you to notice how clever it is. This one has no time for that.
+    choices:
+      - zh: 放来听听
+        en: Put it on
+        links: true
+      - zh: 放回墙上。
+        en: Put it back on the wall.
+        end: true

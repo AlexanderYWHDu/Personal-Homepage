@@ -1,0 +1,47 @@
+# map 是地图上的位置，单位为百分比
+- id: record-shop
+  name:
+    zh: 唱片店
+    en: Record shop
+  open: true
+  slots: 3
+  key: record-shop-key
+  map:
+    x: 33
+    y: 30
+- id: bookshop
+  name:
+    zh: 书店
+    en: Bookshop
+  open: false
+  slots: 4
+  map:
+    x: 64
+    y: 34
+- id: screening-room
+  name:
+    zh: 放映室
+    en: Screening room
+  open: false
+  slots: 5
+  map:
+    x: 36
+    y: 56
+- id: workshop
+  name:
+    zh: 工作室
+    en: Workshop
+  open: false
+  slots: 3
+  map:
+    x: 66
+    y: 60
+- id: shore
+  name:
+    zh: 岸边
+    en: Shore
+  open: true
+  slots: 0
+  map:
+    x: 50
+    y: 82

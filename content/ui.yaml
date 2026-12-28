@@ -1,0 +1,168 @@
+title:
+  zh: 离岸
+  en: OFFSHORE
+wake:
+  zh: 醒来
+  en: Wake up
+resume:
+  zh: 继续
+  en: Continue
+restart:
+  zh: 重新开始
+  en: Start over
+restartAsk:
+  zh: 重新开始会忘掉岛上的一切。
+  en: Starting over will forget everything on the island.
+confirm:
+  zh: 忘掉
+  en: Forget it all
+cancel:
+  zh: 取消
+  en: Cancel
+skip:
+  zh: 跳过
+  en: Skip
+next:
+  zh: 往下听
+  en: Go on
+idle:
+  zh: 点一样东西，或者转个方向。
+  en: Pick something, or turn around.
+idleShore:
+  zh: 点一样东西，或者打开地图。
+  en: Pick something, or open the map.
+map:
+  zh: 地图
+  en: Map
+items:
+  zh: 道具栏
+  en: Items
+contact:
+  zh: 联系方式
+  en: Contact
+contactEmpty:
+  zh: 联系方式还没有写上。
+  en: No contact details yet.
+close:
+  zh: 关上
+  en: Close
+noWebgl:
+  zh: 这个浏览器画不出这座岛。换一个支持 WebGL 2 的浏览器再来。
+  en: This browser can’t draw the island. Try one that supports WebGL 2.
+otherLang:
+  zh: English
+  en: 中文
+soundOn:
+  zh: 潮声：开
+  en: "Tide: on"
+soundOff:
+  zh: 潮声：关
+  en: "Tide: off"
+paintOn:
+  zh: 油画：开
+  en: "Paint: on"
+paintOff:
+  zh: 油画：关
+  en: "Paint: off"
+left:
+  zh: 向左转
+  en: Turn left
+right:
+  zh: 向右转
+  en: Turn right
+you:
+  zh: 你
+  en: You
+log:
+  zh: 对话
+  en: Conversation
+near:
+  zh: 眼前的东西
+  en: In front of you
+mind:
+  zh: 智力
+  en: Mind
+spirit:
+  zh: 精神
+  en: Spirit
+body:
+  zh: 体格
+  en: Body
+hands:
+  zh: 身手
+  en: Hands
+locked:
+  zh: 门还锁着
+  en: Still locked
+lit:
+  zh: 已点亮
+  en: Lit
+unlit:
+  zh: 灯没亮
+  en: Lamp out
+keySlot:
+  zh: 空的钥匙格
+  en: Empty key slot
+keys:
+  zh: 钥匙
+  en: Keys
+itemsHint:
+  zh: 有些格子是空的。手知道少了什么。
+  en: Some of these are empty. Your hand knows what’s missing.
+browse:
+  zh: 翻一翻
+  en: Browse
+island:
+  zh: 岛
+  en: The island
+loading:
+  zh: 灯正在热起来……
+  en: The lamps are warming up…
+record-shop.north:
+  zh: 北 · 柜台
+  en: North · counter
+record-shop.east:
+  zh: 东 · 圆窗
+  en: East · window
+record-shop.south:
+  zh: 南 · 门
+  en: South · door
+record-shop.west:
+  zh: 西 · 唱片墙
+  en: West · record wall
+shore.shore:
+  zh: 傍晚
+  en: Evening
+record-shop:turntable:
+  zh: 唱机
+  en: Turntable
+record-shop:window:
+  zh: 圆窗
+  en: Round window
+record-shop:chair:
+  zh: 扶手椅
+  en: Armchair
+record-shop:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+record-shop:redlamp:
+  zh: 红灯
+  en: Red lamp
+record-shop:clock:
+  zh: 挂钟
+  en: Wall clock
+record-shop:door:
+  zh: 门
+  en: Door
+record-shop:bins:
+  zh: 唱片箱
+  en: Record bins
+shore:sea:
+  zh: 海
+  en: Sea
+shore:rocks:
+  zh: 礁石
+  en: Rocks
+shore:lamps:
+  zh: 远处的灯
+  en: Distant lamps

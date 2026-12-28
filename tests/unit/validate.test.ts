@@ -14,6 +14,8 @@ test('跳转到不存在的节点', () =>
     .toMatch(/talks\/shop\.yaml.*nowhere/));
 test('对话必须有 start', () =>
   expect(errs(f => { f['talks/shop.yaml'].x = { other: f['talks/shop.yaml'].x.start }; })).toMatch(/talks\/shop\.yaml.*x.*start/));
+test('选项可以通向地图', () =>
+  expect(errs(f => { f['talks/shop.yaml'].door.start.choices[0] = { zh: '走', en: 'Go', map: true }; })).toBe(''));
 test('选项只能有一个去向', () =>
   expect(errs(f => { f['talks/shop.yaml'].x.start.choices[0].go = 'start'; })).toMatch(/talks\/shop\.yaml.*choices/));
 test('说话人不存在', () => expect(errs(f => { f['talks/shop.yaml'].keeper.start.lines[0].who = 'ghost'; })).toMatch(/ghost/));
