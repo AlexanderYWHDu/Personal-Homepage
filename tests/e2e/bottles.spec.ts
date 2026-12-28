@@ -15,6 +15,7 @@ test('拿到钥匙后，收好弹窗才出现提示，点开直接看', async ({
 });
 
 test('提示自己会收起，鼠标停着就不收', async ({ page }) => {
+  test.setTimeout(30_000);                                                            // a pretend clock makes every click wait: ten seconds on a quiet machine
   await page.clock.install();
   await takeKey(page, false);
   await btn(page, '收好').click();

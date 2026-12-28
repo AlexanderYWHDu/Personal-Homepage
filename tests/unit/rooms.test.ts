@@ -11,6 +11,7 @@ const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
   'record-shop': async () => (await import('../../src/rooms/record-shop.ts')).buildRecordShop,
   bookshop: async () => (await import('../../src/rooms/bookshop.ts')).buildBookshop,
   'screening-room': async () => (await import('../../src/rooms/screening-room.ts')).buildScreeningRoom,
+  workshop: async () => (await import('../../src/rooms/workshop.ts')).buildWorkshop,
 };
 const WALL = 3;
 
@@ -113,4 +114,19 @@ describe.each(Object.keys(builders))('%s', (id) => {
     room.dispose();
     expect(left()).toEqual([]);
   });
+});
+
+test('钥匙拿走以后，工作室的图纸平了', async () => {
+  stubDocument();
+  const { buildWorkshop } = await import('../../src/rooms/workshop.ts'), works = content.works.filter((w) => w.room === 'workshop');
+  /** How far the drawing stands proud of its board, on the paper you can see. */
+  const bump = (r: Room) => {
+    const sheet = r.hotspots.find((h) => h.userData.talk === 'workshop:sheet')!, heights: number[] = [];
+    sheet.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && o.geometry instanceof THREE.PlaneGeometry) { const at = o.geometry.attributes.position!; for (let i = 0; i < at.count; i++) heights.push(at.getZ(i)); } });
+    return Math.max(...heights) - Math.min(...heights);
+  };
+  const r = buildWorkshop(works, { lit: [], bottles: [] });
+  expect(bump(r)).toBeGreaterThan(0.015);
+  r.sync!({ lit: ['workshop'], bottles: [] }); expect(bump(r)).toBe(0);
+  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [] }))).toBe(0);
 });

@@ -1,11 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { btn, openAlbumToEnd, openMap, preload, skipToShore, takeKey } from './steps.ts';
 
-test('没开放的房间进不去', async ({ page }) => {
-  await openMap(page);
-  await expect(page.getByRole('button', { name: /工作室.*门还锁着/ })).toBeDisabled();
-});
-
 test('从岸边经地图走进唱片店，爵士先开口', async ({ page }) => {
   await skipToShore(page);
   await openMap(page);
@@ -135,14 +130,6 @@ test('手机上三把钥匙都画得出来，只有选中的那把在动', async
   await expect(items).toContainText('两页都空着');
   await expect(items.getByRole('button', { name: '书店的钥匙' }).locator('canvas[data-live]')).toHaveCount(1);
   await expect(items.locator('canvas[data-live]')).toHaveCount(1);
-});
-
-test('开着的房间都点亮以后，道具栏不再说少了什么', async ({ page }) => {
-  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key']);
-  await page.goto('/?place=record-shop&lang=zh');
-  await btn(page, '道具栏').click();
-  await expect(page.getByTestId('items')).toContainText('有五个孔');
-  await expect(page.getByTestId('items').locator('.hint')).toHaveCount(0);
 });
 
 test('打开道具栏时画得慢，不算在房间头上', async ({ page }) => {

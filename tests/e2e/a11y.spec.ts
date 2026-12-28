@@ -17,7 +17,7 @@ test('唱片店', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await violations(page)).toEqual([]);
 });
-for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》', '红灯'], ['放映室', 'screening-room', '《一一》', '红灯']] as const) {
+for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》', '红灯'], ['放映室', 'screening-room', '《一一》', '红灯'], ['工作室', 'workshop', '脑脊接口', '红灯']] as const) {
   test(name, async ({ page }) => {
     const near = (n: string) => page.getByTestId('near').getByRole('button', { name: n, exact: true });
     await page.goto(`/?place=${place}&lang=zh`);

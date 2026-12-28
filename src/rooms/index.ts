@@ -5,6 +5,7 @@ const builders: Record<string, () => Promise<(works: Work[], now: Outside) => Ro
   shore: async () => { const { buildShore } = await import('./shore.ts'); return (_, now) => buildShore(now); },
   bookshop: async () => (await import('./bookshop.ts')).buildBookshop,
   'screening-room': async () => (await import('./screening-room.ts')).buildScreeningRoom,
+  workshop: async () => (await import('./workshop.ts')).buildWorkshop,
   'record-shop': async () => (await import('./record-shop.ts')).buildRecordShop,
 };
 

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import type { Draw, Kit } from './kit.ts';
 
-export interface Paper { paper: string; tint: string; ink: string }
+/** `grid` rules the paper in squares of that colour; `sketch` is drawn below the title. */
+export interface Paper { paper: string; tint: string; ink: string; grid?: string; sketch?: Draw }
 
 /** Which part of an image to show so that it fills a frame of this width/height ratio: centred, cropped, never stretched. */
 export function fit(imageW: number, imageH: number, aspect: number): { repeat: [number, number]; offset: [number, number] } {
@@ -14,8 +15,14 @@ export function fit(imageW: number, imageH: number, aspect: number): { repeat: [
 const SERIF = '"Noto Serif SC Variable", "Songti SC", SimSun, serif';
 const LEFT = 48;
 
-const plain = (kit: Kit, w: Work, { paper, tint, ink }: Paper): Draw => (g, width, height) => {
+const plain = (kit: Kit, w: Work, { paper, tint, ink, grid, sketch }: Paper): Draw => (g, width, height) => {
   kit.strokes(paper, [tint, paper], 40, 260)(g, width, height);
+  if (grid) {
+    g.strokeStyle = grid; g.lineWidth = 1.5; g.beginPath();
+    for (let x = 32; x < width; x += 32) { g.moveTo(x, 0); g.lineTo(x, height); }
+    for (let y = 32; y < height; y += 32) { g.moveTo(0, y); g.lineTo(width, y); }
+    g.stroke();
+  }
   g.fillStyle = ink; g.textBaseline = 'top';
   let y = 60;
   /** Sets `parts` in lines no wider than the paper; `gap` goes between them. */
@@ -36,7 +43,9 @@ const plain = (kit: Kit, w: Work, { paper, tint, ink }: Paper): Draw => (g, widt
     set([...zh], '', zh.length > 6 ? 68 : 92, 700);
     y += 22; set(en.split(' '), ' ', 46, 600);
   }
+  sketch?.(g, width, height);
   if (!w.by) return;
+  g.fillStyle = ink; g.textBaseline = 'top';
   const two = w.by.zh !== w.by.en;
   g.font = `${two ? '600 34px' : '30px'} "Noto Serif SC Variable", SimSun, serif`;
   if (two) g.fillText(w.by.zh, LEFT, height - 140);
