@@ -229,3 +229,39 @@ bookshop:redlamp:
 bookshop:door:
   zh: 门
   en: Door
+screening-room.north:
+  zh: 北 · 银幕
+  en: North · screen
+screening-room.east:
+  zh: 东 · 胶片柜
+  en: East · film cabinet
+screening-room.south:
+  zh: 南 · 门
+  en: South · door
+screening-room.west:
+  zh: 西 · 海报墙
+  en: West · poster wall
+screening-room:screen:
+  zh: 银幕
+  en: Screen
+screening-room:seats:
+  zh: 座椅
+  en: Seats
+screening-room:can:
+  zh: 没有标签的胶片盒
+  en: Unlabelled can
+screening-room:cabinet:
+  zh: 胶片柜
+  en: Film cabinet
+screening-room:tickets:
+  zh: 票根盒
+  en: Ticket box
+screening-room:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+screening-room:redlamp:
+  zh: 红灯
+  en: Red lamp
+screening-room:door:
+  zh: 门
+  en: Door

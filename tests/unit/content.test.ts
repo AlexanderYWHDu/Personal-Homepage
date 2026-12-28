@@ -19,8 +19,8 @@ test('24 个技能，每项六个', () => {
   for (const s of ['mind', 'spirit', 'body', 'hands']) expect(c.skills.filter((k) => k.stat === s)).toHaveLength(6);
 });
 test('开场任何走法都不超过 12 行', () => expect(longestPath(c.talks['shore:intro']!)).toBeLessThanOrEqual(12));
-test('本期至少八个技能开口', () => {
-  const who = speakers(c); expect(c.skills.filter((s) => who.has(s.id)).length).toBeGreaterThanOrEqual(8);
+test('至少 16 个技能开口', () => {
+  const who = speakers(c); expect(c.skills.filter((s) => who.has(s.id)).length).toBeGreaterThanOrEqual(16);
 });
 test('平衡感数值最低', () => {
   const balance = c.skills.find((s) => s.id === 'balance')!.value;
@@ -62,7 +62,7 @@ const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) 
 });
 const NOT_THINGS = /:(keeper|door|lit|greenlamp|redlamp)$/;
 
-describe.each(['record-shop', 'bookshop'])('%s 的文案', (room) => {
+describe.each(['record-shop', 'bookshop', 'screening-room'])('%s 的文案', (room) => {
   const place = c.places.find((p) => p.id === room)!, key = place.key!, keeper = () => c.talks[`${room}:keeper`]!;
   test('机器人的每段话都走得到', () => expect(Object.keys(keeper()).filter((n) => !paths(keeper()).has(n))).toEqual([]));
   test('卡住时能问钥匙', () => expect(keeper().start!.choices.find((o) => o.needs?.stuck === room)).toMatchObject({ zh: '“你有没有见过一把钥匙？”' }));
@@ -86,4 +86,13 @@ describe.each(['record-shop', 'bookshop'])('%s 的文案', (room) => {
 test('索引的提示说得明白', () => {
   const said = JSON.stringify(c.talks['bookshop:keeper']!.hint);
   for (const word of ['逻辑哲学论', '最后一页', 'Tractatus', 'last page']) expect(said).toContain(word);
+});
+test('问二十四钥匙，不必先看过胶片盒也能拿到', () => {
+  const t = c.talks['screening-room:keeper']!;
+  expect([...paths(t, 'hint')].some((n) => t[n]!.choices.some((o) => o.gives === 'screening-room-key'))).toBe(true);
+});
+test('看过胶片盒才会问起它，拿到钥匙后不再问', () => {
+  const asks = (p: Progress) => c.talks['screening-room:keeper']!.start!.choices.some((o) => o.go === 'can' && meets(c, p, o.needs));
+  const seen = markSeen(fresh(), 'screening-room:can');
+  expect([asks(fresh()), asks(seen), asks(takeKey(seen, 'screening-room-key'))]).toEqual([false, true, false]);
 });

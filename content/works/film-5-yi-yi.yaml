@@ -1,0 +1,52 @@
+id: yi-yi
+kind: film
+room: screening-room
+featured: true
+title:
+  zh: 一一
+  en: Yi Yi
+by:
+  zh: 杨德昌
+  en: Edward Yang
+year: 2000
+image: yi-yi.jpg
+links: []
+note:
+  zh: 替别人看他们自己看不到的那一半。
+  en: Looking, on other people’s behalf, at the half they can’t see.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 台北的一家人，从一场婚礼，到一场葬礼。
+        en: A family in Taipei, from a wedding to a funeral.
+      - who: shutter
+        zh: 有个小男孩专拍别人的后脑勺。因为那是他们自己看不到的。
+        en: There’s a small boy who photographs the backs of people’s heads, because that’s the part they can’t see.
+      - who: nostalgia
+        zh: 同样的事，父亲年轻时有过，女儿现在正在有。没有人告诉对方。
+        en: What happened to the father once is happening to the daughter now. Neither of them mentions it.
+      - who: twenty-four
+        zh: 快三个小时，没有人赶时间。
+        en: Nearly three hours, and nobody’s in a hurry.
+      - who: unsaid
+        zh: 这一部，就不多说了。
+        en: This one I’ll leave alone.
+    choices:
+      - zh: “后脑勺有什么好拍的？”
+        en: “What’s so good about the back of a head?”
+        go: head
+      - &back
+        zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true
+  head:
+    lines:
+      - who: shutter
+        zh: 没什么好看。所以才要有人替你看一眼。
+        en: Nothing much. That’s why somebody has to look at it for you.
+      - who: narr
+        zh: 你伸手摸了摸自己的后脑勺。
+        en: You reach up and touch the back of your own.
+    choices:
+      - *back

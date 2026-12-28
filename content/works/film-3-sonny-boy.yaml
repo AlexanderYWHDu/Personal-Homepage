@@ -1,0 +1,52 @@
+id: sonny-boy
+kind: anime
+room: screening-room
+featured: true
+title:
+  zh: 漂流少年
+  en: Sonny Boy
+by:
+  zh: 夏目真悟
+  en: Shingo Natsume
+year: 2021
+image: sonny-boy.jpg
+links: []
+note:
+  zh: 一个班的学生漂到了别的世界，没有人急着解释。
+  en: A whole class drifts into another world, and nobody is in a hurry to explain.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一个班的学生，连同学校，一起漂到了别的世界。
+        en: A class of students, school and all, has drifted into another world.
+      - who: logic
+        zh: 规则一直在变。我放弃了，然后松了一口气。
+        en: The rules keep changing. I gave up, and it was a relief.
+      - who: inland
+        zh: 他们漂的地方我去过。没有岸的时候，每一处都是内陆。
+        en: I’ve been where they’re drifting. When there’s no shore, everywhere is inland.
+      - who: twenty-four
+        zh: 它常常不说话，只让画面待在那里。我喜欢它待着。
+        en: Often it says nothing and lets the picture stay there. I like it when it stays.
+      - who: solitude
+        zh: 漂着，也不一定要急着回去。
+        en: You can drift and not be in a rush to get back.
+    choices:
+      - zh: “他们回去了吗？”
+        en: “Did they get home?”
+        go: home
+      - &back
+        zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true
+  home:
+    lines:
+      - who: twenty-four
+        zh: 有的回去了。有的还在那边，正在过今天。
+        en: Some did. Some are still over there, getting on with today.
+      - who: solitude
+        zh: 回去的和留下的，都要自己学着过日子。
+        en: The ones who left and the ones who stayed all have to work out how to live.
+    choices:
+      - *back

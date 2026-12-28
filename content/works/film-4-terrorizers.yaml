@@ -1,0 +1,55 @@
+id: terrorizers
+kind: film
+room: screening-room
+featured: true
+title:
+  zh: 恐怖分子
+  en: Terrorizers
+by:
+  zh: 杨德昌
+  en: Edward Yang
+year: 1986
+image: terrorizers.jpg
+links: []
+note:
+  zh: 一通恶作剧电话，接起了几个不认识的人。
+  en: A prank call connects a handful of strangers.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 台北。一通恶作剧电话，把几个不认识的人接在了一起。
+        en: Taipei. One prank call, and a handful of strangers are on the same line.
+      - who: shutter
+        zh: 有个年轻人用许多张照片，在墙上拼出一张脸。站远了才看得出是谁。
+        en: A young man builds a face on his wall out of dozens of photographs. You have to stand back to see who it is.
+      - who: teardown
+        zh: 拆开看，每一段都严丝合缝。装回去，却多出一个零件。
+        en: Take it apart and every piece fits. Put it together again and there’s one left over.
+      - who: logic
+        zh: 结尾不止一种说法。它们不能同时为真，我又挑不出假的。
+        en: There’s more than one way to read the ending. They can’t all be true, and I can’t find the false one.
+      - who: twenty-four
+        zh: 电话在响。请不要接。
+        en: The phone is ringing. Please don’t pick it up.
+    choices:
+      - zh: “哪一段是真的？”
+        en: “Which part really happened?”
+        go: real
+      - &back
+        zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true
+  real:
+    lines:
+      - who: teardown
+        zh: 每一段。
+        en: All of it.
+      - who: heckler
+        zh: 那就是一段也没有。
+        en: So, none of it.
+      - who: logic
+        zh: 两位说得都对。麻烦就在这里。
+        en: You’re both right. That’s the trouble.
+    choices:
+      - *back

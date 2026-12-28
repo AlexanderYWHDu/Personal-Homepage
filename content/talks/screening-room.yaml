@@ -1,0 +1,311 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 门合上，帘子也合上。里面很暗，只有前面一大块会动的蓝。
+        en: The door closes, then the curtain. It’s dark in here, except for one big moving patch of blue.
+      - who: twenty-four
+        zh: 请坐。外面正起风。
+        en: Please, sit. The wind’s getting up outside.
+      - who: narr
+        zh: 它说的“外面”，是银幕。
+        en: By “outside” it means the screen.
+      - who: throat
+        zh: 小声一点。在这种地方，连咳嗽都要先想一想。
+        en: Keep it down. In a place like this you think twice before you cough.
+    choices:
+      - zh: “那只空盒子还留着吗？”
+        en: “Did you keep the empty can?”
+        go: after
+        needs:
+          hasKey: screening-room-key
+      - zh: “没贴标签的那盒是什么？”
+        en: “What’s the can with no label?”
+        go: can
+        needs:
+          seen: screening-room:can
+          lacksKey: screening-room-key
+      - zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: screening-room
+      - &window
+        zh: “那不是银幕吗？”
+        en: “Isn’t that a screen?”
+        go: window
+      - &whose
+        zh: “这是谁的地方？”
+        en: “Whose place is this?”
+        go: whose
+      - zh: （打量它。）
+        en: (Look it over.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  look:
+    lines:
+      - who: narr
+        zh: 一台横放的黑色放映机，三条腿。长镜头就是脸，光圈一开一合，像在眨眼。两只胶片盘竖在脑后，要说话时才慢慢转起来。
+        en: A black projector lying on its side, on three legs. The long lens is its face; the iris opens and shuts like a blink. Two reels stand up behind its head and turn, slowly, only when it speaks.
+      - who: narr
+        zh: 它提着一支小手电，光只照到你脚前的一步。
+        en: It carries a little torch. The light reaches one step ahead of your feet and no further.
+      - who: twenty-four
+        zh: 小心脚下。请一格一格地走。
+        en: Mind the step. One frame at a time, please.
+    choices:
+      - *window
+      - *whose
+      - &five
+        zh: “墙上为什么是这五部？”
+        en: “Why those five on the wall?”
+        go: five
+      - *bye
+  window:
+    lines:
+      - who: twenty-four
+        zh: 那不是银幕，是窗。银幕上的东西会结束。
+        en: That isn’t a screen, it’s a window. Things on screens end.
+      - who: you
+        zh: 它两边还挂着帷幕。
+        en: It’s got curtains on both sides.
+      - who: twenty-four
+        zh: 窗也挂窗帘。
+        en: So do windows.
+      - who: occam
+        zh: 没法反驳。
+        en: No arguing with that.
+      - who: balance
+        zh: 它的镜头没有亮。那光是从哪里来的？
+        en: Its lens isn’t lit. So where’s the light coming from?
+    choices:
+      - *five
+      - *whose
+      - *bye
+  whose:
+    lines:
+      - who: twenty-four
+        zh: 店主坐第三把椅子。每次都说，看完就走。
+        en: The owner sits in the third seat, and always says, I’ll go when it’s over.
+      - who: you
+        zh: 后来走了吗？
+        en: And did they go?
+      - who: twenty-four
+        zh: 还没有演完。
+        en: It isn’t over.
+      - who: solitude
+        zh: 灯暗下来以后，一个人来和几个人来，就没有区别了。
+        en: Once the lights go down it makes no difference how many of you came.
+    choices:
+      - *five
+      - *bye
+  five:
+    lines:
+      - who: twenty-four
+        zh: 别的片子放完，人们站起来，走了。这五部放完，人们还坐着。
+        en: When other films finish, people get up and leave. When these five finish, people stay in their seats.
+      - who: narr
+        zh: 它把手电照过去，一张一张地停，像在点名。
+        en: It runs the torch along them and stops at each, as if taking a register.
+      - who: whatif
+        zh: 五部问的是同一件事：眼前这一种，是不是唯一的一种。
+        en: "All five ask the same thing: is the version in front of you the only one there is?"
+    choices:
+      - *whose
+      - *bye
+  can:
+    lines:
+      - who: narr
+        zh: 它的光圈慢慢收小，又打开。
+        en: Its iris narrows slowly, then opens again.
+      - who: twenty-four
+        zh: 那一卷还没拍完。盒子每天都重一点。
+        en: That one’s still being shot. The can gets a little heavier every day.
+    choices:
+      - zh: “谁在拍？”
+        en: “Who’s shooting it?”
+        go: who
+      - &open
+        zh: “能打开看看吗？”
+        en: “Could you open it?”
+        go: open
+  who:
+    lines:
+      - who: twenty-four
+        zh: 不知道。我只负责不让它见光。
+        en: I don’t know. My job is to keep the light off it.
+      - who: inland
+        zh: 每天早上醒来，你都走进一个不记得是谁搭的布景。
+        en: Every morning you walk on to a set, and you can’t remember who built it.
+    choices:
+      - *open
+      - *bye
+  hint:
+    lines:
+      - who: twenty-four
+        zh: 钥匙？我这里只有窗，和胶片。
+        en: A key? I only have the window, and film.
+      - who: twenty-four
+        zh: 有一盒我从来不放。放在柜顶，没有标签。它还没拍完。
+        en: There’s one can I never show. On top of the cabinet, no label. It’s still being shot.
+      - who: teardown
+        zh: 没拍完的胶片，晃起来不该有金属声。
+        en: Unfinished film shouldn’t clink when you shake it.
+    choices:
+      - *open
+  open:
+    lines:
+      - who: narr
+        zh: 二十四关掉手电，双手扶住盒子，像开罐头那样一点一点转开。
+        en: Twenty-Four switches off its torch, takes hold of the can and eases the lid round, a little at a time.
+      - who: narr
+        zh: 里面没有胶片，只有一把铜钥匙，匙柄是一只小胶片盘。
+        en: There’s no film inside. Only a brass key, with a tiny reel for a bow.
+      - who: twenty-four
+        zh: ……片子呢？
+        en: …Where’s the film?
+      - who: narr
+        zh: 它看看空盒子，又看看你，胶片盘轻轻转了半圈。
+        en: It looks at the empty can, then at you. The reels turn half a circle.
+      - who: twenty-four
+        zh: 懂了。现在正在拍。
+        en: I see. It’s shooting now.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: screening-room-key
+        end: true
+  after:
+    lines:
+      - who: twenty-four
+        zh: 留着。今天又重了一点。
+        en: Of course. It’s a little heavier today.
+      - who: shutter
+        zh: 它把你也拍进去了。
+        en: You’re in it now.
+    choices:
+      - *window
+      - *five
+      - *whose
+      - *bye
+screen:
+  start:
+    lines:
+      - who: narr
+        zh: 整面都是海。浪从近处退向远处，没有字幕，也没有人。
+        en: Nothing but sea, edge to edge. The waves draw away from you. No titles, no people.
+      - who: balance
+        zh: 海在走，放映机没有转。
+        en: The sea’s moving. The projector isn’t.
+      - who: twenty-four
+        zh: 嘘。快到好看的地方了。
+        en: Shh. It’s coming to the good part.
+    choices:
+      - &go
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+seats:
+  start:
+    lines:
+      - who: narr
+        zh: 四把折叠椅，每条腿都用螺丝拧死在地板上。
+        en: Four folding seats, every leg screwed to the floor.
+      - who: narr
+        zh: 只有第三把的绒面磨平了。你坐下去，正好。
+        en: Only the third has its velvet worn flat. You sit down. It fits.
+      - who: appetite
+        zh: 就差一桶爆米花。
+        en: All it needs is popcorn.
+    choices:
+      - *go
+can:
+  start:
+    lines:
+      - who: narr
+        zh: 柜顶上单独放着一只胶片盒。别的都有标签，只有它没有。
+        en: One film can sits by itself on top of the cabinet. All the others are labelled. This one isn’t.
+      - who: narr
+        zh: 你拧了拧盖子，拧不开。它比看上去沉。
+        en: You try the lid. It won’t turn. It’s heavier than it looks.
+      - who: itchy
+        zh: 去问问那台放映机。快。
+        en: Go and ask the projector. Go on.
+    choices:
+      - *go
+cabinet:
+  start:
+    lines:
+      - who: narr
+        zh: 铁皮胶片柜，一格一盒，每盒都用皮带扣着。标签写好了，盒子还是空的，等着装以后的片子。
+        en: A steel film cabinet, one can to a slot, each one strapped in. The labels are ready. The cans are empty, waiting for whatever comes next.
+      - who: teardown
+        zh: 皮带是后来加的。总有哪天夜里，它们全滚出来过。
+        en: The straps were added later. There must have been a night when the whole lot rolled out.
+    choices:
+      - *go
+tickets:
+  start:
+    lines:
+      - who: narr
+        zh: 一只木盒，装满撕过的票根，全是同一个座位：三号。
+        en: "A wooden box full of torn ticket stubs. All for the same seat: number three."
+      - who: narr
+        zh: 撕口都斜向一边。你拿起一张没撕过的，随手一撕，也斜向那边。
+        en: Every tear slants the same way. You pick up a whole one and tear it without thinking. It slants that way too.
+      - who: occam
+        zh: 纸就是这样的。
+        en: That’s just how paper tears.
+    choices:
+      - *go
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。放电影的地方，不该留这么亮的灯。
+        en: East wall, green lamp. Nobody showing films should leave a light that bright.
+      - who: twenty-four
+        zh: 它不许关。我把它当成月亮。
+        en: It isn’t allowed to go out. I think of it as the moon.
+    choices:
+      - *go
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯，像冲洗照片的暗房。
+        en: West wall, red lamp, like a darkroom’s.
+      - who: shutter
+        zh: 暗房用红灯，是为了不惊动还没显出来的东西。
+        en: Darkrooms use red so as not to disturb whatever hasn’t come up yet.
+    choices:
+      - *go
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 帘子后面是门，门下面是高高的门槛。外面再暗，也比这里亮。
+        en: Behind the curtain, the door; under the door, a high sill. However dark it gets out there, it’s brighter than in here.
+    choices:
+      - zh: 跨过去。
+        en: Step over it.
+        map: true
+      - zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 放映室的灯亮了。门上那块招牌也跟着亮起来，上面还没有字。
+        en: The screening room’s lamp comes on. So does the board over the door. There’s nothing written on it yet.
+      - who: inland
+        zh: 你一直坐在暗处看自己。刚才，你回了一下头。
+        en: You’ve been sitting in the dark, watching yourself. Just now you looked round.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

@@ -28,6 +28,7 @@
   open: false
   slots: 5
   key: screening-room-key
+  browse: cabinet
   map:
     x: 38
     y: 56
