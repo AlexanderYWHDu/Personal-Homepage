@@ -207,7 +207,7 @@ export function buildWorkshop(works: Work[], now: Outside = { lit: [], bottles: 
   }
 
   // light: a pale evening, a lamp over the desk, and picture light on the three
-  scene.add(new THREE.HemisphereLight('#cfe0ea', '#6f6c68', 1.25));
+  scene.add(new THREE.HemisphereLight('#cfe0ea', '#78756f', 1.5));
   const swing = pendant([DX, H, -1.35], '#d9772e', 5);
   sideLamp('west', hotspot('workshop:redlamp', 3, [-X + 0.05, 2.62, 0], Math.PI / 2), 1.3);
   sideLamp('east', hotspot('workshop:greenlamp', 1, [X - 0.05, 2.68, -0.95], -Math.PI / 2), 1.8);
@@ -217,7 +217,6 @@ export function buildWorkshop(works: Work[], now: Outside = { lit: [], bottles: 
   wash.position.set(-0.6, 2.9, 0); wash.target.position.set(-X, 1.5, 0); scene.add(wash, wash.target);
   const work = new THREE.SpotLight('#fff4e0', 22, 6, 0.42, 0.7, 1.2);     // and one on the car, which has the window behind it
   work.position.set(1.1, 2.95, -0.5); work.target.position.set(X - 0.5, TOP + 0.1, 0.1); scene.add(work, work.target);
-  const fill = new THREE.PointLight('#dfe4e2', 4, 7, 1.5); fill.position.set(-0.4, 2.4, 1.5); scene.add(fill);
 
   // Small parts throw no shadow anyone could see, and drawing them again for the lamp costs more than they do
   const scale = new THREE.Vector3();

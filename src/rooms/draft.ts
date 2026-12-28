@@ -42,7 +42,6 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
     ball(eye, 0.06, iris, -s * 0.008, 0, 0.05).castShadow = false; ball(eye, 0.036, black, -s * 0.01, 0, 0.082).castShadow = false;
     ball(eye, 0.009, new THREE.MeshBasicMaterial({ color: '#fff6dc' }), 0.014, 0.026, 0.11);
   }
-  const lamp = new THREE.PointLight('#ffd08a', 0.45, 2.4, 1.6); lamp.position.set(0, 0.02, 0.42); head.add(lamp);
 
   // A drafting arm of paired rods with a pencil, and a plain one with an eraser
   const arm = (side: number, hand: P3) => {

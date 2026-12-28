@@ -9,7 +9,8 @@ export interface Stage {
   readonly view: number;
   setRoom(r: Room): void; turn(dir: -1 | 1): void;
   setPaint(on: boolean): void; setTalking(on: boolean): void;
-  /** While a panel lies over the picture, slow frames may be the panel's doing and don't count against the room. */
+  /** While a panel lies over the picture it is drawn every other frame, which leaves time for the models on the panel;
+   *  and slow frames may be the panel's doing, so they don't count against the room. */
   setCovered(on: boolean): void;
   onPick(cb: (talk: string | null) => void): void; onHover(cb: (h: Hover | null) => void): void;
   dispose(): void;
@@ -31,7 +32,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   const paint = createPaint(renderer);
   const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
   cam.rotation.order = 'YXZ';
-  let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false, covered = false;
+  let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false, covered = false, skip = false;
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
 
   const governor = createGovernor(o.mobile ? TARGET.mobile : TARGET.desktop, () => size());
@@ -42,6 +43,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     const q = LEVELS[governor.level]!;
     renderer.setPixelRatio(Math.min(dpr, 2)); renderer.setSize(w, h, false);
     paint.setSize(...renderSize(w, h, dpr, q.scale)); paint.set(q, painted);
+    skip = false;                                               // resizing wipes the canvas
     cam.aspect = w / h; cam.fov = cam.aspect < 1.1 ? 68 : 58; cam.updateProjectionMatrix();
   }
   const watch = new ResizeObserver(size);
@@ -52,6 +54,8 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     if (last) governor.frame(now - last, !covered && document.visibilityState === 'visible');
     last = now;
     if (lost || !room || !rig || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (covered && skip) { skip = false; return; }
+    skip = covered;
     const t = now / 1000, k = o.calm ? 0 : 1, p = rig.at(now);
     cam.position.set(p.eye[0], p.eye[1] + Math.sin(t * 0.7) * 0.006 * k, p.eye[2]);
     cam.rotation.set(-0.045, p.yaw, Math.sin(t * 0.45) * 0.006 * k);

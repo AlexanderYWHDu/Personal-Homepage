@@ -148,3 +148,26 @@ test('打开道具栏时画得慢，不算在房间头上', async ({ page }) => 
   await page.keyboard.press('Escape');
   await expect(room).not.toHaveAttribute('data-quality', '0', { timeout: 25_000 });     // the same frames do count without the panel
 });
+
+test('面板盖着房间时，房间隔一帧才画一次', async ({ page }) => {
+  await page.addInitScript(() => {                                                    // notes every frame in which the room's own canvas is drawn on
+    const w = window as unknown as { drawn: number }, draw = WebGL2RenderingContext.prototype.drawArrays, elements = WebGL2RenderingContext.prototype.drawElements;
+    let frame = 0, noted = -1; w.drawn = 0;
+    const count = () => { frame++; requestAnimationFrame(count); }; requestAnimationFrame(count);
+    const note = (gl: WebGL2RenderingContext) => { if ((gl.canvas as HTMLCanvasElement).closest('[data-testid=stage]') && noted !== frame) { noted = frame; w.drawn++; } };
+    WebGL2RenderingContext.prototype.drawArrays = function (...a) { note(this); draw.apply(this, a); };
+    WebGL2RenderingContext.prototype.drawElements = function (...a) { note(this); elements.apply(this, a); };
+  });
+  await page.goto('/?place=record-shop&lang=zh');
+  await page.getByTestId('near').getByRole('button', { name: '爵士' }).waitFor();
+  /** The share of 40 frames in which the room was drawn. */
+  const share = () => page.evaluate(() => new Promise<number>((ok) => {
+    const w = window as unknown as { drawn: number }, from = w.drawn; let n = 0;
+    const f = () => (++n > 40 ? ok((w.drawn - from) / 40) : requestAnimationFrame(f)); requestAnimationFrame(f);
+  }));
+  expect(await share()).toBeGreaterThan(0.9);
+  await btn(page, '人物').click();
+  await page.waitForTimeout(200);
+  const covered = await share();
+  expect(covered).toBeGreaterThan(0.4); expect(covered).toBeLessThan(0.6);
+});
