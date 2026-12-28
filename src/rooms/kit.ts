@@ -115,10 +115,10 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     light.position.z = 0.5; parent.add(light);
   };
   /** A shaded lamp on a cord that swings with the floor. */
-  const pendant = ([x, y, z]: P3) => {
+  const pendant = ([x, y, z]: P3, shade = '#24443f') => {
     const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
     cyl(swing, 0.008, 0.008, 0.75, mat('#2d2a2b'), 0, -0.37, 0, 6);
-    add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat('#24443f', { side: THREE.DoubleSide }), 0, -0.8, 0).castShadow = false;
+    add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat(shade, { side: THREE.DoubleSide }), 0, -0.8, 0).castShadow = false;
     ball(swing, 0.07, new THREE.MeshStandardMaterial({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -0.87, 0).castShadow = false;
     const lamp = new THREE.PointLight('#ffb25e', 13, 9, 1.7);
     lamp.position.y = -0.95; lamp.castShadow = true;

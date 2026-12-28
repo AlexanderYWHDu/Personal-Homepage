@@ -3,7 +3,7 @@ import { btn, openAlbumToEnd, openMap, preload, skipToShore, takeKey } from './s
 
 test('没开放的房间进不去', async ({ page }) => {
   await openMap(page);
-  await expect(page.getByRole('button', { name: /书店.*门还锁着/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /工作室.*门还锁着/ })).toBeDisabled();
 });
 
 test('从岸边经地图走进唱片店，爵士先开口', async ({ page }) => {

@@ -14,7 +14,7 @@
   name:
     zh: 书店
     en: Bookshop
-  open: false
+  open: true
   slots: 4
   key: bookshop-key
   browse: shelf

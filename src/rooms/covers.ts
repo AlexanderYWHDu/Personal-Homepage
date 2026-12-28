@@ -21,6 +21,8 @@ const plain = (kit: Kit, w: Work, { paper, tint, ink }: Paper): Draw => (g, widt
   /** Sets `parts` in lines no wider than the paper; `gap` goes between them. */
   const set = (parts: string[], gap: string, size: number, weight: number) => {
     g.font = `${weight} ${size}px ${SERIF}`;
+    const widest = Math.max(...parts.map((p) => g.measureText(p).width));
+    if (widest > 416) { size *= 416 / widest; g.font = `${weight} ${size}px ${SERIF}`; }   // one very long word
     let line = '';
     for (const part of parts) {
       if (g.measureText(line + part).width > 380) { g.fillText(line, LEFT, y); y += size * 1.15; line = ''; }
@@ -32,10 +34,11 @@ const plain = (kit: Kit, w: Work, { paper, tint, ink }: Paper): Draw => (g, widt
   if (zh === en) set(en.split(' '), ' ', en.length > 10 ? 54 : 92, 700);
   else {
     set([...zh], '', zh.length > 6 ? 68 : 92, 700);
-    y += 22; set(en.split(' '), ' ', 38, 500);
+    y += 22; set(en.split(' '), ' ', 46, 600);
   }
-  g.font = `30px "Noto Serif SC Variable", SimSun, serif`;
-  if (w.by.zh !== w.by.en) g.fillText(w.by.zh, LEFT, height - 134);
+  const two = w.by.zh !== w.by.en;
+  g.font = `${two ? '600 34px' : '30px'} "Noto Serif SC Variable", SimSun, serif`;
+  if (two) g.fillText(w.by.zh, LEFT, height - 140);
   g.fillText(w.by.en, LEFT, height - 92);
 };
 
