@@ -4,12 +4,12 @@ import { workTitle, say } from './names.ts';
 import { Panel } from './Panel.tsx';
 
 /** Works kept in this room that are not on the wall. */
-export const kept = (game: Game): Work[] => game.content.works.filter((w) => w.room === game.place.value && !w.featured);
+const kept = (game: Game): Work[] => game.content.works.filter((w) => w.room === game.place.value && !w.featured);
 
 export function Browse({ game }: { game: Game }) {
   const lang = game.lang.value;
   return (
-    <Panel game={game} testid="browse" title={say(game.content, 'browse', lang)}>
+    <Panel game={game} testid="collection" title={say(game.content, 'browse', lang)}>
       <ul class="works">
         {kept(game).map((w) => (
           <li key={w.id}>

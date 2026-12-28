@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { unread } from '../../src/state/bottles.ts';
 import { fresh } from '../../src/state/progress.ts';
 import { clearProgress, loadProgress, saveProgress } from '../../src/state/save.ts';
 import { content } from './fixture.ts';
@@ -26,3 +27,10 @@ test('忽略不认识的条目', () => {
 });
 test('重新开始保留语言和设置', () =>
   expect(clearProgress({ ...fresh(), started: true, seen: ['work:a'], lang: 'en', sound: true }, null)).toEqual({ ...fresh(), lang: 'en', sound: true }));
+test('旧存档没有瓶子字段，照样能读', () =>
+  expect(loadProgress(c, mem('{"v":1,"started":true,"seen":[],"keys":["shop-key"]}'))).toMatchObject({ keys: ['shop-key'], bottles: [], read: [] }));
+test('删掉的瓶子不留在存档里，也不算未读', () => {
+  const p = loadProgress(c, mem(JSON.stringify({ ...fresh(), bottles: ['gone', 'first'], read: ['gone'] })));
+  expect(p.bottles).toEqual(['first']); expect(p.read).toEqual([]); expect(unread(p)).toBe(1);
+});
+test('没收到却说读过，不作数', () => expect(loadProgress(c, mem(JSON.stringify({ ...fresh(), read: ['first'] }))).read).toEqual([]));

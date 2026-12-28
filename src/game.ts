@@ -1,11 +1,14 @@
 import { effect, signal, type Signal } from '@preact/signals';
 import type { Content, Lang, Work } from './content/types.ts';
 import { advance, atEnd, enter, options, type Entry, type Session } from './dialogue/engine.ts';
-import { markSeen, takeKey, type Progress } from './state/progress.ts';
+import { readBottle, receive } from './state/bottles.ts';
+import { itemsHeld, markSeen, takeKey, type Progress } from './state/progress.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
-export type Panel = 'items' | 'contact' | 'browse' | 'restart' | 'key';
+export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character';
+/** Something that has just turned up, told in the corner of the screen. */
+export interface Notice { kind: 'bottle' | 'item'; id: string }
 export interface Game {
   content: Content;
   screen: Signal<Screen>; place: Signal<string>; view: Signal<number>; lang: Signal<Lang>;
@@ -13,43 +16,60 @@ export interface Game {
   panel: Signal<Panel | null>; justLit: Signal<string | null>;
   /** The key the notice is about, and how many times a choice has asked to turn around. */
   newKey: Signal<string | null>; turns: Signal<number>;
+  /** What is waiting to be told; the first is the one on show. */
+  notices: Signal<Notice[]>;
+  /** The bottle being read, or null for the whole heap; and the key or thing picked out among the items. */
+  bottle: Signal<string | null>; chosen: Signal<string | null>;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
   enter(place: string): void; openMap(): void;
+  /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
+  touch(talk: string): void; openBottles(id?: string): void; openNotice(): void; dropNotice(): void;
   open(talk: string): void; next(): void; choose(index: number): void;
   setLang(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
 }
 
-const INTRO = 'shore:intro', HISTORY = 200;
+const INTRO = 'shore:intro', SAND = 'shore:bottles', HISTORY = 200;
 
 export function createGame(c: Content, storage: Storage | null, openLinks: (w: Work) => void, browserLang: string): Game {
-  const progress = signal(loadProgress(c, storage));
+  const progress = signal(receive(c, loadProgress(c, storage)).progress);
   const lang = signal<Lang>(progress.value.lang ?? (browserLang.toLowerCase().startsWith('zh') ? 'zh' : 'en'));
   const screen = signal<Screen>('title'), place = signal('shore'), view = signal(0);
   const session = signal<Session | null>(null), history = signal<Entry[]>([]);
   const panel = signal<Panel | null>(null), justLit = signal<string | null>(null);
   const newKey = signal<string | null>(null), turns = signal(0);
+  const notices = signal<Notice[]>([]), bottle = signal<string | null>(null), chosen = signal<string | null>(null);
   let run = 0;
 
   effect(() => saveProgress(progress.value, storage));
 
   const log = (e: Entry) => { history.value = [...history.value, e].slice(-HISTORY); };
+  /** Every step forward goes through here, so that whatever it brings is noticed. */
+  const move = (next: Progress) => {
+    const had = itemsHeld(c, progress.value), got = receive(c, next);
+    const things = itemsHeld(c, next).filter((o) => !had.includes(o));
+    progress.value = got.progress;
+    const news: Notice[] = [...things.map((o) => ({ kind: 'item' as const, id: o.id })), ...got.fresh.map((id) => ({ kind: 'bottle' as const, id }))];
+    if (news.length) notices.value = [...notices.value, ...news];
+  };
   /** Shows the newest line of `s`, and counts the talk as seen once a passage has been read through. */
   const show = (s: Session) => {
     session.value = s;
     log({ run, talk: s.talk, node: s.node, line: s.shown - 1 });
-    if (atEnd(c, s) && !progress.value.seen.includes(s.talk)) progress.value = markSeen(progress.value, s.talk);
+    if (atEnd(c, s) && !progress.value.seen.includes(s.talk)) move(markSeen(progress.value, s.talk));
   };
-  const reset = () => { session.value = null; history.value = []; justLit.value = null; panel.value = null; };
+  const reset = () => { session.value = null; history.value = []; justLit.value = null; panel.value = null; notices.value = []; };
   const arrive = (id: string) => { place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place'; };
   const leaveIntro = () => { progress.value = { ...progress.value, started: true }; arrive('shore'); };
 
+  /** The first time a piece of furniture is opened it also has something to say, for when the panel closes. */
+  const hearOnce = (talk: string) => { if (!progress.value.seen.includes(talk) && session.value?.talk !== talk) game.open(talk); };
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); },
-    restart() { reset(); progress.value = clearProgress(progress.value, storage); screen.value = 'title'; },
+    restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
     skipIntro() { if (screen.value === 'intro') leaveIntro(); },
     enter(id) {
       if (!c.places.find((p) => p.id === id)?.open) return;
@@ -58,6 +78,30 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (keeper in c.talks && !progress.value.seen.includes(keeper)) game.open(keeper);
     },
     openMap() { session.value = null; panel.value = null; screen.value = 'map'; },
+    touch(talk) {
+      const [kind, id] = talk.split(':'), here = c.places.find((p) => p.id === place.value);
+      if (kind === 'place') game.enter(id!);
+      else if (here?.browse && talk === `${here.id}:${here.browse}`) { hearOnce(talk); panel.value = 'collection'; }
+      else if (talk === SAND) { hearOnce(talk); game.openBottles(); }
+      else if (session.value?.talk === talk) game.next();
+      else game.open(talk);
+    },
+    openBottles(id) {
+      bottle.value = id ?? null;
+      if (id !== undefined) {
+        progress.value = readBottle(progress.value, id);
+        notices.value = notices.value.filter((n) => n.kind !== 'bottle' || n.id !== id);
+      }
+      panel.value = 'bottles';
+    },
+    openNotice() {
+      const n = notices.value[0];
+      if (!n) return;
+      game.dropNotice();
+      if (n.kind === 'bottle') game.openBottles(n.id);
+      else { chosen.value = n.id; panel.value = 'items'; }
+    },
+    dropNotice() { notices.value = notices.value.slice(1); },
     open(talk) { if (!(talk in c.talks)) return; run++; panel.value = null; show(enter(c, progress.value, talk)); },
     next() { const s = session.value; if (s && !atEnd(c, s)) show(advance(c, s)); },
     choose(index) {
@@ -69,7 +113,8 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       const key = choice.gives !== undefined ? c.keys.find((k) => k.id === choice.gives) : undefined;
       const found = key !== undefined && !progress.value.keys.includes(key.id);
       if (found) {
-        progress.value = takeKey(progress.value, key.id);
+        move(takeKey(progress.value, key.id));
+        chosen.value = key.id;
         justLit.value = key.place;
         if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); announce(key.id); return; }
       }
@@ -78,6 +123,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;
       if (choice.turn) turns.value++;
+      if (choice.bottles) game.openBottles();
       if (found) announce(key.id);
     },
     setLang(l) { lang.value = l; progress.value = { ...progress.value, lang: l }; },

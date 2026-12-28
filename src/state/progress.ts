@@ -2,10 +2,12 @@ import type { Content, Item, Lang, Needs } from '../content/types.ts';
 
 export interface Progress {
   v: 1; started: boolean; seen: string[]; keys: string[];
+  /** Bottles washed up so far, in order, and those that have been opened. */
+  bottles: string[]; read: string[];
   lang: Lang | null; sound: boolean; paint: boolean;
 }
 
-export const fresh = (): Progress => ({ v: 1, started: false, seen: [], keys: [], lang: null, sound: false, paint: true });
+export const fresh = (): Progress => ({ v: 1, started: false, seen: [], keys: [], bottles: [], read: [], lang: null, sound: false, paint: true });
 
 const withItem = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
 export const markSeen = (p: Progress, talkId: string): Progress => ({ ...p, seen: withItem(p.seen, talkId) });

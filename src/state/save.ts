@@ -13,11 +13,14 @@ export function loadProgress(c: Content, storage: Storage | null): Progress {
   const known = (v: unknown, ok: (s: string) => boolean) =>
     Array.isArray(v) ? [...new Set(v.filter((s): s is string => typeof s === 'string' && ok(s)))] : [];
   const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+  const bottles = known(r.bottles, (s) => c.bottles.some((b) => b.id === s));
   return {
     v: 1,
     started: flag(r.started, base.started),
     seen: known(r.seen, (s) => s in c.talks),
     keys: known(r.keys, (s) => c.keys.some((k) => k.id === s)),
+    bottles,
+    read: known(r.read, (s) => bottles.includes(s)),
     lang: r.lang === 'zh' || r.lang === 'en' ? r.lang : null,
     sound: flag(r.sound, base.sound),
     paint: flag(r.paint, base.paint),

@@ -92,3 +92,37 @@ test('选项通向的一段话，也会随进度换', () => {
   const h = createGame(validate(f).content!, storage, () => {}, 'zh'), ask = () => { h.open('shop:keeper'); h.next(); h.choose(0); return h.session.value?.node; };
   expect(ask()).toBe('a'); h.open('shop:x'); expect(ask()).toBe('b');
 });
+
+test('旧进度该有的瓶子一次补齐，不弹提示', () => {
+  storage.setItem('offshore.v1', JSON.stringify({ v: 1, started: true, seen: ['shop:x'], keys: ['shop-key'] })); g = make();
+  expect(g.progress.value.bottles).toEqual(['first', 'second', 'third']); expect(g.notices.value).toEqual([]);
+});
+test('重新开始后，沙滩上又是最初那几只', () => { takeTheKey(); g.restart(); expect(g.progress.value.bottles).toEqual(['first']); expect(g.notices.value).toEqual([]); });
+test('拿到钥匙，瓶子排在弹窗后面', () => {
+  takeTheKey(); expect(g.panel.value).toBe('key'); expect(g.notices.value).toEqual([{ kind: 'bottle', id: 'second' }]);
+});
+test('看过一件物品：先说想起了它，再说漂来了瓶子', () => {
+  g.enter('shop'); g.open('shop:x'); expect(g.notices.value).toEqual([{ kind: 'item', id: 'x' }, { kind: 'bottle', id: 'third' }]);
+  g.openNotice(); expect(g.panel.value).toBe('items'); expect(g.chosen.value).toBe('x'); expect(g.notices.value).toHaveLength(1);
+  g.openNotice(); expect(g.panel.value).toBe('bottles'); expect(g.bottle.value).toBe('third'); expect(g.progress.value.read).toEqual(['third']);
+  g.dropNotice(); expect(g.notices.value).toEqual([]);
+});
+test('自己打开了那只瓶子，它的提示就撤掉', () => {
+  g.enter('shop'); g.open('shop:x'); g.openBottles('third'); expect(g.notices.value).toEqual([{ kind: 'item', id: 'x' }]);
+});
+test('点房子进门，点柜子开展柜，点沙滩开漂流瓶', () => {
+  g.touch('place:shop'); expect(g.place.value).toBe('shop');
+  g.touch('shop:x'); expect(g.panel.value).toBe('collection'); expect(g.session.value?.talk).toBe('shop:x');
+  g.panel.value = null; g.choose(0); g.touch('shop:x'); expect(g.panel.value).toBe('collection'); expect(g.session.value).toBeNull();
+  g.enter('shore'); g.touch('shore:bottles'); expect(g.panel.value).toBe('bottles'); expect(g.bottle.value).toBeNull(); expect(g.session.value?.talk).toBe('shore:bottles');
+  g.panel.value = null; g.touch('place:locked'); expect(g.place.value).toBe('shore');
+});
+test('点正在说话的东西是往下听', () => {
+  g.enter('shop'); g.touch('shop:keeper'); expect(g.session.value).toMatchObject({ talk: 'shop:keeper', shown: 2 });
+  g.touch('shop:y'); expect(g.session.value?.talk).toBe('shop:y');
+});
+test('开场选了去看瓶子：到岸边，并打开漂流瓶', () => {
+  const f = files(); f['talks/shore.yaml'].intro.start.choices.push({ zh: '看', en: 'Look', bottles: true });
+  const h = createGame(validate(f).content!, storage, () => {}, 'zh'); h.start(); h.choose(1);
+  expect(h.screen.value).toBe('place'); expect(h.place.value).toBe('shore'); expect(h.panel.value).toBe('bottles'); expect(h.session.value).toBeNull();
+});

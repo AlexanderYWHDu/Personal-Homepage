@@ -32,7 +32,7 @@ export const files = (): Record<string, any> => structuredClone({
   },
   'talks/shore.yaml': {
     intro: { start: { lines: [line('narr', '醒')], choices: [bye] } },
-    sea: one('海'),
+    sea: one('海'), bottles: one('瓶子'),
   },
   'talks/shop.yaml': {
     keeper: { start: {

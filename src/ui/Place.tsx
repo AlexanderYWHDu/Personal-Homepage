@@ -4,7 +4,7 @@ import { isLit } from '../state/progress.ts';
 import { loadRoom } from '../rooms/index.ts';
 import type { Room } from '../rooms/types.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
-import { Browse, kept } from './Browse.tsx';
+import { Browse } from './Browse.tsx';
 import { useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
 import { Menu } from './Menu.tsx';
@@ -22,13 +22,6 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
-  const open = (talk: string) => {
-    if (talk === `${place}:${here.browse}` && kept(game).length) game.panel.value = 'browse';
-    else if (game.session.value?.talk === talk) game.next();     // already talking about it
-    else game.open(talk);
-  };
-  const act = useRef(open);
-  act.current = open;
   const turn = (dir: -1 | 1) => {
     if (!stage.current || !room) { waiting.current += dir; return; }
     stage.current.turn(dir);
@@ -51,7 +44,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
       st.setPaint(game.progress.value.paint);
       st.setRoom(next);
       st.onHover((h) => setHover(game.screen.value === 'place' ? h : null));
-      st.onPick((talk) => { if (talk && game.screen.value === 'place') act.current(talk); else game.next(); });
+      st.onPick((talk) => { if (talk && game.screen.value === 'place') game.touch(talk); else game.next(); });
       for (; waiting.current; waiting.current -= Math.sign(waiting.current)) st.turn(waiting.current > 0 ? 1 : -1);
       game.view.value = st.view;
       setRoom(next);
@@ -102,12 +95,12 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
         {hover && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, hover.talk, lang)}</p>}
         {!intro && <nav class="near" data-testid="near" aria-label={say(c, 'near', lang)} ref={nearby}>
           {things.map((talk) => (
-            <button key={talk} type="button" data-talk={talk} class={hover?.talk === talk ? 'on' : ''} onClick={() => open(talk)}>{thingName(c, talk, lang)}</button>
+            <button key={talk} type="button" data-talk={talk} class={hover?.talk === talk ? 'on' : ''} onClick={() => game.touch(talk)}>{thingName(c, talk, lang)}</button>
           ))}
         </nav>}
       </main>
       <Log game={game} />
-      {game.panel.value === 'browse' && <Browse game={game} />}
+      {game.panel.value === 'collection' && <Browse game={game} />}
     </div>
   );
 }
