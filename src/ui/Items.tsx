@@ -1,32 +1,39 @@
+import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import type { Text } from '../content/types.ts';
 import type { Game } from '../game.ts';
-import { isLit } from '../state/progress.ts';
-import { KeyModel, KeyShape } from './KeyModel.tsx';
+import { isLit, itemsHeld } from '../state/progress.ts';
+import { KeyShape, Model, ThingShape } from './Model.tsx';
 import { say } from './names.ts';
 import { Panel } from './Panel.tsx';
 
-/** One slot for every room with a door. Empty ones show how many keys are still out there. */
+/** One slot for every room with a door, the empty ones showing how many keys are still out there; then the things remembered. */
 export function Items({ game }: { game: Game }) {
-  const { content: c } = game;
-  const lang = game.lang.value, held = game.progress.value.keys, t = (key: string) => say(c, key, lang);
-  const [picked, pick] = useState<string | undefined>(held.at(-1));
-  const slots = c.places.filter((p) => p.id !== 'shore').map((p) => c.keys.find((k) => k.place === p.id && held.includes(k.id)));
-  const key = c.keys.find((k) => k.id === picked);
-  const more = c.places.some((p) => p.open && p.key && !isLit(c, game.progress.value, p.id));   // still one to be found
+  const { content: c } = game, progress = game.progress.value;
+  const lang = game.lang.value, t = (key: string) => say(c, key, lang);
+  const slots = c.places.filter((p) => p.id !== 'shore').map((p) => c.keys.find((k) => k.place === p.id && progress.keys.includes(k.id)));
+  const things = itemsHeld(c, progress), latest = progress.keys.at(-1);
+  const all = [...slots.filter((k) => k !== undefined), ...things];
+  const [asked, pick] = useState<string | null>(game.chosen.value);
+  const picked = all.find((o) => o.id === asked) ?? all.find((o) => o.id === latest) ?? all[0];
+  const more = c.places.some((p) => p.open && p.key && !isLit(c, progress, p.id));   // still one to be found
+  const held = (o: { id: string; name: Text }, outline: JSX.Element) => (
+    <button type="button" aria-pressed={picked?.id === o.id} onClick={() => pick(o.id)}><Model id={o.id} painted={progress.paint} live={picked?.id === o.id} outline={outline} /><span>{o.name[lang]}</span></button>
+  );
   return (
     <Panel game={game} testid="items" title={t('items')}>
       <h3>{t('keys')}</h3>
       <ul class="slots">
         {slots.map((k, i) => (
-          <li key={i} data-testid="key-slot">
-            {k
-              ? <button type="button" aria-pressed={picked === k.id} onClick={() => pick(k.id)}><KeyModel id={k.id} painted={game.progress.value.paint} live={picked === k.id} /><span>{k.name[lang]}</span></button>
-              : <span class="empty"><KeyShape /><span class="hush">{t('keySlot')}</span></span>}
-          </li>
+          <li key={i} data-testid="key-slot">{k ? held(k, <KeyShape />) : <span class="empty"><KeyShape /><span class="hush">{t('keySlot')}</span></span>}</li>
         ))}
       </ul>
-      {key && <p class="memory" aria-live="polite">{key.memory[lang]}</p>}
-      {slots.some((k) => !k) && <p class="hint">{t(more ? 'itemsHint' : 'itemsWait')}</p>}
+      {things.length > 0 && <>
+        <h3>{t('things')}</h3>
+        <ul class="slots">{things.map((o) => <li key={o.id} data-testid="thing">{held(o, <ThingShape />)}</li>)}</ul>
+      </>}
+      {picked && <p class="memory" aria-live="polite">{picked.memory[lang]}</p>}
+      {more && <p class="hint">{t('itemsHint')}</p>}
     </Panel>
   );
 }

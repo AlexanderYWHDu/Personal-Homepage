@@ -141,8 +141,8 @@ test('开着的房间都点亮以后，道具栏不再说少了什么', async ({
   await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key']);
   await page.goto('/?place=record-shop&lang=zh');
   await btn(page, '道具栏').click();
-  await expect(page.getByTestId('items')).toContainText('那扇门还没有开');
-  await expect(page.getByTestId('items')).not.toContainText('手知道少了什么');
+  await expect(page.getByTestId('items')).toContainText('有五个孔');
+  await expect(page.getByTestId('items').locator('.hint')).toHaveCount(0);
 });
 
 test('打开道具栏时画得慢，不算在房间头上', async ({ page }) => {

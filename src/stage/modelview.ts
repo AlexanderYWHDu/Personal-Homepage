@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { buildKeyScene } from '../rooms/key.ts';
+import { buildModelScene } from '../rooms/model.ts';
 import { createPaint } from './paint.ts';
 import { LEVELS } from './quality.ts';
 
-export interface KeyView { setLive(on: boolean): void; dispose(): void }
+export interface ModelView { setLive(on: boolean): void; dispose(): void }
 
-/** A small painting of a key that can be turned by dragging. It sways while live; otherwise it is painted once and
- *  left alone, so a drawer full of keys costs no more than one. Null when the browser cannot draw it. */
-export function createKeyView(canvas: HTMLCanvasElement, o: { id: string; calm: boolean; painted: boolean; live: boolean }): KeyView | null {
+/** A small painting of a key or a thing that can be turned by dragging. It sways while live; otherwise it is painted once and
+ *  left alone, so a drawer full of them costs no more than one. Null when the browser cannot draw it. */
+export function createModelView(canvas: HTMLCanvasElement, o: { id: string; calm: boolean; painted: boolean; live: boolean }): ModelView | null {
   let renderer: THREE.WebGLRenderer;
   try {
     const context = canvas.getContext('webgl2', { antialias: false, alpha: false });
@@ -16,16 +16,16 @@ export function createKeyView(canvas: HTMLCanvasElement, o: { id: string; calm: 
   } catch { return null; }
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const paint = createPaint(renderer), key = buildKeyScene(o.id);
+  const paint = createPaint(renderer), shown = buildModelScene(o.id);
   let turned = 0, grabbed: number | null = null, live = false, stale = 0;
 
   const draw = (now: number) => {
     if (!canvas.clientWidth || renderer.getContext().isContextLost()) return;
-    key.update(now / 1000, o.calm, turned);
-    paint.render(key.scene, key.camera);
+    shown.update(now / 1000, o.calm, turned);
+    paint.render(shown.scene, shown.camera);
     canvas.dataset.ready = '';
   };
-  /** One more picture, for a key that is lying still. */
+  /** One more picture, for one that is lying still. */
   const redraw = () => { if (!live && !stale) stale = requestAnimationFrame((now) => { stale = 0; draw(now); }); };
   const setLive = (on: boolean) => {
     live = on; canvas.toggleAttribute('data-live', on);
@@ -39,7 +39,7 @@ export function createKeyView(canvas: HTMLCanvasElement, o: { id: string; calm: 
     const r = Math.min(window.devicePixelRatio, 2);              // small enough to paint at full sharpness
     renderer.setPixelRatio(r); renderer.setSize(w, h, false);
     paint.setSize(Math.round(w * r), Math.round(h * r)); paint.set(LEVELS[0]!, o.painted);
-    key.camera.aspect = w / h; key.camera.updateProjectionMatrix();
+    shown.camera.aspect = w / h; shown.camera.updateProjectionMatrix();
     redraw();                                                    // resizing wipes the canvas
   };
   const watch = new ResizeObserver(size);
@@ -60,7 +60,7 @@ export function createKeyView(canvas: HTMLCanvasElement, o: { id: string; calm: 
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
       canvas.removeEventListener('webglcontextrestored', redraw);
-      key.dispose(); paint.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      shown.dispose(); paint.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }

@@ -1,13 +1,7 @@
-// The keys, each alone against dark cloth: the same brass shaft, with a bow and a bit that belong to one room.
+// The keys: the same brass shaft, with a bow and a bit that belong to one room.
 import * as THREE from 'three';
-import { makeKit, type Kit } from './kit.ts';
+import type { Kit } from './kit.ts';
 
-export interface KeyScene {
-  scene: THREE.Scene; camera: THREE.PerspectiveCamera; model: THREE.Group;
-  /** `turned` is how far the visitor has dragged it round, in radians. */
-  update(t: number, calm: boolean, turned: number): void;
-  dispose(): void;
-}
 interface Metals { brass: THREE.Material; bright: THREE.Material }
 /** Draws a bow standing on the collar (y ≈ 0.28 and up) and a bit on the +x side of the shaft (y ≈ −0.8 to −1.4). */
 type Shape = (kit: Kit, model: THREE.Group, metals: Metals) => void;
@@ -73,37 +67,15 @@ const reel: Shape = (kit, model, { brass, bright }) => {
   for (let i = 0; i < 5; i++) box(model, 0.26, 0.066, 0.12, bright, 0.2, -0.86 - i * 0.122, 0);
 };
 
-const SHAPES: Record<string, Shape> = { 'record-shop-key': record, 'bookshop-key': book, 'screening-room-key': reel };
-export const KEYS: readonly string[] = Object.keys(SHAPES);
-
-export function buildKeyScene(id: string): KeyScene {
-  const shape = SHAPES[id];
-  if (!shape) throw new Error(`no model for the key ${id}`);
-  const scene = new THREE.Scene(), kit = makeKit(scene, 41);
-  const { mat, add, cyl, texture, strokes } = kit;
-  const cloth = mat('#ffffff', { map: texture(512, 512, strokes('#1d3a40', ['#27494e', '#152c32', '#33565a', '#1a333a'], 240, 200)) });
-  add(scene, new THREE.PlaneGeometry(9, 9), cloth, 0, 0, -1.5);
-
-  const model = new THREE.Group(); scene.add(model);
+const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
+  const { mat, add, cyl } = kit;
   const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
   shape(kit, model, { brass, bright });
   cyl(model, 0.13, 0.1, 0.16, brass, 0, 0.2, 0);                  // collar
   for (const y of [0.1, 0.02]) add(model, new THREE.TorusGeometry(0.1, 0.035, 12, 56), bright, 0, y, 0).rotation.x = Math.PI / 2;
   cyl(model, 0.075, 0.075, 1.5, brass, 0, -0.68, 0);
   add(model, new THREE.SphereGeometry(0.078, 18, 12), bright, 0, -1.43, 0);
-  model.position.y = 0.02;
+};
 
-  scene.add(new THREE.HemisphereLight('#9fc0c8', '#3a2a22', 1.5));
-  const lamp = new THREE.DirectionalLight('#ffce8f', 3.4);
-  lamp.position.set(-2.4, 3, 4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.002;
-  Object.assign(lamp.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 1, far: 9 });
-  const rim = new THREE.DirectionalLight('#6fb7c0', 1.4); rim.position.set(3, -1, 1.5);
-  scene.add(lamp, rim);
-
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20); camera.position.z = 6.6;
-  const update = (t: number, calm: boolean, turned: number) => {
-    model.rotation.set(0, 0.35 + turned + (calm ? 0 : Math.sin(t * 0.8) * 0.55), -0.3);
-  };
-  update(0, true, 0);
-  return { scene, camera, model, update, dispose: kit.dispose };
-}
+/** By the id of the key. */
+export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel) };

@@ -1,5 +1,5 @@
 import type { Game } from '../game.ts';
-import { KeyModel } from './KeyModel.tsx';
+import { KeyShape, Model } from './Model.tsx';
 import { say } from './names.ts';
 import { Panel } from './Panel.tsx';
 
@@ -11,7 +11,7 @@ export function KeyFound({ game }: { game: Game }) {
   return (
     <Panel game={game} testid="key" title={t('keyFound')} bare>
       <div class="found">
-        <KeyModel id={key.id} painted={game.progress.value.paint} />
+        <Model id={key.id} painted={game.progress.value.paint} outline={<KeyShape />} />
         <div>
           <strong>{key.name[lang]}</strong>
           <p>{t('keyStored')}</p>

@@ -157,9 +157,9 @@ putAway:
 itemsHint:
   zh: 有些格子是空的。手知道少了什么。
   en: Some of these are empty. Your hand knows what’s missing.
-itemsWait:
-  zh: 还空着一格。那扇门还没有开。
-  en: One is still empty. That door isn’t open yet.
+things:
+  zh: 物品
+  en: Things
 cabinetEmpty:
   zh: 还空着。
   en: Nothing in here yet.

@@ -128,7 +128,7 @@ a { color: inherit; }
 .sheet h2 { font-size: 20px; }
 .sheet header button { min-height: 40px; padding: 4px 14px; border: 1px solid var(--rule); border-radius: 3px; }
 .sheet header button:hover { background: var(--ink); color: var(--sheet); }
-.sheet h3 { font-size: 16px; margin-bottom: 10px; }
+.sheet h3 { font-size: 16px; margin-bottom: 10px; } .slots + h3 { margin-top: 20px; }
 .slots { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .slots button, .slots .empty { display: grid; justify-items: center; align-content: start; gap: 10px; width: 100%; height: 100%; padding: 8px 8px 12px; border: 1px solid var(--rule); border-radius: 3px; font-size: 14px; line-height: 1.35; }
 .slots button { background: #f0e5c8; } .slots button:hover, .slots button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
