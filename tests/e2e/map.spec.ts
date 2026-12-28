@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { btn, openAlbumToEnd, openMap, skipToShore, takeKey } from './steps.ts';
+import { btn, openAlbumToEnd, openMap, preload, skipToShore, takeKey } from './steps.ts';
 
 test('没开放的房间进不去', async ({ page }) => {
   await openMap(page);
@@ -118,3 +118,18 @@ for (const [width, height] of [[390, 664], [360, 640], [375, 553]] as const) {
     expect(covered).toEqual([]);
   });
 }
+
+test('手机上三把钥匙都画得出来，只有选中的那把在动', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key']);
+  await page.goto('/?place=record-shop&lang=zh');
+  await btn(page, '菜单').click();
+  await btn(page, '道具栏').click();
+  const items = page.getByTestId('items');
+  await expect(items.locator('canvas[data-ready]')).toHaveCount(3);
+  await expect(items.locator('canvas[data-live]')).toHaveCount(1);
+  await items.getByRole('button', { name: '书店的钥匙' }).click();
+  await expect(items).toContainText('两页都空着');
+  await expect(items.getByRole('button', { name: '书店的钥匙' }).locator('canvas[data-live]')).toHaveCount(1);
+  await expect(items.locator('canvas[data-live]')).toHaveCount(1);
+});

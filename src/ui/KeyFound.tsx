@@ -11,7 +11,7 @@ export function KeyFound({ game }: { game: Game }) {
   return (
     <Panel game={game} testid="key" title={t('keyFound')} bare>
       <div class="found">
-        <KeyModel painted={game.progress.value.paint} />
+        <KeyModel id={key.id} painted={game.progress.value.paint} />
         <div>
           <strong>{key.name[lang]}</strong>
           <p>{t('keyStored')}</p>

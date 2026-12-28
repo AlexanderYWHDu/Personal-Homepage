@@ -18,7 +18,7 @@ export function Items({ game }: { game: Game }) {
         {slots.map((k, i) => (
           <li key={i} data-testid="key-slot">
             {k
-              ? <button type="button" aria-pressed={picked === k.id} onClick={() => pick(k.id)}><KeyModel painted={game.progress.value.paint} /><span>{k.name[lang]}</span></button>
+              ? <button type="button" aria-pressed={picked === k.id} onClick={() => pick(k.id)}><KeyModel id={k.id} painted={game.progress.value.paint} live={picked === k.id} /><span>{k.name[lang]}</span></button>
               : <span class="empty"><KeyShape /><span class="hush">{t('keySlot')}</span></span>}
           </li>
         ))}
