@@ -1,0 +1,32 @@
+import { expect, test } from 'vitest';
+import { fresh, isLit, isStuck, markSeen, meets, takeKey } from '../../src/state/progress.ts';
+import { content } from './fixture.ts';
+
+const c = content();
+const see = (...ids: string[]) => ids.reduce(markSeen, fresh());
+
+test('同一把钥匙只拿一次', () => expect(takeKey(takeKey(fresh(), 'shop-key'), 'shop-key').keys).toEqual(['shop-key']));
+test('同一段对话只记一次', () => expect(see('shop:x', 'shop:x').seen).toEqual(['shop:x']));
+test('不改动传入的进度', () => { const p = fresh(); takeKey(markSeen(p, 'shop:x'), 'shop-key'); expect(p).toEqual(fresh()); });
+test('有钥匙才点亮，岸边永远不点亮', () => {
+  expect(isLit(c, fresh(), 'shop')).toBe(false);
+  expect(isLit(c, takeKey(fresh(), 'shop-key'), 'shop')).toBe(true);
+  expect(isLit(c, takeKey(fresh(), 'shop-key'), 'shore')).toBe(false);
+});
+test('看过 3 件且没有钥匙才算卡住，机器人和门不算', () => {
+  expect(isStuck(c, see('shop:keeper', 'shop:door', 'shop:x', 'shop:y'), 'shop')).toBe(false);
+  expect(isStuck(c, see('shop:x', 'shop:y', 'work:a'), 'shop')).toBe(true);
+  expect(isStuck(c, takeKey(see('shop:x', 'shop:y', 'work:a'), 'shop-key'), 'shop')).toBe(false);
+});
+test('别处看过的东西不算进这间房', () => expect(isStuck(c, see('shop:x', 'shop:y', 'shore:sea'), 'shop')).toBe(false));
+test('anyWork 只认这间房的作品', () => {
+  expect(meets(c, see('shop:x'), { anyWork: 'shop' })).toBe(false);
+  expect(meets(c, see('work:a'), { anyWork: 'shop' })).toBe(true);
+  expect(meets(c, see('work:a'), { anyWork: 'locked' })).toBe(false);
+});
+test('多个条件要同时满足', () => {
+  const needs = { anyWork: 'shop', lacksKey: 'shop-key' };
+  expect(meets(c, see('work:a'), needs)).toBe(true);
+  expect(meets(c, takeKey(see('work:a'), 'shop-key'), needs)).toBe(false);
+  expect(meets(c, fresh())).toBe(true);
+});
