@@ -9,6 +9,8 @@ export interface Stage {
   readonly view: number;
   setRoom(r: Room): void; turn(dir: -1 | 1): void;
   setPaint(on: boolean): void; setTalking(on: boolean): void;
+  /** While a panel lies over the picture, slow frames may be the panel's doing and don't count against the room. */
+  setCovered(on: boolean): void;
   onPick(cb: (talk: string | null) => void): void; onHover(cb: (h: Hover | null) => void): void;
   dispose(): void;
 }
@@ -29,7 +31,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   const paint = createPaint(renderer);
   const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
   cam.rotation.order = 'YXZ';
-  let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false;
+  let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false, covered = false;
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
 
   const governor = createGovernor(o.mobile ? TARGET.mobile : TARGET.desktop, () => size());
@@ -47,7 +49,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
 
   let last = 0;
   renderer.setAnimationLoop((now: number) => {
-    if (last) governor.frame(now - last, document.visibilityState === 'visible');
+    if (last) governor.frame(now - last, !covered && document.visibilityState === 'visible');
     last = now;
     if (lost || !room || !rig || !canvas.clientWidth || !canvas.clientHeight) return;
     const t = now / 1000, k = o.calm ? 0 : 1, p = rig.at(now);
@@ -88,6 +90,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     turn(dir) { rig?.turn(dir, performance.now()); hover(null); },
     setPaint(on) { painted = on; paint.set(LEVELS[governor.level]!, on); },
     setTalking(on) { talking = on; },
+    setCovered(on) { covered = on; },
     onPick(cb) { pick = cb; },
     onHover(cb) { hover = cb; },
     dispose() {

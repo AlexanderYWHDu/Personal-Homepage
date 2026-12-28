@@ -13,7 +13,7 @@ keeper:
       - who: index
         zh: 进门时间：傍晚。来意：未说明。请随意看，看过的书放回原处。
         en: "Time of entry: evening. Purpose: not stated. Look at what you like, and put the books back where they were."
-    choices:
+    choices: &asks
       - &after
         zh: “那一栏填上了吗？”
         en: “Did you fill in that line?”
@@ -43,6 +43,16 @@ keeper:
         zh: 先看看别的。
         en: I’ll look around.
         end: true
+    instead:
+      - needs:
+          seen: bookshop:keeper
+        go: back
+  back:
+    lines:
+      - who: index
+        zh: 又是你。上次的记录还没有合上。请讲。
+        en: You again. Your entry is still open. Go ahead.
+    choices: *asks
   stamps:
     lines:
       - who: narr
@@ -55,8 +65,8 @@ keeper:
         zh: 没有“喜欢”这一枚。不过有些书，我盖章的时候会轻一点。
         en: There is no stamp for “liked”. With some books I press a little more gently.
       - who: picky
-        zh: 墙上那四本的章，淡得几乎看不见。
-        en: On the four on the wall, you can hardly see the mark.
+        zh: 墙上前三本的章，淡得几乎看不见。
+        en: On the first three on the wall, you can hardly see the mark.
     choices:
       - *whose
       - *four
@@ -89,13 +99,30 @@ keeper:
       - who: index
         zh: 第四份，手续还没有办完。
         en: The fourth is still being processed.
-      - who: logic
+      - &four-ways
+        who: logic
         zh: 四种写法，问的是同一件事：一个人要怎么把自己说清楚。
         en: "Four ways of writing, one question between them: how does a person give an account of themselves?"
     choices:
       - zh: “第四份怎么了？”
         en: “What’s wrong with the fourth?”
         go: fourth
+      - *bye
+    instead:
+      - needs:
+          hasKey: bookshop-key
+        go: four-read
+  four-read:
+    lines:
+      - who: index
+        zh: 四份供词。第一份，被告不知道自己为什么被告。第二份，丈夫写给妻子。第三份，本人自首。
+        en: Four statements. The first, from a defendant who was never told why. The second, a husband’s, to his wife. The third turned himself in.
+      - who: index
+        zh: 第四份，已阅。用了很久。
+        en: "The fourth: read. It took some time."
+      - *four-ways
+    choices:
+      - *whose
       - *bye
   fourth:
     lines:
@@ -146,16 +173,19 @@ keeper:
 ledger:
   start:
     lines:
-      - who: narr
+      - &register
+        who: narr
         zh: 一本摊开的大簿子，一行一本书：书名，供述人，案由。格子画得笔直。
         en: "A big register, lying open, one book to a line: title, deponent, matter. The columns are ruled dead straight."
       - who: narr
         zh: 有一行只写了书名，后面全空着：《逻辑哲学论》。
         en: "One line has a title and nothing after it: the Tractatus."
-      - who: trial
+      - &owner
+        who: trial
         zh: 翻回第一页，“店主”两个字，“店”里的那个“口”没有封上。你写“口”，也从来不封。
         en: Turn back to page one. “The owner”, and the o doesn’t quite close. You never close yours either.
-      - who: logic
+      - &plenty
+        who: logic
         zh: 很多人都这样写。
         en: Plenty of people write like that.
     choices:
@@ -163,6 +193,20 @@ ledger:
         zh: 先看看别的。
         en: I’ll look around.
         end: true
+    instead:
+      - needs:
+          hasKey: bookshop-key
+        go: stamped
+  stamped:
+    lines:
+      - *register
+      - who: narr
+        zh: 《逻辑哲学论》那一行，书名后面有一圈凹痕，圆的，没有沾墨。
+        en: On the Tractatus line, after the title, there is a round dent with no ink in it.
+      - *owner
+      - *plenty
+    choices:
+      - *go
 shelf:
   start:
     lines:
@@ -242,8 +286,8 @@ door:
   start:
     lines:
       - who: narr
-        zh: 门槛和别处一样高。你抬腿的动作已经很熟练了。
-        en: The sill is as high as the others. You’re already good at stepping over it.
+        zh: 门槛很高，得把腿抬起来。门上的圆玻璃后面，天还没有黑。
+        en: The sill is high; you have to lift your foot. Through the round pane, it still isn’t dark.
     choices:
       - zh: 跨过去。
         en: Step over it.

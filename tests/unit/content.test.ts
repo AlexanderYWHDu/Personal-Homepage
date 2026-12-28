@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
 import type { Choice, Content, Talk } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
+import { enter } from '../../src/dialogue/engine.ts';
 import { fresh, markSeen, meets, takeKey, type Progress } from '../../src/state/progress.ts';
 
 const result = validate(readContentDir('content'));
@@ -46,14 +47,15 @@ test('点亮的台词不数这是第几盏，先逛哪间都说得通', () => {
 
 /** Every passage that can be got to from `from`, whatever the choices ask for. */
 const paths = (t: Talk, from = 'start', been = new Set<string>()): Set<string> => {
-  if (!been.has(from)) { been.add(from); for (const o of t[from]!.choices) if (o.go) paths(t, o.go, been); }
+  if (!been.has(from)) { been.add(from); for (const o of [...t[from]!.choices, ...(t[from]!.instead ?? [])]) if (o.go) paths(t, o.go, been); }
   return been;
 };
 const seenAll = Object.keys(c.talks).reduce(markSeen, fresh());
 /** Every choice a visitor with this progress could be offered, starting any conversation from the top. */
 const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) => {
   const out: Choice[] = [], been = new Set<string>();
-  const walk = (n: string) => {
+  const walk = (to: string) => {
+    const n = t[to]!.instead?.find((o) => meets(c, p, o.needs))?.go ?? to;
     if (been.has(n)) return;
     been.add(n);
     for (const o of t[n]!.choices) if (meets(c, p, o.needs)) { out.push(o); if (o.go) walk(o.go); }
@@ -95,4 +97,30 @@ test('看过胶片盒才会问起它，拿到钥匙后不再问', () => {
   const asks = (p: Progress) => c.talks['screening-room:keeper']!.start!.choices.some((o) => o.go === 'can' && meets(c, p, o.needs));
   const seen = markSeen(fresh(), 'screening-room:can');
   expect([asks(fresh()), asks(seen), asks(takeKey(seen, 'screening-room-key'))]).toEqual([false, true, false]);
+});
+
+/** What a visitor with this progress reads on opening a talk, or on choosing the way to `node`. */
+const hears = (p: Progress, talk: string, node = 'start') => {
+  const s = enter(c, p, talk, node);
+  return JSON.stringify(c.talks[talk]![s.node]!.lines);
+};
+test('钥匙拿走以后，胶片盒是空的，不再催人去问', () => {
+  const p = takeKey(fresh(), 'screening-room-key');
+  expect(hears(fresh(), 'screening-room:can')).toContain('去问问那台放映机');
+  expect(hears(p, 'screening-room:can')).toContain('盒子空了'); expect(hears(p, 'screening-room:can')).not.toContain('去问问');
+});
+test('书店的钥匙拿走以后，索引、登记簿和那本书说法一致', () => {
+  const p = takeKey(fresh(), 'bookshop-key');
+  expect(hears(p, 'bookshop:keeper', 'four')).toContain('第四份，已阅'); expect(hears(p, 'bookshop:keeper', 'four')).not.toContain('还没有办完');
+  expect(c.talks['bookshop:keeper']![enter(c, p, 'bookshop:keeper', 'four').node]!.choices.map((o) => o.go)).not.toContain('fourth');
+  expect(hears(p, 'bookshop:ledger')).toContain('凹痕'); expect(hears(p, 'bookshop:ledger')).not.toContain('全空着');
+  expect(hears(p, 'work:tractatus')).not.toContain('谁也没有落下来');
+});
+test.each(['record-shop', 'bookshop', 'screening-room'])('%s：再找机器人说话，不重演进门，能问的一样多', (room) => {
+  const talk = `${room}:keeper`, first = enter(c, fresh(), talk), again = enter(c, markSeen(fresh(), talk), talk);
+  expect(first.node).toBe('start'); expect(again.node).not.toBe('start');
+  expect(c.talks[talk]![again.node]!.choices).toEqual(c.talks[talk]!.start!.choices);
+});
+test('先进哪间房都行：门口的话不提别的房间', () => {
+  for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':door')) expect(JSON.stringify(t)).not.toMatch(/别处|已经很熟练|the others|already good/);
 });

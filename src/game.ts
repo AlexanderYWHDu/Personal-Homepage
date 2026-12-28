@@ -1,6 +1,6 @@
 import { effect, signal, type Signal } from '@preact/signals';
 import type { Content, Lang, Work } from './content/types.ts';
-import { advance, atEnd, begin, options, type Entry, type Session } from './dialogue/engine.ts';
+import { advance, atEnd, enter, options, type Entry, type Session } from './dialogue/engine.ts';
 import { markSeen, takeKey, type Progress } from './state/progress.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
@@ -58,7 +58,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (keeper in c.talks && !progress.value.seen.includes(keeper)) game.open(keeper);
     },
     openMap() { session.value = null; panel.value = null; screen.value = 'map'; },
-    open(talk) { if (!(talk in c.talks)) return; run++; panel.value = null; show(begin(talk)); },
+    open(talk) { if (!(talk in c.talks)) return; run++; panel.value = null; show(enter(c, progress.value, talk)); },
     next() { const s = session.value; if (s && !atEnd(c, s)) show(advance(c, s)); },
     choose(index) {
       const s = session.value;
@@ -73,7 +73,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
         justLit.value = key.place;
         if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); announce(key.id); return; }
       }
-      if (choice.go !== undefined) show({ talk: s.talk, node: choice.go, shown: 1 });
+      if (choice.go !== undefined) show(enter(c, progress.value, s.talk, choice.go));
       else if (choice.map) game.openMap();
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;

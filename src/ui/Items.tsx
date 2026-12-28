@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
+import { isLit } from '../state/progress.ts';
 import { KeyModel, KeyShape } from './KeyModel.tsx';
 import { say } from './names.ts';
 import { Panel } from './Panel.tsx';
@@ -11,6 +12,7 @@ export function Items({ game }: { game: Game }) {
   const [picked, pick] = useState<string | undefined>(held.at(-1));
   const slots = c.places.filter((p) => p.id !== 'shore').map((p) => c.keys.find((k) => k.place === p.id && held.includes(k.id)));
   const key = c.keys.find((k) => k.id === picked);
+  const more = c.places.some((p) => p.open && p.key && !isLit(c, game.progress.value, p.id));   // still one to be found
   return (
     <Panel game={game} testid="items" title={t('items')}>
       <h3>{t('keys')}</h3>
@@ -24,7 +26,7 @@ export function Items({ game }: { game: Game }) {
         ))}
       </ul>
       {key && <p class="memory" aria-live="polite">{key.memory[lang]}</p>}
-      {slots.some((k) => !k) && <p class="hint">{t('itemsHint')}</p>}
+      {slots.some((k) => !k) && <p class="hint">{t(more ? 'itemsHint' : 'itemsWait')}</p>}
     </Panel>
   );
 }

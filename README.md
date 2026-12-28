@@ -2,7 +2,7 @@
 
 一座可以逛的个人主页。你在岛上醒来，不记得自己是谁，靠房间里的唱片、书和电影把自己想起来。中英文双语。
 
-目前是第 2 期：标题、开场、岸边、地图、道具栏，以及唱片店（爵士）、书店（索引）、放映室（二十四）。工作间和动力间还没有开。设计见 [docs/superpowers/specs](docs/superpowers/specs/2026-12-28-offshore-design.md)。
+目前是第 2 期：标题、开场、岸边、地图、道具栏，以及唱片店（爵士）、书店（索引）、放映室（二十四）。工作室和动力室还没有开。设计见 [docs/superpowers/specs](docs/superpowers/specs/2026-12-28-offshore-design.md)。
 
 ## 运行
 
@@ -51,6 +51,14 @@ npm run preview    # 看构建结果，http://localhost:5191
 | `stuck: 地点` | 看过三样东西，还没拿到这间房的钥匙 |
 | `hasKey: 钥匙`、`lacksKey: 钥匙` | 有、没有这把钥匙 |
 | `seen: 对话` | 看过这段对话，例如 `screening-room:can` |
+
+同一段话想随进度换一种说法，就在那一段加 `instead`：条件满足时改听另一段。例如机器人第二次开口、钥匙拿走后的胶片盒。
+
+```yaml
+instead:
+  - needs: { hasKey: screening-room-key }
+    go: empty
+```
 
 `places.yaml` 里的 `browse` 是点哪样东西能翻到没上墙的作品，例如唱片店是 `bins`。
 

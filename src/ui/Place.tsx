@@ -68,6 +68,8 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const talking = c.keepers.some((k) => k.place === place && k.id === who);
   useEffect(() => stage.current?.setPaint(paint), [paint]);
   useEffect(() => stage.current?.setTalking(talking), [talking, room]);
+  const covered = game.panel.value !== null;
+  useEffect(() => stage.current?.setCovered(covered), [covered, room]);
 
   // When a conversation ends, focus goes back to the thing it was about.
   const last = useRef<string | null>(null);

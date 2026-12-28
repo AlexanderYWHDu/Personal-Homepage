@@ -17,10 +17,12 @@ note:
 talk:
   start:
     lines:
-      - who: narr
+      - &thin
+        who: narr
         zh: 很薄。每一句都有编号，像楼梯，一级一级往下分。
         en: A thin book. Every remark has a number, and the numbers go down like stairs.
-      - who: logic
+      - &steps
+        who: logic
         zh: 七级大台阶，踩稳一级才有下一级。我可以在这里住很久。
         en: Seven big steps, and you don’t get the next until you’re steady on the last. I could live here.
       - who: index
@@ -32,7 +34,7 @@ talk:
       - who: unsaid
         zh: 它在等书把话说完。书已经说完了。
         en: It’s waiting for the book to finish. The book has finished.
-    choices:
+    choices: &pages
       - zh: 从第一句读起。
         en: Start at the beginning.
         go: first
@@ -52,6 +54,21 @@ talk:
         zh: 放回架上。
         en: Put it back on the ledge.
         end: true
+    instead:
+      - needs:
+          hasKey: bookshop-key
+        go: read
+  read:
+    lines:
+      - *thin
+      - *steps
+      - who: index
+        zh: 供述人：维特根斯坦。已阅。
+        en: "Deponent: Wittgenstein. Read."
+      - who: unsaid
+        zh: 书早就说完了。现在，它也听完了。
+        en: The book finished long ago. Now it has finished listening, too.
+    choices: *pages
   first:
     lines:
       - who: narr

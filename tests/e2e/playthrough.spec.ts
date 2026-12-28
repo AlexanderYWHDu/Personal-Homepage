@@ -9,7 +9,7 @@ const c = validate(readContentDir('content')).content!;
 const ROOMS: { id: string; works: Record<string, string[]>; before?: string; keeper: string[] }[] = [
   { id: 'screening-room', before: 'can', keeper: ['can', 'who', 'open', 'key'],
     works: { 'tatami-galaxy': ['again', 'end'], 'patlabor-2': ['war', 'end'], 'sonny-boy': ['home', 'end'], terrorizers: ['real', 'end'], 'yi-yi': ['head', 'end'] } },
-  { id: 'bookshop', keeper: ['four', 'fourth', 'end'],
+  { id: 'bookshop', keeper: ['four', 'whose', 'end'],
     works: { 'the-trial': ['charge', 'end'], 'vipers-tangle': ['knot', 'end'], 'crime-and-punishment': ['later', 'end'], tractatus: ['first', 'last', 'key'] } },
   { id: 'record-shop', keeper: ['rattle', 'open', 'key'],
     works: { 'koibito-e': ['towhom', 'end'], 'ants-from-up-there': ['end'], 'the-unattended': ['end'] } },
@@ -34,7 +34,8 @@ for (const lang of ['zh', 'en'] as const) {
       const choices = page.getByTestId('choices').getByRole('button'), next = page.getByTestId('choices').getByRole('button', { name: ui('next'), exact: true });
       let node = 'start';
       for (const step of route) {
-        const pick = c.talks[talk]![node]!.choices.find((x) => (step === 'key' ? x.gives : step === 'end' ? x.end && !x.gives : x.go === step))!;
+        const all = c.talks[talk]!, here = all[node]!;                                // or whatever stands in for it by now
+        const pick = [here, ...(here.instead ?? []).map((o) => all[o.go]!)].flatMap((n) => n.choices).find((x) => (step === 'key' ? x.gives : step === 'end' ? x.end && !x.gives : x.go === step))!;
         await choices.first().waitFor();
         while (await next.isVisible()) await next.click();
         await settle(page);

@@ -133,3 +133,28 @@ test('手机上三把钥匙都画得出来，只有选中的那把在动', async
   await expect(items.getByRole('button', { name: '书店的钥匙' }).locator('canvas[data-live]')).toHaveCount(1);
   await expect(items.locator('canvas[data-live]')).toHaveCount(1);
 });
+
+test('开着的房间都点亮以后，道具栏不再说少了什么', async ({ page }) => {
+  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key']);
+  await page.goto('/?place=record-shop&lang=zh');
+  await btn(page, '道具栏').click();
+  await expect(page.getByTestId('items')).toContainText('那扇门还没有开');
+  await expect(page.getByTestId('items')).not.toContainText('手知道少了什么');
+});
+
+test('打开道具栏时画得慢，不算在房间头上', async ({ page }) => {
+  test.setTimeout(60_000);                                                            // it has to sit through some 400 frames
+  await page.addInitScript(() => {                                                    // every frame seems to take 30 ms, whatever the machine
+    const raf = window.requestAnimationFrame.bind(window);
+    let clock = 0, frame = -1;
+    window.requestAnimationFrame = (f) => raf((now) => { if (now !== frame) { frame = now; clock += 30; } f(clock); });
+  });
+  await preload(page, ['record-shop-key']);
+  await page.goto('/?place=record-shop&lang=zh');
+  await btn(page, '道具栏').click();
+  const room = page.getByTestId('stage').locator('canvas');
+  await room.evaluate((el) => new Promise<void>((ok) => { let n = 0; const f = () => (++n > 240 ? ok() : requestAnimationFrame(f)); f(); void el; }));
+  await expect(room).toHaveAttribute('data-quality', '0');
+  await page.keyboard.press('Escape');
+  await expect(room).not.toHaveAttribute('data-quality', '0', { timeout: 25_000 });     // the same frames do count without the panel
+});

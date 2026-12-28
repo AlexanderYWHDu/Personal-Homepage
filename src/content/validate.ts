@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Content, Talk, Work } from './types.ts';
+import type { Content, Needs, Talk, Work } from './types.ts';
 
 const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
@@ -13,6 +13,7 @@ const choice = z.strictObject({
 const node = z.strictObject({
   lines: z.array(z.strictObject({ who: z.string(), zh: str, en: str })).min(1),
   choices: z.array(choice).min(1),
+  instead: z.array(z.strictObject({ needs, go: z.string() })).optional(),
 });
 const talk = z.record(z.string(), node).refine((t) => 'start' in t, '缺少 start 节点');
 const work = z.strictObject({
@@ -85,6 +86,11 @@ export function validate(files: Record<string, unknown>): Result {
   }
 
   const speakers = new Set(['narr', 'you', ...keepers.map((k) => k.id), ...skills.map((s) => s.id)]);
+  const checkNeeds = (here: string, n: Needs = {}) => {
+    for (const k of [n.lacksKey, n.hasKey]) if (k !== undefined && !has(keys, k)) errors.push(`${here} 钥匙不存在 ${k}`);
+    if (n.seen !== undefined && !(n.seen in talks)) errors.push(`${here}.needs.seen 对话不存在 ${n.seen}`);
+    for (const p of [n.anyWork, n.stuck]) if (p !== undefined && !has(places, p)) errors.push(`${here} 地点不存在 ${p}`);
+  };
   for (const [name, t] of Object.entries(talks)) {
     const at = `${source[name]}: ${name}`;
     for (const [n, body] of Object.entries(t)) {
@@ -95,9 +101,14 @@ export function validate(files: Record<string, unknown>): Result {
         if (c.go !== undefined && !(c.go in t)) errors.push(`${here}.go 节点不存在 ${c.go}`);
         if (c.links && !name.startsWith('work:')) errors.push(`${here}.links 只有作品的对话能放外链`);
         if (c.links && works.some((w) => `work:${w.id}` === name && !w.links.length)) errors.push(`${here}.links 作品没有填 links，这个选项点了没反应`);
-        for (const k of [c.gives, c.needs?.lacksKey, c.needs?.hasKey]) if (k !== undefined && !has(keys, k)) errors.push(`${here} 钥匙不存在 ${k}`);
-        if (c.needs?.seen !== undefined && !(c.needs.seen in talks)) errors.push(`${here}.needs.seen 对话不存在 ${c.needs.seen}`);
-        for (const p of [c.needs?.anyWork, c.needs?.stuck]) if (p !== undefined && !has(places, p)) errors.push(`${here} 地点不存在 ${p}`);
+        if (c.gives !== undefined && !has(keys, c.gives)) errors.push(`${here} 钥匙不存在 ${c.gives}`);
+        checkNeeds(here, c.needs);
+      });
+      body.instead?.forEach((o, i) => {
+        const here = `${at}.${n}.instead.${i}`;
+        if (!(o.go in t)) errors.push(`${here}.go 节点不存在 ${o.go}`);
+        else if (t[o.go]!.instead) errors.push(`${here}.go ${o.go} 自己也有 instead，不能再换一次`);
+        checkNeeds(here, o.needs);
       });
     }
   }

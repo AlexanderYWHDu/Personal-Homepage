@@ -85,3 +85,10 @@ test('书里的钥匙只给一次，再翻只剩压痕', () => {
   h.choose(read()[0]!.index);
   expect(h.progress.value.keys).toEqual(['bookshop-key']); expect(h.panel.value).toBeNull();
 });
+test('选项通向的一段话，也会随进度换', () => {
+  const f = files(), k = f['talks/shop.yaml'].keeper;
+  k.a = { ...k.start, instead: [{ needs: { seen: 'shop:x' }, go: 'b' }] }; k.b = { ...k.start };
+  k.start = { ...k.start, choices: [{ zh: '问', en: 'Ask', go: 'a' }, ...k.start.choices] };
+  const h = createGame(validate(f).content!, storage, () => {}, 'zh'), ask = () => { h.open('shop:keeper'); h.next(); h.choose(0); return h.session.value?.node; };
+  expect(ask()).toBe('a'); h.open('shop:x'); expect(ask()).toBe('b');
+});

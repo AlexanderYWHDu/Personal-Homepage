@@ -11,7 +11,9 @@ export interface Key { id: string; place: string; name: Text; memory: Text }
 export interface Line extends Text { who: string }
 export interface Needs { anyWork?: string; stuck?: string; lacksKey?: string; hasKey?: string; /** a talk id */ seen?: string }
 export interface Choice extends Text { go?: string; end?: true; links?: true; map?: true; turn?: true; gives?: string; needs?: Needs }
-export interface Node { lines: Line[]; choices: Choice[] }
+export interface Node { lines: Line[]; choices: Choice[];
+  /** Passages to hear in place of this one; the first whose needs are met wins. */
+  instead?: { needs: Needs; go: string }[] }
 /** The entry node is always called 'start'. */
 export type Talk = Record<string, Node>;
 export interface Work {

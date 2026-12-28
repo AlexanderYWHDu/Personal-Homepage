@@ -18,8 +18,8 @@ talk:
   start:
     lines:
       - who: narr
-        zh: 整本书是一封长信。一个律师写给妻子的，本来打算等自己死了才让她读。
-        en: The whole book is one long letter, from a lawyer to his wife. He meant her to read it after he was dead.
+        zh: 开头是一封长信，一个律师写给妻子的，本来打算等自己死了才让她读。
+        en: It begins as one long letter, from a lawyer to his wife. He meant her to read it after he was dead.
       - who: index
         zh: 供述人：丈夫。收件人：妻子。附件：历年的账，一笔不漏。
         en: "Deponent: the husband. Addressee: the wife. Enclosed: every grievance to date, itemised."

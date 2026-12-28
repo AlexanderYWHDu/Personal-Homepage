@@ -13,7 +13,7 @@ keeper:
       - who: picky
         zh: 它没有问你想听什么。好店都这样。
         en: It didn’t ask what you’d like to hear. Good shops don’t.
-    choices:
+    choices: &asks
       - &a1
         zh: “你一晃就响。”
         en: “You rattle when you move.”
@@ -40,6 +40,16 @@ keeper:
         zh: 先看看别的。
         en: I’ll look around.
         end: true
+    instead:
+      - needs:
+          seen: record-shop:keeper
+        go: back
+  back:
+    lines:
+      - who: jazzy
+        zh: 又是你！来得正好，这首刚开始！
+        en: Oh, it’s you! Perfect timing, this one’s just started!
+    choices: *asks
   again:
     lines:
       - who: narr

@@ -13,7 +13,7 @@ keeper:
       - who: throat
         zh: 小声一点。在这种地方，连咳嗽都要先想一想。
         en: Keep it down. In a place like this you think twice before you cough.
-    choices:
+    choices: &asks
       - zh: “那只空盒子还留着吗？”
         en: “Did you keep the empty can?”
         go: after
@@ -45,11 +45,21 @@ keeper:
         zh: 先看看别的。
         en: I’ll look around.
         end: true
+    instead:
+      - needs:
+          seen: screening-room:keeper
+        go: back
+  back:
+    lines:
+      - who: twenty-four
+        zh: 你回来了。没有错过什么，它还在演。
+        en: You’re back. You haven’t missed anything. It’s still on.
+    choices: *asks
   look:
     lines:
       - who: narr
         zh: 一台横放的黑色放映机，三条腿。长镜头就是脸，光圈一开一合，像在眨眼。两只胶片盘竖在脑后，要说话时才慢慢转起来。
-        en: A black projector lying on its side, on three legs. The long lens is its face; the iris opens and shuts like a blink. Two reels stand up behind its head and turn, slowly, only when it speaks.
+        en: A long, low black projector on three legs. The long lens is its face; the iris opens and shuts like a blink. Two reels stand up behind its head and turn, slowly, only when it speaks.
       - who: narr
         zh: 它提着一支小手电，光只照到你脚前的一步。
         en: It carries a little torch. The light reaches one step ahead of your feet and no further.
@@ -172,7 +182,7 @@ keeper:
         en: It looks at the empty can, then at you. The reels turn half a circle.
       - who: twenty-four
         zh: 懂了。现在正在拍。
-        en: I see. It’s shooting now.
+        en: I see. It’s being shot right now.
     choices:
       - zh: 收好钥匙。
         en: Keep the key.
@@ -234,6 +244,20 @@ can:
       - who: itchy
         zh: 去问问那台放映机。快。
         en: Go and ask the projector. Go on.
+    choices:
+      - *go
+    instead:
+      - needs:
+          hasKey: screening-room-key
+        go: empty
+  empty:
+    lines:
+      - who: narr
+        zh: 盒子空了，盖子虚掩着。还是没有标签。
+        en: The can is empty, its lid resting loose. Still no label.
+      - who: itchy
+        zh: 拿起来还是沉。别问我。
+        en: It’s still heavy. Don’t ask me.
     choices:
       - *go
 cabinet:

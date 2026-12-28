@@ -50,3 +50,12 @@ test('开放的房间必须有钥匙', () =>
   expect(errs(f => { delete f['places.yaml'][1].key; })).toBe('places.yaml: shop 开放了，但没有写 key'));
 test('每段话至少有一个总能选的选项，免得卡住', () =>
   expect(errs(f => { f['talks/shop.yaml'].x.start.choices[0].needs = { seen: 'shop:y' }; })).toMatch(/talks\/shop\.yaml: shop:x\.start 没有总能选的选项/));
+test('instead 的条件和去处都要存在，而且只转一次', () => {
+  const at = (instead: unknown, more = {}) => errs(f => { const k = f['talks/shop.yaml'].keeper; k.back = { ...k.start, ...more }; k.start = { ...k.start, instead }; });
+  expect(at([{ needs: { seen: 'shop:keeper' }, go: 'back' }])).toBe('');
+  expect(at([{ needs: { seen: 'shop:keeper' }, go: 'nope' }])).toMatch(/talks\/shop\.yaml.*instead\.0\.go 节点不存在 nope/);
+  expect(at([{ needs: { hasKey: 'no-key' }, go: 'back' }])).toMatch(/instead\.0 钥匙不存在 no-key/);
+  expect(at([{ needs: { seen: 'shop:nope' }, go: 'back' }])).toMatch(/instead\.0\.needs\.seen 对话不存在 shop:nope/);
+  expect(at([{ go: 'back' }])).toMatch(/instead/);
+  expect(at([{ needs: { seen: 'shop:x' }, go: 'back' }], { instead: [{ needs: { seen: 'shop:y' }, go: 'start' }] })).toMatch(/instead\.0\.go .*不能再换/);
+});

@@ -11,7 +11,11 @@ const nodeOf = (c: Content, at: { talk: string; node: string }): Node => {
   return n;
 };
 
-export const begin = (talk: string): Session => ({ talk, node: 'start', shown: 1 });
+/** Starts a passage, or the one that stands in for it by now. */
+export function enter(c: Content, p: Progress, talk: string, node = 'start'): Session {
+  const other = nodeOf(c, { talk, node }).instead?.find((o) => meets(c, p, o.needs));
+  return { talk, node: other?.go ?? node, shown: 1 };
+}
 export const atEnd = (c: Content, s: Session): boolean => s.shown >= nodeOf(c, s).lines.length;
 export const advance = (c: Content, s: Session): Session => (atEnd(c, s) ? s : { ...s, shown: s.shown + 1 });
 
