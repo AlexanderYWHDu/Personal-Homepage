@@ -36,6 +36,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio;
     if (!w || !h) return;
+    canvas.dataset.quality = String(governor.level);            // for measuring; nothing reads it
     const q = LEVELS[governor.level]!, r = Math.min(dpr, 1) * q.scale;
     renderer.setPixelRatio(Math.min(dpr, 2)); renderer.setSize(w, h, false);
     paint.setSize(Math.max(1, Math.round(w * r)), Math.max(1, Math.round(h * r))); paint.set(q, painted);
@@ -96,7 +97,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
       canvas.removeEventListener('click', onClick);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
-      room?.dispose(); paint.dispose(); renderer.dispose();
+      room?.dispose(); paint.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }

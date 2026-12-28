@@ -1,0 +1,19 @@
+import { defineConfig } from '@playwright/test';
+
+// Uses the Edge already on the machine unless PW_CHANNEL says otherwise ('' = Playwright's own Chromium).
+const channel = process.env.PW_CHANNEL ?? 'msedge';
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  outputDir: 'test-results',
+  timeout: 30_000,
+  workers: 2,
+  reporter: 'list',
+  use: {
+    baseURL: 'http://localhost:5191',
+    viewport: { width: 1280, height: 720 },
+    ...(channel ? { channel } : {}),
+    launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] },
+  },
+  webServer: { command: 'npx vite build && npm run preview', url: 'http://localhost:5191', reuseExistingServer: false, timeout: 60_000 },
+});

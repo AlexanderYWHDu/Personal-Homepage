@@ -9,5 +9,9 @@ const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
 export async function loadRoom(place: string, works: Work[]): Promise<Room> {
   const build = builders[place];
   if (!build) throw new Error(`no room called ${place}`);
-  return (await build())(works.filter((w) => w.room === place));
+  const here = works.filter((w) => w.room === place);
+  // Paper sleeves are drawn once, so their lettering has to be ready first.
+  const letters = here.map((w) => w.title.en + w.by).join('');
+  const [make] = await Promise.all([build(), document.fonts.load('700 40px "Noto Serif SC Variable"', letters).catch(() => {})]);
+  return make(here);
 }

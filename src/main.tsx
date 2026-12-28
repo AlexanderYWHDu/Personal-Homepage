@@ -1,0 +1,32 @@
+import '@fontsource-variable/noto-serif-sc';
+import '@fontsource-variable/source-serif-4';
+import './ui/styles.css';
+import { effect } from '@preact/signals';
+import { render } from 'preact';
+import raw from 'virtual:content';
+import type { Content } from './content/types.ts';
+import { createGame } from './game.ts';
+import { App } from './ui/App.tsx';
+
+const content: Content = raw;
+
+function storage(): Storage | null {
+  try { return window.localStorage; } catch { return null; }
+}
+
+const game = createGame(content, storage(), (w) => {
+  const link = w.links[0];
+  if (link) window.open(link.url, '_blank', 'noopener');
+}, navigator.language);
+
+// ?lang=zh|en and ?place=<id> open the page somewhere particular, without the title screen.
+const query = new URLSearchParams(location.search);
+const lang = query.get('lang'), place = content.places.find((p) => p.id === query.get('place') && p.open);
+if (lang === 'zh' || lang === 'en') game.setLang(lang);
+if (place) { game.place.value = place.id; game.screen.value = 'place'; }
+
+effect(() => {
+  document.documentElement.lang = game.lang.value === 'zh' ? 'zh-CN' : 'en';
+  document.title = content.ui.title![game.lang.value];
+});
+render(<App game={game} />, document.getElementById('app')!);

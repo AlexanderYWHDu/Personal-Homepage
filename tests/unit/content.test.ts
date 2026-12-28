@@ -34,3 +34,7 @@ test('每个可点的东西都有名字', () => {
   const things = Object.keys(c.talks).filter((k) => !k.startsWith('work:') && !/:(keeper|intro|lit)$/.test(k));
   expect(things.filter((k) => !(k in c.ui))).toEqual([]);
 });
+
+test('西墙从左到右按文件名排，听得最多的在第一位', () => {
+  expect(c.works.filter((w) => w.featured).map((w) => w.id)).toEqual(['koibito-e', 'ants-from-up-there', 'the-unattended']);
+});
