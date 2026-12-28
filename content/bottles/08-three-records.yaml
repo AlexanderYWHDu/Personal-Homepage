@@ -1,0 +1,19 @@
+id: three-records
+draft: true
+needs: { wall: record-shop }
+title:
+  zh: 三张唱片
+  en: Three records
+body:
+  zh: |
+    波萨诺瓦味的流行歌、情感很满的艺术摇滚、日本的电子乐。
+
+    它们摆在一起，像三个互不认识的人坐了同一张桌子。没有人开口，可是谁也没有走。
+
+    要是有人问我喜欢什么样的音乐，我就想把这张桌子指给他看。
+  en: |
+    Pop with bossa nova in it, art rock full to the brim, and electronic music from Japan.
+
+    Side by side they look like three strangers sharing a table. Nobody says anything, and nobody leaves.
+
+    When people ask what sort of music I like, I’d rather just point at the table.

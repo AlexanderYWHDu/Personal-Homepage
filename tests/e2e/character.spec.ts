@@ -18,7 +18,7 @@ test('人物页：四项属性、24 个技能，点开一个看介绍，一次�
 test('手机上人物页能滚到最后一个技能，横向不溢出', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/?place=record-shop&lang=en');
-  await btn(page, 'Menu').click(); await btn(page, 'Character').click();
+  await btn(page, /^Menu/).click(); await btn(page, 'Character').click();
   const last = page.getByTestId('skill').last();
   await last.click(); await expect(last).toBeInViewport();
   expect(await page.getByTestId('character').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);

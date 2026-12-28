@@ -132,3 +132,12 @@ test('每个技能都有自我介绍，长短合适，各不相同', () => {
   for (const s of c.skills) { expect(s.intro.zh.length, s.id).toBeLessThanOrEqual(36); expect(s.intro.en.length, s.id).toBeLessThanOrEqual(110); }
   expect(new Set(c.skills.map((s) => s.intro.zh)).size).toBe(24);
 });
+
+test('一开始就有三只瓶子，第一只写着名字', () => {
+  const first = c.bottles.filter((b) => !b.needs);
+  expect(first.map((b) => b.id)).toEqual(['introduction', 'lately', 'finder']);
+  for (const l of ['zh', 'en'] as const) expect(first[0]!.body[l]).toContain('Alexander Du');
+});
+test('瓶子和台词都不说破岛是怎么回事', () => {
+  expect(JSON.stringify([c.bottles, c.talks, c.items, c.keys, c.ui, c.skills])).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
+});

@@ -1,0 +1,22 @@
+id: lately
+draft: true
+title:
+  zh: 最近在做的事
+  en: What I’m working on
+body:
+  zh: |
+    一辆小车。没有地图，它得自己在家里摸索，找到几个站点，再开回来。
+
+    脑脊接口。不用开刀，从头皮上的脑电里听出“想动腿”，再把这个意思交给脊髓。
+
+    GPT-2 里的一小块。它看见前面出现过的话，就知道接下来该说什么。我想弄清楚是哪几个零件在做这件事。
+
+    写下来才发现，三件事问的差不多：一个东西是怎么知道下一步的。
+  en: |
+    A small car. It has no map. It has to feel its way round a home, find a few stations, and drive back.
+
+    A brain–spine interface. No surgery: listen to the brain through the scalp for the wish to move a leg, and pass it on to the spinal cord.
+
+    One small corner of GPT-2. When it has seen a phrase before, it knows what comes next. I wanted to find the parts that do it.
+
+    Now that I write them down, they all ask much the same thing: how does something know its next step?

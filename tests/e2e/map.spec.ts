@@ -99,7 +99,7 @@ test('竖屏手机上菜单收起来，点开能去地图', async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?place=record-shop&lang=zh');
   await expect(btn(page, '地图')).toBeHidden();
-  await btn(page, '菜单').click();
+  await btn(page, /^菜单/).click();
   await btn(page, '地图').click();
   await expect(page.getByTestId('map')).toBeVisible();
   for (const b of await page.getByTestId('map').locator('.node').all()) {
@@ -113,7 +113,7 @@ for (const [width, height] of [[390, 664], [360, 640], [375, 553]] as const) {
   test(`手机 ${width}×${height}：菜单每一项都点得到`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/?place=record-shop&lang=zh');
-    await btn(page, '菜单').click();
+    await btn(page, /^菜单/).click();
     const covered = await page.locator('.items button').evaluateAll((all) => all.filter((b) => {
       const r = b.getBoundingClientRect();
       return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
@@ -126,7 +126,7 @@ test('手机上三把钥匙都画得出来，只有选中的那把在动', async
   await page.setViewportSize({ width: 390, height: 844 });
   await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key']);
   await page.goto('/?place=record-shop&lang=zh');
-  await btn(page, '菜单').click();
+  await btn(page, /^菜单/).click();
   await btn(page, '道具栏').click();
   const items = page.getByTestId('items');
   await expect(items.locator('canvas[data-ready]')).toHaveCount(3);

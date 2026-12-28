@@ -1,0 +1,19 @@
+id: credits
+draft: true
+needs: { hasKey: screening-room-key }
+title:
+  zh: 片尾字幕
+  en: While the credits roll
+body:
+  zh: |
+    我喜欢灯亮以前的那几分钟。
+
+    故事已经没有了，人名一行一行往上走，你还没回到自己的生活里，也不在别人的生活里。
+
+    那几分钟谁也不是，挺好的。
+  en: |
+    I like the few minutes before the lights come up.
+
+    The story’s gone, the names are climbing, and you’re not back in your own life yet, or in anybody else’s.
+
+    For those few minutes you aren’t anyone. It’s rather nice.

@@ -29,6 +29,22 @@ test('醒来就转身，看见岛', async ({ page }) => {
   await expect(page.getByTestId('near').getByRole('button')).toHaveText(['岛上的灯', '小路']);
 });
 
+test('醒来去看瓶子：打开漂流瓶，读一只，未读数减一', async ({ page }) => {
+  await page.goto('/?lang=zh');
+  await btn(page, '醒来').click();
+  for (const pick of ['睁开眼睛。', '走过去看看瓶子。']) { await readToEnd(page); await page.getByTestId('choices').getByRole('button', { name: pick }).click(); }
+  const heap = page.getByTestId('bottles');
+  await expect(heap.getByRole('listitem')).toHaveCount(3);
+  await expect(heap.getByText('没读过')).toHaveCount(3);
+  await heap.getByRole('button', { name: /自我介绍/ }).click();
+  await expect(page.getByTestId('bottle')).toContainText('我叫 Alexander Du。');
+  await btn(page, '回到瓶子堆').click();
+  await expect(heap.getByText('没读过')).toHaveCount(2);
+  await expect(heap.getByRole('button', { name: /自我介绍/ })).toBeFocused();
+  await btn(page, '关上').click();
+  await expect(btn(page, '漂流瓶，2 只没读过')).toBeVisible();
+});
+
 test('跳过开场也到岸边', async ({ page }) => {
   await skipToShore(page);
   await expect(btn(page, '跳过')).toHaveCount(0);

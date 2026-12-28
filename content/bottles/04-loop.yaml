@@ -1,0 +1,19 @@
+id: loop
+draft: true
+needs: { hasKey: record-shop-key }
+title:
+  zh: 循环播放
+  en: On repeat
+body:
+  zh: |
+    听得最多的一张是《恋人へ》。
+
+    一首歌听到很多遍以后，就不太像在听了，更像回到一个房间：不用开灯，也知道椅子在哪。
+
+    那这时候，我是在听歌，还是在确认它还在？
+  en: |
+    The record I’ve played most is 恋人へ.
+
+    After enough plays it stops being listening. It’s more like going back to a room where you know where the chair is without the light on.
+
+    So which is it by then: am I hearing the song, or checking that it’s still there?

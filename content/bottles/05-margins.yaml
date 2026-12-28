@@ -1,0 +1,19 @@
+id: margins
+draft: true
+needs: { hasKey: bookshop-key }
+title:
+  zh: 空白处
+  en: In the margins
+body:
+  zh: |
+    墙上那四本书，没有一本给过我答案。
+
+    一本不肯说罪名，一本把账算到最后才发现算错了，一本让人先做了再去想为什么，还有一本干脆在最后一页让你闭嘴。
+
+    我喜欢它们，大概正因为这样。能回答的书，看完就可以还了。
+  en: |
+    Not one of those four books on the wall ever gave me an answer.
+
+    One won’t name the charge. One keeps accounts to the end, then finds it had them wrong. One acts first and asks why afterwards. And one tells you, on its last page, to be quiet.
+
+    That’s probably why I like them. A book with the answer in it can go back when you’ve finished.

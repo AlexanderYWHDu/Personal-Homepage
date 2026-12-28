@@ -40,6 +40,36 @@ map:
 character:
   zh: 人物
   en: Character
+bottles:
+  zh: 漂流瓶
+  en: Bottles
+bottlesUnread:
+  zh: "{n} 只没读过"
+  en: "{n} unread"
+menuUnread:
+  zh: "{n} 只瓶子没读过"
+  en: "{n} unread bottles"
+bottleNew:
+  zh: 没读过
+  en: Unread
+bottlesBack:
+  zh: 回到瓶子堆
+  en: Back to the bottles
+bottleCame:
+  zh: 漂来一只瓶子：
+  en: "A bottle has washed up: "
+itemCame:
+  zh: 想起来了：
+  en: "You remember this: "
+dropNotice:
+  zh: 收起提示
+  en: Dismiss
+onlyZh:
+  zh: 这一只只有中文。
+  en: This one is only in Chinese.
+onlyEn:
+  zh: 这一只只有英文。
+  en: This one is only in English.
 items:
   zh: 道具栏
   en: Items
@@ -145,6 +175,9 @@ retry:
 loading:
   zh: 灯正在热起来……
   en: The lamps are warming up…
+shore:bottles:
+  zh: 沙滩上的瓶子
+  en: Bottles on the sand
 record-shop.north:
   zh: 北 · 柜台
   en: North · counter

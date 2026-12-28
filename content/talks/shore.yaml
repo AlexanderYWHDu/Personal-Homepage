@@ -37,12 +37,18 @@ intro:
         zh: 傍晚。眼前只有海，一直铺到天边。
         en: Evening. Nothing in front of you but sea, all the way out.
       - who: narr
+        zh: 脚边的沙上搁着几只瓶子，瓶口塞得很紧。
+        en: A few bottles lie on the sand by your feet, corked tight.
+      - who: narr
         zh: 你摸了摸口袋，空的。可你的手还在找什么。
         en: You check your pockets. Empty. Your hand goes on looking.
       - who: logic
         zh: 没有人会去找自己从没有过的东西。
         en: Nobody searches for a thing they never had.
     choices:
+      - zh: 走过去看看瓶子。
+        en: Go and look at the bottles.
+        bottles: true
       - zh: 站起来。
         en: Get up.
         end: true
@@ -66,6 +72,17 @@ sea:
         zh: 先看看别的。
         en: I’ll look around.
         end: true
+bottles:
+  start:
+    lines:
+      - who: narr
+        zh: 沙子只有这么一小片，像是谁倒在这里的。
+        en: There’s only this one patch of sand, as if somebody had tipped it out here.
+      - who: tidy
+        zh: 瓶子是一只一只摆好的。浪不会这样摆。
+        en: The bottles have been laid out one by one. Waves don’t do that.
+    choices:
+      - *a2
 rocks:
   start:
     lines:

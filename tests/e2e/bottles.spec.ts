@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test';
+import { btn, preload, takeKey } from './steps.ts';
+
+test('拿到钥匙后，收好弹窗才出现提示，点开直接看', async ({ page }) => {
+  await takeKey(page, false);
+  const toast = page.getByTestId('toast');
+  await expect(toast).toBeEmpty();
+  await btn(page, '收好').click();
+  await expect(toast).toContainText('漂来一只瓶子：循环播放');
+  expect(await toast.evaluate((e) => e.contains(document.activeElement))).toBe(false);
+  await toast.getByRole('button', { name: /循环播放/ }).click();
+  await expect(page.getByTestId('bottle')).toContainText('听得最多的一张是《恋人へ》。');
+  await btn(page, '关上').click();
+  await expect(toast).toBeEmpty();
+});
+
+test('提示自己会收起，鼠标停着就不收', async ({ page }) => {
+  await page.clock.install();
+  await takeKey(page, false);
+  await btn(page, '收好').click();
+  const toast = page.getByTestId('toast'), open = toast.getByRole('button', { name: /循环播放/ });
+  await open.hover();
+  await page.clock.runFor(200);                                                       // effects run on the page's own clock
+  await page.clock.fastForward(10_000);
+  await expect(open).toBeVisible();
+  await page.mouse.move(400, 400);
+  await page.clock.runFor(200);
+  await page.clock.fastForward(7_500);
+  await expect(toast).toBeEmpty();
+});
+
+test('可以手动关掉提示，瓶子仍然在', async ({ page }) => {
+  await takeKey(page, false);
+  await btn(page, '收好').click();
+  await page.getByTestId('toast').getByRole('button', { name: '收起提示' }).click();
+  await expect(page.getByTestId('toast')).toBeEmpty();
+  await expect(btn(page, '漂流瓶，4 只没读过')).toBeVisible();
+});
+
+test('旧存档回来，瓶子补齐，不连着弹提示', async ({ page }) => {
+  await preload(page, ['record-shop-key', 'bookshop-key']);
+  await page.goto('/?place=bookshop&lang=zh');
+  await expect(btn(page, '漂流瓶，5 只没读过')).toBeVisible();
+  await expect(page.getByTestId('toast')).toBeEmpty();
+});
+
+test('手机上长正文能滚到底，横向不溢出；菜单按钮上看得出有没读的', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.goto('/?place=record-shop&lang=en');
+  await btn(page, 'Menu, 3 unread bottles').click();
+  await btn(page, 'Bottles, 3 unread').click();
+  await page.getByTestId('bottles').getByRole('button', { name: /To whoever finds this/ }).click();
+  const last = page.getByTestId('bottle').getByText(/You needn’t wait until the end/);
+  await last.scrollIntoViewIfNeeded(); await expect(last).toBeInViewport();
+  expect(await page.getByTestId('bottles').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});

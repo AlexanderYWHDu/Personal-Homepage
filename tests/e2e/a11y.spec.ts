@@ -37,6 +37,15 @@ test('人物页', async ({ page }) => {
   await btn(page, /内陆帝国/).click();
   expect(await violations(page)).toEqual([]);
 });
+test('漂流瓶和提示', async ({ page }) => {
+  await takeKey(page);
+  await expect(page.getByTestId('toast')).toContainText('循环播放');
+  expect(await violations(page)).toEqual([]);
+  await btn(page, /^漂流瓶/).click();
+  expect(await violations(page)).toEqual([]);
+  await page.getByTestId('bottles').getByRole('button', { name: /写给捡到的人/ }).click();
+  expect(await violations(page)).toEqual([]);
+});
 test('地图和道具栏', async ({ page }) => {
   await takeKey(page, false);
   await expect(page.getByTestId('key').locator('canvas[data-ready]')).toHaveCount(1);
