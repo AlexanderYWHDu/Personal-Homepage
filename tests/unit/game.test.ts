@@ -1,0 +1,57 @@
+import { beforeEach, expect, test } from 'vitest';
+import type { Work } from '../../src/content/types.ts';
+import { createGame, type Game } from '../../src/game.ts';
+import { files, content } from './fixture.ts';
+import { validate } from '../../src/content/validate.ts';
+
+const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) } as unknown as Storage; };
+let opened: string[], storage: Storage, g: Game;
+const make = (lang = 'zh-CN') => createGame(content(), storage, (w: Work) => opened.push(w.id), lang);
+const finish = () => { for (let i = 0; i < 20; i++) g.next(); };
+const takeTheKey = () => { g.enter('shop'); g.open('work:a'); finish(); g.open('shop:keeper'); finish(); g.choose(1); };
+beforeEach(() => { opened = []; storage = store(); g = make(); });
+
+test('对话中途切换语言，停在原句', () => {
+  g.open('work:a'); g.next(); const before = { s: g.session.value, h: g.history.value };
+  g.setLang('en'); expect({ s: g.session.value, h: g.history.value }).toEqual(before); expect(g.lang.value).toBe('en');
+});
+test('读完一段才算看过', () => {
+  g.open('work:a'); expect(g.progress.value.seen).toEqual([]); finish(); expect(g.progress.value.seen).toEqual(['work:a']);
+});
+test('只有一行的对话打开即算看过', () => { g.open('shop:x'); expect(g.progress.value.seen).toEqual(['shop:x']); });
+test('没读到末行时 choose 无效', () => { g.open('shop:keeper'); const s = g.session.value; g.choose(0); expect(g.session.value).toEqual(s); });
+test('条件不满足的选项选不了', () => { g.enter('shop'); g.open('shop:keeper'); finish(); g.choose(1); expect(g.progress.value.keys).toEqual([]); });
+test('外链选项打开链接，但不结束对话', () => {
+  g.open('work:a'); finish(); const s = g.session.value; g.choose(0); expect(opened).toEqual(['a']); expect(g.session.value).toEqual(s);
+});
+test('选了什么会记进历史', () => { g.open('shop:x'); g.choose(0); expect(g.history.value.at(-1)).toMatchObject({ talk: 'shop:x', choice: 0 }); expect(g.session.value).toBeNull(); });
+test('拿到钥匙后播放点亮独白', () => {
+  takeTheKey();
+  expect(g.progress.value.keys).toEqual(['shop-key']); expect(g.justLit.value).toBe('shop'); expect(g.session.value?.talk).toBe('shop:lit');
+});
+test('通向地图的选项打开地图', () => {
+  const f = files(); f['talks/shop.yaml'].door.start.choices[0] = { zh: '走', en: 'Go', map: true };
+  g = createGame(validate(f).content!, storage, () => {}, 'zh'); g.enter('shop'); g.open('shop:door'); g.choose(0);
+  expect(g.screen.value).toBe('map'); expect(g.session.value).toBeNull();
+});
+test('没开放或不存在的地点进不去', () => {
+  g.enter('shop'); g.enter('locked'); g.enter('nowhere'); expect(g.place.value).toBe('shop');
+});
+test('首次进店机器人先开口，之后不再打扰', () => {
+  g.enter('shop'); expect(g.session.value?.talk).toBe('shop:keeper'); finish(); g.choose(0);
+  g.openMap(); g.enter('shop'); expect(g.session.value).toBeNull();
+});
+test('开场走完进入岸边', () => {
+  g.start(); expect(g.screen.value).toBe('intro'); expect(g.session.value?.talk).toBe('shore:intro');
+  finish(); g.choose(0); expect(g.screen.value).toBe('place'); expect(g.place.value).toBe('shore'); expect(g.progress.value.started).toBe(true);
+});
+test('跳过开场也到岸边', () => { g.start(); g.skipIntro(); expect(g.screen.value).toBe('place'); expect(g.place.value).toBe('shore'); expect(g.session.value).toBeNull(); });
+test('进度自动存档，下次能继续', () => {
+  takeTheKey(); g = make(); expect(g.screen.value).toBe('title'); g.resume(); expect(g.screen.value).toBe('map'); expect(g.progress.value.keys).toEqual(['shop-key']);
+});
+test('重新开始清空剧情，保留设置', () => {
+  takeTheKey(); g.toggle('paint'); g.setLang('en'); g.restart();
+  expect(g.progress.value).toMatchObject({ started: false, seen: [], keys: [], paint: false, lang: 'en' }); expect(g.history.value).toEqual([]); expect(g.screen.value).toBe('title');
+});
+test('历史最多 200 条', () => { for (let i = 0; i < 300; i++) g.open('shop:x'); expect(g.history.value).toHaveLength(200); });
+test('语言跟随浏览器，非中文一律英文', () => { expect(make('zh-TW').lang.value).toBe('zh'); expect(make('fr').lang.value).toBe('en'); });
