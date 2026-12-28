@@ -55,3 +55,4 @@ test('重新开始清空剧情，保留设置', () => {
 });
 test('历史最多 200 条', () => { for (let i = 0; i < 300; i++) g.open('shop:x'); expect(g.history.value).toHaveLength(200); });
 test('语言跟随浏览器，非中文一律英文', () => { expect(make('zh-TW').lang.value).toBe('zh'); expect(make('fr').lang.value).toBe('en'); });
+test('重新开始后，开场总在岸边', () => { g.enter('shop'); g.restart(); g.start(); expect(g.place.value).toBe('shore'); expect(g.view.value).toBe(0); });

@@ -6,7 +6,7 @@ const channel = process.env.PW_CHANNEL ?? 'msedge';
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
-  timeout: 30_000,
+  timeout: 15_000,
   workers: 2,
   reporter: 'list',
   use: {

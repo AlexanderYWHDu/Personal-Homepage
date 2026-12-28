@@ -125,6 +125,38 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     };
   };
 
+  /** Evening sky over water that never stops sliding past. The horizon sits at the middle of the picture; `open` is for a sky seen whole rather than through a window. */
+  const sea = (w: number, h: number, [x, y, z]: P3, yaw: number, open = false) => {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { t: { value: 0 }, open: { value: open ? 1 : 0 } },
+      vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec2 v; uniform float t, open;
+        float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+        float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+        void main(){
+          float hz=.5+sin(t*.45)*.006;
+          vec3 c;
+          if(v.y>hz){ float k=(v.y-hz)*2.4;
+            c=mix(vec3(.95,.62,.34),vec3(.13,.27,.36),smoothstep(0.,.5,k));
+            float cl=n(vec2(v.x*9.+t*.02,v.y*34.))*n(vec2(v.x*22.-t*.01,v.y*60.));
+            if(open>.5){                                         // a whole sky of them: longer, softer, broken up
+            vec2 s=vec2(v.x*7.+t*.012,v.y*46.); s+=1.6*vec2(n(s*.7),n(s*.9+7.));
+            cl=.62*n(s)+.28*n(s*2.3+3.)+.1*n(s*5.); cl=(cl-.44)*1.5;
+          }
+          c=mix(c,vec3(.86,.47,.36),smoothstep(.22,.6,cl)*(1.-k*.6));
+          } else { float d=(hz-v.y)+.004;
+            vec2 p=vec2((v.x-.5)/d*.6+t*.12,.5/d+t*.35);     // water slides past
+            float w=n(p*vec2(1.2,1.))*.6+n(p*3.)*.4;
+            c=mix(vec3(.02,.1,.14),vec3(.12,.34,.38),w);
+            c+=vec3(.9,.5,.24)*smoothstep(.66,.85,w)*exp(-d*7.)*1.1;
+          }
+          gl_FragColor=vec4(pow(c,vec3(2.2))*1.1,1.); }`,
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    mesh.position.set(x, y, z); mesh.rotation.y = yaw; scene.add(mesh);
+    return (t: number) => { m.uniforms.t!.value = t; };
+  };
+
   const dispose = () => {
     gone = true;
     scene.traverse((o) => {
@@ -136,5 +168,5 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     });
   };
 
-  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant, dispose };
+  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant, sea, dispose };
 }

@@ -47,9 +47,9 @@ export function Log({ game }: { game: Game }) {
       </div>
       <div class="choices" data-testid="choices" ref={choices}>
         {!s && <p>{say(c, game.place.value === 'shore' ? 'idleShore' : 'idle', lang)}</p>}
-        {s && !done && <button type="button" onClick={() => game.next()}><span>▸</span><span>{say(c, 'next', lang)}</span></button>}
+        {s && !done && <button type="button" onClick={() => game.next()}><span aria-hidden="true">▸</span><span>{say(c, 'next', lang)}</span></button>}
         {offered.map(({ index, choice }, i) => (
-          <button key={`${s!.node}.${index}`} type="button" onClick={() => game.choose(index)}><span>{i + 1}</span><span>{choice[lang]}</span></button>
+          <button key={`${s!.node}.${index}`} type="button" onClick={() => game.choose(index)}><span aria-hidden="true">{i + 1}</span><span>{choice[lang]}</span></button>
         ))}
         {offered.some((o) => o.choice.links) && work && work.links.length > 1 && (
           <p>{work.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.name}</a>)}</p>

@@ -50,30 +50,7 @@ export function buildRecordShop(works: Work[]): Room {
   }
   for (const z of [-2.2, 0, 2.2]) box(scene, X * 2, 0.16, 0.2, wood, 0, H - 0.08, z);
 
-  // sea outside
-  const sea = new THREE.ShaderMaterial({
-    uniforms: { t: { value: 0 } },
-    vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec2 v; uniform float t;
-      float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
-      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-      void main(){
-        float hz=.5+sin(t*.45)*.006;
-        vec3 c;
-        if(v.y>hz){ float k=(v.y-hz)*2.4;
-          c=mix(vec3(.95,.62,.34),vec3(.13,.27,.36),smoothstep(0.,.5,k));
-          float cl=n(vec2(v.x*9.+t*.02,v.y*34.))*n(vec2(v.x*22.-t*.01,v.y*60.));
-          c=mix(c,vec3(.86,.47,.36),smoothstep(.22,.6,cl)*(1.-k*.6));
-        } else { float d=(hz-v.y)+.004;
-          vec2 p=vec2((v.x-.5)/d*.6+t*.12,.5/d+t*.35);     // water slides past
-          float w=n(p*vec2(1.2,1.))*.6+n(p*3.)*.4;
-          c=mix(vec3(.02,.1,.14),vec3(.12,.34,.38),w);
-          c+=vec3(.9,.5,.24)*smoothstep(.66,.85,w)*exp(-d*7.)*1.1;
-        }
-        gl_FragColor=vec4(pow(c,vec3(2.2))*1.1,1.); }`,
-  });
-  const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 13), sea);
-  seaMesh.position.set(X + 6, 1.6, 0); seaMesh.rotation.y = -Math.PI / 2; scene.add(seaMesh);
+  const sea = kit.sea(26, 13, [X + 6, 1.6, 0], -Math.PI / 2);
 
   const porthole = hotspot('record-shop:window', 1, [X - 0.04, WY, 0], -Math.PI / 2);
   add(porthole, new THREE.TorusGeometry(R + 0.04, 0.09, 12, 48), brass, 0, 0, 0);
@@ -202,7 +179,7 @@ export function buildRecordShop(works: Work[]): Room {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
       const k = mood.calm ? 0 : 1;
-      sea.uniforms.t!.value = t * k;
+      sea(t * k);
       platter.rotation.y = -t * 1.6 * k;
       swing(t, mood.calm);
       jazzy.update(t, mood);

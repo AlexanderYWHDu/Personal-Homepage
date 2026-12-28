@@ -3,8 +3,8 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Game } from '../game.ts';
 import { say } from './names.ts';
 
-/** A modal sheet. The browser's own dialog keeps focus inside, closes on Esc and gives focus back. */
-export function Panel({ game, title, testid, children }: { game: Game; title: string; testid: string; children: ComponentChildren }) {
+/** A modal sheet. The browser's own dialog keeps focus inside, closes on Esc and gives focus back. `bare` leaves out the close button. */
+export function Panel({ game, title, testid, bare, children }: { game: Game; title: string; testid: string; bare?: boolean; children: ComponentChildren }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const d = dialog.current!;
@@ -15,7 +15,7 @@ export function Panel({ game, title, testid, children }: { game: Game; title: st
     <dialog class="panel" data-testid={testid} ref={dialog} aria-label={title} onClose={() => { game.panel.value = null; }}
       onClick={(e) => { if (e.target === dialog.current) dialog.current!.close(); }}>
       <div class="sheet">
-        <header><h2>{title}</h2><button type="button" onClick={() => dialog.current!.close()}>{say(game.content, 'close', game.lang.value)}</button></header>
+        <header><h2>{title}</h2>{!bare && <button type="button" onClick={() => dialog.current!.close()}>{say(game.content, 'close', game.lang.value)}</button>}</header>
         {children}
       </div>
     </dialog>

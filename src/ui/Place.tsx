@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
+import { isLit } from '../state/progress.ts';
 import { loadRoom } from '../rooms/index.ts';
 import type { Room } from '../rooms/types.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
@@ -8,10 +9,12 @@ import { useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
 import { say, thingName } from './names.ts';
 
+const EYES_OPEN = 'wake';                                         // the opening's node from which the shore can be seen
+
 /** A room: the painting, the things in front of you, and the conversation beside it. */
 export function Place({ game }: { game: Game }) {
   const { content: c } = game;
-  const lang = game.lang.value, place = game.place.value, view = game.view.value;
+  const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
@@ -32,7 +35,7 @@ export function Place({ game }: { game: Game }) {
   useEffect(() => {
     let live = true;
     void (async () => {
-      const [{ createStage }, next] = await Promise.all([import('../stage/stage.ts'), loadRoom(place, c.works)]);
+      const [{ createStage }, next] = await Promise.all([import('../stage/stage.ts'), loadRoom(place, c.works, c.places.filter((p) => isLit(c, game.progress.value, p.id)).map((p) => p.id))]);
       if (!live) { next.dispose(); return; }
       stage.current ??= createStage(canvas.current!, {
         calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -42,8 +45,8 @@ export function Place({ game }: { game: Game }) {
       if (!st) { next.dispose(); return; }
       st.setPaint(game.progress.value.paint);
       st.setRoom(next);
-      st.onHover(setHover);
-      st.onPick((talk) => { if (talk) act.current(talk); else game.next(); });
+      st.onHover((h) => setHover(game.screen.value === 'place' ? h : null));
+      st.onPick((talk) => { if (talk && game.screen.value === 'place') act.current(talk); else game.next(); });
       for (; waiting.current; waiting.current -= Math.sign(waiting.current)) st.turn(waiting.current > 0 ? 1 : -1);
       game.view.value = st.view;
       setRoom(next);
@@ -69,26 +72,27 @@ export function Place({ game }: { game: Game }) {
 
   const things = room ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
   return (
-    <div class="place">
+    <div class={`place${intro && s?.node !== EYES_OPEN ? ' dark' : ''}`}>
       <main class="stage" data-testid="stage">
         <canvas ref={canvas} aria-hidden="true" />
         <header>
           <h1>{c.places.find((p) => p.id === place)!.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
           <div class="tools">
+            {intro && <button type="button" onClick={() => game.skipIntro()}>{say(c, 'skip', lang)}</button>}
             <button type="button" data-testid="lang" onClick={() => game.setLang(lang === 'zh' ? 'en' : 'zh')}>{say(c, 'otherLang', lang)}</button>
           </div>
         </header>
-        {!room && <p class="loading" role="status">{say(c, 'loading', lang)}</p>}
+        {!room && !intro && <p class="loading" role="status">{say(c, 'loading', lang)}</p>}
         {room && room.views.length > 1 && <>
           <button type="button" class="turn left" data-testid="turn-left" aria-label={say(c, 'left', lang)} onClick={() => turn(-1)}><svg viewBox="0 0 24 40"><path d="M19 3 5 20l14 17" /></svg></button>
           <button type="button" class="turn right" data-testid="turn-right" aria-label={say(c, 'right', lang)} onClick={() => turn(1)}><svg viewBox="0 0 24 40"><path d="m5 3 14 17L5 37" /></svg></button>
         </>}
         {hover && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, hover.talk, lang)}</p>}
-        <nav class="near" data-testid="near" aria-label={say(c, 'near', lang)} ref={nearby}>
+        {!intro && <nav class="near" data-testid="near" aria-label={say(c, 'near', lang)} ref={nearby}>
           {things.map((talk) => (
             <button key={talk} type="button" data-talk={talk} class={hover?.talk === talk ? 'on' : ''} onClick={() => open(talk)}>{thingName(c, talk, lang)}</button>
           ))}
-        </nav>
+        </nav>}
       </main>
       <Log game={game} />
       {game.panel.value === 'browse' && <Browse game={game} />}

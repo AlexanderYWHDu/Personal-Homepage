@@ -5,7 +5,7 @@ import { markSeen, takeKey, type Progress } from './state/progress.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
-export type Panel = 'items' | 'contact' | 'browse';
+export type Panel = 'items' | 'contact' | 'browse' | 'restart';
 export interface Game {
   content: Content;
   screen: Signal<Screen>; place: Signal<string>; view: Signal<number>; lang: Signal<Lang>;
@@ -42,7 +42,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
 
   const game: Game = {
     content: c, screen, place, view, lang, progress, session, history, panel, justLit,
-    start() { reset(); screen.value = 'intro'; game.open(INTRO); },
+    start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); },
     restart() { reset(); progress.value = clearProgress(progress.value, storage); screen.value = 'title'; },
     skipIntro() { if (screen.value === 'intro') leaveIntro(); },

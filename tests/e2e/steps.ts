@@ -9,3 +9,17 @@ export async function openAlbumToEnd(page: Page): Promise<void> {
   await page.getByTestId('near').getByRole('button', { name: '《恋人へ》' }).press('Enter');
   for (let i = 0; i < 4; i++) await page.keyboard.press('Space');
 }
+
+/** Goes on until the choices are showing. */
+export async function readToEnd(page: Page): Promise<void> {
+  const on = btn(page, '往下听');
+  await page.getByTestId('choices').getByRole('button').first().waitFor();
+  while (await on.isVisible()) await on.click();
+}
+
+export async function skipToShore(page: Page): Promise<void> {
+  await page.goto('/?lang=zh');
+  await btn(page, '醒来').click();
+  await btn(page, '跳过').click();
+  await page.getByTestId('near').getByRole('button', { name: '海' }).waitFor();
+}
