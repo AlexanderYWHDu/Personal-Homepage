@@ -36,7 +36,7 @@ export function buildShore(lit: string[]): Room {
 
   // The island running away to the left, with a lamp by each door
   const far = hotspot('shore:lamps', 0, [0, 0, 0]);
-  const land = mat('#3f6a62'), wall = mat('#6d7f78'), roof = mat('#4a3a3a'), post = mat('#1a2529'), glass = mat('#6f8584', { roughness: 0.4 });
+  const land = mat('#3f6a62'), wall = mat('#6d7f78'), roof = mat('#4a3a3a'), post = mat('#1a2529'), glass = mat('#a9bcb4', { roughness: 0.4 });
   const hump = (r: P3, p: P3) => { add(far, new THREE.SphereGeometry(1, 32, 16), land, ...p).scale.set(...r); };
   hump([5.6, 0.75, 1.6], [4.6, 0.5, -9.5]); hump([4.8, 0.62, 1.5], [0.4, 0.5, -11.5]); hump([4.2, 0.5, 1.4], [-3.6, 0.55, -13.2]);
   const spots: P3[] = [[-5, 1.02, -13], [-1.9, 1.08, -11.9], [1.4, 1.14, -10.7], [4.6, 1.22, -9.2]];
@@ -45,12 +45,12 @@ export function buildShore(lit: string[]): Room {
     box(far, w, 0.62, 0.7, wall, x + 0.75, y + 0.26, z);
     const top = add(far, new THREE.CylinderGeometry(0.01, w * 0.74, 0.36, 4), roof, x + 0.75, y + 0.74, z, Math.PI / 4);
     top.scale.z = 0.9;
-    cyl(far, 0.025, 0.035, 1.25, post, x, y + 0.55, z + 0.2, 8);
-    const lamp = ball(far, 0.13, on ? new THREE.MeshStandardMaterial({ color: '#ffbf6b', emissive: '#ffb04d', emissiveIntensity: 3.4 }) : glass, x, y + 1.24, z + 0.2);
+    cyl(far, 0.025, 0.035, 0.6, post, x, y + 0.12, z + 0.5, 8);
+    const lamp = ball(far, 0.15, on ? new THREE.MeshStandardMaterial({ color: '#ffbf6b', emissive: '#ffa034', emissiveIntensity: 3 }) : glass, x, y + 0.42, z + 0.5);   // below the horizon, so a lit one stands out against the water
     lamp.castShadow = false;
     if (!on) return;
     lamp.userData.glow = LAMPS[i];
-    const light = new THREE.PointLight('#ffb25e', 7, 4.5, 1.5); light.position.set(x, y + 1.2, z + 0.75); far.add(light);
+    const light = new THREE.PointLight('#ffb25e', 7, 4.5, 1.5); light.position.set(x, y + 0.6, z + 1); far.add(light);
   });
 
   scene.add(new THREE.HemisphereLight('#8fb0bd', '#2c2a2c', 1.5));

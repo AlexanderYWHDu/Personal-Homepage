@@ -23,3 +23,21 @@ export async function skipToShore(page: Page): Promise<void> {
   await btn(page, '跳过').click();
   await page.getByTestId('near').getByRole('button', { name: '海' }).waitFor();
 }
+
+export async function openMap(page: Page): Promise<void> {
+  if (!page.url().startsWith('http')) await page.goto('/?place=record-shop&lang=zh');
+  await btn(page, '地图').click();
+  await page.getByTestId('map').waitFor();
+}
+
+export const choose = (page: Page, name: string) => page.getByTestId('choices').getByRole('button', { name }).click();
+
+/** Finds the record shop's key the way a visitor would. */
+export async function takeKey(page: Page): Promise<void> {
+  await openAlbumToEnd(page);
+  await choose(page, '放回墙上。');
+  await page.getByTestId('turn-right').click();
+  await page.getByTestId('near').getByRole('button', { name: '爵士' }).click();
+  for (const pick of ['你一晃就响。', '我能看看里面吗？', '收好钥匙。']) { await readToEnd(page); await choose(page, pick); }
+  await readToEnd(page);
+}

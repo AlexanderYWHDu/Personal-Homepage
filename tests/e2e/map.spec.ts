@@ -1,0 +1,92 @@
+import { expect, test, type Page } from '@playwright/test';
+import { btn, openAlbumToEnd, openMap, skipToShore, takeKey } from './steps.ts';
+
+test('没开放的房间进不去', async ({ page }) => {
+  await openMap(page);
+  await expect(page.getByRole('button', { name: /书店.*门还锁着/ })).toBeDisabled();
+});
+
+test('从岸边经地图走进唱片店，爵士先开口', async ({ page }) => {
+  await skipToShore(page);
+  await openMap(page);
+  await page.getByRole('button', { name: /唱片店/ }).click();
+  await expect(page.getByTestId('log')).toContainText('门在你身后合上');
+});
+
+test('拿到钥匙后灯亮，道具栏出现钥匙', async ({ page }) => {
+  await takeKey(page);
+  await openMap(page);
+  await expect(page.getByRole('button', { name: /唱片店.*已点亮/ })).toBeVisible();
+  await btn(page, '道具栏').click();
+  await expect(page.getByTestId('key-slot')).toHaveCount(4);
+  await btn(page, '唱片店的钥匙').click();
+  await expect(page.getByTestId('items')).toContainText('匙柄是一张小唱片');
+});
+
+test('Esc 关闭面板并归还焦点', async ({ page }) => {
+  await openMap(page);
+  await btn(page, '道具栏').click();
+  await expect(page.getByTestId('items')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('items')).toHaveCount(0);
+  await expect(btn(page, '道具栏')).toBeFocused();
+});
+
+test('联系方式为空时照实说', async ({ page }) => {
+  await openMap(page);
+  await btn(page, '联系方式').click();
+  await expect(page.getByTestId('contact')).toContainText('联系方式还没有写上。');
+});
+
+test('不支持 WebGL 时显示联系方式面板', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto('/?lang=zh');
+  await expect(page.getByTestId('contact')).toBeVisible();
+  await expect(page.getByTestId('contact')).toContainText('WebGL 2');
+});
+
+async function brightness(page: Page): Promise<number> {
+  const box = (await page.getByTestId('stage').boundingBox())!;
+  const png = await page.screenshot({ clip: { x: box.width / 2 - 10, y: box.height / 2 - 10, width: 20, height: 20 } });
+  return page.evaluate(async (src) => {
+    const image = await createImageBitmap(await (await fetch(src)).blob());
+    const g = new OffscreenCanvas(20, 20).getContext('2d')!;
+    g.drawImage(image, 0, 0);
+    const d = g.getImageData(0, 0, 20, 20).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+    return sum / 400;
+  }, `data:image/png;base64,${png.toString('base64')}`);
+}
+
+test('上下文丢失后恢复', async ({ page }) => {
+  await page.goto('/?place=record-shop&lang=zh');
+  await page.getByTestId('near').getByRole('button', { name: '爵士' }).waitFor();
+  await page.evaluate(async () => {
+    const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+    const lose = document.querySelector('canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+    await wait(300); lose.loseContext(); await wait(300); lose.restoreContext(); await wait(700);
+  });
+  expect(await brightness(page)).toBeGreaterThan(8);
+});
+
+test('横屏手机能走到选项', async ({ page }) => {
+  await page.setViewportSize({ width: 812, height: 375 });
+  await openAlbumToEnd(page);
+  await expect(page.getByTestId('choices').getByRole('button').last()).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(812);
+});
+
+test('竖屏手机上菜单收起来，点开能去地图', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?place=record-shop&lang=zh');
+  await expect(btn(page, '地图')).toBeHidden();
+  await btn(page, '菜单').click();
+  await btn(page, '地图').click();
+  await expect(page.getByTestId('map')).toBeVisible();
+  for (const b of await page.getByTestId('map').locator('.node').all()) {
+    const box = (await b.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
+});

@@ -7,8 +7,8 @@
   slots: 3
   key: record-shop-key
   map:
-    x: 33
-    y: 30
+    x: 38
+    y: 32
 - id: bookshop
   name:
     zh: 书店
@@ -16,8 +16,8 @@
   open: false
   slots: 4
   map:
-    x: 64
-    y: 34
+    x: 62
+    y: 37
 - id: screening-room
   name:
     zh: 放映室
@@ -25,7 +25,7 @@
   open: false
   slots: 5
   map:
-    x: 36
+    x: 38
     y: 56
 - id: workshop
   name:
@@ -34,8 +34,8 @@
   open: false
   slots: 3
   map:
-    x: 66
-    y: 60
+    x: 63
+    y: 61
 - id: shore
   name:
     zh: 岸边

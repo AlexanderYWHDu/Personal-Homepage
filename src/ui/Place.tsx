@@ -7,12 +7,13 @@ import type { Hover, Stage } from '../stage/stage.ts';
 import { Browse, inBins } from './Browse.tsx';
 import { useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
+import { Menu } from './Menu.tsx';
 import { say, thingName } from './names.ts';
 
 const EYES_OPEN = 'wake';                                         // the opening's node from which the shore can be seen
 
 /** A room: the painting, the things in front of you, and the conversation beside it. */
-export function Place({ game }: { game: Game }) {
+export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }) {
   const { content: c } = game;
   const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
@@ -42,7 +43,7 @@ export function Place({ game }: { game: Game }) {
         mobile: matchMedia('(pointer: coarse)').matches,
       });
       const st = stage.current;
-      if (!st) { next.dispose(); return; }
+      if (!st) { next.dispose(); onNoWebgl(); return; }
       st.setPaint(game.progress.value.paint);
       st.setRoom(next);
       st.onHover((h) => setHover(game.screen.value === 'place' ? h : null));
@@ -77,10 +78,7 @@ export function Place({ game }: { game: Game }) {
         <canvas ref={canvas} aria-hidden="true" />
         <header>
           <h1>{c.places.find((p) => p.id === place)!.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
-          <div class="tools">
-            {intro && <button type="button" onClick={() => game.skipIntro()}>{say(c, 'skip', lang)}</button>}
-            <button type="button" data-testid="lang" onClick={() => game.setLang(lang === 'zh' ? 'en' : 'zh')}>{say(c, 'otherLang', lang)}</button>
-          </div>
+          <Menu game={game} />
         </header>
         {!room && !intro && <p class="loading" role="status">{say(c, 'loading', lang)}</p>}
         {room && room.views.length > 1 && <>

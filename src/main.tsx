@@ -5,6 +5,7 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import raw from 'virtual:content';
 import type { Content } from './content/types.ts';
+import { createTide } from './audio/tide.ts';
 import { createGame } from './game.ts';
 import { App } from './ui/App.tsx';
 
@@ -29,4 +30,12 @@ effect(() => {
   document.documentElement.lang = game.lang.value === 'zh' ? 'zh-CN' : 'en';
   document.title = content.ui.title![game.lang.value];
 });
-render(<App game={game} />, document.getElementById('app')!);
+const tide = createTide();
+effect(() => tide.set(game.progress.value.sound));
+
+function hasWebgl(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return gl !== null;
+}
+render(<App game={game} webgl={hasWebgl()} />, document.getElementById('app')!);

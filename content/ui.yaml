@@ -31,6 +31,9 @@ idle:
 idleShore:
   zh: 点一样东西，或者打开地图。
   en: Pick something, or open the map.
+menu:
+  zh: 菜单
+  en: Menu
 map:
   zh: 地图
   en: Map
