@@ -1,0 +1,140 @@
+// Shapes, brushwork and lights shared by every room.
+import * as THREE from 'three';
+
+export type P3 = [number, number, number];
+export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
+type MatOptions = THREE.MeshStandardMaterialParameters;
+type Parent = THREE.Object3D;
+
+export type Kit = ReturnType<typeof makeKit>;
+
+export function makeKit(scene: THREE.Scene, seed: number) {
+  const hotspots: THREE.Object3D[] = [];
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
+  let gone = false;
+
+  const mat = (color: string, o: MatOptions = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+  const add = <M extends THREE.Material | THREE.Material[]>(p: Parent, geo: THREE.BufferGeometry, m: M, x: number, y: number, z: number, ry = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.rotation.y = ry;
+    mesh.castShadow = mesh.receiveShadow = true;
+    p.add(mesh); return mesh;
+  };
+  const box = (p: Parent, w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, ry = 0) =>
+    add(p, new THREE.BoxGeometry(w, h, d), m, x, y, z, ry);
+  const cyl = (p: Parent, top: number, bottom: number, h: number, m: THREE.Material, x: number, y: number, z: number, seg = 28) =>
+    add(p, new THREE.CylinderGeometry(top, bottom, h, seg), m, x, y, z);
+  const ball = (p: Parent, r: number, m: THREE.Material, x: number, y: number, z: number) =>
+    add(p, new THREE.SphereGeometry(r, 18, 14), m, x, y, z);
+  /** A round bar from a to b, optionally tapering to r2. */
+  const rod = (p: Parent, a: P3, b: P3, r: number, m: THREE.Material, r2 = r) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
+    const mesh = cyl(p, r2, r, d.length(), m, 0, 0, 0, 14);
+    mesh.position.copy(A).add(B).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    return mesh;
+  };
+  /** A flat surface that only receives shadow: floors, ceilings, walls. */
+  const plane = (w: number, h: number, m: THREE.Material, [x, y, z]: P3, rx: number, ry: number) => {
+    const mesh = add(scene, new THREE.PlaneGeometry(w, h), m, x, y, z, ry);
+    mesh.rotation.x = rx; mesh.castShadow = false; return mesh;
+  };
+  /** A group visitors can click while facing `view`. */
+  const hotspot = (talk: string, view: number, [x, y, z]: P3, yaw = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, y, z); g.rotation.y = yaw;
+    g.userData = { talk, view }; hotspots.push(g); scene.add(g);
+    return g;
+  };
+
+  const texture = (w: number, h: number, draw: Draw, repeat?: [number, number]) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d')!, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+    return t;
+  };
+  /** Puts an image on a material once it arrives; until then the material keeps what it has. */
+  const picture = (url: string, m: THREE.MeshStandardMaterial) => {
+    new THREE.TextureLoader().load(url, (t) => {
+      if (gone) { t.dispose(); return; }
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      m.map?.dispose(); m.map = t; m.needsUpdate = true;
+    }, undefined, () => {});
+  };
+
+  const strokes = (base: string, tones: readonly string[], n: number, len: number): Draw => (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const x = rnd() * w, y = rnd() * h, L = len * (0.3 + rnd() * 0.5), wide = 10 + rnd() * 22;
+      const a = Math.sin(x / w * 6.28 + 1) * 0.55 + Math.cos(y / h * 6.28) * 0.6 + (rnd() - 0.5) * 0.5;
+      g.strokeStyle = pick(tones);
+      for (let k = -3; k <= 3; k++) {                             // a dab is seven soft bristles
+        const ox = -Math.sin(a) * k * wide / 7, oy = Math.cos(a) * k * wide / 7;
+        g.globalAlpha = 0.05 + rnd() * 0.12; g.lineWidth = wide / 4;
+        g.beginPath(); g.moveTo(x + ox, y + oy);
+        g.quadraticCurveTo(x + ox + Math.cos(a) * L * 0.5, y + oy + Math.sin(a) * L * 0.5,
+          x + ox + Math.cos(a + 0.35) * L, y + oy + Math.sin(a + 0.35) * L);
+        g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+  };
+  const planks: Draw = (g, w, h) => {
+    const n = 8, pw = w / n;
+    for (let i = 0; i < n; i++) {
+      g.fillStyle = pick(['#5b4436', '#4d3a30', '#66503e', '#574539']);
+      g.fillRect(i * pw, 0, pw, h);
+      for (let k = 0; k < 26; k++) {
+        g.globalAlpha = 0.18;
+        g.fillStyle = pick(['#2b201b', '#8a6b4f', '#3c4a48']);
+        g.fillRect(i * pw + rnd() * pw, rnd() * h, 1 + rnd() * 3, 60 + rnd() * 240);
+      }
+      g.globalAlpha = 1; g.fillStyle = '#1d1613';
+      g.fillRect(i * pw, 0, 3, h);
+      g.fillRect(i * pw, rnd() * h, pw, 4);
+    }
+  };
+
+  /** The lamp every room hangs on its west (red) or east (green) wall. */
+  const sideLamp = (side: 'west' | 'east', parent: Parent, power: number) => {
+    const color = side === 'west' ? '#ff4a35' : '#2fd08a';
+    box(parent, 0.2, 0.26, 0.08, mat('#2d2a2b'), 0, 0, 0);
+    const bulb = ball(parent, 0.1, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1 }), 0, 0, 0.1);
+    bulb.castShadow = false;
+    const light = new THREE.PointLight(color, power, 5, 1.6);
+    light.position.z = 0.5; parent.add(light);
+  };
+  /** A shaded lamp on a cord that swings with the floor. */
+  const pendant = ([x, y, z]: P3) => {
+    const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
+    cyl(swing, 0.008, 0.008, 0.75, mat('#2d2a2b'), 0, -0.37, 0, 6);
+    add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat('#24443f', { side: THREE.DoubleSide }), 0, -0.8, 0).castShadow = false;
+    ball(swing, 0.07, new THREE.MeshStandardMaterial({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -0.87, 0).castShadow = false;
+    const lamp = new THREE.PointLight('#ffb25e', 13, 9, 1.7);
+    lamp.position.y = -0.95; lamp.castShadow = true;
+    lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.003; lamp.shadow.radius = 5;
+    swing.add(lamp);
+    return (t: number, calm: boolean) => {
+      const k = calm ? 0 : 1;
+      swing.rotation.z = Math.sin(t * 0.9) * 0.07 * k;
+      swing.rotation.x = Math.sin(t * 0.63 + 1) * 0.03 * k;
+    };
+  };
+
+  const dispose = () => {
+    gone = true;
+    scene.traverse((o) => {
+      if (o instanceof THREE.Light) o.dispose();
+      if (o instanceof THREE.InstancedMesh) o.dispose();
+      if (!(o instanceof THREE.Mesh)) return;
+      o.geometry.dispose();
+      for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) { m.map?.dispose(); m.dispose(); }
+    });
+  };
+
+  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant, dispose };
+}
