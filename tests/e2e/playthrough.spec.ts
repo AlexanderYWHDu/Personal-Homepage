@@ -1,60 +1,92 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { readContentDir } from '../../src/content/plugin.ts';
+import { validate } from '../../src/content/validate.ts';
+import { workTitle } from '../../src/ui/names.ts';
 import { settle } from './steps.ts';
 
-interface Words {
-  wake: string; eyes: string; up: string; map: string; shop: RegExp; around: string; back: string; albums: string[]; jazzy: string;
-  rattle: string; look: string; keep: string; pocket: string; on: string; lit: RegExp; resume: string; next: string;
-}
-const words: Record<'zh' | 'en', Words> = {
-  zh: {
-    wake: '醒来', eyes: '睁开眼睛。', up: '站起来。', map: '地图', shop: /唱片店/, around: '先看看别的。', back: '放回墙上。',
-    albums: ['《恋人へ》', '《Ants From Up There》', '《The Unattended》'], jazzy: '爵士', rattle: '你一晃就响。', look: '我能看看里面吗？',
-    keep: '收好钥匙。', pocket: '收好', on: '继续。', lit: /唱片店.*已点亮/, resume: '继续', next: '往下听',
-  },
-  en: {
-    wake: 'Wake up', eyes: 'Open your eyes.', up: 'Get up.', map: 'Map', shop: /Record shop/, around: 'I’ll look around.', back: 'Put it back on the wall.',
-    albums: ['恋人へ', 'Ants From Up There', 'The Unattended'], jazzy: 'Jazzy', rattle: 'You rattle when you move.', look: 'Can I look inside?',
-    keep: 'Keep the key.', pocket: 'Put it away', on: 'Go on.', lit: /Record shop.*Lit/, resume: 'Continue', next: 'Go on',
-  },
-};
+const c = validate(readContentDir('content')).content!;
+/** Every room in the order it is visited: the way through each talk, as the nodes it goes to, then 'key' or 'end'. */
+const ROOMS: { id: string; works: Record<string, string[]>; before?: string; keeper: string[] }[] = [
+  { id: 'screening-room', before: 'can', keeper: ['can', 'who', 'open', 'key'],
+    works: { 'tatami-galaxy': ['again', 'end'], 'patlabor-2': ['war', 'end'], 'sonny-boy': ['home', 'end'], terrorizers: ['real', 'end'], 'yi-yi': ['head', 'end'] } },
+  { id: 'bookshop', keeper: ['four', 'fourth', 'end'],
+    works: { 'the-trial': ['charge', 'end'], 'vipers-tangle': ['knot', 'end'], 'crime-and-punishment': ['later', 'end'], tractatus: ['first', 'last', 'key'] } },
+  { id: 'record-shop', keeper: ['rattle', 'open', 'key'],
+    works: { 'koibito-e': ['towhom', 'end'], 'ants-from-up-there': ['end'], 'the-unattended': ['end'] } },
+];
 
-async function listen(page: Page, w: Words, pick: string | number): Promise<void> {
-  const choices = page.getByTestId('choices').getByRole('button'), next = page.getByTestId('choices').getByRole('button', { name: w.next, exact: true });
-  await choices.first().waitFor();
-  while (await next.isVisible()) await next.click();
-  await settle(page);
-  await (typeof pick === 'number' ? choices.nth(pick) : choices.filter({ hasText: pick })).click();
-}
+test('走的路线覆盖三间房的全部重点藏品', () => {
+  expect(ROOMS.flatMap((r) => Object.keys(r.works)).sort()).toEqual(c.works.filter((w) => w.featured).map((w) => w.id).sort());
+});
 
 for (const lang of ['zh', 'en'] as const) {
-  test(`从醒来到点亮唱片店（${lang}）`, async ({ page }) => {
-    const errors: string[] = [], w = words[lang];
+  test(`从醒来到点亮三间房（${lang}）`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors: string[] = [], ui = (key: string) => c.ui[key]![lang];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
-    const near = (name: string) => page.getByTestId('near').getByRole('button', { name, exact: true });
     const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
+    const near = (name: string) => page.getByTestId('near').getByRole('button', { name, exact: true });
+    const place = (id: string) => c.places.find((p) => p.id === id)!.name[lang];
+
+    /** Listens to a talk that has just started and answers along `route`. */
+    const listen = async (talk: string, route: string[]) => {
+      const choices = page.getByTestId('choices').getByRole('button'), next = page.getByTestId('choices').getByRole('button', { name: ui('next'), exact: true });
+      let node = 'start';
+      for (const step of route) {
+        const pick = c.talks[talk]![node]!.choices.find((x) => (step === 'key' ? x.gives : step === 'end' ? x.end && !x.gives : x.go === step))!;
+        await choices.first().waitFor();
+        while (await next.isVisible()) await next.click();
+        await settle(page);
+        await page.getByTestId('choices').getByRole('button', { name: pick[lang], exact: true }).click();
+        node = pick.go ?? 'start';
+      }
+    };
+    /** The key's card, then the lamp coming on. */
+    const keep = async (room: string) => {
+      await expect(page.getByTestId('key')).toContainText(c.keys.find((k) => k.place === room)!.name[lang]);
+      await button(ui('putAway')).click();
+      await listen(`${room}:lit`, ['end']);
+    };
 
     await page.goto(`/?lang=${lang}`);
-    await button(w.wake).click();
-    await listen(page, w, w.eyes);
-    await listen(page, w, w.up);
-    await button(w.map).click();
-    await button(w.shop).click();
-    await listen(page, w, w.around);
-    await page.getByTestId('turn-left').click();
-    for (const album of w.albums) { await near(album).click(); await listen(page, w, w.back); }
-    await page.getByTestId('turn-right').click();
-    await near(w.jazzy).click();
-    for (const pick of [w.rattle, w.look, w.keep]) await listen(page, w, pick);
-    await button(w.pocket).click();
-    await listen(page, w, w.on);
-    await button(w.map).click();
-    await expect(button(w.lit)).toBeVisible();
+    await button(ui('wake')).click();
+    await listen('shore:intro', ['wake', 'end']);
+    for (const { id, works, before, keeper } of ROOMS) {
+      await button(ui('map')).click();
+      await button(new RegExp(place(id))).click();
+      await listen(`${id}:keeper`, ['end']);                                          // who speaks first when you walk in
+      await page.getByTestId('turn-left').click();
+      for (const [work, route] of Object.entries(works)) {
+        await near(workTitle(c.works.find((w) => w.id === work)!, lang)).click();
+        await listen(`work:${work}`, route);
+        if (route.includes('key')) await keep(id);
+      }
+      await page.getByTestId('turn-right').click();
+      if (before) {
+        await page.getByTestId('turn-right').click();
+        await near(ui(`${id}:${before}`)).click();
+        await listen(`${id}:${before}`, ['end']);
+        await page.getByTestId('turn-left').click();
+      }
+      await near(c.keepers.find((k) => k.place === id)!.name[lang]).click();
+      await listen(`${id}:keeper`, keeper);
+      if (keeper.includes('key')) await keep(id);
+    }
 
+    const allLit = async () => {
+      for (const { id } of ROOMS) await expect(button(new RegExp(`${place(id)}.*${ui('lit')}`))).toBeVisible();
+      await button(ui('items')).click();
+      const slots = page.getByTestId('items').getByTestId('key-slot');
+      await expect(slots).toHaveCount(4);
+      await expect(slots.getByRole('button')).toHaveCount(3);
+      await expect(slots.filter({ hasText: ui('keySlot') })).toHaveCount(1);
+    };
+    await button(ui('map')).click();
+    await allLit();
     await page.goto(`/?lang=${lang}`);
-    await button(w.resume).click();
-    await expect(button(w.lit)).toBeVisible();
+    await button(ui('resume')).click();
+    await allLit();
     expect(errors).toEqual([]);
   });
 }

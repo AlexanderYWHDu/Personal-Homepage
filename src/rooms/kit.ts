@@ -123,8 +123,12 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7);
     lamp.position.y = -0.95; lamp.castShadow = true;
     lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.003; lamp.shadow.radius = 5;
+    // It lights the whole room, so its shadows mean drawing everything six more times: every other frame is enough
+    lamp.shadow.autoUpdate = false;
+    let frame = 0;
     swing.add(lamp);
     return (t: number, calm: boolean) => {
+      if (frame++ % 2 === 0) lamp.shadow.needsUpdate = true;
       const k = calm ? 0 : 1;
       swing.rotation.z = Math.sin(t * 0.9) * 0.07 * k;
       swing.rotation.x = Math.sin(t * 0.63 + 1) * 0.03 * k;

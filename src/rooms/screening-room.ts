@@ -139,17 +139,23 @@ export function buildScreeningRoom(works: Work[]): Room {
   for (let i = 0; i < 9; i++) box(scene, 0.03, 0.62, 0.6, rail, -X + 0.03, 0.54, (i - 4) * 0.74);
 
   // light: most of it is the screen's
-  scene.add(new THREE.HemisphereLight('#a78fb0', '#2c1a1e', 0.75));
+  scene.add(new THREE.HemisphereLight('#b0929f', '#2f1b1e', 0.85));
   const swing = pendant([0, H, 1.35], '#5c1f2c', 7);
   sideLamp('west', hotspot('screening-room:redlamp', 3, [-X + 0.05, 2.56, SHIFT], Math.PI / 2), 1.8);
   sideLamp('east', hotspot('screening-room:greenlamp', 1, [X - 0.05, 2.6, -1.5], -Math.PI / 2), 2.8);
   const glow = new THREE.SpotLight('#8fc0d0', 26, 9, 1.05, 0.7, 1.1);
   glow.position.set(0, 1.9, -Z + 0.5); glow.target.position.set(0, 0.4, 2); scene.add(glow, glow.target);
-  const ember = new THREE.PointLight('#f0a070', 3, 5, 1.4); ember.position.set(-1.2, 2.2, 0.4); scene.add(ember);
   const wash = new THREE.SpotLight('#ffe0b0', 10, 7.5, 0.85, 0.8, 1.2);  // picture light on the five
   wash.position.set(-0.2, 2.95, SHIFT); wash.target.position.set(-X, 1.4, SHIFT); scene.add(wash, wash.target);
   const desk = new THREE.SpotLight('#ffd9a0', 14, 7, 0.8, 0.8, 1.2);     // and one on the cabinet
   desk.position.set(0.6, 2.95, 0.5); desk.target.position.set(X, 0.9, 0.3); scene.add(desk, desk.target);
+
+  // Small parts throw no shadow anyone could see, and drawing them again for the lamp costs more than they do
+  scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.computeBoundingSphere();
+    if (o.geometry.boundingSphere!.radius < 0.2) o.castShadow = false;
+  });
 
   return {
     scene, views, hotspots: kit.hotspots,

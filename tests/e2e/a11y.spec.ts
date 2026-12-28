@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { btn, openAlbumToEnd, openMap, settle, takeKey } from './steps.ts';
+import { btn, openAlbumToEnd, openMap, readToEnd, settle, takeKey } from './steps.ts';
 
 async function violations(page: Page): Promise<string[]> {
   const { violations: found } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
@@ -17,6 +17,20 @@ test('唱片店', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await violations(page)).toEqual([]);
 });
+for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》', '红灯'], ['放映室', 'screening-room', '《一一》', '红灯']] as const) {
+  test(name, async ({ page }) => {
+    const near = (n: string) => page.getByTestId('near').getByRole('button', { name: n, exact: true });
+    await page.goto(`/?place=${place}&lang=zh`);
+    await page.keyboard.press('ArrowLeft');
+    await near(thing).click();
+    await readToEnd(page);
+    expect(await violations(page)).toEqual([]);
+    await page.getByTestId('choices').getByRole('button').last().click();
+    await near(last).click();                                                         // earlier talk fades back
+    await page.waitForTimeout(300);
+    expect(await violations(page)).toEqual([]);
+  });
+}
 test('地图和道具栏', async ({ page }) => {
   await takeKey(page, false);
   await expect(page.getByTestId('key').locator('canvas[data-ready]')).toHaveCount(1);

@@ -8,6 +8,7 @@ export default defineConfig({
   outputDir: 'test-results',
   timeout: 15_000,
   workers: 6,
+  fullyParallel: true,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:5191',
