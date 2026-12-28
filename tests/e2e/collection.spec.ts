@@ -45,9 +45,9 @@ test.describe('装满的展柜', () => {
     await open(page);
     const back = btn(page, '前一张'), on = btn(page, '后一张');
     await expect(back).toBeDisabled();
-    await page.keyboard.press('ArrowRight'); const one = await rest(page); expect(one).toBeGreaterThan(50);
-    await page.keyboard.press('ArrowRight'); expect(await rest(page)).toBeGreaterThan(one + 50);
-    await page.keyboard.press('ArrowLeft'); expect(Math.abs(await rest(page) - one)).toBeLessThan(3);
+    /** How far the reel is from having card `i` at its left edge. */
+    const off = (i: number) => page.getByTestId('reel').evaluate((e, n) => { const all = [...e.children] as HTMLElement[]; return Math.abs(all[n]!.offsetLeft - all[0]!.offsetLeft - e.scrollLeft); }, i);
+    for (const [key, card] of [['ArrowRight', 1], ['ArrowRight', 2], ['ArrowLeft', 1]] as const) { await page.keyboard.press(key); await expect.poll(() => off(card)).toBeLessThan(3); }
     expect(await page.evaluate('shelf.turned')).toBe(0);
     await page.getByTestId('reel').evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: 'instant' }));
     await expect(on).toBeDisabled(); await expect(back).toBeEnabled();

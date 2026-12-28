@@ -6,7 +6,7 @@ const STAYS = 7000;
 
 function Note({ game, note }: { game: Game; note: Notice }) {
   const { content: c } = game, lang = game.lang.value;
-  const [held, hold] = useState(false);
+  const [over, setOver] = useState(false), [inside, setInside] = useState(false), held = over || inside;
   useEffect(() => {
     if (held) return;
     const timer = setTimeout(() => game.dropNotice(), STAYS);
@@ -14,7 +14,7 @@ function Note({ game, note }: { game: Game; note: Notice }) {
   }, [held]);
   const what = note.kind === 'bottle' ? c.bottles.find((b) => b.id === note.id)?.title : c.items.find((o) => o.id === note.id)?.name;
   return (
-    <div class="note" onPointerEnter={() => hold(true)} onPointerLeave={() => hold(false)} onFocusIn={() => hold(true)} onFocusOut={() => hold(false)}>
+    <div class="note" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} onFocusIn={() => setInside(true)} onFocusOut={() => setInside(false)}>
       <button type="button" onClick={() => game.openNotice()}>{say(c, note.kind === 'bottle' ? 'bottleCame' : 'itemCame', lang)}<b>{what?.[lang]}</b></button>
       <button type="button" class="drop" aria-label={say(c, 'dropNotice', lang)} onClick={() => game.dropNotice()}><span aria-hidden="true">×</span></button>
     </div>

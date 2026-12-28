@@ -30,6 +30,48 @@ test('提示自己会收起，鼠标停着就不收', async ({ page }) => {
   await expect(toast).toBeEmpty();
 });
 
+test('提示里有焦点时，鼠标路过再离开也不收', async ({ page }) => {
+  test.setTimeout(30_000);
+  await page.clock.install();
+  await takeKey(page, false);
+  await btn(page, '收好').click();
+  const toast = page.getByTestId('toast'), open = toast.getByRole('button', { name: /循环播放/ });
+  await open.focus();
+  await open.hover(); await page.clock.runFor(200);
+  await page.mouse.move(400, 400); await page.clock.runFor(200);
+  await page.clock.fastForward(10_000);
+  await expect(open).toBeFocused();
+});
+
+test('手机上打开菜单，提示不挡住里面的按钮', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await takeKey(page, false);
+  await btn(page, '收好').click();
+  await expect(page.getByTestId('toast')).toContainText('循环播放');
+  await btn(page, /^菜单/).click();
+  const covered = await page.locator('.items button').evaluateAll((all) => all.filter((b) => {
+    const r = b.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].some((x) => !b.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height / 2)));
+  }).map((b) => b.textContent));
+  expect(covered).toEqual([]);
+  await expect(page.getByTestId('toast')).toContainText('循环播放');
+});
+
+test('瓶子里的长网址会折行，单个换行照原样显示', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 664 });
+  await page.goto('/?place=shore&lang=zh');
+  await btn(page, /^菜单/).click(); await btn(page, /^漂流瓶/).click();
+  await page.getByTestId('bottles').getByRole('button', { name: /自我介绍/ }).click();
+  const got = await page.getByTestId('bottle').locator('div p').first().evaluate((p) => {
+    const tall = (s: string) => { p.textContent = s; return p.getBoundingClientRect().height; };
+    const one = tall('一行'), two = tall('一行\n又一行');
+    tall(`https://example.com/${'a'.repeat(120)}`);
+    const panel = p.closest('[data-testid=bottles]')!;
+    return { rows: Math.round(two / one), over: panel.scrollWidth - panel.clientWidth };
+  });
+  expect(got).toEqual({ rows: 2, over: 0 });
+});
+
 test('可以手动关掉提示，瓶子仍然在', async ({ page }) => {
   await takeKey(page, false);
   await btn(page, '收好').click();

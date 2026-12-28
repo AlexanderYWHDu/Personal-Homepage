@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { btn } from './steps.ts';
+import { btn, preload } from './steps.ts';
 
 test('人物页：四项属性、24 个技能，点开一个看介绍，一次只开一个', async ({ page }) => {
   await page.goto('/?place=record-shop&lang=zh');
@@ -32,12 +32,22 @@ test('标题页写着名字，网页标题也是', async ({ page }) => {
   }
 });
 
-for (const lang of ['zh', 'en']) test(`电脑上菜单排成一行，不压住标题（${lang}）`, async ({ page }) => {
-  await page.goto(`/?place=screening-room&lang=${lang}`);
-  await page.getByTestId('near').getByRole('button').first().waitFor();
-  const boxes = await page.locator('.items button').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect));
-  expect(new Set(boxes.map((b) => b.y)).size).toBe(1);
-  const h1 = (await page.locator('.stage h1').boundingBox())!;
-  expect(h1.x + h1.width).toBeLessThan(Math.min(...boxes.map((b) => b.x)));
-  expect(h1.height).toBeLessThan(40);
+for (const lang of ['zh', 'en']) test(`电脑上菜单排成一行，不压住标题，哪间房哪一面都是（${lang}）`, async ({ page }) => {
+  test.setTimeout(60_000);
+  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key'], ['work:induction-heads']);
+  const bad: string[] = [];
+  for (const place of ['shore', 'record-shop', 'bookshop', 'screening-room', 'workshop']) {
+    await page.goto(`/?place=${place}&lang=${lang}`);
+    await page.getByTestId('near').getByRole('button').first().waitFor();
+    const h1 = page.locator('.stage h1'), first = await h1.textContent();
+    do {
+      const now = await h1.textContent();
+      const boxes = await page.locator('.items button').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect));
+      const title = (await h1.boundingBox())!;
+      if (new Set(boxes.map((b) => b.y)).size > 1 || title.x + title.width >= Math.min(...boxes.map((b) => b.x)) || title.height >= 40) bad.push(`${place}: ${now}`);
+      await page.keyboard.press('ArrowRight');
+      await expect(h1).not.toHaveText(now!);
+    } while (await h1.textContent() !== first);
+  }
+  expect(bad).toEqual([]);
 });

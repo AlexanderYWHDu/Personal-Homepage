@@ -65,6 +65,12 @@ test('瓶子正文可以只写一种语言，一种都没有就报错', () => {
   expect(content().bottles[2]!.body).toEqual({ zh: '只有中文' });
   expect(errs(f => { f['bottles/1.yaml'].body = {}; })).toMatch(/bottles\/1\.yaml.*body.*至少写一种语言/);
 });
+test('瓶子的日期：留空就是没写，整数年份照写', () => {
+  const dated = (date: unknown) => { const f: any = files(); f['bottles/1.yaml'].date = date; const r = validate(f); expect(r.errors).toEqual([]); return r.content!.bottles[0]!.date; };
+  expect(dated(null)).toBeUndefined(); expect(dated(2026)).toBe('2026'); expect(dated('2026.10')).toBe('2026.10');
+});
+test('日期写成 2026.10 会被读成 2026.1，要报错', () =>
+  expect(errs(f => { f['bottles/1.yaml'].date = 2026.10; })).toMatch(/bottles\/1\.yaml.*date.*引号/));
 test('瓶子编号不能重复，条件里的东西要存在', () => {
   expect(errs(f => { f['bottles/2.yaml'].id = 'first'; })).toMatch(/bottles\/2\.yaml.*重复 first/);
   expect(errs(f => { f['bottles/3.yaml'].needs = { hasItem: 'nope' }; })).toMatch(/bottles\/3\.yaml.*物品不存在 nope/);

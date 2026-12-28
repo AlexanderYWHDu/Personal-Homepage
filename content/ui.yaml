@@ -285,13 +285,13 @@ screening-room.north:
   en: North · screen
 screening-room.east:
   zh: 东 · 胶片柜
-  en: East · film cabinet
+  en: East · cabinet
 screening-room.south:
   zh: 南 · 门
   en: South · door
 screening-room.west:
   zh: 西 · 海报墙
-  en: West · poster wall
+  en: West · posters
 screening-room:screen:
   zh: 银幕
   en: Screen
