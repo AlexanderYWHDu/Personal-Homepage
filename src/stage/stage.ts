@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Room } from '../rooms/types.ts';
 import { createRig, type Rig } from './camera.ts';
 import { createPaint } from './paint.ts';
-import { createGovernor, LEVELS, renderSize } from './quality.ts';
+import { createGovernor, LEVELS, renderSize, TARGET } from './quality.ts';
 
 export interface Hover { talk: string; x: number; y: number }
 export interface Stage {
@@ -32,7 +32,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false;
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
 
-  const governor = createGovernor(o.mobile ? 33 : 18, () => size());
+  const governor = createGovernor(o.mobile ? TARGET.mobile : TARGET.desktop, () => size());
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio;
     if (!w || !h) return;

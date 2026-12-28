@@ -21,20 +21,33 @@ const STALLED = 250;   // a gap this long is a throttled or sleeping tab, not a 
 
 export interface Governor { frame(ms: number, visible: boolean): void; readonly level: number }
 
-/** Steps quality down, never up, when frames stay over target. */
-export function createGovernor(targetMs: number, onDrop: (level: number) => void): Governor {
-  let level = 0, sum = 0, count = 0, late = 0;
+/** Milliseconds a frame may take. A steady 30 fps is 33.3, so phones get a little more than that. */
+export const TARGET = { desktop: 18, mobile: 36 };
+const WORTH = 0.9;     // the lowest level must save at least a tenth of the time to be kept
+
+/**
+ * Steps quality down when frames stay over target. If even the lowest level is no faster, painting was never
+ * the problem (a battery saver holding the browser at 30 fps, say), so the full picture comes back for good.
+ */
+export function createGovernor(targetMs: number, onChange: (level: number) => void): Governor {
+  let level = 0, sum = 0, count = 0, late = 0, before = 0, settled = false;
+  const go = (to: number) => { level = to; onChange(to); };
   return {
     get level() { return level; },
     frame(ms, visible) {
+      if (settled) return;
       if (!visible || ms > STALLED) { sum = 0; count = 0; late = 0; return; }
       sum += ms; count++;
       if (count < WINDOW) return;
-      late = sum / count > targetMs ? late + 1 : 0;
+      const mean = sum / count;
+      late = mean > targetMs ? late + 1 : 0;
       sum = 0; count = 0;
       if (late < PATIENCE) return;
       late = 0;
-      if (level < LEVELS.length - 1) onDrop(++level);
+      if (level === 0) before = mean;
+      if (level < LEVELS.length - 1) { go(level + 1); return; }
+      settled = true;
+      if (mean > before * WORTH) go(0);
     },
   };
 }

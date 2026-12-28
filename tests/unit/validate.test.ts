@@ -31,3 +31,4 @@ test('没有封面只警告', () => {
   const f = files(); delete f['works/a.yaml'].image; const r = validate(f);
   expect(r.errors).toEqual([]); expect(r.warnings.join()).toMatch(/a.*封面/);
 });
+test('没有链接的作品不能有“放来听听”', () => expect(errs(f => { f['works/a.yaml'].links = []; })).toMatch(/works\/a\.yaml.*links/));

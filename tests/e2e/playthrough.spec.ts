@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { settle } from './steps.ts';
 
 interface Words {
   wake: string; eyes: string; up: string; map: string; shop: RegExp; around: string; back: string; albums: string[]; jazzy: string;
@@ -22,6 +23,7 @@ async function listen(page: Page, w: Words, pick: string | number): Promise<void
   const choices = page.getByTestId('choices').getByRole('button'), next = page.getByTestId('choices').getByRole('button', { name: w.next, exact: true });
   await choices.first().waitFor();
   while (await next.isVisible()) await next.click();
+  await settle(page);
   await (typeof pick === 'number' ? choices.nth(pick) : choices.filter({ hasText: pick })).click();
 }
 

@@ -90,3 +90,16 @@ test('竖屏手机上菜单收起来，点开能去地图', async ({ page }) => 
     expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
 });
+
+for (const [width, height] of [[390, 664], [360, 640], [375, 553]] as const) {
+  test(`手机 ${width}×${height}：菜单每一项都点得到`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?place=record-shop&lang=zh');
+    await btn(page, '菜单').click();
+    const covered = await page.locator('.items button').evaluateAll((all) => all.filter((b) => {
+      const r = b.getBoundingClientRect();
+      return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }).map((b) => b.textContent));
+    expect(covered).toEqual([]);
+  });
+}

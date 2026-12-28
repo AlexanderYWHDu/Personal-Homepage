@@ -29,7 +29,7 @@ npm run preview    # 看构建结果，http://localhost:5191
 | `contact.yaml` | 联系方式，现在是空的 |
 | `ui.yaml` | 按钮和提示 |
 
-**加一张专辑**：复制 `content/works/1-koibito-e.yaml`，改 `id`、标题和对话。`featured: true` 的前三张挂在西墙上，其余的在唱片箱里，点“唱片箱”能翻到。
+**加一张专辑**：复制 `content/works/1-koibito-e.yaml`，改 `id`、标题、链接和对话，并把 `featured` 改成 `false`。它会出现在唱片箱里，点“唱片箱”能翻到。西墙只有三个位置，想换上墙的唱片，就把其中一张改成 `false`，再把新的改成 `true`。没有外链的作品，`links` 写 `[]`，同时删掉带 `links: true` 的选项。
 
 **放封面**：把图片放进 `public/covers/`，文件名和作品里的 `image` 一致，正方形、边长 800 像素左右。没有图片时显示写着标题的纸套。
 

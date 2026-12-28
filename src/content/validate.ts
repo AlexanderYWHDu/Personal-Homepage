@@ -85,6 +85,7 @@ export function validate(files: Record<string, unknown>): Result {
         const here = `${at}.${n}.choices.${i}`;
         if (c.go !== undefined && !(c.go in t)) errors.push(`${here}.go 节点不存在 ${c.go}`);
         if (c.links && !name.startsWith('work:')) errors.push(`${here}.links 只有作品的对话能放外链`);
+        if (c.links && works.some((w) => `work:${w.id}` === name && !w.links.length)) errors.push(`${here}.links 作品没有填 links，这个选项点了没反应`);
         for (const k of [c.gives, c.needs?.lacksKey]) if (k !== undefined && !has(keys, k)) errors.push(`${here} 钥匙不存在 ${k}`);
         for (const p of [c.needs?.anyWork, c.needs?.stuck]) if (p !== undefined && !has(places, p)) errors.push(`${here} 地点不存在 ${p}`);
       });

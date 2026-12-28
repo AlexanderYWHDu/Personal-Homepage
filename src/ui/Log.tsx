@@ -4,6 +4,7 @@ import type { Game } from '../game.ts';
 import { say, speaker } from './names.ts';
 
 const NEAR_END = 40;
+const SETTLE = 400;   // ms the mouse must pause before a choice that has just appeared under it can be picked
 
 /** Everything said so far, and what can be said next. */
 export function Log({ game }: { game: Game }) {
@@ -11,6 +12,7 @@ export function Log({ game }: { game: Game }) {
   const lang = game.lang.value, history = game.history.value, s = game.session.value;
   const lines = useRef<HTMLDivElement>(null), choices = useRef<HTMLDivElement>(null);
   const following = useRef(true);
+  const done = s !== null && atEnd(c, s);
   const run = history.at(-1)?.run ?? 0;
 
   useLayoutEffect(() => {                                        // a new conversation: listen to it from its first word
@@ -24,12 +26,18 @@ export function Log({ game }: { game: Game }) {
     if (s && (!document.activeElement || document.activeElement === document.body)) lines.current!.focus({ preventScroll: true });
   }, [s]);
 
+  const appeared = useRef(0);
+  useLayoutEffect(() => { appeared.current = performance.now(); }, [s?.talk, s?.node, done]);
+  const pick = (e: MouseEvent, index: number) => {
+    const now = performance.now(), hurried = e.detail > 0 && now - appeared.current < SETTLE;   // detail 0 = keyboard
+    if (hurried) appeared.current = now;
+    else game.choose(index);
+  };
   const onScroll = () => {
     const e = lines.current!;
     following.current = e.scrollHeight - e.scrollTop - e.clientHeight < NEAR_END;
   };
 
-  const done = s !== null && atEnd(c, s);
   const offered = done ? options(c, game.progress.value, s) : [];
   const work = s ? c.works.find((w) => `work:${w.id}` === s.talk) : undefined;
   return (
@@ -49,7 +57,7 @@ export function Log({ game }: { game: Game }) {
         {!s && <p>{say(c, game.place.value === 'shore' ? 'idleShore' : 'idle', lang)}</p>}
         {s && !done && <button type="button" onClick={() => game.next()}><span aria-hidden="true">▸</span><span>{say(c, 'next', lang)}</span></button>}
         {offered.map(({ index, choice }, i) => (
-          <button key={`${s!.node}.${index}`} type="button" onClick={() => game.choose(index)}><span aria-hidden="true">{i + 1}</span><span>{choice[lang]}</span></button>
+          <button key={`${s!.node}.${index}`} type="button" onClick={(e) => pick(e, index)}><span aria-hidden="true">{i + 1}</span><span>{choice[lang]}</span></button>
         ))}
         {offered.some((o) => o.choice.links) && work && work.links.length > 1 && (
           <p>{work.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.name}</a>)}</p>

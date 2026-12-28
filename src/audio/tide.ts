@@ -1,6 +1,6 @@
 /** The sound of water: slow brown noise that swells and falls. Nothing is created until it is first wanted. */
 export function createTide(): { set(on: boolean): void } {
-  let audio: AudioContext | null = null, wanted = false;
+  let audio: AudioContext | null = null;
 
   const start = () => {
     const ac = new AudioContext();
@@ -15,19 +15,21 @@ export function createTide(): { set(on: boolean): void } {
     noise.start(); swell.start();
     audio = ac;
   };
-  // Browsers only allow sound after a click or a key, so a remembered "on" waits for one.
-  const gesture = () => {
-    removeEventListener('pointerdown', gesture); removeEventListener('keydown', gesture);
-    if (wanted && !audio) start();
+  // Browsers only allow sound after a click, a lifted finger or a key, so a remembered "on" waits until one works.
+  const GESTURES = ['click', 'touchend', 'keydown'];
+  const disarm = () => { for (const g of GESTURES) removeEventListener(g, gesture); };
+  const gesture = async () => {
+    if (!audio) start();
+    if (audio!.state !== 'running') await audio!.resume().catch(() => {});
+    if (audio!.state === 'running') disarm();
   };
 
   return {
     set(on) {
-      wanted = on;
-      if (audio) { void (on ? audio.resume() : audio.suspend()); return; }
-      if (!on) return;
+      if (!on) { disarm(); void audio?.suspend(); return; }
+      if (audio) { void audio.resume(); return; }
       if (navigator.userActivation?.hasBeenActive ?? true) start();
-      else { addEventListener('pointerdown', gesture); addEventListener('keydown', gesture); }
+      else for (const g of GESTURES) addEventListener(g, gesture);
     },
   };
 }

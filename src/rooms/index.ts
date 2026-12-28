@@ -6,6 +6,8 @@ const builders: Record<string, () => Promise<(works: Work[], lit: string[]) => R
   'record-shop': async () => (await import('./record-shop.ts')).buildRecordShop,
 };
 
+const FONT_WAIT = 2000;   // a plain font on the sleeves beats a room that never opens
+
 /** Rooms are fetched the first time someone walks in. */
 export async function loadRoom(place: string, works: Work[], lit: string[]): Promise<Room> {
   const build = builders[place];
@@ -13,6 +15,7 @@ export async function loadRoom(place: string, works: Work[], lit: string[]): Pro
   const here = works.filter((w) => w.room === place);
   // Paper sleeves are drawn once, so their lettering has to be ready first.
   const letters = here.map((w) => w.title.en + w.by).join('');
-  const [make] = await Promise.all([build(), document.fonts.load('700 40px "Noto Serif SC Variable"', letters).catch(() => {})]);
+  const lettering = document.fonts.load('700 40px "Noto Serif SC Variable"', letters).catch(() => {});
+  const [make] = await Promise.all([build(), Promise.race([lettering, new Promise((ok) => setTimeout(ok, FONT_WAIT))])]);
   return make(here, lit);
 }

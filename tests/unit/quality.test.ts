@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { createGovernor, LEVELS, renderSize } from '../../src/stage/quality.ts';
+import { createGovernor, LEVELS, renderSize, TARGET } from '../../src/stage/quality.ts';
 
 const gov = (ms: number) => createGovernor(ms, () => {});
 const feed = (g: ReturnType<typeof gov>, ms: number, count: number, visible = true) => { for (let i = 0; i < count; i++) g.frame(ms, visible); };
@@ -10,7 +10,12 @@ test('偶尔一帧慢不算', () => { const g = gov(18); for (let i = 0; i < 20;
 test('卡一小段又恢复不算', () => { const g = gov(18); for (let i = 0; i < 5; i++) { feed(g, 25, 90); feed(g, 16.7, 90); } expect(g.level).toBe(0); });
 test('后台限速不降档', () => { const g = gov(18); feed(g, 500, 200); feed(g, 25, 200, false); expect(g.level).toBe(0); });
 test('切走再回来重新计', () => { const g = gov(18); feed(g, 25, 170); g.frame(25, false); feed(g, 25, 170); expect(g.level).toBe(0); });
-test('最低档不再下降', () => { const g = gov(18); feed(g, 60, 2000); expect(g.level).toBe(LEVELS.length - 1); });
+/** A device whose frames take longer the more there is to paint. */
+const device = (g: ReturnType<typeof gov>, cost: number[], count: number) => { for (let i = 0; i < count; i++) g.frame(cost[g.level]!, true); };
+test('最低档不再下降', () => { const g = gov(18); device(g, [120, 90, 70, 60], 4000); expect(g.level).toBe(LEVELS.length - 1); });
+test('降到流畅为止', () => { const g = gov(18); device(g, [33.3, 16.7, 16.7, 16.7], 4000); expect(g.level).toBe(1); });
+test('降档没有用，说明不是画得慢，恢复原画质', () => { const g = gov(18); feed(g, 33.33, 4000); expect(g.level).toBe(0); });
+test('手机稳定在 30 帧时不降', () => { const g = gov(TARGET.mobile); feed(g, 33.33, 1000); expect(g.level).toBe(0); });
 test('降档时通知', () => { const f = vi.fn(); const g = createGovernor(18, f); feed(g, 25, 180); expect(f).toHaveBeenCalledExactlyOnceWith(1); });
 test('小窗口按原尺寸画', () => expect(renderSize(883, 720, 1, 1)).toEqual([883, 720]));
 test('高分屏不按物理像素画', () => expect(renderSize(400, 300, 3, 1)).toEqual([400, 300]));

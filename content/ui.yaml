@@ -118,6 +118,12 @@ browse:
 island:
   zh: 岛
   en: The island
+failed:
+  zh: 灯没有亮起来。可能是网络断了一下。
+  en: The lamps didn’t come on. The connection may have dropped.
+retry:
+  zh: 再试一次
+  en: Try again
 loading:
   zh: 灯正在热起来……
   en: The lamps are warming up…

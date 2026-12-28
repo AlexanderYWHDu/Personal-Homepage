@@ -10,11 +10,15 @@ export async function openAlbumToEnd(page: Page): Promise<void> {
   for (let i = 0; i < 4; i++) await page.keyboard.press('Space');
 }
 
+/** Choices ignore the mouse for a moment after they appear. */
+export const settle = (page: Page) => page.waitForTimeout(450);
+
 /** Goes on until the choices are showing. */
 export async function readToEnd(page: Page): Promise<void> {
   const on = btn(page, '往下听');
   await page.getByTestId('choices').getByRole('button').first().waitFor();
   while (await on.isVisible()) await on.click();
+  await settle(page);
 }
 
 export async function skipToShore(page: Page): Promise<void> {
@@ -35,6 +39,7 @@ export const choose = (page: Page, name: string) => page.getByTestId('choices').
 /** Finds the record shop's key the way a visitor would. */
 export async function takeKey(page: Page): Promise<void> {
   await openAlbumToEnd(page);
+  await settle(page);
   await choose(page, '放回墙上。');
   await page.getByTestId('turn-right').click();
   await page.getByTestId('near').getByRole('button', { name: '爵士' }).click();

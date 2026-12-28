@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
 import type { Content, Talk } from '../../src/content/types.ts';
@@ -38,3 +39,5 @@ test('每个可点的东西都有名字', () => {
 test('西墙从左到右按文件名排，听得最多的在第一位', () => {
   expect(c.works.filter((w) => w.featured).map((w) => w.id)).toEqual(['koibito-e', 'ants-from-up-there', 'the-unattended']);
 });
+
+test('页面不铺到刘海和横条下面', () => expect(readFileSync('index.html', 'utf8')).not.toContain('viewport-fit=cover'));

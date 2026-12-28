@@ -19,9 +19,11 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
+  const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
   const open = (talk: string) => {
     if (talk === `${place}:bins` && inBins(game).length) game.panel.value = 'browse';
+    else if (game.session.value?.talk === talk) game.next();     // already talking about it
     else game.open(talk);
   };
   const act = useRef(open);
@@ -35,6 +37,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
 
   useEffect(() => {
     let live = true;
+    setFailed(false);
     void (async () => {
       const [{ createStage }, next] = await Promise.all([import('../stage/stage.ts'), loadRoom(place, c.works, c.places.filter((p) => isLit(c, game.progress.value, p.id)).map((p) => p.id))]);
       if (!live) { next.dispose(); return; }
@@ -51,9 +54,9 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
       for (; waiting.current; waiting.current -= Math.sign(waiting.current)) st.turn(waiting.current > 0 ? 1 : -1);
       game.view.value = st.view;
       setRoom(next);
-    })();
+    })().catch((e: unknown) => { console.warn(e); if (live) setFailed(true); });
     return () => { live = false; setRoom(null); };
-  }, [place]);
+  }, [place, attempt]);
   useEffect(() => () => { stage.current?.dispose(); stage.current = null; }, []);
 
   const paint = game.progress.value.paint, s = game.session.value;
@@ -80,7 +83,12 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
           <h1>{c.places.find((p) => p.id === place)!.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
           <Menu game={game} />
         </header>
-        {!room && !intro && <p class="loading" role="status">{say(c, 'loading', lang)}</p>}
+        {!room && !intro && (
+          <div class="loading" role="status">
+            <p>{say(c, failed ? 'failed' : 'loading', lang)}</p>
+            {failed && <button type="button" onClick={() => setAttempt(attempt + 1)}>{say(c, 'retry', lang)}</button>}
+          </div>
+        )}
         {room && room.views.length > 1 && <>
           <button type="button" class="turn left" data-testid="turn-left" aria-label={say(c, 'left', lang)} onClick={() => turn(-1)}><svg viewBox="0 0 24 40"><path d="M19 3 5 20l14 17" /></svg></button>
           <button type="button" class="turn right" data-testid="turn-right" aria-label={say(c, 'right', lang)} onClick={() => turn(1)}><svg viewBox="0 0 24 40"><path d="m5 3 14 17L5 37" /></svg></button>

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { btn, openAlbumToEnd, openMap, takeKey } from './steps.ts';
+import { btn, openAlbumToEnd, openMap, settle, takeKey } from './steps.ts';
 
 async function violations(page: Page): Promise<string[]> {
   const { violations: found } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
@@ -11,6 +11,7 @@ test('标题', async ({ page }) => { await page.goto('/?lang=zh'); await btn(pag
 test('开场', async ({ page }) => { await page.goto('/?lang=zh'); await btn(page, '醒来').click(); await page.waitForTimeout(300); expect(await violations(page)).toEqual([]); });
 test('唱片店', async ({ page }) => {
   await openAlbumToEnd(page);
+  await settle(page);
   await page.getByTestId('choices').getByRole('button').last().click();
   await page.getByTestId('near').getByRole('button', { name: '红灯' }).click();       // earlier talk fades back
   await page.waitForTimeout(300);
