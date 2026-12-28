@@ -47,6 +47,13 @@ describe.each(Object.keys(builders))('%s', (id) => {
     for (let v = 0; v < 4; v++) expect(room.hotspots.filter((h) => h.userData.view === v).length).toBeGreaterThanOrEqual(2);
   });
 
+  test('展柜就在西墙的藏品下面', () => {
+    const place = content.places.find((p) => p.id === id)!, h = room.hotspots.find((x) => x.userData.talk === `${id}:${place.browse}`)!;
+    expect(h.userData.view).toBe(WALL); room.scene.updateMatrixWorld(true);
+    const lowest = Math.min(...room.hotspots.filter((x) => x.userData.talk.startsWith('work:')).map((x) => new THREE.Box3().setFromObject(x, true).min.y));
+    expect(new THREE.Box3().setFromObject(h, true).max.y).toBeLessThan(lowest);
+  });
+
   test('只有重点藏品上西墙', () => {
     const r = build([...works, { ...works[0]!, id: 'extra', featured: false }]);
     expect(r.hotspots.filter((h) => h.userData.talk.startsWith('work:')).map((h) => h.userData.view)).toEqual(works.map(() => WALL));

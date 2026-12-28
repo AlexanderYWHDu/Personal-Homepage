@@ -160,9 +160,18 @@ itemsHint:
 itemsWait:
   zh: 还空着一格。那扇门还没有开。
   en: One is still empty. That door isn’t open yet.
-browse:
-  zh: 翻一翻
-  en: Browse
+cabinetEmpty:
+  zh: 还空着。
+  en: Nothing in here yet.
+cards:
+  zh: 里面的东西
+  en: What’s inside
+cardBack:
+  zh: 前一张
+  en: Previous
+cardOn:
+  zh: 后一张
+  en: Next one
 island:
   zh: 岛
   en: The island
@@ -292,6 +301,9 @@ screening-room:seats:
 screening-room:can:
   zh: 没有标签的胶片盒
   en: Unlabelled can
+screening-room:chest:
+  zh: 海报柜
+  en: Poster chest
 screening-room:cabinet:
   zh: 胶片柜
   en: Film cabinet

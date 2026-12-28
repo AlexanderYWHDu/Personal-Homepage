@@ -211,8 +211,8 @@ shelf:
   start:
     lines:
       - who: narr
-        zh: 没有上墙的书放在这里。每层都拦着一根铜栏，怕书自己走下来。现在架子是空的。
-        en: Books that aren’t on the wall go here. Each shelf has a brass rail, to stop them walking off. At the moment it’s empty.
+        zh: 没有上墙的书放在这里。每层都拦着一根铜栏，怕书自己走下来。
+        en: Books that aren’t on the wall go here. Each shelf has a brass rail, to stop them walking off.
       - who: later
         zh: 留给以后读的。“以后”是个很大的书架。
         en: They’re for later. Later is a very big shelf.

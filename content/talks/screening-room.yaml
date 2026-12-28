@@ -271,6 +271,17 @@ cabinet:
         en: The straps were added later. There must have been a night when the whole lot rolled out.
     choices:
       - *go
+chest:
+  start:
+    lines:
+      - who: narr
+        zh: 海报要平着放，所以抽屉做得又浅又宽。拉开一半，它自己停住了。
+        en: Posters are kept flat, so the drawers are wide and shallow. Pull one halfway and it stops by itself.
+      - who: teardown
+        zh: 关上时得按一下锁扣，不然它会自己滑出来。
+        en: Press the catch when you shut it, or it slides back out on its own.
+    choices:
+      - *go
 tickets:
   start:
     lines:

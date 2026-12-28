@@ -168,8 +168,6 @@ a { color: inherit; }
 .back { min-height: 44px; padding: 4px 10px; margin: -6px 0 8px -10px; color: var(--soft); border-radius: 3px; } .back:hover { background: var(--sheet-2); }
 .letter h3 { font-size: 22px; margin-bottom: 6px; } .letter .date { color: var(--soft); font-size: 14.5px; margin-bottom: 8px; } .letter img { max-width: 100%; max-height: 50dvh; margin: 8px 0; }
 .letter div { margin-top: 12px; font-size: 17px; line-height: 1.85; } .letter div p + p { margin-top: .9em; }
-.works { list-style: none; padding: 0; display: grid; gap: 18px; line-height: 1.6; }
-.works button { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 0; margin-right: .8em; }
 
 @container (max-width: 860px) {
   .folds { position: relative; } .fold { display: block; }
@@ -195,3 +193,13 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
+.reel { --tall: min(380px, 52dvh, 100vw - 100px); position: relative; display: flex; gap: 18px; padding: 4px 4px 12px; overflow-x: auto; overscroll-behavior-x: contain; list-style: none; cursor: grab; user-select: none; }
+.reel:active { cursor: grabbing; }
+.reel li { flex: none; } .reel :is(button, div) { display: grid; gap: 10px; width: min-content; min-width: 120px; padding: 0; justify-items: start; text-align: left; border-radius: 3px; }
+.reel button { cursor: pointer; } .reel button:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.reel img { height: var(--tall); width: auto; max-width: calc(100vw - 98px); aspect-ratio: auto 3 / 4; object-fit: contain; object-position: left bottom; border-radius: 2px; }
+.reel span { font-size: 16px; line-height: 1.45; } .reel .blank { display: grid; place-content: center; height: var(--tall); aspect-ratio: 3 / 4; padding: 20px; background: #f0e5c8; border: 1px solid var(--rule); border-radius: 2px; font-size: 20px; text-align: center; }
+@media (pointer: coarse) { .reel { scroll-snap-type: x mandatory; } .reel li { scroll-snap-align: start; scroll-margin-left: 4px; } }
+.flips { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+.flip { width: 52px; height: 44px; display: grid; place-content: center; border: 1px solid var(--rule); border-radius: 3px; } .flip svg { width: 14px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; }
+.flip:not([aria-disabled=true]):hover { background: var(--ink); color: var(--sheet); } .flip[aria-disabled=true] { opacity: .4; cursor: default; }

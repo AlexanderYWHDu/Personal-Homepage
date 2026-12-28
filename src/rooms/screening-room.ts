@@ -135,6 +135,16 @@ export function buildScreeningRoom(works: Work[]): Room {
     cover(kit, g, w, { w: 0.72, h: 1.07 }, papers[i]!, dark);
     for (const s of [-1, 1]) { box(g, 0.035, 1.14, 0.05, brass, s * 0.375, 0, 0); box(g, 0.785, 0.035, 0.05, brass, 0, s * 0.55, 0); }
   });
+  // and under them the chest where the rest are kept flat, its drawers latched and its top edged
+  const chest = hotspot('screening-room:chest', 3, [-X + 0.3, 0, SHIFT], Math.PI / 2), CHEST = 3.6, ACROSS = 3, DOWN = 4;
+  box(chest, CHEST, 0.62, 0.4, wood, 0, 0.37, 0); box(chest, CHEST - 0.12, 0.08, 0.34, dark, 0, 0.04, 0); box(chest, CHEST + 0.05, 0.04, 0.44, rail, 0, 0.7, 0);
+  for (let c = 0; c < ACROSS; c++) for (let r = 0; r < DOWN; r++) {
+    const w = CHEST / ACROSS, x = (c + 0.5 - ACROSS / 2) * w, y = 0.145 + r * 0.147;
+    box(chest, w - 0.05, 0.128, 0.03, rail, x, y, 0.205);
+    for (const s of [-0.28, 0.28]) box(chest, 0.13, 0.03, 0.028, brass, x + s, y + 0.01, 0.23);
+  }
+  rod(chest, [-CHEST / 2, 0.765, 0.2], [CHEST / 2, 0.765, 0.2], 0.011, brass);
+  for (let i = 0; i <= ACROSS; i++) box(chest, 0.02, 0.05, 0.02, brass, (i / ACROSS - 0.5) * (CHEST - 0.02), 0.742, 0.2);
   box(scene, 0.06, 0.05, Z * 2, rail, -X + 0.04, 0.92, 0);
   for (let i = 0; i < 9; i++) box(scene, 0.03, 0.62, 0.6, rail, -X + 0.03, 0.54, (i - 4) * 0.74);
 

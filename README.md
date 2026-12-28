@@ -35,7 +35,9 @@ npm run preview    # 看构建结果，http://localhost:5191
 |---|---|---|---|
 | 专辑 | `1-koibito-e.yaml` | 唱片箱 | 3 |
 | 书 | `book-1-the-trial.yaml` | 书架 | 4 |
-| 影片、动画 | `film-5-yi-yi.yaml` | 胶片柜 | 5 |
+| 影片、动画 | `film-5-yi-yi.yaml` | 海报柜 | 5 |
+
+**往展柜里放别的东西**：只要图片和名字，写在 `content/shelves/<地点>.yaml`，图片放进 `public/shelves/`，写法见 [public/shelves/README.txt](public/shelves/README.txt)。没上墙的作品会自动排在它们前面。
 
 想换上西墙，就把其中一件改成 `false`，再把新的改成 `true`。《逻辑哲学论》里夹着书店的钥匙，它要留在墙上；要换掉它，先把钥匙挪进别的对话。没有外链的作品，`links` 写 `[]`，同时删掉带 `links: true` 的选项。
 

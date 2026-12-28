@@ -5,7 +5,7 @@ import { loadRoom } from '../rooms/index.ts';
 import type { Outside, Room } from '../rooms/types.ts';
 import { onSand } from '../state/bottles.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
-import { Browse } from './Browse.tsx';
+import { Collection } from './Collection.tsx';
 import { useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
 import { Menu } from './Menu.tsx';
@@ -104,7 +104,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
         </nav>}
       </main>
       <Log game={game} />
-      {game.panel.value === 'collection' && <Browse game={game} />}
+      {game.panel.value === 'collection' && <Collection game={game} />}
     </div>
   );
 }

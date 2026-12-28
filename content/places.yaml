@@ -28,7 +28,7 @@
   open: true
   slots: 5
   key: screening-room-key
-  browse: cabinet
+  browse: chest
   map:
     x: 38
     y: 56

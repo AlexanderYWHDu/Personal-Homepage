@@ -16,5 +16,8 @@ export default defineConfig({
     ...(channel ? { channel } : {}),
     launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] },
   },
-  webServer: { command: 'npx vite build && npm run preview', url: 'http://localhost:5191', reuseExistingServer: false, timeout: 60_000 },
+  webServer: [
+    { command: 'npx vite build && npm run preview', url: 'http://localhost:5191', reuseExistingServer: false, timeout: 60_000 },
+    { command: 'npx vite build -c tests/e2e/shelf.config.ts && npx vite preview -c tests/e2e/shelf.config.ts --port 5193 --strictPort', url: 'http://localhost:5193/shelf.html', reuseExistingServer: false, timeout: 60_000 },
+  ],
 });

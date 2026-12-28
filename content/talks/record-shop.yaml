@@ -277,8 +277,8 @@ bins:
   start:
     lines:
       - who: narr
-        zh: 箱子里全是空纸套，标签还没写。
-        en: Nothing in the bins but blank sleeves, labels still unwritten.
+        zh: 每张之间都垫了一块软木，怎么晃也不会碰着。
+        en: There’s a slip of cork between every two. Shake it all you like, nothing knocks.
     choices:
       - *a3
 lit:
