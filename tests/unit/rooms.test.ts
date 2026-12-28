@@ -10,6 +10,7 @@ const content = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
   'record-shop': async () => (await import('../../src/rooms/record-shop.ts')).buildRecordShop,
   bookshop: async () => (await import('../../src/rooms/bookshop.ts')).buildBookshop,
+  'screening-room': async () => (await import('../../src/rooms/screening-room.ts')).buildScreeningRoom,
 };
 const WALL = 3;
 
@@ -21,6 +22,18 @@ function coverCorners(room: Room, aspect: number, fov: number): THREE.Vector3[] 
     const box = new THREE.Box3().setFromObject(h, true);
     return [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new THREE.Vector3(box.max.x, y, z).project(cam)));
   });
+}
+
+/** How much of each point set is hidden from the eye of view `v` by things that aren't part of `h` (0…1). */
+function hidden(room: Room, v: number, h: THREE.Object3D, points: THREE.Vector3[]): number {
+  const eye = new THREE.Vector3(...room.views[v]!.eye), ray = new THREE.Raycaster(), own = new Set<THREE.Object3D>();
+  h.traverse((o) => own.add(o));
+  const others: THREE.Object3D[] = [];
+  room.scene.traverse((o) => { if (o instanceof THREE.Mesh && !own.has(o)) others.push(o); });
+  return points.filter((p) => {
+    const d = p.clone().sub(eye); ray.set(eye, d.clone().normalize()); ray.far = d.length() - 0.03;
+    return ray.intersectObjects(others, false).length > 0;
+  }).length / points.length;
 }
 
 describe.each(Object.keys(builders))('%s', (id) => {
@@ -55,6 +68,22 @@ describe.each(Object.keys(builders))('%s', (id) => {
     for (const [aspect, fov] of [[0.95, 68], [1.1, 58], [1.6, 58]] as const) for (const p of coverCorners(room, aspect, fov)) {
       expect(Math.abs(p.x)).toBeLessThan(0.98); expect(Math.abs(p.y)).toBeLessThan(0.98);
     }
+  });
+
+  test('没有东西挡在西墙的藏品前面', () => {
+    room.scene.updateMatrixWorld(true);
+    for (const h of room.hotspots.filter((x) => x.userData.talk.startsWith('work:'))) {
+      const b = new THREE.Box3().setFromObject(h, true), at = [0.05, 0.27, 0.5, 0.73, 0.95];
+      const grid = at.flatMap((y) => at.map((z) => new THREE.Vector3(b.max.x + 0.01, b.min.y + (b.max.y - b.min.y) * y, b.min.z + (b.max.z - b.min.z) * z)));
+      expect(hidden(room, WALL, h, grid), h.userData.talk).toBe(0);
+    }
+  });
+
+  test('店主没有被别的东西挡住', () => {
+    room.scene.updateMatrixWorld(true);
+    const h = room.hotspots.find((x) => x.userData.talk === `${id}:keeper`)!, parts: THREE.Vector3[] = [];
+    h.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())); });
+    expect(hidden(room, h.userData.view, h, parts)).toBeLessThan(0.15);
   });
 
   test('红灯在西，绿灯在东', () => {

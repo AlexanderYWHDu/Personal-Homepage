@@ -43,10 +43,10 @@ talk:
   home:
     lines:
       - who: twenty-four
-        zh: 有的回去了。有的还在那边，正在过今天。
-        en: Some did. Some are still over there, getting on with today.
+        zh: 有的在找路，有的不找了。那边现在是中午。
+        en: Some are looking for the way. Some have stopped looking. It’s noon over there.
       - who: solitude
-        zh: 回去的和留下的，都要自己学着过日子。
-        en: The ones who left and the ones who stayed all have to work out how to live.
+        zh: 找得到和找不到，都要自己学着过日子。
+        en: Way home or no way home, they all have to work out how to live.
     choices:
       - *back

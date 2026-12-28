@@ -4,6 +4,7 @@ import type { Room } from './types.ts';
 const builders: Record<string, () => Promise<(works: Work[], lit: string[]) => Room>> = {
   shore: async () => { const { buildShore } = await import('./shore.ts'); return (_, lit) => buildShore(lit); },
   bookshop: async () => (await import('./bookshop.ts')).buildBookshop,
+  'screening-room': async () => (await import('./screening-room.ts')).buildScreeningRoom,
   'record-shop': async () => (await import('./record-shop.ts')).buildRecordShop,
 };
 

@@ -25,7 +25,7 @@
   name:
     zh: 放映室
     en: Screening room
-  open: false
+  open: true
   slots: 5
   key: screening-room-key
   browse: cabinet
