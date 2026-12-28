@@ -1,0 +1,266 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 门很重，合上时却没有声音。屋里是蓝的，闻起来像旧纸、胶水和雨衣。
+        en: The door is heavy and shuts without a sound. The room is blue, and smells of old paper, glue and raincoats.
+      - who: index
+        zh: 姓名？……不写也可以。本店收过很多不写名字的东西。
+        en: Name? …You may leave it blank. We have taken in a good many things without one.
+      - who: trial
+        zh: 你还没开口，它已经记了一行。
+        en: You haven’t said a word and it has already written a line.
+      - who: index
+        zh: 进门时间：傍晚。来意：未说明。请随意看，看过的书放回原处。
+        en: "Time of entry: evening. Purpose: not stated. Look at what you like, and put the books back where they were."
+    choices:
+      - &after
+        zh: “那一栏填上了吗？”
+        en: “Did you fill in that line?”
+        go: after
+        needs:
+          hasKey: bookshop-key
+          seen: bookshop:ledger
+      - &hint
+        zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: bookshop
+      - &whose
+        zh: “这是谁的店？”
+        en: “Whose shop is this?”
+        go: whose
+      - &four
+        zh: “墙上为什么是这四本？”
+        en: “Why those four on the wall?”
+        go: four
+      - &look
+        zh: （打量它。）
+        en: (Look it over.)
+        go: stamps
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+  stamps:
+    lines:
+      - who: narr
+        zh: 一只橡木卡片柜，三条腿。脑袋是抽屉上的那种铜标签框，框里有两只眼睛，从左往右移，读到头再跳回来。
+        en: An oak card cabinet on three legs. Its head is the brass frame off a drawer label, with two eyes inside that travel left to right, then jump back for the next line.
+      - who: index
+        zh: 左手是圆章：已阅。右手是方章：存疑。
+        en: "Left hand, the round stamp: READ. Right hand, the square one: IN DOUBT."
+      - who: index
+        zh: 没有“喜欢”这一枚。不过有些书，我盖章的时候会轻一点。
+        en: There is no stamp for “liked”. With some books I press a little more gently.
+      - who: picky
+        zh: 墙上那四本的章，淡得几乎看不见。
+        en: On the four on the wall, you can hardly see the mark.
+    choices:
+      - *whose
+      - *four
+      - *bye
+  whose:
+    lines:
+      - who: index
+        zh: 登记簿第一页签着“店主”。字迹归档为：待辨认。
+        en: "Page one of the register is signed “the owner”. The handwriting is filed under: to be identified."
+      - who: you
+        zh: 他去哪了？
+        en: Where did they go?
+      - who: index
+        zh: 最后一条写的是“出去走走”。归还日期一栏空着。我没有催。
+        en: The last entry says “gone for a walk”. The return date is blank. I have not sent a reminder.
+      - who: walk
+        zh: 走到想通为止。有时候要走很远。
+        en: You walk until it makes sense. Sometimes that’s a long way.
+    choices:
+      - *four
+      - *bye
+  four:
+    lines:
+      - who: index
+        zh: 四份供词。第一份，被告不知道自己为什么被告。第二份，丈夫写给妻子。第三份，本人自首。第四份……
+        en: Four statements. The first, from a defendant who was never told why. The second, a husband’s, to his wife. The third turned himself in. The fourth…
+      - who: narr
+        zh: 它拉开一只抽屉，看了一眼，又推回去。
+        en: It pulls out a drawer, looks, and slides it shut again.
+      - who: index
+        zh: 第四份，手续还没有办完。
+        en: The fourth is still being processed.
+      - who: logic
+        zh: 四种写法，问的是同一件事：一个人要怎么把自己说清楚。
+        en: "Four ways of writing, one question between them: how does a person give an account of themselves?"
+    choices:
+      - zh: “第四份怎么了？”
+        en: “What’s wrong with the fourth?”
+        go: fourth
+      - *bye
+  fourth:
+    lines:
+      - who: index
+        zh: 证人把能说的都说了，然后停下来。我不知道该盖哪一个章。
+        en: The witness said everything that could be said, and stopped. I do not know which stamp to use.
+      - who: unsaid
+        zh: 停下来，也是一句话。
+        en: Stopping is a sentence too.
+      - who: index
+        zh: 所以登记簿上那一栏空着。空着也是记录。
+        en: So that line in the register is empty. An empty line is also a record.
+    choices:
+      - *bye
+  hint:
+    lines:
+      - who: index
+        zh: 本店只保管书。钥匙不在编目范围内。
+        en: We keep books here. Keys fall outside the catalogue.
+      - who: narr
+        zh: 它拉开标着“未结”的抽屉，里面只有一张空白卡片。
+        en: It opens the drawer marked UNRESOLVED. There is one card inside, blank.
+      - who: index
+        zh: 但是有一本我始终没有登记：《逻辑哲学论》。它的最后一页夹着东西，合不拢。
+        en: There is one book I never entered, however. The Tractatus. Something is caught in the last page, and it will not close.
+      - who: itchy
+        zh: 那还等什么。
+        en: So what are we waiting for?
+    choices:
+      - zh: 去翻翻那本书。
+        en: Go and look at that book.
+        end: true
+  after:
+    lines:
+      - who: index
+        zh: 填上了。
+        en: I did.
+      - who: narr
+        zh: 它把登记簿转过来。那一栏盖了一枚圆章，没有沾墨，只有一圈凹痕。
+        en: It turns the register round to show you. There’s a round stamp on that line, pressed without ink. Only the dent.
+      - who: unsaid
+        zh: 圆的那枚，是“已阅”。
+        en: The round one. That’s READ.
+    choices:
+      - *whose
+      - *four
+      - *bye
+ledger:
+  start:
+    lines:
+      - who: narr
+        zh: 一本摊开的大簿子，一行一本书：书名，供述人，案由。格子画得笔直。
+        en: "A big register, lying open, one book to a line: title, deponent, matter. The columns are ruled dead straight."
+      - who: narr
+        zh: 有一行只写了书名，后面全空着：《逻辑哲学论》。
+        en: "One line has a title and nothing after it: the Tractatus."
+      - who: trial
+        zh: 翻回第一页，“店主”两个字，“店”里的那个“口”没有封上。你写“口”，也从来不封。
+        en: Turn back to page one. “The owner”, and the o doesn’t quite close. You never close yours either.
+      - who: logic
+        zh: 很多人都这样写。
+        en: Plenty of people write like that.
+    choices:
+      - &go
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+shelf:
+  start:
+    lines:
+      - who: narr
+        zh: 没有上墙的书放在这里。每层都拦着一根铜栏，怕书自己走下来。现在架子是空的。
+        en: Books that aren’t on the wall go here. Each shelf has a brass rail, to stop them walking off. At the moment it’s empty.
+      - who: later
+        zh: 留给以后读的。“以后”是个很大的书架。
+        en: They’re for later. Later is a very big shelf.
+    choices:
+      - *go
+window:
+  start:
+    lines:
+      - who: narr
+        zh: 三扇窄窗并排，像三本书的书脊，书名都是海。
+        en: Three narrow windows side by side, like three spines. All of them are called Sea.
+      - who: balance
+        zh: 水在往后走。三扇都是。
+        en: The water’s going backwards. In all three.
+    choices:
+      - *go
+ladder:
+  start:
+    lines:
+      - who: narr
+        zh: 一架够高处用的木梯，上下各有一副铜搭扣，扣死在墙上。
+        en: A wooden ladder for the high shelves, buckled to the wall in brass, top and bottom.
+      - who: index
+        zh: 规定如此。梯子，墨水，椅子，夜里都要扣好。
+        en: Regulations. Ladder, ink and chairs are to be fastened at night.
+      - who: balance
+        zh: 你怕梯子自己走。那走的到底是什么？
+        en: So the ladder might wander off. And what would be doing the wandering?
+    choices:
+      - *go
+coat:
+  start:
+    lines:
+      - who: narr
+        zh: 钩子上挂着一件外套。没有风，它却斜着，过一会儿，又斜向另一边。
+        en: A coat on a hook. There’s no wind, but it hangs at a slant, and after a while it slants the other way.
+      - who: narr
+        zh: 你比了比袖长。正好。
+        en: You hold a sleeve against your arm. Exactly right.
+      - who: occam
+        zh: 常见的尺码。
+        en: It’s a common size.
+      - who: narr
+        zh: 口袋里什么也没有，只有衬里被磨出一把钥匙的形状。
+        en: Nothing in the pocket. The lining has worn into the shape of a key.
+    choices:
+      - *go
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。底座上贴着一张小标签：“勿熄”。
+        en: "East wall, green lamp. There’s a small label on the base: DO NOT PUT OUT."
+      - who: index
+        zh: 两盏灯都在登记簿上。编号比第一本书还早。
+        en: Both lamps are in the register. Their numbers come before the first book.
+    choices:
+      - *go
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。四本书的封面被它照得暖了一点。
+        en: West wall, red lamp. It warms the covers of the four books a little.
+      - who: heckler
+        zh: 红灯停，绿灯行。这间屋子两边都亮着，你自己看着办。
+        en: Red means stop, green means go. This room has both on. Suit yourself.
+    choices:
+      - *go
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 门槛和别处一样高。你抬腿的动作已经很熟练了。
+        en: The sill is as high as the others. You’re already good at stepping over it.
+    choices:
+      - zh: 跨过去。
+        en: Step over it.
+        map: true
+      - zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 书店的灯亮了，稳稳的。三扇窄窗在外面的草地上印出三道光，像翻开的书页。
+        en: The bookshop’s lamp comes on and holds. Outside, the narrow windows lay their light on the grass like pages.
+      - who: inland
+        zh: 书都在原来的位置，搬走的只有读书的人。
+        en: Every book is where it always was. It’s only the reader who moved out.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

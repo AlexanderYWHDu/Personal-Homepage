@@ -3,3 +3,8 @@
   name:
     zh: 爵士
     en: Jazzy
+- id: index
+  place: bookshop
+  name:
+    zh: 索引
+    en: Index

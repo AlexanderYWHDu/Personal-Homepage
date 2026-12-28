@@ -1,0 +1,95 @@
+id: tractatus
+kind: book
+room: bookshop
+featured: true
+title:
+  zh: 逻辑哲学论
+  en: Tractatus Logico-Philosophicus
+by:
+  zh: 路德维希·维特根斯坦
+  en: Ludwig Wittgenstein
+year: 1921
+image: tractatus.jpg
+links: []
+note:
+  zh: 把能说的说完，然后停下。
+  en: It says what can be said, and then it stops.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 很薄。每一句都有编号，像楼梯，一级一级往下分。
+        en: A thin book. Every remark has a number, and the numbers go down like stairs.
+      - who: logic
+        zh: 七级大台阶，踩稳一级才有下一级。我可以在这里住很久。
+        en: Seven big steps, and you don’t get the next until you’re steady on the last. I could live here.
+      - who: index
+        zh: 供述人：维特根斯坦。案由……
+        en: "Deponent: Wittgenstein. Matter…"
+      - who: narr
+        zh: 两枚章都举着，谁也没有落下来。
+        en: Both stamps are in the air. Neither comes down.
+      - who: unsaid
+        zh: 它在等书把话说完。书已经说完了。
+        en: It’s waiting for the book to finish. The book has finished.
+    choices:
+      - zh: 从第一句读起。
+        en: Start at the beginning.
+        go: first
+      - &last
+        zh: 翻到最后一页。
+        en: Turn to the last page.
+        go: last
+        needs:
+          lacksKey: bookshop-key
+      - &empty
+        zh: 翻到最后一页。
+        en: Turn to the last page.
+        go: empty
+        needs:
+          hasKey: bookshop-key
+      - &back
+        zh: 放回架上。
+        en: Put it back on the ledge.
+        end: true
+  first:
+    lines:
+      - who: narr
+        zh: 开头说的是世界，口气像在报时。
+        en: It opens with the world, in the tone of someone telling you the time.
+      - who: grain
+        zh: 别人写书先讲道理，他先编号。我喜欢。
+        en: Other people begin with an argument. He begins with a numbering system. I like him.
+      - who: detour
+        zh: 快不了的。每个小数点后面都有一条岔路。
+        en: You can’t hurry it. There’s a side road after every decimal point.
+    choices:
+      - *last
+      - *empty
+      - *back
+  last:
+    lines:
+      - who: narr
+        zh: 前六条下面都跟着一长串小编号。第七条只有一句，下面全是空白。
+        en: The first six each trail a long string of smaller numbers. The seventh is a single sentence, and then blank paper.
+      - who: narr
+        zh: 书合不拢。页缝里夹着一把铜钥匙，匙柄是一本摊开的小书。
+        en: The book won’t shut. There’s a brass key in the fold, and its bow is a small open book.
+      - who: tidy
+        zh: 有人读到这里，拿它当了书签，就再也没有回来翻过。
+        en: Somebody got this far, used it as a bookmark, and never came back to the page.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: bookshop-key
+        end: true
+  empty:
+    lines:
+      - who: narr
+        zh: 第七条下面还是空白，页缝里留着一把钥匙的压痕。
+        en: Still blank below the seventh. In the fold, the paper keeps the shape of a key.
+      - who: unsaid
+        zh: 这样就够了。
+        en: That’s enough.
+    choices:
+      - *back

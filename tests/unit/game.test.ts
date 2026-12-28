@@ -3,6 +3,8 @@ import type { Work } from '../../src/content/types.ts';
 import { createGame, type Game } from '../../src/game.ts';
 import { files, content } from './fixture.ts';
 import { validate } from '../../src/content/validate.ts';
+import { readContentDir } from '../../src/content/plugin.ts';
+import { options } from '../../src/dialogue/engine.ts';
 
 const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) } as unknown as Storage; };
 let opened: string[], storage: Storage, g: Game;
@@ -67,3 +69,19 @@ test('拿到钥匙时弹出提示，关掉后独白还在', () => {
   g.panel.value = null; expect(g.session.value?.talk).toBe('shop:lit');
 });
 test('钥匙只提示一次', () => { takeTheKey(); g.panel.value = null; g.open('shop:keeper'); finish(); g.choose(1); expect(g.panel.value).toBeNull(); });
+
+test('书里的钥匙只给一次，再翻只剩压痕', () => {
+  const real = readContentDir('content') as Record<string, any>;
+  real['places.yaml'].find((p: any) => p.id === 'bookshop').open = true;
+  const c = validate(real).content!, h = createGame(c, storage, () => {}, 'zh');
+  const read = () => { for (let i = 0; i < 20; i++) h.next(); return options(c, h.progress.value, h.session.value!); };
+  const go = (to: string) => h.choose(read().find((o) => o.choice.go === to)!.index);
+  h.enter('bookshop'); h.open('work:tractatus'); go('last');
+  h.choose(read().find((o) => o.choice.gives)!.index);
+  expect(h.progress.value.keys).toEqual(['bookshop-key']); expect(h.panel.value).toBe('key'); expect(h.session.value?.talk).toBe('bookshop:lit');
+  h.panel.value = null; h.open('work:tractatus');
+  expect(read().map((o) => o.choice.go)).not.toContain('last');
+  go('empty'); expect(read().some((o) => o.choice.gives)).toBe(false);
+  h.choose(read()[0]!.index);
+  expect(h.progress.value.keys).toEqual(['bookshop-key']); expect(h.panel.value).toBeNull();
+});

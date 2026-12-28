@@ -17,6 +17,7 @@
   open: false
   slots: 4
   key: bookshop-key
+  browse: shelf
   map:
     x: 62
     y: 37

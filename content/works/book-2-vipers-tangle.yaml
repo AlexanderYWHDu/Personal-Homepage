@@ -1,0 +1,55 @@
+id: vipers-tangle
+kind: book
+room: bookshop
+featured: true
+title:
+  zh: 蛇结
+  en: Vipers’ Tangle
+by:
+  zh: 弗朗索瓦·莫里亚克
+  en: François Mauriac
+year: 1932
+image: vipers-tangle.jpg
+links: []
+note:
+  zh: 一封写满恨意的长信。写着写着，恨松开了。
+  en: A long letter full of hatred, which comes loose as he writes it.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 整本书是一封长信。一个律师写给妻子的，本来打算等自己死了才让她读。
+        en: The whole book is one long letter, from a lawyer to his wife. He meant her to read it after he was dead.
+      - who: index
+        zh: 供述人：丈夫。收件人：妻子。附件：历年的账，一笔不漏。
+        en: "Deponent: the husband. Addressee: the wife. Enclosed: every grievance to date, itemised."
+      - who: nostalgia
+        zh: 真的不在乎，就不会写这么长。
+        en: If he truly didn’t care, it wouldn’t be this long.
+      - who: picky
+        zh: 他恨得很准。这种准头，得看着一个人看很多年才练得出来。
+        en: His hatred has very good aim. You only get aim like that by watching someone for years.
+      - who: narr
+        zh: 后来信写成了日记，恨慢慢松开，像绳结自己找到了线头。
+        en: Later the letter turns into a diary, and the hatred loosens, like a knot finding its own end.
+    choices:
+      - zh: “蛇结是什么？”
+        en: “What’s the tangle?”
+        go: knot
+      - &back
+        zh: 放回架上。
+        en: Put it back on the ledge.
+        end: true
+  knot:
+    lines:
+      - who: narr
+        zh: 一窝缠在一起的蛇。他说的是自己的心。
+        en: A nest of snakes, all knotted together. He means his own heart.
+      - who: inland
+        zh: 你以为那里面全是蛇。其实有一根是绳子，一直有人在另一头拉着。
+        en: You’d think it was snakes all the way in. One of them is a rope, and somebody has been holding the other end.
+      - who: unsaid
+        zh: 解开它的不是道理。
+        en: It isn’t argument that undoes it.
+    choices:
+      - *back

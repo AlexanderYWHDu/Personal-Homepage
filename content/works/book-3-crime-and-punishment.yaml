@@ -1,0 +1,55 @@
+id: crime-and-punishment
+kind: book
+room: bookshop
+featured: true
+title:
+  zh: 罪与罚
+  en: Crime and Punishment
+by:
+  zh: 费奥多尔·陀思妥耶夫斯基
+  en: Fyodor Dostoevsky
+year: 1866
+image: crime-and-punishment.jpg
+links: []
+note:
+  zh: 罪在第一部就犯完了，剩下的全是罚。
+  en: The crime is over by the end of part one. Everything after that is the punishment.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 四本里最厚的一本。架子在它那一格垫了一片木头。
+        en: The thickest of the four. Somebody has wedged a bit of wood under its end of the ledge.
+      - who: index
+        zh: 六部，加一个尾声。罪在第一部就犯完了，后面都是罚。
+        en: Six parts and an epilogue. The crime is done with in the first part. The rest is punishment.
+      - who: walk
+        zh: 他一直在走。闷热的街，来来回回，好像走得够远，就能把那件事留在原地。
+        en: He keeps walking. Hot, airless streets, up and down, as if enough walking could leave the thing behind him.
+      - who: insomnia
+        zh: 罚不是有人来抓他。罚是没有人来抓他的那些晚上。
+        en: The punishment isn’t that they come for him. It’s the nights when they don’t.
+      - who: logic
+        zh: 他事先有一套说得通的道理。说得通，才最危险。
+        en: He had a theory beforehand, and it held up. That was the dangerous part.
+    choices:
+      - zh: “他后来怎么样？”
+        en: “What happened to him?”
+        go: later
+      - &back
+        zh: 放回架上。
+        en: Put it back on the ledge.
+        end: true
+  later:
+    lines:
+      - who: index
+        zh: 自首。经过写得清清楚楚。本店最完整的一份。
+        en: He confessed. Clearly and in full. It is the most complete statement we hold.
+      - who: solitude
+        zh: 有些事一个人扛得住，但是一个人说不出口。
+        en: Some things you can carry on your own. You can’t say them on your own.
+      - who: index
+        zh: 这一份，我盖的是“已阅”。
+        en: That one I stamped READ.
+    choices:
+      - *back

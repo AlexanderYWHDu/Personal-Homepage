@@ -1,0 +1,55 @@
+id: the-trial
+kind: book
+room: bookshop
+featured: true
+title:
+  zh: 审判
+  en: The Trial
+by:
+  zh: 弗兰茨·卡夫卡
+  en: Franz Kafka
+year: 1925
+image: the-trial.jpg
+links: []
+note:
+  zh: 一早醒来成了被告，没有人肯说为什么。
+  en: You wake up a defendant, and nobody will say what for.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 书很轻，合上的声音却像关了一道门。
+        en: It’s a light book. It closes with the sound of a door.
+      - who: index
+        zh: 被告：K。被捕时间：早晨。案由：未填。不是我漏了，送来时就没有。
+        en: "Defendant: K. Time of arrest: morning. Charge: blank. That is not an omission of mine. It arrived like that."
+      - who: trial
+        zh: 我认得这种早晨。什么都还没做，已经在想怎么道歉了。
+        en: I know that kind of morning. You haven’t done a thing, and you’re already working on the apology.
+      - who: logic
+        zh: 没有罪名，就没法辩护。没法辩护，辩护就永远不会结束。
+        en: Without a charge there is no defence. Without a defence, the defending never ends.
+      - who: index
+        zh: 作者没有写完，是朋友替他整理出版的。所以此案至今未结。
+        en: The author did not finish it. A friend put the pages in order and published them. The case therefore remains open.
+    choices:
+      - zh: “罪名到底是什么？”
+        en: “But what was the charge?”
+        go: charge
+      - &back
+        zh: 放回架上。
+        en: Put it back on the ledge.
+        end: true
+  charge:
+    lines:
+      - who: trial
+        zh: 重要的不是罪名。是一听见敲门声，你就站起来了。
+        en: The charge doesn’t matter. What matters is that when they knocked, you stood up.
+      - who: occam
+        zh: 最省事的解释：没有罪名。
+        en: "The simplest explanation: there isn’t one."
+      - who: index
+        zh: 两种意见，均已记录。
+        en: Both opinions have been noted.
+    choices:
+      - *back

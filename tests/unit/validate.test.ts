@@ -48,3 +48,5 @@ test('开放的房间，钥匙必须拿得到', () =>
   expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices.pop(); })).toBe('places.yaml: shop 开放了，但没有任何对话给出 shop-key'));
 test('开放的房间必须有钥匙', () =>
   expect(errs(f => { delete f['places.yaml'][1].key; })).toBe('places.yaml: shop 开放了，但没有写 key'));
+test('每段话至少有一个总能选的选项，免得卡住', () =>
+  expect(errs(f => { f['talks/shop.yaml'].x.start.choices[0].needs = { seen: 'shop:y' }; })).toMatch(/talks\/shop\.yaml: shop:x\.start 没有总能选的选项/));

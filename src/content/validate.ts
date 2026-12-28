@@ -89,6 +89,7 @@ export function validate(files: Record<string, unknown>): Result {
     const at = `${source[name]}: ${name}`;
     for (const [n, body] of Object.entries(t)) {
       body.lines.forEach((l, i) => { if (!speakers.has(l.who)) errors.push(`${at}.${n}.lines.${i}.who 说话人不存在 ${l.who}`); });
+      if (body.choices.every((c) => c.needs)) errors.push(`${at}.${n} 没有总能选的选项`);
       body.choices.forEach((c, i) => {
         const here = `${at}.${n}.choices.${i}`;
         if (c.go !== undefined && !(c.go in t)) errors.push(`${here}.go 节点不存在 ${c.go}`);

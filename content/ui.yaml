@@ -193,3 +193,39 @@ shore:lamps:
 shore:path:
   zh: 小路
   en: Path
+bookshop.north:
+  zh: 北 · 长桌
+  en: North · desk
+bookshop.east:
+  zh: 东 · 窄窗
+  en: East · windows
+bookshop.south:
+  zh: 南 · 门
+  en: South · door
+bookshop.west:
+  zh: 西 · 书墙
+  en: West · book wall
+bookshop:ledger:
+  zh: 登记簿
+  en: Register
+bookshop:shelf:
+  zh: 书架
+  en: Bookshelf
+bookshop:window:
+  zh: 窄窗
+  en: Narrow windows
+bookshop:ladder:
+  zh: 木梯
+  en: Ladder
+bookshop:coat:
+  zh: 外套
+  en: Coat
+bookshop:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+bookshop:redlamp:
+  zh: 红灯
+  en: Red lamp
+bookshop:door:
+  zh: 门
+  en: Door
