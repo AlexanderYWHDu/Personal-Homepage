@@ -1,8 +1,10 @@
 // The record shop: one room, four fixed views. North is the bow, so the west lamp is red and the east one green.
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
+import { cover } from './covers.ts';
 import { buildJazzy } from './jazzy.ts';
-import { makeKit, type Draw } from './kit.ts';
+import { makeKit } from './kit.ts';
+import { buildDoor, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
 
 const views: View[] = [
@@ -22,33 +24,16 @@ export function buildRecordShop(works: Work[]): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0c1a20');
   const kit = makeKit(scene, 7);
-  const { rnd, pick, mat, add, box, cyl, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant } = kit;
+  const { rnd, pick, mat, add, box, cyl, hotspot, texture, strokes, planks, sideLamp, pendant } = kit;
 
   const wood = mat('#6d4a35'), dark = mat('#2d2a2b'), brass = mat('#b58a45', { roughness: 0.4, metalness: 0.5 });
   const wallMat = mat('#ffffff', { map: texture(1024, 512, strokes('#3f6060', ['#2f4f54', '#4f7069', '#5f7f70', '#2b454b', '#6a6a58'], 900, 190)) });
   const floorMat = mat('#ffffff', { map: texture(1024, 1024, planks, [1.4, 1.4]) });
   const X = 3.6, Z = 3.4, H = 3.1;
 
-  // shell (east wall is built around the round window)
-  plane(X * 2, Z * 2, floorMat, [0, 0, 0], -Math.PI / 2, 0);
-  plane(X * 2, Z * 2, mat('#33424a'), [0, H, 0], Math.PI / 2, 0);
-  plane(X * 2, H, wallMat, [0, H / 2, -Z], 0, 0);
-  plane(X * 2, H, wallMat, [0, H / 2, Z], 0, Math.PI);
-  plane(Z * 2, H, wallMat, [-X, H / 2, 0], 0, Math.PI / 2);
-  const R = 0.95, WY = 1.65;
-  const shape = new THREE.Shape([[-Z, 0], [Z, 0], [Z, H], [-Z, H]].map(([a, b]) => new THREE.Vector2(a, b)));
-  const hole = new THREE.Path(); hole.absarc(0, WY, R, 0, Math.PI * 2, true); shape.holes.push(hole);
-  const eastGeo = new THREE.ShapeGeometry(shape, 48);
-  const uv = eastGeo.attributes.uv!, pos = eastGeo.attributes.position!;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + Z) / (Z * 2), pos.getY(i) / H);
-  const east = new THREE.Mesh(eastGeo, wallMat);
-  east.position.set(X, 0, 0); east.rotation.y = -Math.PI / 2; east.receiveShadow = true; scene.add(east);
-  for (const y of [0.09, 2.2]) {        // skirting and picture rail
-    box(scene, X * 2, y < 1 ? 0.18 : 0.05, 0.05, wood, 0, y, -Z + 0.03);
-    box(scene, X * 2, y < 1 ? 0.18 : 0.05, 0.05, wood, 0, y, Z - 0.03);
-    box(scene, 0.05, y < 1 ? 0.18 : 0.05, Z * 2, wood, -X + 0.03, y, 0);
-  }
-  for (const z of [-2.2, 0, 2.2]) box(scene, X * 2, 0.16, 0.2, wood, 0, H - 0.08, z);
+  const R = 0.95, WY = 1.65, round = new THREE.Path();
+  round.absarc(0, WY, R, 0, Math.PI * 2, true);
+  buildShell(kit, { x: X, z: Z, h: H, wall: wallMat, floor: floorMat, ceiling: '#33424a', trim: wood, eastHoles: [round] });
 
   const sea = kit.sea(26, 13, [X + 6, 1.6, 0], -Math.PI / 2);
 
@@ -100,27 +85,9 @@ export function buildRecordShop(works: Work[]): Room {
   const jazzy = buildJazzy(kit, jazzySpot);
 
   // WEST: the featured sleeves above browsing bins
-  /** Plain paper sleeve with the title on it, shown until there is a real cover. */
-  const sleeve = (w: Work, { paper, tint, ink }: (typeof papers)[number]): Draw => (g, width, height) => {
-    strokes(paper, [tint, paper], 40, 260)(g, width, height);
-    const size = w.title.en.length > 10 ? 54 : 92;
-    g.fillStyle = ink; g.textBaseline = 'top';
-    g.font = `700 ${size}px "Noto Serif SC Variable", "Songti SC", SimSun, serif`;
-    let line = '', y = 60;
-    for (const word of w.title.en.split(' ')) {
-      if (g.measureText(line + word).width > 380) { g.fillText(line, 48, y); y += size * 1.15; line = ''; }
-      line += word + ' ';
-    }
-    g.fillText(line, 48, y);
-    g.font = '30px "Noto Serif SC Variable", SimSun, serif';
-    g.fillText(w.by.en, 48, 420);
-  };
   works.filter((w) => w.featured).slice(0, SHELVES).forEach((w, i) => {
     const g = hotspot(`work:${w.id}`, 3, [-X + 0.14, 1.72, 1.05 - i * 1.05], Math.PI / 2);
-    // alpha .5 with NoBlending = "keep this sharp" for the paint filter
-    const face = mat('#ffffff', { map: texture(512, 512, sleeve(w, papers[i]!)), transparent: true, opacity: 0.5, blending: THREE.NoBlending, roughness: 0.7 });
-    add(g, new THREE.BoxGeometry(0.82, 0.82, 0.025), [dark, dark, dark, dark, face, dark], 0, 0, 0).rotation.x = -0.07;
-    if (w.image) picture(`${import.meta.env.BASE_URL}covers/${w.image}`, face);
+    cover(kit, g, w, { w: 0.82, h: 0.82 }, papers[i]!, dark).rotation.x = -0.07;
     box(g, 0.96, 0.04, 0.17, wood, 0, -0.44, 0.03);
     box(g, 0.96, 0.05, 0.02, brass, 0, -0.39, 0.12);
   });
@@ -144,13 +111,7 @@ export function buildRecordShop(works: Work[]): Room {
 
   // SOUTH: door, clock
   const door = hotspot('record-shop:door', 2, [0.5, 0, Z - 0.06], Math.PI);
-  box(door, 1.12, 2.16, 0.08, dark, 0, 1.08, 0);
-  box(door, 0.98, 2.04, 0.1, mat('#7c3f2f'), 0, 1.02, 0.03);
-  const glass = new THREE.MeshStandardMaterial({ color: '#1b3a44', emissive: '#2a5a66', emissiveIntensity: 0.7, roughness: 0.3 });
-  const port = cyl(door, 0.2, 0.2, 0.04, glass, 0, 1.5, 0.08); port.rotation.x = Math.PI / 2;
-  add(door, new THREE.TorusGeometry(0.2, 0.03, 10, 32), brass, 0, 1.5, 0.1);
-  add(door, new THREE.SphereGeometry(0.05, 14, 10), brass, 0.38, 1.0, 0.13);
-  box(door, 1.12, 0.16, 0.16, wood, 0, 0.08, 0.04);   // a raised sill, as on ships
+  buildDoor(kit, door, '#7c3f2f', wood);
   const clock = hotspot('record-shop:clock', 2, [-1.35, 1.75, Z - 0.08], Math.PI);
   const faceTex = texture(256, 256, (g, w) => {
     g.fillStyle = '#dcd6bf'; g.fillRect(0, 0, w, w);

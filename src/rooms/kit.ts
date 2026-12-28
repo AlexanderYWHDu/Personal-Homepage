@@ -1,5 +1,6 @@
 // Shapes, brushwork and lights shared by every room.
 import * as THREE from 'three';
+import { fit } from './covers.ts';
 
 export type P3 = [number, number, number];
 export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -60,11 +61,13 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
     return t;
   };
-  /** Puts an image on a material once it arrives; until then the material keeps what it has. */
-  const picture = (url: string, m: THREE.MeshStandardMaterial) => {
+  /** Puts an image on a material once it arrives, cropped to `aspect` (width / height); until then the material keeps what it has. */
+  const picture = (url: string, m: THREE.MeshStandardMaterial, aspect: number) => {
     new THREE.TextureLoader().load(url, (t) => {
       if (gone) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const part = fit(t.image.width, t.image.height, aspect);
+      t.repeat.set(...part.repeat); t.offset.set(...part.offset);
       m.map?.dispose(); m.map = t; m.needsUpdate = true;
     }, undefined, () => {});
   };

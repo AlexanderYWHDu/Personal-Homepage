@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   timeout: 15_000,
-  workers: 2,
+  workers: 4,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:5191',
