@@ -12,7 +12,21 @@ test('走完开场到达岸边', async ({ page }) => {
   await btn(page, '醒来').click();
   await expect(page.getByTestId('near')).toHaveCount(0);
   for (const pick of ['再听一会儿。', '睁开眼睛。', '站起来。']) { await readToEnd(page); await page.getByTestId('choices').getByRole('button', { name: pick }).click(); }
-  for (const n of ['海', '礁石', '远处的灯']) await expect(page.getByTestId('near').getByRole('button', { name: n })).toBeVisible();
+  const near = page.getByTestId('near').getByRole('button');
+  await expect(near).toHaveText(['海', '礁石']);
+  await page.getByTestId('turn-right').click();
+  await expect(near).toHaveText(['岛上的灯', '小路']);
+  await near.filter({ hasText: '小路' }).click();
+  await readToEnd(page);
+  await page.getByTestId('choices').getByRole('button', { name: '沿着路走。' }).click();
+  await expect(page.getByTestId('map')).toBeVisible();
+});
+
+test('醒来就转身，看见岛', async ({ page }) => {
+  await page.goto('/?lang=zh');
+  await btn(page, '醒来').click();
+  for (const pick of ['睁开眼睛。', '站起来，转过身去。']) { await readToEnd(page); await page.getByTestId('choices').getByRole('button', { name: pick }).click(); }
+  await expect(page.getByTestId('near').getByRole('button')).toHaveText(['岛上的灯', '小路']);
 });
 
 test('跳过开场也到岸边', async ({ page }) => {

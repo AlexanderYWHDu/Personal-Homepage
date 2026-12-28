@@ -16,3 +16,9 @@ test('转到一半再转，不跳帧', () => {
 });
 test('时长为 0 时立即到位', () => { const r = createRig(four, 0); r.turn(1, 0); expect(norm(r.at(0).yaw)).toBeCloseTo(norm(four[1]!.yaw)); });
 test('单朝向场景不能转', () => { const r = createRig([four[0]!], 1000); r.turn(1, 0); expect(r.view).toBe(0); expect(r.at(2000).yaw).toBeCloseTo(0); });
+test('两个朝向时，向右就往右转，向左就往左转', () => {
+  const two: View[] = [four[0]!, { name: 'back', yaw: Math.PI, eye: [0, 1.6, 0] }];
+  const r = createRig(two, 1000); r.turn(1, 0); expect(r.at(500).yaw).toBeCloseTo(-Math.PI / 2);
+  const l = createRig(two, 1000); l.turn(-1, 0); expect(l.at(500).yaw).toBeCloseTo(Math.PI / 2);
+  r.turn(1, 2000); expect(r.at(2500).yaw).toBeCloseTo(-Math.PI * 1.5); expect(r.view).toBe(0);
+});

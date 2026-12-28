@@ -18,7 +18,11 @@ test('唱片店', async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 test('地图和道具栏', async ({ page }) => {
-  await takeKey(page); await openMap(page);
+  await takeKey(page, false);
+  await expect(page.getByTestId('key').locator('canvas[data-ready]')).toHaveCount(1);
+  expect(await violations(page)).toEqual([]);
+  await btn(page, '收好').click();
+  await openMap(page);
   await page.waitForTimeout(2600);                                                    // the new lamp finishes kindling
   expect(await violations(page)).toEqual([]);
   await btn(page, '道具栏').click();

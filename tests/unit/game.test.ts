@@ -56,3 +56,14 @@ test('重新开始清空剧情，保留设置', () => {
 test('历史最多 200 条', () => { for (let i = 0; i < 300; i++) g.open('shop:x'); expect(g.history.value).toHaveLength(200); });
 test('语言跟随浏览器，非中文一律英文', () => { expect(make('zh-TW').lang.value).toBe('zh'); expect(make('fr').lang.value).toBe('en'); });
 test('重新开始后，开场总在岸边', () => { g.enter('shop'); g.restart(); g.start(); expect(g.place.value).toBe('shore'); expect(g.view.value).toBe(0); });
+test('开场选转身：到岸边，并请求转一次', () => {
+  const f = files(); f['talks/shore.yaml'].intro.start.choices.push({ zh: '转身', en: 'Turn', turn: true });
+  const h = createGame(validate(f).content!, storage, () => {}, 'zh');
+  h.start(); h.choose(1);
+  expect(h.screen.value).toBe('place'); expect(h.session.value).toBeNull(); expect(h.turns.value).toBe(1);
+});
+test('拿到钥匙时弹出提示，关掉后独白还在', () => {
+  takeTheKey(); expect(g.panel.value).toBe('key'); expect(g.newKey.value).toBe('shop-key');
+  g.panel.value = null; expect(g.session.value?.talk).toBe('shop:lit');
+});
+test('钥匙只提示一次', () => { takeTheKey(); g.panel.value = null; g.open('shop:keeper'); finish(); g.choose(1); expect(g.panel.value).toBeNull(); });

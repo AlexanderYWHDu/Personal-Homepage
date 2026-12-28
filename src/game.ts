@@ -5,12 +5,14 @@ import { markSeen, takeKey, type Progress } from './state/progress.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
-export type Panel = 'items' | 'contact' | 'browse' | 'restart';
+export type Panel = 'items' | 'contact' | 'browse' | 'restart' | 'key';
 export interface Game {
   content: Content;
   screen: Signal<Screen>; place: Signal<string>; view: Signal<number>; lang: Signal<Lang>;
   progress: Signal<Progress>; session: Signal<Session | null>; history: Signal<Entry[]>;
   panel: Signal<Panel | null>; justLit: Signal<string | null>;
+  /** The key the notice is about, and how many times a choice has asked to turn around. */
+  newKey: Signal<string | null>; turns: Signal<number>;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
   enter(place: string): void; openMap(): void;
   open(talk: string): void; next(): void; choose(index: number): void;
@@ -25,6 +27,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const screen = signal<Screen>('title'), place = signal('shore'), view = signal(0);
   const session = signal<Session | null>(null), history = signal<Entry[]>([]);
   const panel = signal<Panel | null>(null), justLit = signal<string | null>(null);
+  const newKey = signal<string | null>(null), turns = signal(0);
   let run = 0;
 
   effect(() => saveProgress(progress.value, storage));
@@ -40,8 +43,10 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const arrive = (id: string) => { place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place'; };
   const leaveIntro = () => { progress.value = { ...progress.value, started: true }; arrive('shore'); };
 
+  const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
+
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); },
     restart() { reset(); progress.value = clearProgress(progress.value, storage); screen.value = 'title'; },
@@ -62,15 +67,18 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (choice.links) { const w = c.works.find((o) => `work:${o.id}` === s.talk); if (w) openLinks(w); return; }
       log({ run, talk: s.talk, node: s.node, choice: index });
       const key = choice.gives !== undefined ? c.keys.find((k) => k.id === choice.gives) : undefined;
-      if (key && !progress.value.keys.includes(key.id)) {
+      const found = key !== undefined && !progress.value.keys.includes(key.id);
+      if (found) {
         progress.value = takeKey(progress.value, key.id);
         justLit.value = key.place;
-        if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); return; }
+        if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); announce(key.id); return; }
       }
       if (choice.go !== undefined) show({ talk: s.talk, node: choice.go, shown: 1 });
       else if (choice.map) game.openMap();
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;
+      if (choice.turn) turns.value++;
+      if (found) announce(key.id);
     },
     setLang(l) { lang.value = l; progress.value = { ...progress.value, lang: l }; },
     toggle(k) { progress.value = { ...progress.value, [k]: !progress.value[k] }; },

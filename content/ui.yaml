@@ -29,8 +29,8 @@ idle:
   zh: 点一样东西，或者转个方向。
   en: Pick something, or turn around.
 idleShore:
-  zh: 点一样东西，或者打开地图。
-  en: Pick something, or open the map.
+  zh: 点一样东西，转个身，或者打开地图。
+  en: Pick something, turn around, or open the map.
 menu:
   zh: 菜单
   en: Menu
@@ -109,6 +109,18 @@ keySlot:
 keys:
   zh: 钥匙
   en: Keys
+keyFound:
+  zh: 找到一把钥匙
+  en: You found a key
+keyStored:
+  zh: 已经放进道具栏，随时可以打开看。
+  en: It’s in your items now. You can look at it any time.
+openItems:
+  zh: 打开道具栏
+  en: Open items
+putAway:
+  zh: 收好
+  en: Put it away
 itemsHint:
   zh: 有些格子是空的。手知道少了什么。
   en: Some of these are empty. Your hand knows what’s missing.
@@ -139,9 +151,12 @@ record-shop.south:
 record-shop.west:
   zh: 西 · 唱片墙
   en: West · record wall
-shore.shore:
-  zh: 傍晚
-  en: Evening
+shore.sea:
+  zh: 南 · 大海
+  en: South · open sea
+shore.island:
+  zh: 北 · 岛上
+  en: North · the island
 record-shop:turntable:
   zh: 唱机
   en: Turntable
@@ -173,5 +188,8 @@ shore:rocks:
   zh: 礁石
   en: Rocks
 shore:lamps:
-  zh: 远处的灯
-  en: Distant lamps
+  zh: 岛上的灯
+  en: Lamps on the island
+shore:path:
+  zh: 小路
+  en: Path

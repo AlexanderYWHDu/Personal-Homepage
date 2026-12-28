@@ -7,9 +7,9 @@ const url = z.string().regex(/^https?:\/\//, '链接必须以 http:// 或 https:
 const id = z.string().regex(/^[a-z0-9-]+$/, '编号只能用小写字母、数字和连字符');
 const needs = z.strictObject({ anyWork: z.string().optional(), stuck: z.string().optional(), lacksKey: z.string().optional() });
 const choice = z.strictObject({
-  zh: str, en: str, go: z.string().optional(), end: z.literal(true).optional(), links: z.literal(true).optional(), map: z.literal(true).optional(),
+  zh: str, en: str, go: z.string().optional(), end: z.literal(true).optional(), links: z.literal(true).optional(), map: z.literal(true).optional(), turn: z.literal(true).optional(),
   gives: z.string().optional(), needs: needs.optional(),
-}).refine((c) => [c.go, c.end, c.links, c.map].filter((v) => v !== undefined).length === 1, 'go、end、links、map 必须恰好写一个');
+}).refine((c) => [c.go, c.end, c.links, c.map, c.turn].filter((v) => v !== undefined).length === 1, 'go、end、links、map、turn 必须恰好写一个');
 const node = z.strictObject({
   lines: z.array(z.strictObject({ who: z.string(), zh: str, en: str })).min(1),
   choices: z.array(choice).min(1),

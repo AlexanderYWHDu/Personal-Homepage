@@ -4,18 +4,18 @@ import { settle } from './steps.ts';
 
 interface Words {
   wake: string; eyes: string; up: string; map: string; shop: RegExp; around: string; back: string; albums: string[]; jazzy: string;
-  rattle: string; look: string; keep: string; on: string; lit: RegExp; resume: string; next: string;
+  rattle: string; look: string; keep: string; pocket: string; on: string; lit: RegExp; resume: string; next: string;
 }
 const words: Record<'zh' | 'en', Words> = {
   zh: {
     wake: '醒来', eyes: '睁开眼睛。', up: '站起来。', map: '地图', shop: /唱片店/, around: '先看看别的。', back: '放回墙上。',
     albums: ['《恋人へ》', '《Ants From Up There》', '《The Unattended》'], jazzy: '爵士', rattle: '你一晃就响。', look: '我能看看里面吗？',
-    keep: '收好钥匙。', on: '继续。', lit: /唱片店.*已点亮/, resume: '继续', next: '往下听',
+    keep: '收好钥匙。', pocket: '收好', on: '继续。', lit: /唱片店.*已点亮/, resume: '继续', next: '往下听',
   },
   en: {
     wake: 'Wake up', eyes: 'Open your eyes.', up: 'Get up.', map: 'Map', shop: /Record shop/, around: 'I’ll look around.', back: 'Put it back on the wall.',
     albums: ['恋人へ', 'Ants From Up There', 'The Unattended'], jazzy: 'Jazzy', rattle: 'You rattle when you move.', look: 'Can I look inside?',
-    keep: 'Keep the key.', on: 'Go on.', lit: /Record shop.*Lit/, resume: 'Continue', next: 'Go on',
+    keep: 'Keep the key.', pocket: 'Put it away', on: 'Go on.', lit: /Record shop.*Lit/, resume: 'Continue', next: 'Go on',
   },
 };
 
@@ -46,7 +46,9 @@ for (const lang of ['zh', 'en'] as const) {
     for (const album of w.albums) { await near(album).click(); await listen(page, w, w.back); }
     await page.getByTestId('turn-right').click();
     await near(w.jazzy).click();
-    for (const pick of [w.rattle, w.look, w.keep, w.on]) await listen(page, w, pick);
+    for (const pick of [w.rattle, w.look, w.keep]) await listen(page, w, pick);
+    await button(w.pocket).click();
+    await listen(page, w, w.on);
     await button(w.map).click();
     await expect(button(w.lit)).toBeVisible();
 

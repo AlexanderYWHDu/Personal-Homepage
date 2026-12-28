@@ -32,3 +32,4 @@ test('没有封面只警告', () => {
   expect(r.errors).toEqual([]); expect(r.warnings.join()).toMatch(/a.*封面/);
 });
 test('没有链接的作品不能有“放来听听”', () => expect(errs(f => { f['works/a.yaml'].links = []; })).toMatch(/works\/a\.yaml.*links/));
+test('选项可以是转过身去', () => expect(errs(f => { f['talks/shore.yaml'].intro.start.choices.push({ zh: '转身', en: 'Turn', turn: true }); })).toBe(''));

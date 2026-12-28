@@ -21,6 +21,21 @@ test('拿到钥匙后灯亮，道具栏出现钥匙', async ({ page }) => {
   await expect(page.getByTestId('key-slot')).toHaveCount(4);
   await btn(page, '唱片店的钥匙').click();
   await expect(page.getByTestId('items')).toContainText('匙柄是一张小唱片');
+  await expect(page.getByTestId('items').locator('canvas[data-ready]')).toHaveCount(1);
+});
+
+test('拿到钥匙时弹出提示，能直接打开道具栏', async ({ page }) => {
+  await takeKey(page, false);
+  const found = page.getByTestId('key');
+  await expect(found).toContainText('唱片店的钥匙');
+  await expect(found).toContainText('道具栏');
+  await expect(found.locator('canvas[data-ready]')).toHaveCount(1);
+  await found.getByRole('button', { name: '打开道具栏' }).click();
+  await expect(found).toHaveCount(0);
+  await expect(page.getByTestId('items')).toContainText('匙柄是一张小唱片');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('items')).toHaveCount(0);
+  await expect(page.getByTestId('log')).toContainText('唱片店的灯稳稳地亮了');
 });
 
 test('Esc 关闭面板并归还焦点', async ({ page }) => {

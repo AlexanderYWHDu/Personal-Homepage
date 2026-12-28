@@ -59,6 +59,9 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   }, [place, attempt]);
   useEffect(() => () => { stage.current?.dispose(); stage.current = null; }, []);
 
+  const turns = game.turns.value, turned = useRef(turns);
+  useEffect(() => { if (turns !== turned.current) { turned.current = turns; turn(1); } }, [turns]);
+
   const paint = game.progress.value.paint, s = game.session.value;
   const who = s && c.talks[s.talk]?.[s.node]?.lines[s.shown - 1]?.who;
   const talking = c.keepers.some((k) => k.place === place && k.id === who);

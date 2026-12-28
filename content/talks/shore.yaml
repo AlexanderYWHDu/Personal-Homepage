@@ -34,8 +34,8 @@ intro:
   wake:
     lines:
       - who: narr
-        zh: 傍晚。远处有四盏灯，都没亮。
-        en: Evening. Four lamps in the distance, none of them lit.
+        zh: 傍晚。眼前只有海，一直铺到天边。
+        en: Evening. Nothing in front of you but sea, all the way out.
       - who: narr
         zh: 你摸了摸口袋，空的。可你的手还在找什么。
         en: You check your pockets. Empty. Your hand goes on looking.
@@ -46,6 +46,9 @@ intro:
       - zh: 站起来。
         en: Get up.
         end: true
+      - zh: 站起来，转过身去。
+        en: Get up and turn around.
+        turn: true
 sea:
   start:
     lines:
@@ -84,4 +87,18 @@ lamps:
         zh: 明天也行。
         en: Tomorrow would do.
     choices:
+      - *a2
+path:
+  start:
+    lines:
+      - who: narr
+        zh: 一条小路往岛上去，走不远就分成四股。
+        en: A path runs up onto the island, and soon splits four ways.
+      - who: inland
+        zh: 四股都踩得很实。走的人知道自己要去哪。
+        en: All four are trodden hard. Whoever walked them knew where they were going.
+    choices:
+      - zh: 沿着路走。
+        en: Follow it.
+        map: true
       - *a2

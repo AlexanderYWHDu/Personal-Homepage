@@ -37,12 +37,14 @@ export async function openMap(page: Page): Promise<void> {
 export const choose = (page: Page, name: string) => page.getByTestId('choices').getByRole('button', { name }).click();
 
 /** Finds the record shop's key the way a visitor would. */
-export async function takeKey(page: Page): Promise<void> {
+export async function takeKey(page: Page, dismiss = true): Promise<void> {
   await openAlbumToEnd(page);
   await settle(page);
   await choose(page, '放回墙上。');
   await page.getByTestId('turn-right').click();
   await page.getByTestId('near').getByRole('button', { name: '爵士' }).click();
   for (const pick of ['你一晃就响。', '我能看看里面吗？', '收好钥匙。']) { await readToEnd(page); await choose(page, pick); }
+  if (!dismiss) return;
+  await btn(page, '收好').click();
   await readToEnd(page);
 }

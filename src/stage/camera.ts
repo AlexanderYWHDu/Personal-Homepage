@@ -30,6 +30,7 @@ export function createRig(views: View[], duration: number): Rig {
       let d = (v.yaw - to.yaw) % TAU;
       if (d > Math.PI) d -= TAU;
       if (d < -Math.PI) d += TAU;
+      if (Math.abs(Math.abs(d) - Math.PI) < 1e-6) d = -dir * Math.PI;     // straight behind: go the way that was asked
       to = { yaw: to.yaw + d, eye: v.eye };
       began = now;
     },
