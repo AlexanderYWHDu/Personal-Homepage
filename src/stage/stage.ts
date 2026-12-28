@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Room } from '../rooms/types.ts';
 import { createRig, type Rig } from './camera.ts';
 import { createPaint } from './paint.ts';
-import { createGovernor, LEVELS } from './quality.ts';
+import { createGovernor, LEVELS, renderSize } from './quality.ts';
 
 export interface Hover { talk: string; x: number; y: number }
 export interface Stage {
@@ -37,9 +37,9 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio;
     if (!w || !h) return;
     canvas.dataset.quality = String(governor.level);            // for measuring; nothing reads it
-    const q = LEVELS[governor.level]!, r = Math.min(dpr, 1) * q.scale;
+    const q = LEVELS[governor.level]!;
     renderer.setPixelRatio(Math.min(dpr, 2)); renderer.setSize(w, h, false);
-    paint.setSize(Math.max(1, Math.round(w * r)), Math.max(1, Math.round(h * r))); paint.set(q, painted);
+    paint.setSize(...renderSize(w, h, dpr, q.scale)); paint.set(q, painted);
     cam.aspect = w / h; cam.fov = cam.aspect < 1.1 ? 68 : 58; cam.updateProjectionMatrix();
   }
   const watch = new ResizeObserver(size);

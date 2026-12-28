@@ -1,0 +1,25 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { btn, openAlbumToEnd, openMap, takeKey } from './steps.ts';
+
+async function violations(page: Page): Promise<string[]> {
+  const { violations: found } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  return found.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}  ${n.any[0]?.message ?? ''}`));
+}
+
+test('标题', async ({ page }) => { await page.goto('/?lang=zh'); await btn(page, '醒来').waitFor(); expect(await violations(page)).toEqual([]); });
+test('开场', async ({ page }) => { await page.goto('/?lang=zh'); await btn(page, '醒来').click(); await page.waitForTimeout(300); expect(await violations(page)).toEqual([]); });
+test('唱片店', async ({ page }) => {
+  await openAlbumToEnd(page);
+  await page.getByTestId('choices').getByRole('button').last().click();
+  await page.getByTestId('near').getByRole('button', { name: '红灯' }).click();       // earlier talk fades back
+  await page.waitForTimeout(300);
+  expect(await violations(page)).toEqual([]);
+});
+test('地图和道具栏', async ({ page }) => {
+  await takeKey(page); await openMap(page);
+  await page.waitForTimeout(2600);                                                    // the new lamp finishes kindling
+  expect(await violations(page)).toEqual([]);
+  await btn(page, '道具栏').click();
+  expect(await violations(page)).toEqual([]);
+});

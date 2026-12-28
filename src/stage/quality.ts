@@ -7,6 +7,14 @@ export const LEVELS: Quality[] = [
   { scale: 0.65, samples: 3, relief: false },
 ];
 
+const BUDGET = 1_000_000;   // pixels the oil filter paints at most; the canvas itself stays sharp-sized
+
+/** How large to paint a w×h picture before it is stretched to the canvas. */
+export function renderSize(w: number, h: number, dpr: number, scale: number): [number, number] {
+  const r = Math.min(dpr, 1, Math.sqrt(BUDGET / (w * h))) * scale;
+  return [Math.max(1, Math.floor(w * r)), Math.max(1, Math.floor(h * r))];
+}
+
 const WINDOW = 90;     // frames averaged before deciding
 const PATIENCE = 2;    // slow windows in a row before stepping down: one hitch should not cost the picture
 const STALLED = 250;   // a gap this long is a throttled or sleeping tab, not a slow GPU
