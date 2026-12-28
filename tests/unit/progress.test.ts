@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fresh, isLit, isStuck, markSeen, meets, takeKey } from '../../src/state/progress.ts';
+import { fresh, isLit, isStuck, itemsHeld, markSeen, meets, takeKey } from '../../src/state/progress.ts';
 import { content } from './fixture.ts';
 
 const c = content();
@@ -37,4 +37,12 @@ test('看过某样东西才满足 seen', () => {
 test('有了钥匙才满足 hasKey', () => {
   expect(meets(c, fresh(), { hasKey: 'shop-key' })).toBe(false);
   expect(meets(c, takeKey(fresh(), 'shop-key'), { hasKey: 'shop-key' })).toBe(true);
+});
+test('看完一面墙、想起一件物品', () => {
+  expect(meets(c, fresh(), { wall: 'shop' })).toBe(false);
+  expect(meets(c, see('work:a'), { wall: 'shop' })).toBe(true);
+  expect(meets(c, see('shore:sea'), { wall: 'shore' })).toBe(false);                 // nothing hangs there
+  expect(meets(c, fresh(), { hasItem: 'x' })).toBe(false);
+  expect(meets(c, see('shop:x'), { hasItem: 'x' })).toBe(true);
+  expect(itemsHeld(c, see('shop:x')).map((o) => o.id)).toEqual(['x']);
 });

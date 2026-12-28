@@ -1,4 +1,3 @@
-# value 是占位数值，发布前由本人确认
 - id: logic
   stat: mind
   name:
@@ -25,7 +24,7 @@
   cares:
     zh: 能少一个假设就少一个
     en: One fewer assumption, wherever possible
-  value: 5
+  value: 4
 - id: picky
   stat: mind
   name:
@@ -34,7 +33,7 @@
   cares:
     zh: 东西好不好，差在哪
     en: Whether it’s good, and where it falls short
-  value: 7
+  value: 4
 - id: teardown
   stat: mind
   name:
@@ -43,7 +42,7 @@
   cares:
     zh: 它是怎么做出来的
     en: How the thing was made
-  value: 5
+  value: 4
 - id: unsaid
   stat: mind
   name:
@@ -52,7 +51,7 @@
   cares:
     zh: 有些事说不清，就别硬说
     en: Some things won’t be put into words. Leave them be
-  value: 5
+  value: 3
 - id: inland
   stat: spirit
   name:
@@ -79,7 +78,7 @@
   cares:
     zh: 以前是什么样
     en: How it used to be
-  value: 8
+  value: 3
 - id: insomnia
   stat: spirit
   name:
@@ -88,7 +87,7 @@
   cares:
     zh: 半夜才会想的问题
     en: Questions that only turn up at night
-  value: 5
+  value: 4
 - id: whatif
   stat: spirit
   name:
@@ -97,7 +96,7 @@
   cares:
     zh: 换一个选择会怎样
     en: How it would have gone the other way
-  value: 5
+  value: 3
 - id: solitude
   stat: spirit
   name:
@@ -124,7 +123,7 @@
   cares:
     zh: 饿、馋、想要
     en: Hungry, greedy, wanting
-  value: 5
+  value: 4
 - id: snooze
   stat: body
   name:
@@ -133,7 +132,7 @@
   cares:
     zh: 再躺五分钟
     en: Five more minutes
-  value: 5
+  value: 2
 - id: pulse
   stat: body
   name:
@@ -151,7 +150,7 @@
   cares:
     zh: 想不通就出去走走
     en: When stuck, go out and walk
-  value: 5
+  value: 2
 - id: throat
   stat: body
   name:
@@ -160,7 +159,7 @@
   cares:
     zh: 想唱，又怕人听见
     en: Wanting to sing, dreading being heard
-  value: 5
+  value: 3
 - id: itchy
   stat: hands
   name:
@@ -169,7 +168,7 @@
   cares:
     zh: 想拆开看看，想自己做
     en: Wanting to open it up, or build one
-  value: 5
+  value: 4
 - id: detour
   stat: hands
   name:
@@ -178,7 +177,7 @@
   cares:
     zh: 不走最近的那条
     en: Never the shortest way
-  value: 5
+  value: 3
 - id: heckler
   stat: hands
   name:
@@ -187,7 +186,7 @@
   cares:
     zh: 气氛太沉时说句怪话
     en: Something odd to say when it gets too heavy
-  value: 5
+  value: 4
 - id: later
   stat: hands
   name:
@@ -196,7 +195,7 @@
   cares:
     zh: 明天一定
     en: Tomorrow, definitely
-  value: 5
+  value: 2
 - id: tidy
   stat: hands
   name:
@@ -214,4 +213,4 @@
   cares:
     zh: 这一刻想留下来
     en: Wanting to keep this moment
-  value: 5
+  value: 3

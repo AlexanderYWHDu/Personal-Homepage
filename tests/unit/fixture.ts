@@ -8,14 +8,21 @@ const one = (s: string) => ({ start: { lines: [line('narr', s)], choices: [bye] 
 
 /** The smallest valid content; a fresh copy every call. */
 export const files = (): Record<string, any> => structuredClone({
-  'skills.yaml': [{ id: 'picky', stat: 'mind', name: t('挑剔'), cares: t('好不好'), value: 7 }],
+  'skills.yaml': [{ id: 'picky', stat: 'mind', name: t('挑剔'), cares: t('好不好'), value: 4 }],
+  'me.yaml': { name: 'N' },
+  'stats.yaml': { mind: 5, spirit: 4, body: 3, hands: 3 },
   'keepers.yaml': [{ id: 'bot', place: 'shop', name: t('机器') }],
   'places.yaml': [
     { id: 'shore', name: t('岸边'), open: true, slots: 0, map: { x: 50, y: 90 } },
-    { id: 'shop', name: t('店'), open: true, slots: 1, key: 'shop-key', map: { x: 20, y: 40 } },
+    { id: 'shop', name: t('店'), open: true, slots: 1, key: 'shop-key', browse: 'x', map: { x: 20, y: 40 } },
     { id: 'locked', name: t('锁'), open: false, slots: 2, map: { x: 70, y: 40 } },
   ],
   'keys.yaml': [{ id: 'shop-key', place: 'shop', name: t('钥匙'), memory: t('记得') }],
+  'items.yaml': [{ id: 'x', place: 'shop', name: t('物'), memory: t('记得它') }],
+  'shelves/shop.yaml': { x: [{ name: t('丙') }] },
+  'bottles/2.yaml': { id: 'second', needs: { hasKey: 'shop-key' }, title: t('二'), body: t('第二封') },
+  'bottles/1.yaml': { id: 'first', title: t('一'), body: t('第一封') },
+  'bottles/3.yaml': { id: 'third', needs: { hasItem: 'x' }, title: t('三'), body: { zh: '只有中文' } },
   'ui.yaml': { next: t('继续') },
   'contact.yaml': [],
   'works/a.yaml': {

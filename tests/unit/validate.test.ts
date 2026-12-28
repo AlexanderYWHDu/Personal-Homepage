@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { validate } from '../../src/content/validate.ts';
-import { files } from './fixture.ts';
+import { content, files } from './fixture.ts';
 
 const errs = (edit: (f: any) => void) => { const f = files(); edit(f); return validate(f).errors.join('\n'); };
 
@@ -38,7 +38,7 @@ test('作者也可以分语言写', () => {
   const f = files(); f['works/a.yaml'].by = { zh: '甲', en: 'A' };
   expect(validate(f).content!.works[0]!.by).toEqual({ zh: '甲', en: 'A' });
 });
-test('翻找处必须有对应的对话', () => expect(errs(f => { f['places.yaml'][1].browse = 'nope'; })).toBe('places.yaml: browse 对话不存在 shop:nope'));
+test('翻找处必须有对应的对话', () => expect(errs(f => { f['places.yaml'][1].browse = 'nope'; })).toContain('places.yaml: browse 对话不存在 shop:nope'));
 test('翻找处有对话就行', () => expect(errs(f => { f['places.yaml'][1].browse = 'x'; })).toBe(''));
 test('needs.seen 必须是存在的对话', () =>
   expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[1].needs = { seen: 'shop:nope' }; })).toMatch(/talks\/shop\.yaml.*needs\.seen 对话不存在 shop:nope/));
@@ -59,3 +59,37 @@ test('instead 的条件和去处都要存在，而且只转一次', () => {
   expect(at([{ go: 'back' }])).toMatch(/instead/);
   expect(at([{ needs: { seen: 'shop:x' }, go: 'back' }], { instead: [{ needs: { seen: 'shop:y' }, go: 'start' }] })).toMatch(/instead\.0\.go .*不能再换/);
 });
+
+test('瓶子按文件名排', () => expect(content().bottles.map((b) => b.id)).toEqual(['first', 'second', 'third']));
+test('瓶子正文可以只写一种语言，一种都没有就报错', () => {
+  expect(content().bottles[2]!.body).toEqual({ zh: '只有中文' });
+  expect(errs(f => { f['bottles/1.yaml'].body = {}; })).toMatch(/bottles\/1\.yaml.*body.*至少写一种语言/);
+});
+test('瓶子编号不能重复，条件里的东西要存在', () => {
+  expect(errs(f => { f['bottles/2.yaml'].id = 'first'; })).toMatch(/bottles\/2\.yaml.*重复 first/);
+  expect(errs(f => { f['bottles/3.yaml'].needs = { hasItem: 'nope' }; })).toMatch(/bottles\/3\.yaml.*物品不存在 nope/);
+  expect(errs(f => { f['bottles/3.yaml'].needs = { wall: 'attic' }; })).toMatch(/bottles\/3\.yaml.*地点不存在 attic/);
+});
+test('草稿只提醒', () => {
+  const f = files(); f['bottles/1.yaml'].draft = true; const r = validate(f);
+  expect(r.errors).toEqual([]); expect(r.warnings.join()).toContain('bottles/1.yaml: 还是草稿');
+});
+test('物品要有同名的对话', () => expect(errs(f => { f['items.yaml'][0].id = 'nope'; f['bottles/3.yaml'].needs = {}; })).toMatch(/items\.yaml.*对话不存在 shop:nope/));
+test('展柜要对得上地点和翻找处', () => {
+  expect(content().shelves['shop:x']).toHaveLength(1);
+  expect(errs(f => { f['shelves/attic.yaml'] = { x: [] }; })).toMatch(/shelves\/attic\.yaml.*地点不存在 attic/);
+  expect(errs(f => { f['shelves/shop.yaml'] = { y: [] }; })).toMatch(/shelves\/shop\.yaml.*没有叫 y 的展柜/);
+});
+test('没写展柜文件，或者文件是空的，展柜就是空的', () => {
+  const f = files(); delete f['shelves/shop.yaml']; expect(validate(f).content!.shelves['shop:x']).toEqual([]);
+  f['shelves/shop.yaml'] = { x: null }; expect(validate(f).content!.shelves['shop:x']).toEqual([]);
+});
+test('技能和属性最高 5', () => {
+  expect(errs(f => { f['skills.yaml'][0].value = 6; })).toMatch(/skills\.yaml/);
+  expect(errs(f => { f['stats.yaml'].mind = 6; })).toMatch(/stats\.yaml.*mind/);
+});
+test('项目可以不写作者，别的作品不行', () => {
+  expect(errs(f => { delete f['works/a.yaml'].by; })).toMatch(/works\/a\.yaml.*by/);
+  expect(errs(f => { delete f['works/a.yaml'].by; f['works/a.yaml'].kind = 'project'; })).toBe('');
+});
+test('选项可以打开漂流瓶', () => expect(errs(f => { f['talks/shore.yaml'].intro.start.choices.push({ zh: '看', en: 'Look', bottles: true }); })).toBe(''));

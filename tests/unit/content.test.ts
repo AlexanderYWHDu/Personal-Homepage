@@ -23,10 +23,14 @@ test('开场任何走法都不超过 12 行', () => expect(longestPath(c.talks['
 test('至少 16 个技能开口', () => {
   const who = speakers(c); expect(c.skills.filter((s) => who.has(s.id)).length).toBeGreaterThanOrEqual(16);
 });
-test('平衡感数值最低', () => {
-  const balance = c.skills.find((s) => s.id === 'balance')!.value;
-  expect(c.skills.filter((s) => s.id !== 'balance').every((s) => s.value > balance)).toBe(true);
+test('数值是本人给的', () => {
+  expect(c.stats).toEqual({ mind: 5, spirit: 4, body: 3, hands: 3 });
+  expect(Object.fromEntries(c.skills.map((s) => [s.id, s.value]))).toEqual({
+    logic: 5, grain: 5, occam: 4, picky: 4, teardown: 4, unsaid: 3, inland: 5, trial: 5, nostalgia: 3, insomnia: 4, whatif: 3, solitude: 5,
+    balance: 3, appetite: 4, snooze: 2, pulse: 5, walk: 2, throat: 3, itchy: 4, detour: 3, heckler: 4, later: 2, tidy: 5, shutter: 3,
+  });
 });
+test('名字从一开始就写', () => expect(c.me.name).toBe('Alexander Du'));
 test('每个可点的东西都有名字', () => {
   const things = Object.keys(c.talks).filter((k) => !k.startsWith('work:') && !/:(keeper|intro|lit)$/.test(k));
   expect(things.filter((k) => !(k in c.ui))).toEqual([]);

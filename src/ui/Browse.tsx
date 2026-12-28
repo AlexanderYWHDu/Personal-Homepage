@@ -16,7 +16,7 @@ export function Browse({ game }: { game: Game }) {
             {`work:${w.id}` in game.content.talks
               ? <button type="button" onClick={() => game.open(`work:${w.id}`)}>{workTitle(w, lang)}</button>
               : <strong>{workTitle(w, lang)}</strong>}
-            <span>{w.by[lang]}{w.year ? `, ${w.year}` : ''}</span>
+            <span>{w.by?.[lang]}{w.year ? `, ${w.year}` : ''}</span>
             <p>{w.note[lang]}</p>
             {w.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.name}</a>)}
           </li>

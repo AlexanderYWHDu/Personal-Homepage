@@ -1,4 +1,4 @@
-import type { Content, Lang, Needs } from '../content/types.ts';
+import type { Content, Item, Lang, Needs } from '../content/types.ts';
 
 export interface Progress {
   v: 1; started: boolean; seen: string[]; keys: string[];
@@ -19,6 +19,15 @@ export function isLit(c: Content, p: Progress, placeId: string): boolean {
 const worksSeen = (c: Content, p: Progress, placeId: string) =>
   c.works.filter((w) => w.room === placeId && p.seen.includes(`work:${w.id}`)).length;
 
+/** Every featured work of the place looked at; false where nothing hangs. */
+export function wallSeen(c: Content, p: Progress, placeId: string): boolean {
+  const wall = c.works.filter((w) => w.room === placeId && w.featured);
+  return wall.length > 0 && wall.every((w) => p.seen.includes(`work:${w.id}`));
+}
+
+/** The things remembered so far, in the order of items.yaml. */
+export const itemsHeld = (c: Content, p: Progress): Item[] => c.items.filter((o) => p.seen.includes(`${o.place}:${o.id}`));
+
 /** Not things to look at: people, doors, and scripted moments. */
 const NOT_THINGS = ['keeper', 'door', 'lit', 'intro'];
 const STUCK_AFTER = 3;
@@ -36,5 +45,7 @@ export function meets(c: Content, p: Progress, needs?: Needs): boolean {
   if (needs.lacksKey !== undefined && p.keys.includes(needs.lacksKey)) return false;
   if (needs.hasKey !== undefined && !p.keys.includes(needs.hasKey)) return false;
   if (needs.seen !== undefined && !p.seen.includes(needs.seen)) return false;
+  if (needs.wall !== undefined && !wallSeen(c, p, needs.wall)) return false;
+  if (needs.hasItem !== undefined && !itemsHeld(c, p).some((o) => o.id === needs.hasItem)) return false;
   return true;
 }

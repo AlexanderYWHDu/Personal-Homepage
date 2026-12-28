@@ -36,6 +36,7 @@ const plain = (kit: Kit, w: Work, { paper, tint, ink }: Paper): Draw => (g, widt
     set([...zh], '', zh.length > 6 ? 68 : 92, 700);
     y += 22; set(en.split(' '), ' ', 46, 600);
   }
+  if (!w.by) return;
   const two = w.by.zh !== w.by.en;
   g.font = `${two ? '600 34px' : '30px'} "Noto Serif SC Variable", SimSun, serif`;
   if (two) g.fillText(w.by.zh, LEFT, height - 140);

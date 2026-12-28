@@ -18,7 +18,8 @@ export function readContentDir(dir: string): Record<string, unknown> {
 
 /** Validates content/ at build time and serves it as `virtual:content`. */
 export function contentPlugin(root = process.cwd()): Plugin {
-  const dir = resolve(root, 'content'), covers = resolve(root, 'public/covers');
+  const dir = resolve(root, 'content'), pictures = (kind: string) => resolve(root, 'public', kind);
+  const watched = [dir, ...['covers', 'shelves', 'bottles'].map(pictures)];
   return {
     name: 'offshore-content',
     resolveId: (id) => (id === ID ? `\0${ID}` : undefined),
@@ -26,16 +27,19 @@ export function contentPlugin(root = process.cwd()): Plugin {
       if (id !== `\0${ID}`) return undefined;
       const { content, errors, warnings } = validate(readContentDir(dir));
       if (!content) this.error(`内容有 ${errors.length} 处错误：\n${errors.join('\n')}`);
-      for (const w of content.works) {
-        if (w.image && !existsSync(join(covers, w.image))) { warnings.push(`works/${w.id}: 找不到封面 ${w.image}，显示占位图`); delete w.image; }
-      }
+      const check = (o: { image?: string }, kind: string, where: string) => {
+        if (o.image && !existsSync(join(pictures(kind), o.image))) { warnings.push(`${where}: public/${kind}/ 里找不到 ${o.image}，先不显示`); delete o.image; }
+      };
+      for (const w of content.works) check(w, 'covers', `works/${w.id}`);
+      for (const b of content.bottles) check(b, 'bottles', `bottles/${b.id}`);
+      for (const [name, list] of Object.entries(content.shelves)) for (const o of list) check(o, 'shelves', `shelves/${name} ${o.name.zh}`);
       warnings.forEach((w) => this.warn(w));
       return `export default ${JSON.stringify(content)}`;
     },
     configureServer(server) {
-      server.watcher.add([dir, covers]);
+      server.watcher.add(watched);
       server.watcher.on('all', (_, file) => {
-        if (!file.startsWith(dir) && !file.startsWith(covers)) return;
+        if (!watched.some((d) => file.startsWith(d))) return;
         const m = server.moduleGraph.getModuleById(`\0${ID}`);
         if (m) server.moduleGraph.invalidateModule(m);
         server.ws.send({ type: 'full-reload' });
