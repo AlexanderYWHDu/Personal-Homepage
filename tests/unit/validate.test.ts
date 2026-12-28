@@ -33,3 +33,18 @@ test('没有封面只警告', () => {
 });
 test('没有链接的作品不能有“放来听听”', () => expect(errs(f => { f['works/a.yaml'].links = []; })).toMatch(/works\/a\.yaml.*links/));
 test('选项可以是转过身去', () => expect(errs(f => { f['talks/shore.yaml'].intro.start.choices.push({ zh: '转身', en: 'Turn', turn: true }); })).toBe(''));
+test('作者可以只写一遍', () => expect(validate(files()).content!.works[0]!.by).toEqual({ zh: 'A', en: 'A' }));
+test('作者也可以分语言写', () => {
+  const f = files(); f['works/a.yaml'].by = { zh: '甲', en: 'A' };
+  expect(validate(f).content!.works[0]!.by).toEqual({ zh: '甲', en: 'A' });
+});
+test('翻找处必须有对应的对话', () => expect(errs(f => { f['places.yaml'][1].browse = 'nope'; })).toBe('places.yaml: browse 对话不存在 shop:nope'));
+test('翻找处有对话就行', () => expect(errs(f => { f['places.yaml'][1].browse = 'x'; })).toBe(''));
+test('needs.seen 必须是存在的对话', () =>
+  expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[1].needs = { seen: 'shop:nope' }; })).toMatch(/talks\/shop\.yaml.*needs\.seen 对话不存在 shop:nope/));
+test('needs.hasKey 必须是存在的钥匙', () =>
+  expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[1].needs = { hasKey: 'no-key' }; })).toMatch(/钥匙不存在 no-key/));
+test('开放的房间，钥匙必须拿得到', () =>
+  expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices.pop(); })).toBe('places.yaml: shop 开放了，但没有任何对话给出 shop-key'));
+test('开放的房间必须有钥匙', () =>
+  expect(errs(f => { delete f['places.yaml'][1].key; })).toBe('places.yaml: shop 开放了，但没有写 key'));

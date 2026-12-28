@@ -4,7 +4,7 @@ import { isLit } from '../state/progress.ts';
 import { loadRoom } from '../rooms/index.ts';
 import type { Room } from '../rooms/types.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
-import { Browse, inBins } from './Browse.tsx';
+import { Browse, kept } from './Browse.tsx';
 import { useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
 import { Menu } from './Menu.tsx';
@@ -16,13 +16,14 @@ const EYES_OPEN = 'wake';                                         // the opening
 export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }) {
   const { content: c } = game;
   const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
+  const here = c.places.find((p) => p.id === place)!;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
   const open = (talk: string) => {
-    if (talk === `${place}:bins` && inBins(game).length) game.panel.value = 'browse';
+    if (talk === `${place}:${here.browse}` && kept(game).length) game.panel.value = 'browse';
     else if (game.session.value?.talk === talk) game.next();     // already talking about it
     else game.open(talk);
   };
@@ -83,7 +84,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
       <main class="stage" data-testid="stage">
         <canvas ref={canvas} aria-hidden="true" />
         <header>
-          <h1>{c.places.find((p) => p.id === place)!.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
+          <h1>{here.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
           <Menu game={game} />
         </header>
         {!room && !intro && (

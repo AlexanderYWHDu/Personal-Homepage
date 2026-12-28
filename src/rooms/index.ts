@@ -14,7 +14,7 @@ export async function loadRoom(place: string, works: Work[], lit: string[]): Pro
   if (!build) throw new Error(`no room called ${place}`);
   const here = works.filter((w) => w.room === place);
   // Paper sleeves are drawn once, so their lettering has to be ready first.
-  const letters = here.map((w) => w.title.en + w.by).join('');
+  const letters = here.map((w) => w.title.zh + w.title.en + w.by.zh + w.by.en).join('');
   const lettering = document.fonts.load('700 40px "Noto Serif SC Variable"', letters).catch(() => {});
   const [make] = await Promise.all([build(), Promise.race([lettering, new Promise((ok) => setTimeout(ok, FONT_WAIT))])]);
   return make(here, lit);

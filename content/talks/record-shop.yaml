@@ -278,8 +278,8 @@ lit:
         zh: 唱片店的灯稳稳地亮了。
         en: The record shop’s lamp steadies, and stays on.
       - who: inland
-        zh: 一盏了。你把这里忘得很整齐，像收拾过行李。
-        en: That’s one. You forgot this place so neatly, as if you’d packed.
+        zh: 这盏灯认得你。你把这里忘得很整齐，像收拾过行李。
+        en: This lamp knows you. You forgot this place so neatly, as if you’d packed.
     choices:
       - zh: 继续。
         en: Go on.

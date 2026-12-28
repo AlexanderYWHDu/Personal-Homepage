@@ -6,6 +6,7 @@
   open: true
   slots: 3
   key: record-shop-key
+  browse: bins
   map:
     x: 38
     y: 32

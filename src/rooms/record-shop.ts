@@ -113,7 +113,7 @@ export function buildRecordShop(works: Work[]): Room {
     }
     g.fillText(line, 48, y);
     g.font = '30px "Noto Serif SC Variable", SimSun, serif';
-    g.fillText(w.by, 48, 420);
+    g.fillText(w.by.en, 48, 420);
   };
   works.filter((w) => w.featured).slice(0, SHELVES).forEach((w, i) => {
     const g = hotspot(`work:${w.id}`, 3, [-X + 0.14, 1.72, 1.05 - i * 1.05], Math.PI / 2);

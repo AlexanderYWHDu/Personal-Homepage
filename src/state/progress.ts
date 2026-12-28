@@ -34,5 +34,7 @@ export function meets(c: Content, p: Progress, needs?: Needs): boolean {
   if (needs.anyWork !== undefined && worksSeen(c, p, needs.anyWork) === 0) return false;
   if (needs.stuck !== undefined && !isStuck(c, p, needs.stuck)) return false;
   if (needs.lacksKey !== undefined && p.keys.includes(needs.lacksKey)) return false;
+  if (needs.hasKey !== undefined && !p.keys.includes(needs.hasKey)) return false;
+  if (needs.seen !== undefined && !p.seen.includes(needs.seen)) return false;
   return true;
 }

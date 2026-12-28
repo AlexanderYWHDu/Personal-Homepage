@@ -30,3 +30,11 @@ test('多个条件要同时满足', () => {
   expect(meets(c, takeKey(see('work:a'), 'shop-key'), needs)).toBe(false);
   expect(meets(c, fresh())).toBe(true);
 });
+test('看过某样东西才满足 seen', () => {
+  expect(meets(c, fresh(), { seen: 'shop:x' })).toBe(false);
+  expect(meets(c, see('shop:x'), { seen: 'shop:x' })).toBe(true);
+});
+test('有了钥匙才满足 hasKey', () => {
+  expect(meets(c, fresh(), { hasKey: 'shop-key' })).toBe(false);
+  expect(meets(c, takeKey(fresh(), 'shop-key'), { hasKey: 'shop-key' })).toBe(true);
+});

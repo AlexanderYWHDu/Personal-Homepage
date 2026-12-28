@@ -5,7 +5,7 @@ const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
 const url = z.string().regex(/^https?:\/\//, '链接必须以 http:// 或 https:// 开头');
 const id = z.string().regex(/^[a-z0-9-]+$/, '编号只能用小写字母、数字和连字符');
-const needs = z.strictObject({ anyWork: z.string().optional(), stuck: z.string().optional(), lacksKey: z.string().optional() });
+const needs = z.strictObject({ anyWork: z.string().optional(), stuck: z.string().optional(), lacksKey: z.string().optional(), hasKey: z.string().optional(), seen: z.string().optional() });
 const choice = z.strictObject({
   zh: str, en: str, go: z.string().optional(), end: z.literal(true).optional(), links: z.literal(true).optional(), map: z.literal(true).optional(), turn: z.literal(true).optional(),
   gives: z.string().optional(), needs: needs.optional(),
@@ -17,13 +17,13 @@ const node = z.strictObject({
 const talk = z.record(z.string(), node).refine((t) => 'start' in t, '缺少 start 节点');
 const work = z.strictObject({
   id, kind: z.enum(['album', 'book', 'film', 'anime', 'project']), room: z.string(), featured: z.boolean(),
-  title: text, by: str, year: z.number().int().optional(), image: z.string().optional(),
+  title: text, by: z.union([str.transform((s) => ({ zh: s, en: s })), text]), year: z.number().int().optional(), image: z.string().optional(),
   links: z.array(z.strictObject({ name: str, url })).default([]), note: text, talk,
 });
 const point = z.strictObject({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) });
 const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 'body', 'hands']), name: text, cares: text, value: z.number().int().min(1).max(10) }));
 const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
-const placeTable = z.array(z.strictObject({ id, name: text, open: z.boolean(), slots: z.number().int().min(0), key: z.string().optional(), map: point }));
+const placeTable = z.array(z.strictObject({ id, name: text, open: z.boolean(), slots: z.number().int().min(0), key: z.string().optional(), browse: z.string().optional(), map: point }));
 const keyTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));
 const uiTable = z.record(z.string(), text);
 const contactTable = z.array(z.strictObject({ name: text, url: z.string().regex(/^(https?:\/\/|mailto:)/) }));
@@ -76,6 +76,14 @@ export function validate(files: Record<string, unknown>): Result {
     if (n > p.slots) errors.push(`places.yaml: ${p.id} 有 ${n} 件重点藏品，但只有 ${p.slots} 个位置`);
   }
 
+  const given = new Set(Object.values(talks).flatMap((t) => Object.values(t).flatMap((n) => n.choices.map((c) => c.gives))));
+  for (const p of places) {
+    if (p.browse && !(`${p.id}:${p.browse}` in talks)) errors.push(`places.yaml: browse 对话不存在 ${p.id}:${p.browse}`);
+    if (!p.open || p.id === 'shore') continue;
+    if (!p.key) errors.push(`places.yaml: ${p.id} 开放了，但没有写 key`);
+    else if (!given.has(p.key)) errors.push(`places.yaml: ${p.id} 开放了，但没有任何对话给出 ${p.key}`);
+  }
+
   const speakers = new Set(['narr', 'you', ...keepers.map((k) => k.id), ...skills.map((s) => s.id)]);
   for (const [name, t] of Object.entries(talks)) {
     const at = `${source[name]}: ${name}`;
@@ -86,7 +94,8 @@ export function validate(files: Record<string, unknown>): Result {
         if (c.go !== undefined && !(c.go in t)) errors.push(`${here}.go 节点不存在 ${c.go}`);
         if (c.links && !name.startsWith('work:')) errors.push(`${here}.links 只有作品的对话能放外链`);
         if (c.links && works.some((w) => `work:${w.id}` === name && !w.links.length)) errors.push(`${here}.links 作品没有填 links，这个选项点了没反应`);
-        for (const k of [c.gives, c.needs?.lacksKey]) if (k !== undefined && !has(keys, k)) errors.push(`${here} 钥匙不存在 ${k}`);
+        for (const k of [c.gives, c.needs?.lacksKey, c.needs?.hasKey]) if (k !== undefined && !has(keys, k)) errors.push(`${here} 钥匙不存在 ${k}`);
+        if (c.needs?.seen !== undefined && !(c.needs.seen in talks)) errors.push(`${here}.needs.seen 对话不存在 ${c.needs.seen}`);
         for (const p of [c.needs?.anyWork, c.needs?.stuck]) if (p !== undefined && !has(places, p)) errors.push(`${here} 地点不存在 ${p}`);
       });
     }

@@ -37,7 +37,14 @@ test('每个可点的东西都有名字', () => {
 });
 
 test('西墙从左到右按文件名排，听得最多的在第一位', () => {
-  expect(c.works.filter((w) => w.featured).map((w) => w.id)).toEqual(['koibito-e', 'ants-from-up-there', 'the-unattended']);
+  expect(c.works.filter((w) => w.room === 'record-shop' && w.featured).map((w) => w.id)).toEqual(['koibito-e', 'ants-from-up-there', 'the-unattended']);
 });
 
 test('页面不铺到刘海和横条下面', () => expect(readFileSync('index.html', 'utf8')).not.toContain('viewport-fit=cover'));
+
+test('点亮的台词不数这是第几盏，先逛哪间都说得通', () => {
+  for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':lit')) for (const l of t.start!.lines) {
+    expect(l.zh).not.toMatch(/[一二两三四]盏|第[一二三四]/);
+    expect(l.en).not.toMatch(/\b(one|two|three|four|first|second|third|last)\b/i);
+  }
+});
