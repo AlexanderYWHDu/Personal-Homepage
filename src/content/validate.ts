@@ -23,7 +23,7 @@ const work = z.strictObject({
 }).refine((w) => w.by || w.kind === 'project', { path: ['by'], message: '缺少作者，只有项目可以不写' });
 const point = z.strictObject({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) });
 const value5 = z.number().int().min(1).max(5);
-const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 'body', 'hands']), name: text, cares: text, value: value5 }));
+const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 'body', 'hands']), name: text, cares: text, intro: text, value: value5 }));
 const statTable = z.strictObject({ mind: value5, spirit: value5, body: value5, hands: value5 });
 const meTable = z.strictObject({ name: str });
 const itemTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));

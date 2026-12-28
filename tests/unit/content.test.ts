@@ -128,3 +128,7 @@ test.each(['record-shop', 'bookshop', 'screening-room'])('%s：再找机器人�
 test('先进哪间房都行：门口的话不提别的房间', () => {
   for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':door')) expect(JSON.stringify(t)).not.toMatch(/别处|已经很熟练|the others|already good/);
 });
+test('每个技能都有自我介绍，长短合适，各不相同', () => {
+  for (const s of c.skills) { expect(s.intro.zh.length, s.id).toBeLessThanOrEqual(36); expect(s.intro.en.length, s.id).toBeLessThanOrEqual(110); }
+  expect(new Set(c.skills.map((s) => s.intro.zh)).size).toBe(24);
+});

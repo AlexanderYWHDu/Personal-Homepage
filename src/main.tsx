@@ -28,7 +28,7 @@ if (place) { game.place.value = place.id; game.screen.value = 'place'; }
 
 effect(() => {
   document.documentElement.lang = game.lang.value === 'zh' ? 'zh-CN' : 'en';
-  document.title = content.ui.title![game.lang.value];
+  document.title = `${content.ui.title![game.lang.value]} · ${content.me.name}`;
 });
 const tide = createTide();
 effect(() => tide.set(game.progress.value.sound));

@@ -23,6 +23,7 @@ export function Menu({ game }: { game: Game }) {
       <button type="button" class="fold" aria-expanded={open} onClick={() => setOpen(!open)}>{t('menu')}</button>
       <div class="items">
         {screen === 'place' && <button type="button" onClick={() => game.openMap()}>{t('map')}</button>}
+        <button type="button" onClick={() => { game.panel.value = 'character'; }}>{t('character')}</button>
         <button type="button" onClick={() => { game.panel.value = 'items'; }}>{t('items')}</button>
         <button type="button" onClick={() => { game.panel.value = 'contact'; }}>{t('contact')}</button>
         <button type="button" onClick={() => game.toggle('sound')}>{t(p.sound ? 'soundOn' : 'soundOff')}</button>

@@ -1,7 +1,7 @@
 export type Lang = 'zh' | 'en';
 export type Text = Record<Lang, string>;
 export type Stat = 'mind' | 'spirit' | 'body' | 'hands';
-export interface Skill { id: string; stat: Stat; name: Text; cares: Text; value: number }
+export interface Skill { id: string; stat: Stat; name: Text; cares: Text; /** how it introduces itself */ intro: Text; value: number }
 export interface Keeper { id: string; place: string; name: Text }
 export interface Place { id: string; name: Text; open: boolean; slots: number; key?: string;
   /** The talk of the spot where works that aren't on the wall are kept, e.g. 'bins'. */

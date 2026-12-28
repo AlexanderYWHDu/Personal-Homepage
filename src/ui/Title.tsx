@@ -19,7 +19,7 @@ export function Title({ game }: { game: Game }) {
         })}
         <g class="glints">{[[-6, 1.3, 7], [16, 1, 10], [9, 2.2, 6], [28, 2.6, 5], [14, 4.1, 8], [38, 1.6, 4], [24, 6.4, 6], [6, 8.6, 5]].map(([x, y, r]) => <ellipse key={x} cx={x} cy={y} rx={r} ry=".09" />)}</g>
       </svg>
-      <div class="name"><h1>{t('title')}</h1><p lang={lang === 'zh' ? 'en' : 'zh-CN'}>{c.ui.title![lang === 'zh' ? 'en' : 'zh']}</p></div>
+      <div class="name"><h1>{t('title')}</h1><p lang={lang === 'zh' ? 'en' : 'zh-CN'}>{c.ui.title![lang === 'zh' ? 'en' : 'zh']}</p><p class="by">{c.me.name}</p></div>
       <nav>
         {p.started
           ? <><button type="button" onClick={() => game.resume()}>{t('resume')}</button><button type="button" onClick={() => { game.panel.value = 'restart'; }}>{t('restart')}</button></>

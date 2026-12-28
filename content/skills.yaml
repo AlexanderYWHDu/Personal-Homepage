@@ -6,6 +6,9 @@
   cares:
     zh: 前一句能不能推出后一句
     en: Whether the second thing follows from the first
+  intro:
+    zh: 给我前两步，第三步我替你走完。
+    en: Give me the first two steps and I’ll take the third for you.
   value: 5
 - id: grain
   stat: mind
@@ -15,6 +18,9 @@
   cares:
     zh: 大家都这么做，那就换一种
     en: Everyone does it this way, so do it another
+  intro:
+    zh: 所有人都往左的时候，右边特别安静。
+    en: When everyone’s gone left, it’s lovely and quiet on the right.
   value: 5
 - id: occam
   stat: mind
@@ -24,6 +30,9 @@
   cares:
     zh: 能少一个假设就少一个
     en: One fewer assumption, wherever possible
+  intro:
+    zh: 少说一句能成立，就少说一句。比如这句。
+    en: If it stands with one line fewer, drop a line. This one, for instance.
   value: 4
 - id: picky
   stat: mind
@@ -33,6 +42,9 @@
   cares:
     zh: 东西好不好，差在哪
     en: Whether it’s good, and where it falls short
+  intro:
+    zh: 还行。这已经是夸奖了。
+    en: It’s all right. That was praise.
   value: 4
 - id: teardown
   stat: mind
@@ -42,6 +54,9 @@
   cares:
     zh: 它是怎么做出来的
     en: How the thing was made
+  intro:
+    zh: 先别告诉我它有什么用，让我看看螺丝在哪。
+    en: Don’t tell me what it’s for. Show me where the screws are.
   value: 4
 - id: unsaid
   stat: mind
@@ -51,6 +66,9 @@
   cares:
     zh: 有些事说不清，就别硬说
     en: Some things won’t be put into words. Leave them be
+  intro:
+    zh: 我本来想说点什么。算了，你大概懂。
+    en: I was going to say something. Never mind. You probably know.
   value: 3
 - id: inland
   stat: spirit
@@ -60,6 +78,9 @@
   cares:
     zh: 离海最远的那块地方，住着没发生过的事
     en: The place furthest from the sea, where things that never happened live
+  intro:
+    zh: 往里走，别停。海到不了的地方，有人给你留着灯。
+    en: Keep going in, don’t stop. Where the sea can’t reach, somebody’s left a light on for you.
   value: 5
 - id: trial
   stat: spirit
@@ -69,6 +90,9 @@
   cares:
     zh: 总觉得有人在给你记账，罪名没写
     en: Somebody is keeping a file on you. The charge is blank
+  intro:
+    zh: 开庭了，被告请坐。对，就是你，还能是谁。
+    en: Court is in session. The accused may sit. Yes, you. Who else?
   value: 5
 - id: nostalgia
   stat: spirit
@@ -78,6 +102,9 @@
   cares:
     zh: 以前是什么样
     en: How it used to be
+  intro:
+    zh: 以前也没有那么好。可我还是想回去看一眼。
+    en: It wasn’t even that good back then. I’d still like one look.
   value: 3
 - id: insomnia
   stat: spirit
@@ -87,6 +114,9 @@
   cares:
     zh: 半夜才会想的问题
     en: Questions that only turn up at night
+  intro:
+    zh: 三点十七分。正好，我有个问题。
+    en: Seventeen minutes past three. Good. I have a question.
   value: 4
 - id: whatif
   stat: spirit
@@ -96,6 +126,9 @@
   cares:
     zh: 换一个选择会怎样
     en: How it would have gone the other way
+  intro:
+    zh: 另一个你现在在做什么？我说不准，但我常想。
+    en: What’s the other you up to right now? I couldn’t say. I do wonder, though.
   value: 3
 - id: solitude
   stat: spirit
@@ -105,6 +138,9 @@
   cares:
     zh: 一个人待着就很好
     en: Being alone, and that being fine
+  intro:
+    zh: 门关上以后，房间才算坐满。
+    en: A room isn’t full until the door is shut.
   value: 5
 - id: balance
   stat: body
@@ -114,6 +150,9 @@
   cares:
     zh: 脚下稳不稳
     en: Whether the ground is steady
+  intro:
+    zh: 地是平的吧？……应该是平的。
+    en: The floor’s level, isn’t it? …It ought to be.
   value: 3
 - id: appetite
   stat: body
@@ -123,6 +162,9 @@
   cares:
     zh: 饿、馋、想要
     en: Hungry, greedy, wanting
+  intro:
+    zh: 我不饿。我就是想知道那是什么味道。
+    en: I’m not hungry. I only want to know what that tastes like.
   value: 4
 - id: snooze
   stat: body
@@ -132,6 +174,9 @@
   cares:
     zh: 再躺五分钟
     en: Five more minutes
+  intro:
+    zh: 等会儿再介绍，眼睛还没睁开。
+    en: Introductions later. My eyes aren’t open yet.
   value: 2
 - id: pulse
   stat: body
@@ -141,6 +186,9 @@
   cares:
     zh: 身体先于脑子跟上音乐
     en: The body catching the beat before the head does
+  intro:
+    zh: 你的脚已经在打拍子了。不用谢。
+    en: Your foot’s already tapping. You’re welcome.
   value: 5
 - id: walk
   stat: body
@@ -150,6 +198,9 @@
   cares:
     zh: 想不通就出去走走
     en: When stuck, go out and walk
+  intro:
+    zh: 出去走走也许有用。也许。鞋呢？
+    en: A walk might help. Might. Where are the shoes?
   value: 2
 - id: throat
   stat: body
@@ -159,6 +210,9 @@
   cares:
     zh: 想唱，又怕人听见
     en: Wanting to sing, dreading being heard
+  intro:
+    zh: 副歌我会唱。等没人的时候。
+    en: I know the chorus. When there’s nobody around.
   value: 3
 - id: itchy
   stat: hands
@@ -168,6 +222,9 @@
   cares:
     zh: 想拆开看看，想自己做
     en: Wanting to open it up, or build one
+  intro:
+    zh: 就拧开一颗，看一眼就装回去。
+    en: Just the one screw. A quick look and it goes straight back.
   value: 4
 - id: detour
   stat: hands
@@ -177,6 +234,9 @@
   cares:
     zh: 不走最近的那条
     en: Never the shortest way
+  intro:
+    zh: 那边好像也能到。大概。
+    en: You can get there that way as well. I think.
   value: 3
 - id: heckler
   stat: hands
@@ -186,6 +246,9 @@
   cares:
     zh: 气氛太沉时说句怪话
     en: Something odd to say when it gets too heavy
+  intro:
+    zh: 气氛这么好，我来破坏一下。
+    en: Such a lovely mood in here. Allow me.
   value: 4
 - id: later
   stat: hands
@@ -195,6 +258,9 @@
   cares:
     zh: 明天一定
     en: Tomorrow, definitely
+  intro:
+    zh: 这句介绍我明天写。
+    en: I’ll write this one tomorrow.
   value: 2
 - id: tidy
   stat: hands
@@ -204,6 +270,9 @@
   cares:
     zh: 把东西摆回该在的地方
     en: Putting things back where they belong
+  intro:
+    zh: 你刚才碰过那只杯子。杯把应该朝右。
+    en: You touched that cup. The handle goes on the right.
   value: 5
 - id: shutter
   stat: hands
@@ -213,4 +282,7 @@
   cares:
     zh: 这一刻想留下来
     en: Wanting to keep this moment
+  intro:
+    zh: 别动，光正好。……算了，已经过去了。
+    en: Hold still, the light’s just right. …Never mind. It’s gone.
   value: 3

@@ -31,6 +31,12 @@ for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》',
     expect(await violations(page)).toEqual([]);
   });
 }
+test('人物页', async ({ page }) => {
+  await page.goto('/?place=record-shop&lang=zh');
+  await btn(page, '人物').click();
+  await btn(page, /内陆帝国/).click();
+  expect(await violations(page)).toEqual([]);
+});
 test('地图和道具栏', async ({ page }) => {
   await takeKey(page, false);
   await expect(page.getByTestId('key').locator('canvas[data-ready]')).toHaveCount(1);

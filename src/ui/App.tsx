@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
+import { Character } from './Character.tsx';
 import { Contact, NoWebgl } from './Contact.tsx';
 import { Items } from './Items.tsx';
 import { KeyFound } from './KeyFound.tsx';
@@ -17,6 +18,7 @@ export function App({ game, webgl }: { game: Game; webgl: boolean }) {
       : <Place game={game} onNoWebgl={() => setCanDraw(false)} />}
     {panel === 'key' && <KeyFound game={game} />}
     {panel === 'items' && <Items game={game} />}
+    {panel === 'character' && <Character game={game} />}
     {panel === 'contact' && <Contact game={game} />}
   </>;
 }

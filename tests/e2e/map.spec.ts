@@ -47,10 +47,12 @@ test('Esc 关闭面板并归还焦点', async ({ page }) => {
   await expect(btn(page, '道具栏')).toBeFocused();
 });
 
-test('联系方式为空时照实说', async ({ page }) => {
+test('联系方式写着名字和 GitHub', async ({ page }) => {
   await openMap(page);
   await btn(page, '联系方式').click();
-  await expect(page.getByTestId('contact')).toContainText('联系方式还没有写上。');
+  const sheet = page.getByTestId('contact');
+  await expect(sheet).toContainText('Alexander Du');
+  await expect(sheet.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/AlexanderYWHDu');
 });
 
 test('不支持 WebGL 时显示联系方式面板', async ({ page }) => {
@@ -58,6 +60,7 @@ test('不支持 WebGL 时显示联系方式面板', async ({ page }) => {
   await page.goto('/?lang=zh');
   await expect(page.getByTestId('contact')).toBeVisible();
   await expect(page.getByTestId('contact')).toContainText('WebGL 2');
+  await expect(page.getByTestId('contact')).toContainText('Alexander Du');
 });
 
 async function brightness(page: Page): Promise<number> {
