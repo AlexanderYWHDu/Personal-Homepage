@@ -1,0 +1,31 @@
+import { expect, test } from 'vitest';
+import { validate } from '../../src/content/validate.ts';
+import { files } from './fixture.ts';
+
+const errs = (edit: (f: any) => void) => { const f = files(); edit(f); return validate(f).errors.join('\n'); };
+
+test('合法内容没有错误', () => expect(validate(files()).errors).toEqual([]));
+test('作品的对话登记为 work:<id>', () => expect(validate(files()).content!.talks['work:a']!.start!.lines).toHaveLength(3));
+test('缺英文时指出文件和字段', () =>
+  expect(errs(f => { delete f['works/a.yaml'].title.en; })).toMatch(/works\/a\.yaml.*title\.en/));
+test('空字符串也算缺', () => expect(errs(f => { f['works/a.yaml'].note.zh = ' '; })).toMatch(/works\/a\.yaml.*note\.zh/));
+test('跳转到不存在的节点', () =>
+  expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[0] = { zh: '去', en: 'Go', go: 'nowhere' }; }))
+    .toMatch(/talks\/shop\.yaml.*nowhere/));
+test('对话必须有 start', () =>
+  expect(errs(f => { f['talks/shop.yaml'].x = { other: f['talks/shop.yaml'].x.start }; })).toMatch(/talks\/shop\.yaml.*x.*start/));
+test('选项只能有一个去向', () =>
+  expect(errs(f => { f['talks/shop.yaml'].x.start.choices[0].go = 'start'; })).toMatch(/talks\/shop\.yaml.*choices/));
+test('说话人不存在', () => expect(errs(f => { f['talks/shop.yaml'].keeper.start.lines[0].who = 'ghost'; })).toMatch(/ghost/));
+test('房间不存在', () => expect(errs(f => { f['works/a.yaml'].room = 'attic'; })).toMatch(/works\/a\.yaml.*attic/));
+test('钥匙不存在', () => expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[1].gives = 'no-key'; })).toMatch(/no-key/));
+test('重点位超额', () =>
+  expect(errs(f => { f['works/b.yaml'] = { ...files()['works/a.yaml'], id: 'b' }; })).toMatch(/shop.*2.*1/));
+test('作品编号重复', () =>
+  expect(errs(f => { f['works/b.yaml'] = { ...files()['works/a.yaml'], featured: false }; })).toMatch(/重复.*a/));
+test('链接必须是 http 或 https', () =>
+  expect(errs(f => { f['works/a.yaml'].links[0].url = 'javascript:alert(1)'; })).toMatch(/works\/a\.yaml.*links/));
+test('没有封面只警告', () => {
+  const f = files(); delete f['works/a.yaml'].image; const r = validate(f);
+  expect(r.errors).toEqual([]); expect(r.warnings.join()).toMatch(/a.*封面/);
+});

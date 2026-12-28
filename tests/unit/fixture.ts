@@ -1,0 +1,43 @@
+import { validate } from '../../src/content/validate.ts';
+import type { Content } from '../../src/content/types.ts';
+
+const t = (s: string) => ({ zh: s, en: `${s} (en)` });
+const line = (who: string, s: string) => ({ who, ...t(s) });
+const bye = { ...t('走'), end: true };
+const one = (s: string) => ({ start: { lines: [line('narr', s)], choices: [bye] } });
+
+/** The smallest valid content; a fresh copy every call. */
+export const files = (): Record<string, any> => structuredClone({
+  'skills.yaml': [{ id: 'picky', stat: 'mind', name: t('挑剔'), cares: t('好不好'), value: 7 }],
+  'keepers.yaml': [{ id: 'bot', place: 'shop', name: t('机器') }],
+  'places.yaml': [
+    { id: 'shore', name: t('岸边'), open: true, slots: 0, map: { x: 50, y: 90 } },
+    { id: 'shop', name: t('店'), open: true, slots: 1, key: 'shop-key', map: { x: 20, y: 40 } },
+    { id: 'locked', name: t('锁'), open: false, slots: 2, map: { x: 70, y: 40 } },
+  ],
+  'keys.yaml': [{ id: 'shop-key', place: 'shop', name: t('钥匙'), memory: t('记得') }],
+  'ui.yaml': { next: t('继续') },
+  'contact.yaml': [],
+  'works/a.yaml': {
+    id: 'a', kind: 'album', room: 'shop', featured: true, title: t('甲'), by: 'A', year: 2004, image: 'a.jpg',
+    links: [{ name: 'X', url: 'https://example.com/a' }], note: t('一句'),
+    talk: { start: { lines: [line('narr', '一'), line('picky', '二'), line('bot', '三')], choices: [{ ...t('听'), links: true }, bye] } },
+  },
+  'talks/shore.yaml': {
+    intro: { start: { lines: [line('narr', '醒')], choices: [bye] } },
+    sea: one('海'),
+  },
+  'talks/shop.yaml': {
+    keeper: { start: {
+      lines: [line('bot', '嗨'), line('you', '嗨')],
+      choices: [bye, { ...t('拿'), gives: 'shop-key', end: true, needs: { anyWork: 'shop' } }],
+    } },
+    x: one('x'), y: one('y'), door: one('门'), lit: one('亮'),
+  },
+});
+
+export const content = (): Content => {
+  const r = validate(files());
+  if (!r.content) throw new Error(r.errors.join('\n'));
+  return r.content;
+};

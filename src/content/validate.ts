@@ -1,0 +1,95 @@
+import { z } from 'zod';
+import type { Content, Talk, Work } from './types.ts';
+
+const str = z.string().refine((s) => s.trim() !== '', '不能为空');
+const text = z.strictObject({ zh: str, en: str });
+const url = z.string().regex(/^https?:\/\//, '链接必须以 http:// 或 https:// 开头');
+const id = z.string().regex(/^[a-z0-9-]+$/, '编号只能用小写字母、数字和连字符');
+const needs = z.strictObject({ anyWork: z.string().optional(), stuck: z.string().optional(), lacksKey: z.string().optional() });
+const choice = z.strictObject({
+  zh: str, en: str, go: z.string().optional(), end: z.literal(true).optional(), links: z.literal(true).optional(),
+  gives: z.string().optional(), needs: needs.optional(),
+}).refine((c) => [c.go, c.end, c.links].filter((v) => v !== undefined).length === 1, 'go、end、links 必须恰好写一个');
+const node = z.strictObject({
+  lines: z.array(z.strictObject({ who: z.string(), zh: str, en: str })).min(1),
+  choices: z.array(choice).min(1),
+});
+const talk = z.record(z.string(), node).refine((t) => 'start' in t, '缺少 start 节点');
+const work = z.strictObject({
+  id, kind: z.enum(['album', 'book', 'film', 'anime', 'project']), room: z.string(), featured: z.boolean(),
+  title: text, by: str, year: z.number().int().optional(), image: z.string().optional(),
+  links: z.array(z.strictObject({ name: str, url })).default([]), note: text, talk,
+});
+const point = z.strictObject({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) });
+const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 'body', 'hands']), name: text, cares: text, value: z.number().int().min(1).max(10) }));
+const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
+const placeTable = z.array(z.strictObject({ id, name: text, open: z.boolean(), slots: z.number().int().min(0), key: z.string().optional(), map: point }));
+const keyTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));
+const uiTable = z.record(z.string(), text);
+const contactTable = z.array(z.strictObject({ name: text, url: z.string().regex(/^(https?:\/\/|mailto:)/) }));
+
+export interface Result { content?: Content; errors: string[]; warnings: string[] }
+
+/** files: path relative to content/ -> parsed YAML. Every error reads "<file>: <field> <reason>". */
+export function validate(files: Record<string, unknown>): Result {
+  const errors: string[] = [], warnings: string[] = [];
+  const parse = <S extends z.ZodType>(file: string, schema: S, data: unknown): z.output<S> | undefined => {
+    const r = schema.safeParse(data);
+    if (r.success) return r.data;
+    for (const i of r.error.issues) errors.push(`${file}: ${i.path.join('.') || '（整个文件）'} ${i.message}`);
+    return undefined;
+  };
+  const table = <S extends z.ZodType>(file: string, schema: S) => parse(file, schema, files[file]);
+
+  const skills = table('skills.yaml', skillTable), keepers = table('keepers.yaml', keeperTable);
+  const places = table('places.yaml', placeTable), keys = table('keys.yaml', keyTable);
+  const ui = table('ui.yaml', uiTable), contact = table('contact.yaml', contactTable);
+  const works: Work[] = [], talks: Record<string, Talk> = {}, source: Record<string, string> = {};
+
+  for (const [file, data] of Object.entries(files)) {
+    if (file.startsWith('works/')) {
+      const w = parse(file, work, data);
+      if (!w) continue;
+      const { talk: t, ...rest } = w;
+      if (works.some((o) => o.id === w.id)) { errors.push(`${file}: id 作品编号重复 ${w.id}`); continue; }
+      works.push(rest);
+      talks[`work:${w.id}`] = t; source[`work:${w.id}`] = file;
+      if (!w.image) warnings.push(`${file}: ${w.id} 没有封面，显示占位图`);
+    } else if (file.startsWith('talks/')) {
+      const set = parse(file, z.record(z.string(), talk), data);
+      const place = file.slice('talks/'.length).replace(/\.ya?ml$/, '');
+      for (const [name, t] of Object.entries(set ?? {})) { talks[`${place}:${name}`] = t; source[`${place}:${name}`] = file; }
+    }
+  }
+  if (!skills || !keepers || !places || !keys || !ui || !contact) return { errors, warnings };
+
+  const has = (list: { id: string }[], v: string) => list.some((o) => o.id === v);
+  for (const [name, list] of Object.entries({ skills, keepers, places, keys })) {
+    const seen = new Set<string>();
+    for (const o of list) { if (seen.has(o.id)) errors.push(`${name}.yaml: id 重复 ${o.id}`); seen.add(o.id); }
+  }
+  for (const k of [...keepers, ...keys]) if (!has(places, k.place)) errors.push(`${has(keys, k.id) ? 'keys' : 'keepers'}.yaml: place 地点不存在 ${k.place}`);
+  for (const p of places) if (p.key && !has(keys, p.key)) errors.push(`places.yaml: key 钥匙不存在 ${p.key}`);
+  for (const w of works) if (!has(places, w.room)) errors.push(`${source[`work:${w.id}`]}: room 房间不存在 ${w.room}`);
+  for (const p of places) {
+    const n = works.filter((w) => w.room === p.id && w.featured).length;
+    if (n > p.slots) errors.push(`places.yaml: ${p.id} 有 ${n} 件重点藏品，但只有 ${p.slots} 个位置`);
+  }
+
+  const speakers = new Set(['narr', 'you', ...keepers.map((k) => k.id), ...skills.map((s) => s.id)]);
+  for (const [name, t] of Object.entries(talks)) {
+    const at = `${source[name]}: ${name}`;
+    for (const [n, body] of Object.entries(t)) {
+      body.lines.forEach((l, i) => { if (!speakers.has(l.who)) errors.push(`${at}.${n}.lines.${i}.who 说话人不存在 ${l.who}`); });
+      body.choices.forEach((c, i) => {
+        const here = `${at}.${n}.choices.${i}`;
+        if (c.go !== undefined && !(c.go in t)) errors.push(`${here}.go 节点不存在 ${c.go}`);
+        if (c.links && !name.startsWith('work:')) errors.push(`${here}.links 只有作品的对话能放外链`);
+        for (const k of [c.gives, c.needs?.lacksKey]) if (k !== undefined && !has(keys, k)) errors.push(`${here} 钥匙不存在 ${k}`);
+        for (const p of [c.needs?.anyWork, c.needs?.stuck]) if (p !== undefined && !has(places, p)) errors.push(`${here} 地点不存在 ${p}`);
+      });
+    }
+  }
+  if (errors.length) return { errors, warnings };
+  return { content: { skills, keepers, places, keys, works, talks, ui, contact } as Content, errors, warnings };
+}
