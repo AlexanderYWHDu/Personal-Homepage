@@ -4,7 +4,7 @@ import { readContentDir } from '../../src/content/plugin.ts';
 import type { Work } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import type { Room } from '../../src/rooms/types.ts';
-import { stubDocument, trackDisposals } from './scene.ts';
+import { hidden, stubDocument, trackDisposals } from './scene.ts';
 
 const content = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
@@ -22,18 +22,6 @@ function coverCorners(room: Room, aspect: number, fov: number): THREE.Vector3[] 
     const box = new THREE.Box3().setFromObject(h, true);
     return [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new THREE.Vector3(box.max.x, y, z).project(cam)));
   });
-}
-
-/** How much of each point set is hidden from the eye of view `v` by things that aren't part of `h` (0…1). */
-function hidden(room: Room, v: number, h: THREE.Object3D, points: THREE.Vector3[]): number {
-  const eye = new THREE.Vector3(...room.views[v]!.eye), ray = new THREE.Raycaster(), own = new Set<THREE.Object3D>();
-  h.traverse((o) => own.add(o));
-  const others: THREE.Object3D[] = [];
-  room.scene.traverse((o) => { if (o instanceof THREE.Mesh && !own.has(o)) others.push(o); });
-  return points.filter((p) => {
-    const d = p.clone().sub(eye); ray.set(eye, d.clone().normalize()); ray.far = d.length() - 0.03;
-    return ray.intersectObjects(others, false).length > 0;
-  }).length / points.length;
 }
 
 describe.each(Object.keys(builders))('%s', (id) => {

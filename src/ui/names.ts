@@ -7,6 +7,7 @@ export const workTitle = (w: Work, lang: Lang): string => (lang === 'zh' ? `《$
 export function thingName(c: Content, talk: string, lang: Lang): string {
   const [place, id] = talk.split(':');
   if (place === 'work') { const w = c.works.find((o) => o.id === id); if (w) return workTitle(w, lang); }
+  if (place === 'place') return c.places.find((o) => o.id === id)?.name[lang] ?? talk;
   if (id === 'keeper') { const k = c.keepers.find((o) => o.place === place); if (k) return k.name[lang]; }
   return say(c, talk, lang);
 }

@@ -1,8 +1,8 @@
 import type { Work } from '../content/types.ts';
-import type { Room } from './types.ts';
+import type { Outside, Room } from './types.ts';
 
-const builders: Record<string, () => Promise<(works: Work[], lit: string[]) => Room>> = {
-  shore: async () => { const { buildShore } = await import('./shore.ts'); return (_, lit) => buildShore(lit); },
+const builders: Record<string, () => Promise<(works: Work[], now: Outside) => Room>> = {
+  shore: async () => { const { buildShore } = await import('./shore.ts'); return (_, now) => buildShore(now); },
   bookshop: async () => (await import('./bookshop.ts')).buildBookshop,
   'screening-room': async () => (await import('./screening-room.ts')).buildScreeningRoom,
   'record-shop': async () => (await import('./record-shop.ts')).buildRecordShop,
@@ -11,7 +11,7 @@ const builders: Record<string, () => Promise<(works: Work[], lit: string[]) => R
 const FONT_WAIT = 2000;   // a plain font on the sleeves beats a room that never opens
 
 /** Rooms are fetched the first time someone walks in. */
-export async function loadRoom(place: string, works: Work[], lit: string[]): Promise<Room> {
+export async function loadRoom(place: string, works: Work[], now: Outside): Promise<Room> {
   const build = builders[place];
   if (!build) throw new Error(`no room called ${place}`);
   const here = works.filter((w) => w.room === place);
@@ -19,5 +19,5 @@ export async function loadRoom(place: string, works: Work[], lit: string[]): Pro
   const letters = here.map((w) => w.title.zh + w.title.en + (w.by ? w.by.zh + w.by.en : '')).join('');
   const lettering = document.fonts.load('700 40px "Noto Serif SC Variable"', letters).catch(() => {});
   const [make] = await Promise.all([build(), Promise.race([lettering, new Promise((ok) => setTimeout(ok, FONT_WAIT))])]);
-  return make(here, lit);
+  return make(here, now);
 }

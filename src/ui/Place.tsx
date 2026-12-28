@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
 import { isLit } from '../state/progress.ts';
 import { loadRoom } from '../rooms/index.ts';
-import type { Room } from '../rooms/types.ts';
+import type { Outside, Room } from '../rooms/types.ts';
+import { onSand } from '../state/bottles.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
 import { Browse } from './Browse.tsx';
 import { useKeys } from './keys.ts';
@@ -22,6 +23,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
+  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p) }; };
   const turn = (dir: -1 | 1) => {
     if (!stage.current || !room) { waiting.current += dir; return; }
     stage.current.turn(dir);
@@ -33,7 +35,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
     let live = true;
     setFailed(false);
     void (async () => {
-      const [{ createStage }, next] = await Promise.all([import('../stage/stage.ts'), loadRoom(place, c.works, c.places.filter((p) => isLit(c, game.progress.value, p.id)).map((p) => p.id))]);
+      const [{ createStage }, next] = await Promise.all([import('../stage/stage.ts'), loadRoom(place, c.works, outside())]);
       if (!live) { next.dispose(); return; }
       stage.current ??= createStage(canvas.current!, {
         calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -61,6 +63,8 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const talking = c.keepers.some((k) => k.place === place && k.id === who);
   useEffect(() => stage.current?.setPaint(paint), [paint]);
   useEffect(() => stage.current?.setTalking(talking), [talking, room]);
+  const progress = game.progress.value;
+  useEffect(() => room?.sync?.(outside()), [progress, room]);
   const covered = game.panel.value !== null;
   useEffect(() => stage.current?.setCovered(covered), [covered, room]);
 

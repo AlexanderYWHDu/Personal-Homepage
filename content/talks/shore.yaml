@@ -105,6 +105,17 @@ lamps:
         en: Tomorrow would do.
     choices:
       - *a2
+bow:
+  start:
+    lines:
+      - who: narr
+        zh: 岛的最前头鼓起一块，草长得比别处矮。
+        en: Right at the front the ground swells up. The grass is shorter there.
+      - who: teardown
+        zh: 下面是空的？还是我想多了。
+        en: Is it hollow? Or is that just me.
+    choices:
+      - *a2
 path:
   start:
     lines:
