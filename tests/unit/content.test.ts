@@ -4,7 +4,9 @@ import { readContentDir } from '../../src/content/plugin.ts';
 import type { Choice, Content, Talk } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import { enter } from '../../src/dialogue/engine.ts';
+import { receive } from '../../src/state/bottles.ts';
 import { fresh, markSeen, meets, takeKey, type Progress } from '../../src/state/progress.ts';
+import { workTitle } from '../../src/ui/names.ts';
 
 const result = validate(readContentDir('content'));
 const c = result.content as Content;
@@ -68,7 +70,7 @@ const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) 
 });
 const NOT_THINGS = /:(keeper|door|lit|greenlamp|redlamp)$/;
 
-describe.each(['record-shop', 'bookshop', 'screening-room'])('%s 的文案', (room) => {
+describe.each(['record-shop', 'bookshop', 'screening-room', 'workshop'])('%s 的文案', (room) => {
   const place = c.places.find((p) => p.id === room)!, key = place.key!, keeper = () => c.talks[`${room}:keeper`]!;
   test('机器人的每段话都走得到', () => expect(Object.keys(keeper()).filter((n) => !paths(keeper()).has(n))).toEqual([]));
   test('卡住时能问钥匙', () => expect(keeper().start!.choices.find((o) => o.needs?.stuck === room)).toMatchObject({ zh: '“你有没有见过一把钥匙？”' }));
@@ -120,10 +122,36 @@ test('书店的钥匙拿走以后，索引、登记簿和那本书说法一致',
   expect(hears(p, 'bookshop:ledger')).toContain('凹痕'); expect(hears(p, 'bookshop:ledger')).not.toContain('全空着');
   expect(hears(p, 'work:tractatus')).not.toContain('谁也没有落下来');
 });
-test.each(['record-shop', 'bookshop', 'screening-room'])('%s：再找机器人说话，不重演进门，能问的一样多', (room) => {
+test.each(['record-shop', 'bookshop', 'screening-room', 'workshop'])('%s：再找机器人说话，不重演进门，能问的一样多', (room) => {
   const talk = `${room}:keeper`, first = enter(c, fresh(), talk), again = enter(c, markSeen(fresh(), talk), talk);
   expect(first.node).toBe('start'); expect(again.node).not.toBe('start');
   expect(c.talks[talk]![again.node]!.choices).toEqual(c.talks[talk]!.start!.choices);
+});
+test('问草稿钥匙，不必先看过图纸也能拿到', () => {
+  const t = c.talks['workshop:keeper']!;
+  expect([...paths(t, 'hint')].some((n) => t[n]!.choices.some((o) => o.gives === 'workshop-key'))).toBe(true);
+});
+test('看过图纸才会问起它，拿到钥匙后不再问', () => {
+  const asks = (p: Progress) => c.talks['workshop:keeper']!.start!.choices.some((o) => o.go === 'sheet' && meets(c, p, o.needs));
+  const seen = markSeen(fresh(), 'workshop:sheet');
+  expect([asks(fresh()), asks(seen), asks(takeKey(seen, 'workshop-key'))]).toEqual([false, true, false]);
+});
+test('拿走钥匙以后，图纸平了', () => {
+  expect(hears(fresh(), 'workshop:sheet')).toContain('鼓着'); expect(hears(takeKey(fresh(), 'workshop-key'), 'workshop:sheet')).toContain('图纸平了');
+});
+test('项目都有外链，不写作者和年份，中文标题不加书名号', () => {
+  const all = c.works.filter((w) => w.kind === 'project');
+  expect(all.map((w) => w.id)).toEqual(['learning-ros2', 'bsi', 'induction-heads']);
+  for (const w of all) {
+    expect(w.links).toHaveLength(1); expect(w.by).toBeUndefined(); expect(w.year).toBeUndefined(); expect(workTitle(w, 'zh')).not.toMatch(/[《》]/);
+    const t = c.talks[`work:${w.id}`]!;
+    for (const n of ['start', 'how', 'state']) { expect(paths(t).has(n), `${w.id} ${n}`).toBe(true); expect(t[n]!.choices.some((o) => o.links), `${w.id} ${n}`).toBe(true); }
+  }
+});
+test('BSI 只写公开的内容', () => expect(JSON.stringify([c.works.find((w) => w.id === 'bsi') ?? '%', c.talks['work:bsi']])).not.toMatch(/我负责|我的数据|受试者|\bparticipants?\b|\bsubjects?\b|%/i));
+test('十只瓶子都等得到', () => {
+  const p = c.keys.reduce((q, k) => takeKey(q, k.id), seenAll);
+  expect(receive(c, p).fresh).toHaveLength(10); expect(c.bottles).toHaveLength(10);
 });
 test('先进哪间房都行：门口的话不提别的房间', () => {
   for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':door')) expect(JSON.stringify(t)).not.toMatch(/别处|已经很熟练|the others|already good/);

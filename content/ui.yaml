@@ -319,3 +319,42 @@ screening-room:redlamp:
 screening-room:door:
   zh: 门
   en: Door
+workshop.north:
+  zh: 北 · 绘图桌
+  en: North · drawing desk
+workshop.east:
+  zh: 东 · 大窗
+  en: East · big window
+workshop.south:
+  zh: 南 · 门
+  en: South · door
+workshop.west:
+  zh: 西 · 图板墙
+  en: West · project wall
+workshop:sheet:
+  zh: 图纸
+  en: Drawing
+workshop:ros-car:
+  zh: 工作台上的小车
+  en: The car on the bench
+workshop:drawers:
+  zh: 图纸柜
+  en: Plan chest
+workshop:window:
+  zh: 大窗
+  en: Big window
+workshop:stool:
+  zh: 圆凳
+  en: Stool
+workshop:tools:
+  zh: 工具墙
+  en: Tool wall
+workshop:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+workshop:redlamp:
+  zh: 红灯
+  en: Red lamp
+workshop:door:
+  zh: 门
+  en: Door

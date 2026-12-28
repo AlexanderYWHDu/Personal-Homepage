@@ -1,0 +1,307 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 一盏台灯抬起头，先照你的脸，再照你的鞋，像在量尺寸。
+        en: A desk lamp lifts its head and shines on your face, then on your shoes, as if taking measurements.
+      - who: draft
+        zh: 欢迎。不对。你好。也不对。……进来吧，先用这句。
+        en: Welcome. No. Hello. No. …Come in. That one will do for now.
+      - who: narr
+        zh: 它左手的橡皮举在半空，好像想把刚才那几句擦掉。
+        en: The eraser in its left hand hovers, as though it would like to rub those out.
+      - who: itchy
+        zh: 桌上有铅笔。好多铅笔。
+        en: There are pencils on that desk. So many pencils.
+    choices: &asks
+      - zh: “图纸铺平了吗？”
+        en: “Does the drawing lie flat now?”
+        go: after
+        needs:
+          hasKey: workshop-key
+      - zh: “你画的是什么？”
+        en: “What are you drawing?”
+        go: sheet
+        needs:
+          seen: workshop:sheet
+          lacksKey: workshop-key
+      - zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: workshop
+      - &whose
+        zh: “这是谁的地方？”
+        en: “Whose place is this?”
+        go: whose
+      - &look
+        zh: （打量它。）
+        en: (Look it over.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          seen: workshop:keeper
+        go: back
+  back:
+    lines:
+      - who: draft
+        zh: 你回来了。上次那句“你好”我改过了，加了个句号。
+        en: You’re back. I’ve revised that “hello”. It has a full stop now.
+    choices: *asks
+  look:
+    lines:
+      - who: narr
+        zh: 头是一盏方灯罩的台灯，灯下有两只眼睛。身子是一块立着的小图板，底下三条腿。
+        en: Its head is a desk lamp with a square shade and two eyes under it. Its body is a small drawing board, upright, on three legs.
+      - who: narr
+        zh: 右手捏着铅笔画一道，左手的橡皮跟上去擦半道。纸已经薄得透光。
+        en: The right hand draws a line; the left follows with the eraser and takes back half of it. The paper has worn thin enough to see through.
+      - who: draft
+        zh: 别看这一版。看下一版。
+        en: Don’t look at this version. Look at the next.
+    choices:
+      - *whose
+      - *bye
+  whose:
+    lines:
+      - who: draft
+        zh: 店主的。每次放下笔都说，这是最后一版。
+        en: The owner’s. Who puts the pencil down every time and says, that’s the final version.
+      - who: you
+        zh: 然后呢？
+        en: And then?
+      - who: draft
+        zh: 然后把“最后”两个字擦掉。
+        en: And then rubs out “final”.
+      - who: logic
+        zh: 有这么多个最后一版，那就一个也不是。
+        en: With that many final versions, none of them is.
+    choices:
+      - *look
+      - *bye
+  sheet:
+    lines:
+      - who: draft
+        zh: 一把钥匙。画了这么久，齿还是对不上。
+        en: A key. All this time, and the teeth still don’t come out right.
+      - who: narr
+        zh: 它又画了一笔。笔尖走到图纸中间，被什么顶了一下，线歪了。
+        en: It draws another line. Halfway across, something nudges the pencil from below, and the line goes astray.
+      - who: draft
+        zh: 纸没铺平。压过很多次了，没有用。
+        en: The paper won’t lie flat. I’ve pressed it any number of times.
+      - who: teardown
+        zh: 不是纸的问题。
+        en: It isn’t the paper.
+    choices:
+      - &lift
+        zh: “图纸能拿起来看看吗？”
+        en: “Could we lift the drawing?”
+        go: under
+      - *bye
+  hint:
+    lines:
+      - who: draft
+        zh: 钥匙？我只有钥匙的图。很多版。
+        en: A key? I only have drawings of one. Many versions.
+      - who: draft
+        zh: 最新的一张就在桌上。中间总是鼓着，铺不平。别笑。
+        en: The latest is on the desk. It bulges in the middle and won’t lie flat. Don’t laugh.
+      - who: balance
+        zh: 桌面是平的。鼓的是纸下面。
+        en: The desk is level. Whatever’s bulging is under the paper.
+    choices:
+      - *lift
+  under:
+    lines:
+      - who: narr
+        zh: 草稿放下橡皮，捏住图纸的两个角，犹豫了一下，掀了起来。
+        en: Draft puts the eraser down, takes the drawing by two corners, hesitates, and lifts.
+      - who: narr
+        zh: 底下压着一把铜钥匙，匙柄是一只小齿轮，和图上的一模一样。
+        en: Underneath lies a brass key with a small gear for a bow, exactly like the one in the drawing.
+      - who: draft
+        zh: ……它一直在这儿？
+        en: …It was here all along?
+      - who: narr
+        zh: 它看看图，看看钥匙，数了两遍齿。
+        en: It looks at the drawing, then at the key, and counts the teeth twice.
+      - who: draft
+        zh: 八个。我画对过。后来擦掉了。
+        en: Eight. I had it right once. Then I rubbed it out.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: workshop-key
+        end: true
+  after:
+    lines:
+      - who: draft
+        zh: 平了。线一下子就画直了，反而不习惯。
+        en: It does. The lines come out straight at once. I’m not used to it.
+      - who: draft
+        zh: 所以现在改画你。别动。……不对，还是动一下吧。
+        en: So now I’m drawing you. Hold still. …No. Move a little.
+      - who: grain
+        zh: 至少别让它画直。
+        en: At least don’t let it make you straight.
+    choices:
+      - *whose
+      - *look
+      - *bye
+sheet:
+  start:
+    lines:
+      - who: narr
+        zh: 一张很大的图纸。同一样东西画了很多遍，擦痕叠着擦痕。
+        en: One very large sheet. The same thing drawn many times over, erasures on top of erasures.
+      - who: narr
+        zh: 是一把钥匙，匙柄像只齿轮。纸的正中间鼓着，每条线走到那里都歪一点。
+        en: It’s a key, with a bow like a gear. The middle of the paper bulges, and every line that crosses it goes a little crooked.
+      - who: tidy
+        zh: 那块不平的地方。你也想伸手去抹，对吧。
+        en: That bump. You want to smooth it down too, don’t you.
+    choices:
+      - &go
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          hasKey: workshop-key
+        go: flat
+  flat:
+    lines:
+      - who: narr
+        zh: 图纸平了。原来鼓着的地方，留着一个钥匙形状的浅印。
+        en: The drawing lies flat. Where the bump used to be there’s a faint dent, in the shape of a key.
+      - who: tidy
+        zh: 终于。
+        en: At last.
+    choices:
+      - *go
+ros-car:
+  start:
+    lines:
+      - who: narr
+        zh: 工作台上停着一辆小车：黑色底盘，红圈轮子，前面横着一条相机。
+        en: "There’s a small car parked on the bench: black chassis, red-rimmed wheels, a camera across the front."
+      - who: narr
+        zh: 顶上的雷达一直在转。每转一圈，它就知道你又走近了一点。
+        en: The lidar on its roof keeps turning. Each time round, it knows you’ve come a little closer.
+      - who: itchy
+        zh: 推一下。就推一下。
+        en: Give it a push. Just a small one.
+      - who: teardown
+        zh: 两层板，中间用铜柱撑着。先别管它要去哪儿，数数螺丝。
+        en: Two decks with brass posts between. Never mind where it’s going. Count the screws.
+    choices:
+      - *go
+drawers:
+  start:
+    lines:
+      - who: narr
+        zh: 图纸柜，一层一层的浅抽屉，每只抽屉口都有一道挡条。
+        en: A plan chest, one shallow drawer above another, each with a strip across the front to keep things in.
+      - who: later
+        zh: 画完的放上面，没画完的放下面。所以柜子的重心很低。
+        en: Finished things go at the top, unfinished ones at the bottom. It’s a very stable chest.
+    choices:
+      - *go
+window:
+  start:
+    lines:
+      - who: narr
+        zh: 一扇大窗，分成六格，格格都是海。水从这一格退进那一格。
+        en: One big window in six panes, and sea in all of them. The water slides out of one pane and into the next.
+      - who: occam
+        zh: 岛不动，水在动。就这么简单。
+        en: The island’s still, the water’s moving. That’s all there is to it.
+      - who: balance
+        zh: 简单得有点晃。
+        en: Simple. It wobbles a bit, though.
+    choices:
+      - *go
+stool:
+  start:
+    lines:
+      - who: narr
+        zh: 一只圆凳，底座用螺栓固定在地上。凳面本来能升能降，已经锈死了。
+        en: A round stool, its base bolted down. The seat was made to go up and down, but it has rusted where it stood.
+      - who: narr
+        zh: 你坐上去，手肘刚好搁到桌面。
+        en: You sit. Your elbows come exactly to the desk.
+      - who: snooze
+        zh: 没有靠背。差评。
+        en: No back to it. One star.
+    choices:
+      - *go
+tools:
+  start:
+    lines:
+      - who: narr
+        zh: 工具挂了一墙，每件背后都画着自己的轮廓，再用卡扣卡住。
+        en: A wall of tools, each with its own outline painted behind it and a clip to hold it there.
+      - who: narr
+        zh: 少一件，一眼就看得出来。一件也没少。
+        en: You’d see at a glance if one had gone. None has.
+      - who: itchy
+        zh: 想借把螺丝刀。可是墙会告状。
+        en: I’d borrow a screwdriver, but the wall would tell on us.
+    choices:
+      - *go
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。旁边用铅笔标着高度，标得很认真，没有涂改。
+        en: East wall, green lamp. Its height is marked beside it in pencil, carefully, with nothing rubbed out.
+      - who: draft
+        zh: 别的都能改。这个不行。
+        en: Everything else can be revised. Not that.
+    choices:
+      - *go
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。三张图板被它照着，像刚批改过。
+        en: West wall, red lamp. The three boards under it look freshly marked.
+      - who: heckler
+        zh: 没有打分。这才吓人。
+        en: No grade, though. That’s the worrying part.
+    choices:
+      - *go
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 门边钉着一把直尺，门槛高到第三格。得抬腿。
+        en: There’s a ruler nailed up beside the door. The sill reaches the third mark. You’ll have to lift your feet.
+      - who: draft
+        zh: 慢走。不对。路上小心。……对，就这句。
+        en: Goodbye. No. Mind how you go. …Yes. That’s the one.
+    choices:
+      - zh: 跨过去。
+        en: Step over it.
+        map: true
+      - zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 工作室的灯亮了。草稿看了看，把自己头上那盏调暗了一点。
+        en: The workshop’s lamp comes on. Draft considers it, and turns its own down a little.
+      - who: inland
+        zh: 有人把你画了很多遍，每一遍都擦掉一点。剩下的就是你。
+        en: Someone has drawn you over and over, and rubbed out a little each time. What’s left is you.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

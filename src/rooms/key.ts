@@ -67,6 +67,22 @@ const reel: Shape = (kit, model, { brass, bright }) => {
   for (let i = 0; i < 5; i++) box(model, 0.26, 0.066, 0.12, bright, 0.2, -0.86 - i * 0.122, 0);
 };
 
+/** An eight-toothed gear with a small hole; the teeth are square and even, like a rack for it to run along. */
+const gear: Shape = (kit, model, { brass, bright }) => {
+  const { mat, add, box, cyl } = kit, { ring } = rounds(kit, model), BOW = 0.86, TEETH = 8, steel = mat('#8b98a0', { roughness: 0.35, metalness: 0.45 });
+  const face = new THREE.Shape(), hole = new THREE.Path();
+  for (let i = 0; i < TEETH; i++) for (const [turn, r] of [[-0.3, 0.44], [-0.2, 0.58], [0.2, 0.58], [0.3, 0.44]] as const) {
+    const a = (i + turn) / TEETH * Math.PI * 2, x = Math.sin(a) * r, y = Math.cos(a) * r;
+    if (i === 0 && turn === -0.3) face.moveTo(x, y); else face.lineTo(x, y);
+  }
+  hole.absarc(0, 0, 0.13, 0, Math.PI * 2, true); face.holes.push(hole);
+  add(model, new THREE.ExtrudeGeometry(face, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 2, curveSegments: 24 }), steel, 0, BOW, -0.05);
+  for (const side of [-1, 1]) { ring(0.15, 0.03, bright, 0, BOW, side * 0.075); ring(0.35, 0.014, brass, 0, BOW, side * 0.074); }
+  cyl(model, 0.09, 0.09, 0.14, brass, 0, 0.34, 0);
+  box(model, 0.12, 0.62, 0.08, brass, 0.11, -1.09, 0);
+  for (let i = 0; i < 4; i++) box(model, 0.17, 0.082, 0.08, bright, 0.25, -0.85 - i * 0.16, 0);
+};
+
 const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
   const { mat, add, cyl } = kit;
   const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
@@ -78,4 +94,4 @@ const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
 };
 
 /** By the id of the key. */
-export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel) };
+export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel), 'workshop-key': whole(gear) };

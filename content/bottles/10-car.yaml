@@ -1,0 +1,19 @@
+id: car
+draft: true
+needs: { hasItem: ros-car }
+title:
+  zh: 给小车
+  en: To the car
+body:
+  zh: |
+    你还没有自己出过门，不着急。
+
+    先学会看，再学会走。大家都是这样。
+
+    等你能上路了，先去 B，再去 A，再去 C。然后回来，告诉我家里原来长什么样。
+  en: |
+    You haven’t been out on your own yet. There’s no hurry.
+
+    Looking comes first, then walking. It’s the same for everyone.
+
+    When you’re ready, go to B, then A, then C. Then come back and tell me what our home actually looks like.

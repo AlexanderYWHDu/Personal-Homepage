@@ -1,0 +1,75 @@
+id: learning-ros2
+kind: project
+room: workshop
+featured: true
+title:
+  zh: ROS2 小车
+  en: ROS 2 Car
+links:
+  - name: GitHub
+    url: https://github.com/AlexanderYWHDu/Learning-ROS2
+note:
+  zh: 不给它地图，看它怎么回家。
+  en: No map. See how it gets home.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 把一辆小车放进一个它不认识的家，不给地图。它得自己探路，按 B、A、C 的顺序找到三个站点，再开回来。
+        en: "Put a small car in a home it doesn’t know, and give it no map. It has to explore by itself, find three stations in order, B, then A, then C, and drive back."
+      - who: draft
+        zh: B、A、C？顺序写错了吧。……没有写错。
+        en: B, A, C? That’s a mistake, surely. …It isn’t.
+      - who: detour
+        zh: 先路过 A，去找 B，再回头找 A。我喜欢它。
+        en: Go past A to find B, then come back for A. I like this car.
+      - who: logic
+        zh: 它得记住 A 在哪儿。绕路也要有记性。
+        en: Then it has to remember where A was. Even detours take a memory.
+    choices:
+      - &how
+        zh: “它怎么认路？”
+        en: “How does it find its way?”
+        go: how
+      - &state
+        zh: “做到哪一步了？”
+        en: “How far along is it?”
+        go: state
+      - &links
+        zh: 去仓库看看。
+        en: Have a look at the repository.
+        links: true
+      - &back
+        zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true
+  how:
+    lines:
+      - who: narr
+        zh: 雷达一圈圈地量，墙有多远，椅子腿有多远。它得一边走，一边把量到的画成地图。
+        en: The lidar measures, round after round, how far the wall is, how far the chair legs are. It has to turn all that into a map as it goes.
+      - who: teardown
+        zh: 转向和汽车一样，前轮偏，后轮推，不能原地掉头。走进死胡同，得自己想办法出来。
+        en: It steers the way a car does, front wheels turning, back wheels pushing. It can’t spin on the spot. If it drives into a dead end, getting out is its own problem.
+      - who: walk
+        zh: 我也是这样逛商场的。
+        en: That’s me in a shopping centre.
+    choices:
+      - *state
+      - *links
+      - *back
+  state:
+    lines:
+      - who: narr
+        zh: 真车的雷达数据已经收得到了。怎么转弯、什么时候该停，也在电脑上跑通了预览。
+        en: Data from the real car’s lidar is coming in. How it turns, and when it ought to stop, both work in preview on a computer.
+      - who: narr
+        zh: 真车目前只被读过，没有被指挥过。它还没有自己上过路。
+        en: So far the real car has only been listened to, never told what to do. It hasn’t driven itself anywhere yet.
+      - who: later
+        zh: 先学会停，再学会走。这顺序我赞成。
+        en: Learn to stop first, then learn to go. I approve.
+    choices:
+      - *how
+      - *links
+      - *back

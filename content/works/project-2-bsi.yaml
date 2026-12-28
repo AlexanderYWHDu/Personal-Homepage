@@ -1,0 +1,75 @@
+id: bsi
+kind: project
+room: workshop
+featured: true
+title:
+  zh: 脑脊接口
+  en: Brain–Spine Interface
+links:
+  - name: WashU
+    url: https://source.washu.edu/2025/05/brain-decoder-controls-spinal-cord-stimulation/
+note:
+  zh: 在“想动”和“动”之间搭一座桥。
+  en: A bridge between wanting to move and moving.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 华盛顿大学（圣路易斯）Seáñez 实验室的研究：从头皮上的脑电里听出“想动腿”，再用电刺激把这个意思交给脊髓。
+        en: "Research from the Seáñez Lab at WashU: hear the wish to move a leg in brain waves at the scalp, then pass it on to the spinal cord with electrical pulses."
+      - who: walk
+        zh: 你每迈一步，它们俩都要说一次话。你从来没有听见过。
+        en: Those two speak every time you take a step. You’ve never once overheard them.
+      - who: whatif
+        zh: 要是中间那段路断了呢？
+        en: And if the road between them is broken?
+      - who: narr
+        zh: 那就从外面绕过去。
+        en: Then you go round, on the outside.
+    choices:
+      - &how
+        zh: “要开刀吗？”
+        en: “Does it take surgery?”
+        go: how
+      - &state
+        zh: “做到哪一步了？”
+        en: “How far along is it?”
+        go: state
+      - &links
+        zh: 看看公开的报道。
+        en: Read the public story.
+        links: true
+      - &back
+        zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true
+  how:
+    lines:
+      - who: narr
+        zh: 不用。一顶带电极的帽子听大脑，贴在皮肤上的电极刺激脊髓。
+        en: No. A cap of electrodes listens to the brain, and electrodes on the skin stimulate the spinal cord.
+      - who: teardown
+        zh: 隔着头骨听，像隔着墙听邻居说话。得先分清哪一句是“动”。
+        en: Listening through a skull is like listening to the neighbours through a wall. First you have to work out which bit means “move”.
+      - who: balance
+        zh: 只是想一想，也听得出来。
+        en: It can tell even when you only think about it.
+    choices:
+      - *state
+      - *links
+      - *back
+  state:
+    lines:
+      - who: narr
+        zh: 公开的结果说明，这条路走得通：腿没有动，只是想动，也认得出来。
+        en: "What’s been published shows the road is there: even with the leg still, the thought of moving it can be recognised."
+      - who: narr
+        zh: 离帮到脊髓受伤的人，这还只是第一步。
+        en: For people with spinal cord injuries, it’s only a first step.
+      - who: unsaid
+        zh: “第一步”这个词，放在这里很重。
+        en: “A first step.” Those words weigh something here.
+    choices:
+      - *how
+      - *links
+      - *back

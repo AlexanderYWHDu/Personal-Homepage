@@ -22,3 +22,11 @@
   memory:
     zh: 匙柄是一只小胶片盘，有五个孔。对着光转一转，像有什么就要开始了。
     en: The bow is a small film reel with five holes. Turn it against the light and it feels as if something is about to start.
+- id: workshop-key
+  place: workshop
+  name:
+    zh: 工作室的钥匙
+    en: The workshop key
+  memory:
+    zh: 匙柄是一只小齿轮。单独一只齿轮什么也带不动，有人还是把它磨得很圆。
+    en: The bow is a small gear. One gear on its own drives nothing, and still somebody filed it perfectly round.

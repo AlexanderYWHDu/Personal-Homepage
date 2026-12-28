@@ -1,1 +1,8 @@
-[]
+- id: ros-car
+  place: workshop
+  name:
+    zh: ROS2 小车
+    en: The ROS 2 car
+  memory:
+    zh: 四只轮子，一只一直在转的眼睛。它还没有自己出过门，但已经知道墙在哪里。
+    en: Four wheels and an eye that never stops turning. It hasn’t been out on its own yet, but it knows where the walls are.

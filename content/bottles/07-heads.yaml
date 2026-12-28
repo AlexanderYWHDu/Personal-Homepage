@@ -1,0 +1,19 @@
+id: heads
+draft: true
+needs: { seen: work:induction-heads }
+title:
+  zh: 那几个头
+  en: Those few heads
+body:
+  zh: |
+    它们做的事说穿了很简单：回头看看，上次到这里，后面接的是什么。
+
+    我听歌也是这样。前奏一响，后面的已经在脑子里了。
+
+    那它算是记得，还是只是接得上？我又算哪一种？
+  en: |
+    What they do is simple once you say it: look back, find the last time we were here, see what came next.
+
+    I listen to songs that way. The intro starts and the rest is already in my head.
+
+    So does it remember, or can it only carry on? And which of the two am I doing?

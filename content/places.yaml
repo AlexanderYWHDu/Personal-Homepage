@@ -38,6 +38,8 @@
     en: Workshop
   open: false
   slots: 3
+  key: workshop-key
+  browse: drawers
   map:
     x: 63
     y: 61

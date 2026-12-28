@@ -13,3 +13,8 @@
   name:
     zh: 二十四
     en: Twenty-Four
+- id: draft
+  place: workshop
+  name:
+    zh: 草稿
+    en: Draft

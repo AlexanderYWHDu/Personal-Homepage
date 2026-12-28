@@ -1,0 +1,78 @@
+id: induction-heads
+kind: project
+room: workshop
+featured: true
+title:
+  zh: Induction Heads in GPT-2 Small
+  en: Induction Heads in GPT-2 Small
+links:
+  - name: GitHub
+    url: https://github.com/AlexanderYWHDu/Induction_Head
+note:
+  zh: 语言模型里，专门负责“这句我见过”的几个零件。
+  en: The few parts of a language model whose job is “I’ve seen this before”.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 前面出现过 A，后面跟着 B。再见到 A，模型就猜 B。GPT-2 small 里，有几个零件专门做这件事。
+        en: A came up earlier, with B after it. When A comes round again, the model guesses B. In GPT-2 small, a handful of parts do exactly that.
+      - who: teardown
+        zh: 一百四十四个注意力头，得找出是哪几个。
+        en: A hundred and forty-four attention heads, and you have to find which ones.
+      - who: nostalgia
+        zh: 原来它也会想：上次到这里，后来怎么样了？
+        en: "So it does it too: last time we were here, what happened next?"
+      - who: draft
+        zh: 上次到这里，我擦掉了。
+        en: Last time I was here, I rubbed it out.
+    choices:
+      - &how
+        zh: “怎么找到的？”
+        en: “How were they found?”
+        go: how
+      - &state
+        zh: “都成功了吗？”
+        en: “Did all of it work?”
+        go: state
+      - &links
+        zh: 去仓库看看。
+        en: Have a look at the repository.
+        links: true
+      - &back
+        zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true
+  how:
+    lines:
+      - who: narr
+        zh: 有个头编号 L4H11，记着每个词的前一个词是什么。它把这件事告诉后面五个头，那五个头去猜下一个词。
+        en: One head, L4H11, keeps track of which word came just before each word. It passes that on to five later heads, and those five guess what comes next.
+      - who: logic
+        zh: 看它们在注意什么，拆掉试试，换掉试试，算算谁写了答案，再直接去读权重。五种办法，指向同一处。
+        en: Watch where they look. Take them out. Swap them. Work out who wrote the answer. Then read the weights themselves. Five methods, all pointing to the same place.
+      - who: trial
+        zh: 五个证人，口供一致。可以定案。
+        en: Five witnesses, one story. The court is satisfied.
+    choices:
+      - *state
+      - *links
+      - *back
+  state:
+    lines:
+      - who: narr
+        zh: 有两件没成。一次只拆一个头，找不准真正管事的是谁；直接从 GPT-2 的权重里读，也读不出它在抄什么。
+        en: Two things didn’t. Taking out one head at a time doesn’t reliably point to the ones that matter, and you can’t read what GPT-2 is copying straight from its weights.
+      - who: narr
+        zh: 这两件也写进去了。
+        en: Both are written up along with the rest.
+      - who: draft
+        zh: 没擦掉？
+        en: Not rubbed out?
+      - who: grain
+        zh: 没擦掉。这张图板我最喜欢的就是这里。
+        en: Not rubbed out. That’s my favourite part of the board.
+    choices:
+      - *how
+      - *links
+      - *back

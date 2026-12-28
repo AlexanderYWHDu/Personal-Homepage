@@ -1,0 +1,19 @@
+id: drafts
+draft: true
+needs: { hasKey: workshop-key }
+title:
+  zh: 最后一版（7）
+  en: Final version (7)
+body:
+  zh: |
+    做东西的时候，我总觉得再改一下就好了。
+
+    “再改一下”是个很大的房间，进去容易，出来得有人叫。
+
+    不过也有好处：每一版都还在，翻回去看，能看见自己是从哪里开始想明白的。
+  en: |
+    When I’m making something, I always think it needs just one more change.
+
+    “One more change” is a very big room. Getting in is easy. To get out, somebody has to call you.
+
+    There’s this to be said for it, though: every version is still there, and if you leaf back you can see where you began to understand.
