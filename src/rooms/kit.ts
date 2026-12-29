@@ -168,8 +168,9 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     return (t: number) => { m.uniforms.t!.value = t; };
   };
 
-  /** The same evening seen from outdoors: sky and water all the way round, sliding away to the south. */
-  const openSea = () => {
+  /** The same evening seen from outdoors: sky and water all the way round. The water slides away towards the stern, which is at −z (−1) or +z (1),
+   *  and the sun hangs a little to the west of it. */
+  const openSea = (astern: 1 | -1 = -1) => {
     const m = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       uniforms: { t: { value: 0 } },
@@ -178,7 +179,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
         float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
         float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
         void main(){
-          vec3 r=w-cameraPosition; float len=length(r.xz), el=r.y/len+sin(t*.45)*.006; vec2 a=r.xz/len;
+          vec3 r=w-cameraPosition; float len=length(r.xz), el=r.y/len+sin(t*.45)*.006; vec2 a=r.xz/len*${-astern}.;
           vec2 S=normalize(vec2(${SUN.x.toFixed(3)},${SUN.z.toFixed(3)}));
           float facing=dot(a,S), across=a.x*S.y-a.y*S.x, west=smoothstep(-.3,1.,facing);
           float sun=length(vec2(across,el-.075))+step(facing,0.)*9.;
@@ -202,7 +203,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
           gl_FragColor=vec4(pow(c,vec3(2.2))*1.1,1.); }`,
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(45, 48, 24), m);
-    mesh.renderOrder = -1; scene.add(mesh);
+    mesh.renderOrder = -1; mesh.userData = { part: 'sea', astern }; scene.add(mesh);
     return (t: number) => { m.uniforms.t!.value = t; };
   };
 

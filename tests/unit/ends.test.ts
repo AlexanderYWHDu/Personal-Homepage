@@ -9,6 +9,7 @@ import { hidden, onScreen, stubDocument, trackDisposals } from './scene.ts';
 const c = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(now: Outside) => Room>> = {
   aft: async () => (await import('../../src/rooms/engine-room.ts')).buildEngineRoom,
+  fore: async () => (await import('../../src/rooms/captains-room.ts')).buildCaptainsRoom,
 };
 const spot = (r: Room, talk: string) => r.hotspots.find((h) => h.userData.talk === talk)!;
 const middles = (h: THREE.Object3D) => { const out: THREE.Vector3[] = []; h.traverse((o) => { if (o instanceof THREE.Mesh && o.visible) out.push(new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())); }); return out; };
@@ -53,3 +54,22 @@ test('压舱整个入镜；拿走钥匙以后，最后一瓶的塞子没有了',
   const corked = (x: Room) => { let on = false; spot(x, 'aft:last').traverse((o) => { if (o.userData.part === 'cork') on = o.visible; }); return on; }, open = { ...UNTOUCHED, ready: ['aft', 'fore'] };
   expect(corked(r)).toBe(true); r.sync!(open); expect(corked(r)).toBe(false); expect(corked(buildEngineRoom(open))).toBe(false);
 });
+
+/** What share of the upper half of the picture is sea or sky, looking straight ahead. */
+const open = (r: Room, view: number) => {
+  const v = r.views[view]!, cam = new THREE.PerspectiveCamera(58, 1.1, 0.05, 90), ray = new THREE.Raycaster(); cam.rotation.order = 'YXZ'; cam.position.set(...v.eye); cam.rotation.set(-0.045, v.yaw, 0); cam.updateMatrixWorld(true); r.scene.updateMatrixWorld(true);
+  const shots = [-0.6, -0.45, -0.3, -0.15, 0.03, 0.17, 0.33, 0.48, 0.6].flatMap((x) => [0.08, 0.16, 0.24, 0.32].map((y) => new THREE.Vector2(x, y)));
+  return shots.filter((p) => { ray.setFromCamera(p, cam); return ray.intersectObjects(r.scene.children, true).find((h) => ((h.object as THREE.Mesh).material as THREE.Material).visible)?.object.userData.part === 'sea'; }).length / shots.length;
+};
+const sea = (r: Room) => { let m: THREE.Mesh | undefined; r.scene.traverse((o) => { if (o.userData.part === 'sea') m = o as THREE.Mesh; }); return m!; };
+test('船长室北、东、西看得到海和天空，南面看不到', async () => {
+  stubDocument(); const { buildCaptainsRoom } = await import('../../src/rooms/captains-room.ts'), r = buildCaptainsRoom(UNTOUCHED);
+  for (const v of [0, 1, 3]) expect(open(r, v), r.views[v]!.name).toBeGreaterThan(0.6); expect(open(r, 2)).toBe(0);
+});
+test('同一片海往船尾流：在岸边看是退走，在船长室往前看是迎面来', async () => {
+  stubDocument(); const { buildCaptainsRoom } = await import('../../src/rooms/captains-room.ts'), { buildShore } = await import('../../src/rooms/shore.ts');
+  const cabin = buildCaptainsRoom(UNTOUCHED), shore = buildShore(UNTOUCHED), looks = (r: Room, name: string) => { const v = r.views.find((o) => o.name === name)!; return -Math.cos(v.yaw); };
+  expect(Math.sign(looks(shore, 'sea'))).toBe(sea(shore).userData.astern); expect(Math.sign(looks(cabin, 'north'))).toBe(-sea(cabin).userData.astern); expect(Math.sign(looks(cabin, 'south'))).toBe(sea(cabin).userData.astern);
+  const code = (r: Room) => (sea(r).material as THREE.ShaderMaterial).fragmentShader; expect(code(cabin)).not.toBe(code(shore)); expect(code(cabin).replace('r.xz/len*-1.', 'r.xz/len*1.')).toBe(code(shore).replace('r.xz/len*-1.', 'r.xz/len*1.'));
+});
+test('船长室里没有机器人', () => { expect(c.keepers.some((k) => k.place === 'fore')).toBe(false); expect(Object.keys(c.talks)).not.toContain('fore:keeper'); });

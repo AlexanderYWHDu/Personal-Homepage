@@ -124,7 +124,7 @@
       en: A locked door
     until: { hasKey: fore-key }
   needs: { hasKey: fore-key }
-  open: false
+  open: true
   level: below
   walls: []
   map:

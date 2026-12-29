@@ -279,3 +279,7 @@ test('八间房都有钥匙、有暗格或梯子，瓶子全部等得到', () =>
   const all = { ...c.keys.reduce((q, k) => takeKey(q, k.id), seenAll), started: true, visited: c.places.filter((p) => p.open).map((p) => p.id) };
   expect(receive(c, all).progress.bottles.length).toBe(c.bottles.length); expect(receive(c, all).fresh).toEqual(expect.arrayContaining(c.bottles.map((b) => b.id)));
 });
+test('目的地没有答案，出航的原因也没说', () => {
+  const said = JSON.stringify(Object.entries(c.talks).filter(([id]) => /^fore:/.test(id))); expect(said).toMatch(/船长|舵/);
+  expect(said).not.toMatch(/目的地是|要去的地方是|the destination is|we(’|')re going to|because (he|you) (wanted|had) to leave/i);
+});

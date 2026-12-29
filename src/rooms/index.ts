@@ -11,6 +11,7 @@ const builders: Record<string, () => Promise<(works: Work[], now: Outside) => Ro
   contemplation: async () => (await import('./contemplation.ts')).buildContemplation,
   'composition-room': async () => (await import('./composition-room.ts')).buildCompositionRoom,
   aft: async () => { const { buildEngineRoom } = await import('./engine-room.ts'); return (_, now) => buildEngineRoom(now); },
+  fore: async () => { const { buildCaptainsRoom } = await import('./captains-room.ts'); return (_, now) => buildCaptainsRoom(now); },
   corridor: async () => { const { buildCorridor } = await import('./corridor.ts'); return (_, now) => buildCorridor(now); },
   'record-shop': async () => (await import('./record-shop.ts')).buildRecordShop,
 };

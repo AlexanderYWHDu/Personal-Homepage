@@ -26,6 +26,23 @@ fore:
         en: Or that whoever came out wasn’t planning to go back.
     choices:
       - *go
+    instead:
+      - needs:
+          hasKey: fore-key
+        go: open
+  open:
+    lines:
+      - who: narr
+        zh: 钥匙插进去，六只门闩一起退了回去，手轮自己转了小半圈。门缝里有风，是咸的。
+        en: The key goes in. All six bolts slide back at once, and the handwheel gives a quarter-turn on its own. There’s a draught round the edge of the door, and it’s salty.
+      - who: walk
+        zh: 走到头了。再往前就没有走廊了。
+        en: This is as far as it goes. There’s no more corridor after this.
+    choices:
+      - zh: 进去。
+        en: Go in.
+        enter: fore
+      - *go
 aft:
   start:
     lines:

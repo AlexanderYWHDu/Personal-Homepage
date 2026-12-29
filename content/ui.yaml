@@ -673,3 +673,42 @@ aft:greenlamp:
 aft:door:
   zh: 门
   en: Door
+fore.north:
+  zh: 北 · 前方
+  en: North · ahead
+fore.east:
+  zh: 东 · 海图桌
+  en: East · chart table
+fore.south:
+  zh: 南 · 椅子
+  en: South · chair
+fore.west:
+  zh: 西 · 海
+  en: West · the sea
+fore:ahead:
+  zh: 前方
+  en: Ahead
+fore:helm:
+  zh: 舵
+  en: Wheel
+fore:chart:
+  zh: 海图
+  en: Chart
+fore:log:
+  zh: 航海日志
+  en: The log
+fore:chair:
+  zh: 空椅子
+  en: Empty chair
+fore:tube:
+  zh: 通话管
+  en: Speaking tube
+fore:redlamp:
+  zh: 红灯
+  en: Red lamp
+fore:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+fore:door:
+  zh: 门
+  en: Door
