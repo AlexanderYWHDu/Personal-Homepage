@@ -135,6 +135,8 @@ node scripts/check-size.mjs       # 首屏体积，先 build
 node scripts/measure.mjs bookshop # 帧时间，先 build，会打开一个窗口；也可以写别的房间、shore 或 items
 ```
 
+加、换、拿掉作品、论文、曲子和短文，`npm test` 都不用改。`npm run e2e` 会点名几件现在有的东西（例如《恋人へ》、柏拉图和尼采那两首、关于自制的那篇论文），拿掉它们时要改 `tests/e2e/` 里对应的名字。
+
 没有 Edge 时，先 `npx playwright install chromium`，再把环境变量 `PW_CHANNEL` 设成空字符串。
 
 ## 性能

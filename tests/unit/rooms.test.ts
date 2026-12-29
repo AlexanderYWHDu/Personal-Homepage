@@ -157,7 +157,7 @@ test('放映室的海报按实际数量居中', async () => {
 
 test('空画框跟着论文变少', async () => {
   stubDocument();
-  const { buildContemplation } = await import('../../src/rooms/contemplation.ts'), one = content.works.find((w) => w.room === 'contemplation')!;
+  const { buildContemplation } = await import('../../src/rooms/contemplation.ts'), one = { ...content.works[0]!, kind: 'paper' as const, room: 'contemplation', image: undefined, title: { zh: '一篇论文', en: 'A paper' } };
   for (const n of [0, 1, 3, 4]) {
     const r = buildContemplation(Array.from({ length: n }, (_, i) => ({ ...one, id: `paper-${i}` }))), papers = r.hotspots.filter((h) => h.userData.talk.startsWith('work:')); r.scene.updateMatrixWorld(true);
     expect(papers).toHaveLength(n); expect(r.hotspots.filter((h) => h.userData.talk === 'contemplation:frames')).toHaveLength(n < 4 ? 1 : 0);

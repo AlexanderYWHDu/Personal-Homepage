@@ -69,17 +69,17 @@ keeper:
   whose:
     lines:
       - who: rest
-        zh: ……店主……嘘……还在想下一句……
-        en: …the owner’s… shh… still thinking of the next phrase…
+        zh: ……店主……嘘……很久没弹了……
+        en: …the owner… shh… hasn’t played in a long time…
       - who: you
-        zh: 想了多久了？
-        en: Thinking for how long?
+        zh: 多久？
+        en: How long?
       - who: rest
         zh: ……没有数……
-        en: …stopped counting…
+        en: …lost count…
       - who: logic
         zh: 一只节拍器，说它没有数。
-        en: A metronome, telling you it stopped counting.
+        en: A metronome, telling you it’s lost count.
     choices:
       - *look
       - *bye
@@ -117,11 +117,11 @@ computer:
         zh: 屏幕上一层灰。你碰了一下，它醒得很慢，风扇先响，灯后亮。
         en: There’s a film of dust on the screen. You touch it and it wakes up slowly, first the fan, then the light.
       - who: narr
-        zh: 桌面很空，只有几个音频文件，差不多都是人名。
-        en: The desktop’s nearly bare. Just a few audio files, almost all of them named after people.
+        zh: 桌面很空，只有一列音频文件，好几个起的是人名。
+        en: The desktop’s nearly bare. Just a column of audio files, several of them named after people.
       - who: logic
-        zh: 有两个名字，隔壁墙上也有。
-        en: Two of those names are on a wall next door as well.
+        zh: 有几个名字，我好像在哪里见过。
+        en: I’ve seen some of those names somewhere before.
       - who: pulse
         zh: 别念名字了，点一个。
         en: Stop reading out names and pick one.

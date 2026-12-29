@@ -26,7 +26,7 @@ export function App({ game, player, webgl }: { game: Game; player: Player; webgl
     {panel === 'key' && <KeyFound game={game} />}
     {panel === 'items' && <Items game={game} />}
     <Toast game={game} />
-    <NowPlaying game={game} />
+    <NowPlaying game={game} player={player} />
     {panel === 'bottles' && <Bottles game={game} />}
     {panel === 'thoughts' && <Thoughts game={game} />}
     {panel === 'paper' && <Paper game={game} />}

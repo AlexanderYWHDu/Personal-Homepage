@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { btn, openAlbumToEnd, openMap, preload, skipToShore, takeKey } from './steps.ts';
+import { btn, openAlbumToEnd, openMap, preload, readToEnd, skipToShore, takeKey } from './steps.ts';
 
 test('从岸边经地图走进唱片店，爵士先开口', async ({ page }) => {
   await skipToShore(page);
@@ -220,3 +220,20 @@ test('只用键盘下楼、过走廊、从另一间上来，焦点一直看得�
   await at('走廊'); await face('西 ·'); await press('动漫房'); await at('动漫房'); await face('南 ·'); await press('梯子');
   await at('放映室'); await press('地图'); await expect(page.getByTestId('map')).toBeVisible(); await expect.poll(focus).not.toBe('');
 });
+
+test('第一次进走廊，听完那段话，焦点也不丢', async ({ page }) => {
+  await preload(page, ['record-shop-key'], ['record-shop:hatch', 'arcade:keeper'], ['record-shop', 'arcade']);
+  await page.goto('/?place=arcade&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor(); for (const _ of [1, 2]) { await page.getByTestId('turn-right').press('Enter'); await page.waitForTimeout(150); }
+  await page.getByTestId('near').getByRole('button', { name: '门', exact: true }).press('Enter'); await readToEnd(page); await page.getByTestId('choices').getByRole('button', { name: '去走廊。' }).press('Enter');
+  await expect(page.getByTestId('lines')).toContainText('铁灰色的走廊'); await readToEnd(page); await page.getByTestId('choices').getByRole('button').press('Enter');
+  await expect(page.getByTestId('choices').getByRole('button')).toHaveCount(0); await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+for (const [width, height] of [[768, 1024], [810, 1010], [820, 1180], [375, 553], [390, 844]] as const) for (const lang of ['zh', 'en']) {
+  test(`${width}×${height} ${lang}：还没去过走廊，地图和那句说明都在屏幕里`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await preload(page, ALL, [], ['arcade']); await page.goto(`/?lang=${lang}`); await btn(page, lang === 'zh' ? '继续' : 'Continue').click(); await btn(page, 'B1').click();
+    const hint = (await page.locator('.lost').boundingBox())!; expect(hint.y + hint.height).toBeLessThanOrEqual(height);
+    const all = await page.locator('.node').evaluateAll((list) => list.map((n) => { const r = n.getBoundingClientRect(); return { name: n.textContent, x: r.x, y: r.y, r: r.right, b: r.bottom }; }));
+    for (const [i, a] of all.entries()) { expect(a.b, a.name!).toBeLessThanOrEqual(hint.y + 2); for (const b of all.slice(i + 1)) expect(a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b, `${a.name} / ${b.name}`).toBe(false); }
+  });
+}

@@ -622,3 +622,12 @@ trackSpan:
 trackNow:
   zh: 正在放：
   en: "Playing: "
+trackLoadingNow:
+  zh: 正在读取：
+  en: "Loading: "
+trackFailedNow:
+  zh: 放不出来：
+  en: "Won’t play: "
+trackOk:
+  zh: 知道了
+  en: OK

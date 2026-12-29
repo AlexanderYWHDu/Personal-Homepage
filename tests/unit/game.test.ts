@@ -152,10 +152,12 @@ test('从网址直接进来也算去过、算开始过，但不打招呼', () =>
   g.arrive('shop'); expect(g.progress.value).toMatchObject({ started: true, visited: ['shop'] }); expect(g.screen.value).toBe('place'); expect(g.session.value).toBeNull();
 });
 
-const study = () => createGame(validate(readContentDir('content')).content!, storage, (w: Work) => opened.push(w.id), 'zh');
+/** The room as it is, with papers and tracks of its own, so that these tests don't mind what hangs there. */
+const lived = () => { const f = readContentDir('content'); f['works/paper-0-test.yaml'] = { id: 'test-paper', kind: 'paper', room: 'contemplation', featured: false, title: { zh: '试', en: 'Test' }, note: { zh: '一句。', en: 'A line.' }, abstract: { zh: '摘要。', en: 'Abstract.' } }; f['papers/test-paper.en.md'] = 'Text.'; f['tracks.yaml'] = ['one', 'two'].map((id) => ({ id, title: { zh: id, en: id }, file: `${id}.mp3` })); return validate(f).content!; };
+const study = () => createGame(lived(), storage, (w: Work) => opened.push(w.id), 'zh');
 test('读全文打开阅读面板，对话停在原处', () => {
-  g = study(); g.arrive('contemplation'); g.open('work:self-control'); finish(); const s = g.session.value, n = g.history.value.length;
-  g.choose(1); expect(g.panel.value).toBe('paper'); expect(g.paper.value).toBe('self-control'); expect(g.session.value).toEqual(s); expect(g.history.value).toHaveLength(n);
+  g = study(); g.arrive('contemplation'); g.open('work:test-paper'); finish(); const s = g.session.value, n = g.history.value.length;
+  g.choose(1); expect(g.panel.value).toBe('paper'); expect(g.paper.value).toBe('test-paper'); expect(g.session.value).toEqual(s); expect(g.history.value).toHaveLength(n);
   g.panel.value = null; g.choose(0); expect(g.session.value?.node).toBe('abstract'); finish(); g.choose(0); expect(g.panel.value).toBe('paper');
 });
 test('“未回答”先说一句，再打开短文；第二次直接打开，总从列表开始', () => {
@@ -164,21 +166,21 @@ test('“未回答”先说一句，再打开短文；第二次直接打开，�
   g.touch('contemplation:unanswered'); expect(g.session.value).toBeNull(); expect(g.panel.value).toBe('thoughts'); expect(g.thought.value).toBeNull();
 });
 
-const music = () => createGame(validate(readContentDir('content')).content!, storage, () => {}, 'zh');
+const music = () => createGame(lived(), storage, () => {}, 'zh');
 test('同一首在播放和暂停之间切换，换一首从头放', () => {
-  g = music(); g.arrive('composition-room'); g.play('plato'); expect(g.track.value).toEqual({ id: 'plato', on: true });
-  g.play('plato'); expect(g.track.value).toEqual({ id: 'plato', on: false }); g.play('plato'); expect(g.track.value).toEqual({ id: 'plato', on: true });
-  g.play('sartre'); expect(g.track.value).toEqual({ id: 'sartre', on: true }); g.play('nobody'); expect(g.track.value?.id).toBe('sartre');
+  g = music(); g.arrive('composition-room'); g.play('one'); expect(g.track.value).toEqual({ id: 'one', on: true });
+  g.play('one'); expect(g.track.value).toEqual({ id: 'one', on: false }); g.play('one'); expect(g.track.value).toEqual({ id: 'one', on: true });
+  g.play('two'); expect(g.track.value).toEqual({ id: 'two', on: true }); g.play('nobody'); expect(g.track.value?.id).toBe('two');
 });
 test('换房间、开地图、重新开始都停；关掉面板不停', () => {
   g = music(); for (const leave of [() => g.arrive('corridor'), () => g.openMap(), () => g.restart()]) {
-    g.arrive('composition-room'); g.touch('composition-room:computer'); expect(g.panel.value).toBe('tracks'); g.play('plato'); g.panel.value = null; expect(g.track.value?.on).toBe(true); leave(); expect(g.track.value).toBeNull();
+    g.arrive('composition-room'); g.touch('composition-room:computer'); expect(g.panel.value).toBe('tracks'); g.play('one'); g.panel.value = null; expect(g.track.value?.on).toBe(true); leave(); expect(g.track.value).toBeNull();
   }
 });
 test('放不出来的记下来，再点一次会清掉重试；走开就忘了', () => {
-  g = music(); g.arrive('composition-room'); g.play('plato'); g.silence(false); expect(g.track.value).toBeNull(); expect(g.failed.value).toBe('plato');
-  g.play('plato'); expect(g.failed.value).toBeNull(); expect(g.track.value?.on).toBe(true); g.silence(); expect(g.failed.value).toBeNull();
-  g.play('plato'); g.silence(false); g.arrive('corridor'); expect(g.failed.value).toBeNull();
+  g = music(); g.arrive('composition-room'); g.play('one'); g.silence(false); expect(g.track.value).toBeNull(); expect(g.failed.value).toBe('one');
+  g.play('one'); expect(g.failed.value).toBeNull(); expect(g.track.value?.on).toBe(true); g.silence(); expect(g.failed.value).toBeNull();
+  g.play('one'); g.silence(false); g.arrive('corridor'); expect(g.failed.value).toBeNull();
 });
 test('电脑先说一句，再打开曲目；第二次直接打开', () => {
   g = music(); g.arrive('composition-room'); g.touch('composition-room:computer'); expect(g.session.value?.talk).toBe('composition-room:computer'); expect(g.panel.value).toBe('tracks');

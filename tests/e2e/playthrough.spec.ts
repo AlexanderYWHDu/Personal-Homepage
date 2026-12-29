@@ -9,24 +9,25 @@ type Side = 'north' | 'east' | 'south' | 'west';
 const c = validate(readContentDir('content')).content!;
 /** A thing to look at: which way to face, what it is called, and the way through its talk as the nodes it goes to, then 'key', 'enter' or 'end'. */
 type Stop = [Side, string, string[]];
-const all = (room: string, side: Side, ways: Record<string, string[]>): Stop[] => Object.entries(ways).map(([id, route]) => [side, `work:${id}`, route]);
+/** Everything hanging on a wall. A work with no way of its own here is looked at and put back. */
+const all = (room: string, side: Side, ways: Record<string, string[]>, wall = 'west'): Stop[] => c.works.filter((w) => w.room === room && w.wall === wall && w.featured).map((w) => [side, `work:${w.id}`, ways[w.id] ?? ['end']]);
 
 /** Every room in the order it is visited. */
 const GROUND: Record<string, Stop[]> = {
   'screening-room': [...all('screening-room', 'west', { terrorizers: ['real', 'end'], 'yi-yi': ['head', 'end'] }), ['east', 'can', ['end']], ['north', 'keeper', ['can', 'who', 'open', 'key']]],
   bookshop: [...all('bookshop', 'west', { 'the-trial': ['charge', 'end'], 'vipers-tangle': ['knot', 'end'], 'crime-and-punishment': ['later', 'end'], tractatus: ['first', 'last', 'key'] }), ['north', 'keeper', ['four', 'whose', 'end']]],
-  'record-shop': [...all('record-shop', 'west', { 'koibito-e': ['towhom', 'end'], 'ants-from-up-there': ['end'], 'the-unattended': ['end'] }), ['north', 'keeper', ['rattle', 'open', 'key']]],
+  'record-shop': [...all('record-shop', 'west', { 'koibito-e': ['towhom', 'end'] }), ['north', 'keeper', ['rattle', 'open', 'key']]],
   workshop: [...all('workshop', 'west', { 'learning-ros2': ['how', 'state', 'end'], bsi: ['how', 'end'], 'induction-heads': ['state', 'end'] }), ['north', 'sheet', ['end']], ['east', 'ros-car', ['end']], ['north', 'keeper', ['sheet', 'under', 'key']]],
 };
 const UPSTAIRS = ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key'];
 const BELOW: Record<string, Stop[]> = {
-  arcade: [...all('arcade', 'west', { seabed: ['end'], rewrite: ['end'], 'symphonic-rain': ['end'] }), ...all('arcade', 'east', { 'disco-elysium': ['end'], arknights: ['end'], 'muse-dash': ['end'] }), ['north', 'keeper', ['stuck', 'press', 'key']]],
-  contemplation: [...all('contemplation', 'west', { 'failure-of-the-form': ['abstract', 'end'], 'self-control': ['abstract', 'end'], 'conceptual-omission': ['end'] }), ['north', 'unasked', ['open', 'key']]],
+  arcade: [...all('arcade', 'west', {}, 'novels'), ...all('arcade', 'east', {}, 'games'), ['north', 'keeper', ['stuck', 'press', 'key']]],
+  contemplation: [...all('contemplation', 'west', { 'failure-of-the-form': ['abstract', 'end'], 'self-control': ['abstract', 'end'] }), ['north', 'unasked', ['open', 'key']]],
   'anime-room': [...all('anime-room', 'west', { 'tatami-galaxy': ['again', 'end'], 'patlabor-2': ['war', 'end'], 'sonny-boy': ['home', 'end'] }), ['north', 'kotori', ['under', 'key']]],
   'composition-room': [['north', 'headphones', ['end']], ['north', 'midi', ['scale', 'under', 'key']]],
 };
 
-test('走的路线覆盖八间房的全部重点藏品', () => {
+test('走的路线覆盖八间房的全部重点藏品', () => {                                        // a new room, or a new wall, has to be added above
   const met = [...Object.values(GROUND), ...Object.values(BELOW)].flat().map(([, talk]) => talk).filter((t) => t.startsWith('work:')).map((t) => t.slice(5));
   expect(met.sort()).toEqual(c.works.filter((w) => w.featured).map((w) => w.id).sort());
 });

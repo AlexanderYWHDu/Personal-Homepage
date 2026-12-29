@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readContentDir } from '../../src/content/plugin.ts';
+import { validate } from '../../src/content/validate.ts';
 import { btn, choose, openMap, readToEnd } from './steps.ts';
 
+const c = validate(readContentDir('content')).content!;
 const near = (page: Page, name: string) => page.getByTestId('near').getByRole('button', { name, exact: true });
 const look = async (page: Page, name: string) => { await near(page, name).click(); await readToEnd(page); };
 
@@ -23,7 +26,7 @@ test('点画框，看摘要，读全文，关掉以后回到对话', async ({ pa
 test('“未回答”里能读到短文，读完能回到列表', async ({ page }) => {
   await page.goto('/?place=contemplation&lang=zh'); await near(page, '“未回答”').click();
   const all = page.getByTestId('thoughts'), one = all.getByRole('button', { name: '规则' });
-  await expect(all.getByRole('listitem')).toHaveCount(3); await one.click();
+  await expect(all.getByRole('listitem')).toHaveCount(c.thoughts.length); await one.click();
   await expect(all).toContainText('踩砖缝'); const back = all.getByRole('button', { name: '回到抽屉里' }); await expect(back).toBeFocused();
   await back.click(); await expect(one).toBeFocused();
   await btn(page, '关上').click(); await expect(page.getByTestId('lines')).toContainText('塞得满满的');

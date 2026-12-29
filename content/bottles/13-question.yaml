@@ -3,25 +3,21 @@ draft: true
 needs: { hasKey: contemplation-key }
 title:
   zh: 没问出口的
-  en: The one I didn’t ask
+  en: Left unasked
 body:
   zh: |
-    有一句话到了嘴边，停住了。
-
-    后来聊起别的，天气，晚上吃什么，它就没有再出来。
+    有的话到了嘴边，又停住了。
 
     它去了哪里？
 
     没说出口的话，是不是一直等在原来的地方，等人哪天再走到那儿？
 
-    也可能它早就换了个样子，混在别的话里说过了，只是谁也没听出来。
+    还是早就换了个样子，混在别的话里说过了，只是谁也没听出来？
   en: |
-    There was something on the tip of my tongue, and it stopped there.
+    Some things get as far as the tip of your tongue, and stop there.
 
-    Then we were talking about other things, the weather, what to have for dinner, and it never came out.
-
-    Where did it go?
+    Where do they go?
 
     Do the things you didn’t say wait at the spot where you didn’t say them, in case you pass that way again?
 
-    Or maybe it did get said, dressed up as something else, and nobody noticed.
+    Or did they get said long ago, dressed up as something else, and nobody noticed?

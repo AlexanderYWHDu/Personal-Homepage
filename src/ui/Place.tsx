@@ -68,17 +68,17 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const covered = game.panel.value !== null;
   useEffect(() => stage.current?.setCovered(covered), [covered, room]);
 
-  // When a conversation ends, focus goes back to the thing it was about.
-  const last = useRef<string | null>(null);
+  // When a conversation ends, focus goes back to the thing it was about; if it was about nothing in particular, to the name of the place.
+  const last = useRef<string | null>(null), title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (s) { last.current = s.talk; return; }
     const lost = !document.activeElement || document.activeElement === document.body || document.activeElement.closest('.log');
-    if (last.current && lost) nearby.current?.querySelector<HTMLElement>(`[data-talk="${CSS.escape(last.current)}"]`)?.focus();
+    const about = last.current && nearby.current?.querySelector<HTMLElement>(`[data-talk="${CSS.escape(last.current)}"]`);
+    if (about && lost) about.focus(); else if (last.current) takeFocus(title.current);
     last.current = null;
   }, [s]);
 
   // Whatever was pressed to get here is gone. Unless somebody is already talking, the name of the place takes the focus.
-  const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => { if (!intro) takeFocus(title.current); }, [place, intro, room]);
 
   const things = room ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
