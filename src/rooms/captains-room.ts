@@ -1,10 +1,13 @@
 // The captain's room, half under the front of the island: dusk blue, windows on three sides, and the sea coming to meet you.
 import * as THREE from 'three';
 import { makeKit } from './kit.ts';
-import { buildDoor } from './shell.ts';
+import { opening, pierced } from './shell.ts';
+import { buildStairs, RISE, TREAD } from './stairs.ts';
 import type { Outside, Room, View } from './types.ts';
 
 const X = 2.3, Z = 2.1, H = 2.4, SILL = 0.96, HEAD = 2.06;
+/** The stairs down: how far along the south wall, and where the first of them is. */
+const WELL = 0.42, EDGE = 1.0, HALF = 0.56;
 const views: View[] = [
   { name: 'north', yaw: 0, eye: [0, 1.6, 1.2] },
   { name: 'east', yaw: -Math.PI / 2, eye: [-1.2, 1.6, 0] },
@@ -21,8 +24,9 @@ export function buildCaptainsRoom(_: Outside): Room {
 
   const wood = mat('#5b3b2b', { roughness: 0.5 }), dark = mat('#26262c', { roughness: 0.6 }), brass = mat('#c39a4e', { roughness: 0.3, metalness: 0.55 }), worn = mat('#e6c987', { roughness: 0.2, metalness: 0.45 }), cream = mat('#e8dfc6', { roughness: 0.85 }), blue = mat('#2f4a66', { roughness: 0.6 });
   const wall = mat('#ffffff', { map: texture(1024, 512, strokes('#40597a', ['#34496a', '#51698a', '#2f4260', '#5d7797', '#3a5273'], 700, 180)) });
-  plane(X * 2, Z * 2, mat('#ffffff', { map: texture(1024, 1024, (g, w, h) => { planks(g, w, h); g.globalAlpha = 0.3; g.fillStyle = '#22304a'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }, [1, 1]) }), [0, 0, 0], -Math.PI / 2, 0);
-  plane(X * 2, Z * 2, mat('#26364a'), [0, H, 0], Math.PI / 2, 0); plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
+  const ground = plane(X * 2, Z * 2, mat('#ffffff', { map: texture(1024, 1024, (g, w, h) => { planks(g, w, h); g.globalAlpha = 0.3; g.fillStyle = '#22304a'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }, [1, 1]) }), [0, 0, 0], -Math.PI / 2, 0);
+  plane(X * 2, Z * 2, mat('#26364a'), [0, H, 0], Math.PI / 2, 0); const back = plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
+  ground.geometry.dispose(); ground.geometry = pierced(X * 2, Z * 2, [opening(WELL - HALF, -Z + 0.001, WELL + HALF, -EDGE)]); back.geometry.dispose(); back.geometry = pierced(X * 2, H, [opening(-WELL - HALF, -H / 2 + 0.001, -WELL + HALF, 2.0 - H / 2)]);
 
   // Three walls that are mostly window. `side` turns each one's own frame, whose inside faces +z, into the room's
   for (const [yaw, half, off] of [[0, X, Z], [-Math.PI / 2, Z, X], [Math.PI / 2, Z, X]] as const) {
@@ -69,8 +73,15 @@ export function buildCaptainsRoom(_: Outside): Room {
   rod(tube, [0, 0, 0], [0, 1.12, 0], 0.035, brass); const bend = add(tube, new THREE.TorusGeometry(0.11, 0.035, 12, 20, Math.PI / 2), brass, 0, 1.12, 0.11); bend.rotation.y = Math.PI / 2; const bell = add(tube, new THREE.CylinderGeometry(0.11, 0.036, 0.16, 30, 1, true), mat('#c39a4e', { roughness: 0.3, metalness: 0.55, side: THREE.DoubleSide }), 0, 1.23, 0.18); bell.rotation.x = Math.PI / 2; for (const y of [0.3, 0.8]) box(tube, 0.13, 0.05, 0.1, dark, 0, y, -0.05);
   const case_ = new THREE.Group(); case_.position.set(-X + 0.3, 0, -0.75); scene.add(case_); box(case_, 0.42, 0.72, 1.3, wood, 0, 0.36, 0); box(case_, 0.46, 0.04, 1.36, dark, 0, 0.74, 0); for (let i = 0; i < 12; i++) box(case_, 0.02, 0.4 + rnd() * 0.12, 0.07 + rnd() * 0.02, mat(['#7a3326', '#2f4a66', '#b39455', '#38493f'][i % 4]!), 0.22, 0.34, -0.55 + i * 0.1); rod(case_, [0.25, 0.3, -0.62], [0.25, 0.3, 0.62], 0.01, brass);
 
-  // SOUTH: the door, and one empty chair
-  buildDoor(kit, hotspot('fore:door', 2, [0.35, 0, Z - 0.06], Math.PI), '#4a5a63', wood);
+  // SOUTH: the stairs down to the corridor with a rail round them, and one empty chair
+  buildStairs(kit, [WELL, 0, EDGE], Math.PI, -9, '#ffb469', Z - EDGE);
+  const down = hotspot('fore:door', 2, [WELL, 0, Z - 0.06], Math.PI), front = Z - 0.06 - EDGE;
+  for (const s of [-1, 1]) {
+    box(down, 0.09, 2.06, 0.1, wood, s * (HALF + 0.045), 1.03, 0.01); box(down, 0.05, 0.05, front, wood, s * (HALF + 0.03), 0.025, front / 2);
+    rod(down, [s * (HALF + 0.04), 0, front], [s * (HALF + 0.04), 0.96, front], 0.028, brass); ball(down, 0.045, brass, s * (HALF + 0.04), 0.99, front); rod(down, [s * (HALF + 0.04), 0.5, front], [s * (HALF + 0.04), 0.5, 0.04], 0.013, brass); rod(down, [s * (HALF + 0.04), 0.94, front], [s * (HALF + 0.04), 0.94, 0.04], 0.022, wood);
+  }
+  box(down, HALF * 2 + 0.28, 0.1, 0.12, wood, 0, 2.05, 0.02); box(down, HALF * 2, 0.03, 0.06, worn, 0, 0.0, front - 0.02);
+  down.userData.way = { kind: 'stairs', rise: -RISE * 8 };
   const chair = hotspot('fore:chair', 2, [-1.12, 0, 1.12], Math.PI + 0.5);
   cyl(chair, 0.24, 0.26, 0.03, brass, 0, 0.015, 0, 36); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ball(chair, 0.02, dark, Math.cos(a) * 0.2, 0.035, Math.sin(a) * 0.2); } cyl(chair, 0.05, 0.07, 0.42, dark, 0, 0.23, 0, 24);
   box(chair, 0.56, 0.1, 0.52, blue, 0, 0.49, 0); box(chair, 0.6, 0.05, 0.56, wood, 0, 0.43, 0); box(chair, 0.52, 0.56, 0.08, blue, 0, 0.92, -0.25).rotation.x = -0.12; box(chair, 0.6, 0.07, 0.1, wood, 0, 1.22, -0.3).rotation.x = -0.12;

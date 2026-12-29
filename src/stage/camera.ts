@@ -8,9 +8,9 @@ const TAU = Math.PI * 2;
 const ease = (k: number) => k * k * (3 - 2 * k);
 
 /** Fixed viewpoints with an eased turn between them. A turn made mid-turn starts from wherever the camera is. */
-export function createRig(views: View[], duration: number): Rig {
-  let view = 0, began = -Infinity;
-  let from: Pose = { yaw: views[0]!.yaw, eye: views[0]!.eye }, to = from;
+export function createRig(views: View[], duration: number, start: { view: number; /** how far above the floor you come in */ drop: number; now: number } = { view: 0, drop: 0, now: -Infinity }): Rig {
+  let view = views[start.view] ? start.view : 0, began = start.now;
+  let to: Pose = { yaw: views[view]!.yaw, eye: views[view]!.eye }, from: Pose = { yaw: to.yaw, eye: [to.eye[0], to.eye[1] + start.drop, to.eye[2]] };
 
   const at = (now: number): Pose => {
     const k = duration <= 0 ? 1 : Math.min(1, Math.max(0, (now - began) / duration));

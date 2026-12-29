@@ -31,7 +31,10 @@ export interface Game {
   play(id: string): void; /** Takes it off; `ok` is false when it was the file’s fault. */ silence(ok?: boolean): void;
   /** The last page has been turned to. */ finish(): void;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
-  enter(place: string): void; /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(level?: Level): void; /** The storey the map was asked to open at. */ level: Signal<Level | null>;
+  /** `facing` is the view to have in front of you there. */ enter(place: string, facing?: number): void;
+  /** Set by whatever draws the place: shows the way out to somewhere and calls back when you are through. False if there is nothing to show. */
+  way: ((to: string, done: () => void) => boolean) | null; /** On the way: nothing else can be done until you are there. */ going: Signal<boolean>;
+  /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(level?: Level): void; /** The storey the map was asked to open at. */ level: Signal<Level | null>;
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
   touch(talk: string): void; openBottles(id?: string): void; openNotice(): void; dropNotice(): void;
   open(talk: string): void; next(): void; choose(index: number): void;
@@ -53,7 +56,8 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const thought = signal<string | null>(null), paper = signal<string | null>(null);
   const level = signal<Level | null>(null);
   const track = signal<{ id: string; on: boolean } | null>(null), failed = signal<string | null>(null);
-  let run = 0;
+  const going = signal(false);
+  let run = 0, trip = 0;
 
   effect(() => saveProgress(progress.value, storage));
 
@@ -74,7 +78,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     log({ run, talk: s.talk, node: s.node, line: s.shown - 1 });
     if (atEnd(c, s) && !progress.value.seen.includes(s.talk)) move(markSeen(progress.value, s.talk));
   };
-  const reset = () => { game.silence(); session.value = null; history.value = []; justLit.value = null; panel.value = null; notices.value = []; };
+  const reset = () => { trip++; going.value = false; game.silence(); session.value = null; history.value = []; justLit.value = null; panel.value = null; notices.value = []; };
   const leaveIntro = () => game.arrive('shore');
   const heard = (talk: string) => progress.value.seen.includes(talk);
 
@@ -83,27 +87,35 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper, track, failed, level,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper, track, failed, level, going, way: null,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); notices.value = doors(progress.value); },
     restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
     skipIntro() { if (screen.value === 'intro') leaveIntro(); },
-    enter(id) {
-      if (!letsIn(c, progress.value, id)) return;
-      game.arrive(id);
-      const hello = [`${id}:keeper`, `${id}:arrive`].find((t) => t in c.talks);
-      if (hello && !heard(hello)) game.open(hello);
+    enter(id, facing = 0) {
+      if (going.value || !letsIn(c, progress.value, id)) return;
+      const mine = ++trip;
+      const there = () => {
+        if (mine !== trip) return;                                                 // gone somewhere else meanwhile
+        game.arrive(id); view.value = facing;
+        const hello = [`${id}:keeper`, `${id}:arrive`].find((t) => t in c.talks);
+        if (hello && !heard(hello)) game.open(hello);
+      };
+      if (screen.value !== 'place' || !game.way?.(id, there)) { there(); return; }
+      game.silence(); going.value = true; session.value = null; panel.value = null;
     },
     arrive(id) {
+      trip++; going.value = false;
       game.silence();
       place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place';
       notices.value = notices.value.filter((n) => n.kind !== 'door' || n.id !== id);
       const p = progress.value;
       move({ ...p, started: true, visited: p.visited.includes(id) ? p.visited : [...p.visited, id] });
     },
-    openMap(at) { level.value = at ?? null; game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
+    openMap(at) { trip++; going.value = false; level.value = at ?? null; game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
     finish() { if (!progress.value.ended) move({ ...progress.value, ended: true }); },
     touch(talk) {
+      if (going.value) return;
       const [kind, id] = talk.split(':'), here = c.places.find((p) => p.id === place.value);
       const door = kind === 'corridor' && isReady(c, progress.value, id!) && progress.value.visited.includes(id!);     // been through it before
       const way = !here || !heard(talk) ? undefined                              // the first time, a hatch or a ladder has something to say
@@ -142,7 +154,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       else { chosen.value = n.id; panel.value = 'items'; }
     },
     dropNotice() { notices.value = notices.value.slice(1); },
-    open(talk) { if (!(talk in c.talks)) return; run++; panel.value = null; show(enter(c, progress.value, talk)); },
+    open(talk) { if (!(talk in c.talks) || going.value) return; run++; panel.value = null; show(enter(c, progress.value, talk)); },
     next() { const s = session.value; if (s && !atEnd(c, s)) show(advance(c, s)); },
     choose(index) {
       const s = session.value;
@@ -161,7 +173,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
         if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); announce(key.id); return; }
       }
       if (choice.go !== undefined) show(enter(c, progress.value, s.talk, choice.go));
-      else if (choice.enter !== undefined) { game.enter(choice.enter); if (choice.enter === 'shore') view.value = HOUSES; }      // out of one house, and facing the others
+      else if (choice.enter !== undefined) game.enter(choice.enter, choice.enter === 'shore' ? HOUSES : 0);      // out of one house, and facing the others
       else if (choice.map) game.openMap();
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;

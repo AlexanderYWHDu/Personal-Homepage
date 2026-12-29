@@ -50,7 +50,7 @@ test('减弱动态时画面不动；dispose 全部释放', () => {
 });
 test('暗格和梯子：各自一整块，全部释放', () => {
   const scene = new THREE.Scene(), kit = makeKit(scene, 3), board = new THREE.MeshStandardMaterial(), g = new THREE.Group(), l = new THREE.Group(); scene.add(g, l);
-  buildHatch(kit, g, board, '#b06cff'); buildLadder(kit, l, 2.7); scene.updateMatrixWorld(true);
+  buildHatch(kit, g, { x: 3, z: 3, floor: board }, '#b06cff'); buildLadder(kit, l, 2.7); scene.updateMatrixWorld(true);
   expect(parts(g, 'hatch')).toHaveLength(1);
   const h = new THREE.Box3().setFromObject(g, true), size = h.getSize(new THREE.Vector3()); expect(size.x).toBeGreaterThan(0.9); expect(size.x).toBeLessThan(1.1); expect(size.y).toBeLessThan(0.1);
   expect(new THREE.Box3().setFromObject(l, true).max.y).toBeGreaterThan(2.65);
@@ -66,4 +66,12 @@ test('哪扇门能开，就只有哪扇门动', () => {
   const shut = { fore: pose('corridor:fore'), aft: pose('corridor:aft') };
   r.sync!({ ...now(8), ready: ['aft'] }); expect(pose('corridor:aft')).not.toEqual(shut.aft); expect(pose('corridor:fore')).toEqual(shut.fore);
   r.sync!({ ...now(8), ready: ['fore'] }); expect(pose('corridor:aft')).toEqual(shut.aft); expect(pose('corridor:fore')).not.toEqual(shut.fore);
+});
+test('船长室在楼上：从走廊往上走，从那边往下走，差的高度一样；去过以后门就开着', async () => {
+  const { buildCaptainsRoom } = await import('../../src/rooms/captains-room.ts'), { UNTOUCHED } = await import('../../src/rooms/types.ts');
+  const r = buildCorridor(now(8)), up = spot(r, 'corridor:fore'), down = spot(buildCaptainsRoom(UNTOUCHED), 'fore:door');
+  expect(up.userData.way).toMatchObject({ kind: 'stairs' }); expect(down.userData.way).toMatchObject({ kind: 'stairs' });
+  expect(up.userData.way.rise).toBeGreaterThan(1.2); expect(Math.abs(up.userData.way.rise + down.userData.way.rise)).toBeLessThan(0.2);
+  const pose = () => { const out: number[] = []; up.updateMatrixWorld(true); up.traverse((o) => out.push(...o.matrixWorld.elements)); return out; };
+  r.sync!({ ...now(8), ready: ['fore'] }); const shut = pose(); r.sync!({ ...now(8), ready: ['fore'], been: ['fore'] }); expect(pose()).not.toEqual(shut);
 });

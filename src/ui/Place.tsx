@@ -20,17 +20,34 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
   const held = useRef(false);                                    // whether one of the things nearby had the focus when you turned
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
-  const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
+  const [loaded, setLoaded] = useState<{ at: string; room: Room } | null>(null), [hover, setHover] = useState<Hover | null>(null);
+  const room = loaded?.at === place ? loaded.room : null;           // not the one you have just left
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
-  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p), holes: c.places.filter((o) => o.open && o.key).map((o) => isLit(c, p, o.id)), playing: game.track.value?.on ?? false, ready: c.places.filter((o) => isReady(c, p, o.id)).map((o) => o.id) }; };
+  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p), holes: c.places.filter((o) => o.open && o.key).map((o) => isLit(c, p, o.id)), playing: game.track.value?.on ?? false, ready: c.places.filter((o) => isReady(c, p, o.id)).map((o) => o.id), been: p.visited }; };
   const turn = (dir: -1 | 1) => {
+    if (game.going.value) return;
     if (!stage.current || !room) { waiting.current += dir; return; }
     held.current = nearby.current?.contains(document.activeElement) ?? false;
     stage.current.turn(dir);
     game.view.value = stage.current.view;
   };
   useKeys(game, turn);
+
+  // The way out: which of the things in this room leads there, and the walk through it.
+  const going = game.going.value;
+  useEffect(() => {
+    game.way = (to, done) => {
+      const here = game.place.value, from = c.places.find((o) => o.id === here), next = c.places.find((o) => o.id === to);
+      return [next?.over === here && `${here}:hatch`, from?.over === to && `${here}:ladder`, `place:${to}`, `corridor:${to}`, `${here}:door`].some((talk) => talk && stage.current?.leave(talk, done));
+    };
+    return () => { game.way = null; };
+  }, []);
+  useEffect(() => {
+    if (!going) return;
+    const hurry = (e: KeyboardEvent) => { if ([' ', 'Enter', 'Escape'].includes(e.key) && !e.repeat) stage.current?.hurry(); };
+    addEventListener('keydown', hurry); return () => removeEventListener('keydown', hurry);
+  }, [going]);
 
   useEffect(() => {
     let live = true;
@@ -45,14 +62,14 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
       const st = stage.current;
       if (!st) { next.dispose(); onNoWebgl(); return; }
       st.setPaint(game.progress.value.paint);
-      st.setRoom(next);
+      st.setRoom(next, game.view.peek());
       st.onHover((h) => setHover(game.screen.value === 'place' ? h : null));
-      st.onPick((talk) => { if (talk && game.screen.value === 'place') game.touch(talk); else game.next(); });
+      st.onPick((talk) => { if (game.going.value) st.hurry(); else if (talk && game.screen.value === 'place') game.touch(talk); else game.next(); });
       for (; waiting.current; waiting.current -= Math.sign(waiting.current)) st.turn(waiting.current > 0 ? 1 : -1);
       game.view.value = st.view;
-      setRoom(next);
+      setLoaded({ at: place, room: next });
     })().catch((e: unknown) => { console.warn(e); if (live) setFailed(true); });
-    return () => { live = false; setRoom(null); };
+    return () => { live = false; setLoaded(null); };
   }, [place, attempt]);
   useEffect(() => () => { stage.current?.dispose(); stage.current = null; }, []);
 
@@ -84,7 +101,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
 
   useLayoutEffect(() => { if (held.current) takeFocus(title.current); held.current = false; }, [view]);
 
-  const things = room ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
+  const things = room && !going ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
   return (
     <div class={`place${intro && s?.node !== EYES_OPEN ? ' dark' : ''}`}>
       <main class="stage" data-testid="stage">
@@ -99,11 +116,11 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
             {failed && <button type="button" onClick={() => setAttempt(attempt + 1)}>{say(c, 'retry', lang)}</button>}
           </div>
         )}
-        {room && room.views.length > 1 && <>
+        {room && !going && room.views.length > 1 && <>
           <button type="button" class="turn left" data-testid="turn-left" aria-label={say(c, 'left', lang)} onClick={() => turn(-1)}><svg viewBox="0 0 24 40"><path d="M19 3 5 20l14 17" /></svg></button>
           <button type="button" class="turn right" data-testid="turn-right" aria-label={say(c, 'right', lang)} onClick={() => turn(1)}><svg viewBox="0 0 24 40"><path d="m5 3 14 17L5 37" /></svg></button>
         </>}
-        {hover && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, progress, hover.talk, lang)}</p>}
+        {hover && !going && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, progress, hover.talk, lang)}</p>}
         {/* Nothing to see: the things themselves are what the mouse finds. These are for keys and for screen readers, and light the thing up when they have the focus. */}
         {!intro && <nav class="near" data-testid="near" aria-label={say(c, 'near', lang)} ref={nearby}>
           {things.map((talk) => (

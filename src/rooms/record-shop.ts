@@ -7,6 +7,8 @@ import { makeKit } from './kit.ts';
 import { buildClock, buildDoor, buildHatch, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
 
+/** Where the hatch is in the floor. */
+const HATCH: [number, number] = [0.42, -1.14];
 const views: View[] = [
   { name: 'north', yaw: 0, eye: [0, 1.6, 2] },
   { name: 'east', yaw: -Math.PI / 2, eye: [-1.15, 1.6, 0] },
@@ -33,7 +35,7 @@ export function buildRecordShop(works: Work[]): Room {
 
   const R = 0.95, WY = 1.65, round = new THREE.Path();
   round.absarc(0, WY, R, 0, Math.PI * 2, true);
-  buildShell(kit, { x: X, z: Z, h: H, wall: wallMat, floor: floorMat, ceiling: '#33424a', trim: wood, eastHoles: [round] });
+  buildShell(kit, { x: X, z: Z, h: H, wall: wallMat, floor: floorMat, ceiling: '#33424a', trim: wood, eastHoles: [round], hatch: HATCH });
 
   const sea = kit.sea(26, 13, [X + 6, 1.6, 0], -Math.PI / 2);
 
@@ -84,7 +86,7 @@ export function buildRecordShop(works: Work[]): Room {
   jazzySpot.scale.setScalar(0.92);
   const jazzy = buildJazzy(kit, jazzySpot);
 
-  buildHatch(kit, hotspot('record-shop:hatch', 0, [0.42, 0, -1.1]), mat('#66503e'), '#b06cff');
+  buildHatch(kit, hotspot('record-shop:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor: floorMat }, '#b06cff');
 
   // WEST: the featured sleeves above browsing bins
   works.filter((w) => w.featured).slice(0, SHELVES).forEach((w, i) => {

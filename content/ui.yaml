@@ -686,8 +686,8 @@ fore.east:
   zh: 东 · 海图桌
   en: East · chart table
 fore.south:
-  zh: 南 · 椅子
-  en: South · chair
+  zh: 南 · 楼梯口
+  en: South · stairs
 fore.west:
   zh: 西 · 海
   en: West · the sea
@@ -716,8 +716,8 @@ fore:greenlamp:
   zh: 绿灯
   en: Green lamp
 fore:door:
-  zh: 门
-  en: Door
+  zh: 下去的楼梯
+  en: Stairs down
 voyage.title:
   zh: 这次航行
   en: This voyage

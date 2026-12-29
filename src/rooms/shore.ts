@@ -112,6 +112,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
   const lamps: THREE.Group[] = [];
   for (const { id, x, z, w, h, post: hand } of HOMES) {
     const g = hotspot(`place:${id}`, ISLAND, [x, ground(x, z) - 0.12, z], Math.atan2(x, z) * 0.7), stand = new THREE.Group(), on = lit.includes(id), glass = on ? flame(1.5) : pane, d = 2.2, front = -d / 2;
+    g.userData.way = { kind: 'door' };
     g.userData.home = id; stand.position.copy(g.position); stand.rotation.copy(g.rotation); lamps.push(stand);
     const wall = mat('#ffffff', { map: texture(256, 256, strokes(walls[id]!, ['#c2b79a', '#3f5254', walls[id]!], 60, 90)) });
     box(g, w, h, d, wall, 0, h / 2, 0);

@@ -3,6 +3,7 @@ import type { Room } from '../rooms/types.ts';
 import { createRig, type Rig } from './camera.ts';
 import { createOutline } from './outline.ts';
 import { createPaint } from './paint.ts';
+import { landing, walk, WAY_MS, type Step, type Way } from './ways.ts';
 import { createGovernor, LEVELS, renderSize, TARGET } from './quality.ts';
 
 export interface Hover { talk: string; x: number; y: number }
@@ -10,7 +11,12 @@ export interface Stage {
   readonly view: number;
   /** Puts a line round one of the things in front of you, and says where to write its name; `null` takes it away. */
   point(talk: string | null): Hover | null;
-  setRoom(r: Room): void; turn(dir: -1 | 1): void;
+  /** Facing `view`; if you left the last room through something, you come in the way it brought you. */
+  setRoom(r: Room, view?: number): void; turn(dir: -1 | 1): void;
+  /** Goes out through one of the things in the room and calls back at the other end. False when there is nothing to be shown. */
+  leave(talk: string, done: () => void): boolean;
+  /** Skips to the end of it. */
+  hurry(): void;
   setPaint(on: boolean): void; setTalking(on: boolean): void;
   /** While a panel lies over the picture it is drawn every other frame, which leaves time for the models on the panel;
    *  and slow frames may be the panel's doing, so they don't count against the room. */
@@ -21,6 +27,7 @@ export interface Stage {
 
 const TURN_MS = 1000;
 const KINDLE_MS = 130;                              // how long the line takes to come up
+const RISE_MS = 700;                                // how long the light takes to come up in the room you have come out in
 const HINT_MS = 1700;                               // how long everything is shown to somebody who has no mouse to look with
 
 /** Draws one room at a time. Returns null when the browser has no WebGL 2. */
@@ -38,6 +45,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
   cam.rotation.order = 'YXZ';
   let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false, covered = false, skip = false;
+  let trip: { at: (k: number) => Step; way: Way; began: number; ms: number; done: (() => void) | null } | null = null, drop = 0, lit = 0;
   let pointed: string | null = null, since = 0, hint = 0;
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
 
@@ -63,10 +71,15 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     if (covered && skip) { skip = false; return; }
     skip = covered;
     const t = now / 1000, k = o.calm ? 0 : 1, p = rig.at(now);
-    cam.position.set(p.eye[0], p.eye[1] + Math.sin(t * 0.7) * 0.006 * k, p.eye[2]);
-    cam.rotation.set(-0.045, p.yaw, Math.sin(t * 0.45) * 0.006 * k);
+    let pitch = 0, dim = lit ? Math.max(0, 1 - (now - lit) / RISE_MS) : 0, pose = p;
+    if (trip) {
+      const s = trip.at(Math.min(1, (now - trip.began) / trip.ms)); pose = s; pitch = s.pitch; dim = s.dim; trip.way.open?.(s.open);
+      if (now - trip.began >= trip.ms) { const { done } = trip; trip.done = null; done?.(); }       // and stay there in the dark until the next room is ready
+    }
+    cam.position.set(pose.eye[0], pose.eye[1] + Math.sin(t * 0.7) * 0.006 * k, pose.eye[2]);
+    cam.rotation.set(-0.045 + pitch, pose.yaw, Math.sin(t * 0.45) * 0.006 * k);
     room.update(t, { calm: o.calm, talking });
-    paint.render(room.scene, cam);
+    paint.render(room.scene, cam, dim);
     if (hint && now > hint) { hint = 0; mark(); }
     if (pointed) outline.render(room.scene, cam, paint.depth, o.calm ? 1 : Math.min(1, (now - since) / KINDLE_MS));
     else if (hint) { const left = (hint - now) / HINT_MS; if (left < 1) outline.render(room.scene, cam, paint.depth, o.calm ? 0.8 : Math.sin(left * Math.PI) ** 0.6 * 0.9); }
@@ -80,7 +93,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
 
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
   const hit = (e: MouseEvent): string | null => {
-    if (!room || !rig) return null;
+    if (!room || !rig || trip) return null;
     const b = canvas.getBoundingClientRect();
     mouse.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2);
     ray.setFromCamera(mouse, cam);
@@ -106,7 +119,9 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
 
   return {
     get view() { return rig?.view ?? 0; },
-    setRoom(r) { room?.dispose(); room = r; rig = createRig(r.views, o.calm ? 0 : TURN_MS); pointed = null; beckon(500); hover(null); },
+    setRoom(r, view = 0) {
+      const now = performance.now(), came = trip !== null; trip = null;
+      room?.dispose(); room = r; rig = createRig(r.views, o.calm ? 0 : TURN_MS, came ? { view, drop, now } : { view, drop: 0, now: -Infinity }); lit = came ? now : 0; pointed = null; beckon(500); hover(null); },
     turn(dir) { rig?.turn(dir, performance.now()); pointed = null; beckon(o.calm ? 0 : TURN_MS); hover(null); },
     point(talk) {
       point(talk);
@@ -123,6 +138,15 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
       left = Math.max(left, -1); right = Math.min(right, 1);
       return { talk: talk!, x: ((left + right) / 2 + 1) / 2 * canvas.clientWidth - 45, y: Math.max((1 - Math.min(top, 0.8)) / 2 * canvas.clientHeight, 60) };
     },
+    leave(talk, done) {
+      const thing = here().find((h) => h.userData.talk === talk), way = thing?.userData.way as Way | undefined;
+      if (o.calm || trip || !thing || !way || !rig) return false;
+      const now = performance.now(), { x, y, z } = thing.position;
+      hint = 0; point(null); hover(null); drop = landing(way);
+      trip = { at: walk(way, [x, y, z], thing.rotation.y, rig.at(now)), way, began: now, ms: WAY_MS[way.kind], done };
+      return true;
+    },
+    hurry() { if (trip) trip.began = -Infinity; },
     setPaint(on) { painted = on; paint.set(LEVELS[governor.level]!, on); },
     setTalking(on) { talking = on; },
     setCovered(on) { covered = on; },

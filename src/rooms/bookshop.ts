@@ -7,6 +7,8 @@ import { makeKit } from './kit.ts';
 import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
 
+/** Where the hatch is in the floor. */
+const HATCH: [number, number] = [0.44, -1.14];
 const views: View[] = [
   { name: 'north', yaw: 0, eye: [0, 1.6, 2] },
   { name: 'east', yaw: -Math.PI / 2, eye: [-1.15, 1.6, 0] },
@@ -40,7 +42,7 @@ export function buildBookshop(works: Work[]): Room {
     p.moveTo(c - PW, LOW); p.lineTo(c - PW, HIGH); p.lineTo(c + PW, HIGH); p.lineTo(c + PW, LOW); p.closePath();
     return p;
   });
-  buildShell(kit, { x: X, z: Z, h: H, wall, floor, ceiling: '#263443', trim: walnut, eastHoles: holes });
+  buildShell(kit, { x: X, z: Z, h: H, wall, floor, ceiling: '#263443', trim: walnut, eastHoles: holes, hatch: HATCH });
 
   // Books by the hundred: every one a box, no two quite the same height
   const colors = ['#8c3a2c', '#c79a4e', '#d9cda9', '#5f6d45', '#a45f34', '#3b2a35', '#b9b094', '#73403a', '#2f5a5c', '#e0b35c'];
@@ -101,7 +103,7 @@ export function buildBookshop(works: Work[]): Room {
   spot.scale.setScalar(0.92);
   const index = buildCatalogue(kit, spot);
 
-  buildHatch(kit, hotspot('bookshop:hatch', 0, [0.44, 0, -1.08]), pale, '#8fd0a8');
+  buildHatch(kit, hotspot('bookshop:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor }, '#8fd0a8');
 
   // EAST: the windows, a ledge below them, the ladder on its hooks
   const sea = kit.sea(26, 13, [X + 6, 1.6, 0], -Math.PI / 2);

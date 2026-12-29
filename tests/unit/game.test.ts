@@ -41,6 +41,15 @@ test('出门回到岸边，面朝那几栋房子', () => {
   g = createGame(validate(f).content!, storage, () => {}, 'zh'); g.enter('shop'); g.open('shop:door'); g.choose(0);
   expect(g.screen.value).toBe('place'); expect(g.place.value).toBe('shore'); expect(g.view.value).toBe(1);
 });
+test('路上要走一会儿：到了才算进门，路上不能再点别的；中途打开地图就不去了', () => {
+  let arrive = () => {}; const asked: string[] = []; g.enter('shop'); finish(); g.choose(0);
+  g.way = (to, done) => { asked.push(to); arrive = done; return true; };
+  g.enter('cellar'); expect(asked).toEqual(['cellar']); expect(g.place.value).toBe('shop'); expect(g.going.value).toBe(true); expect(g.session.value).toBeNull();
+  g.touch('shop:x'); g.enter('shore'); expect(g.session.value).toBeNull(); expect(asked).toEqual(['cellar']);
+  arrive(); expect(g.place.value).toBe('cellar'); expect(g.going.value).toBe(false); arrive(); expect(g.place.value).toBe('cellar');
+  g.enter('shop'); g.openMap(); arrive(); expect(g.screen.value).toBe('map'); expect(g.place.value).toBe('cellar'); expect(g.going.value).toBe(false);
+  g.enter('shop'); expect(g.place.value).toBe('shop'); expect(asked).toHaveLength(2);
+});
 test('没开放或不存在的地点进不去', () => {
   g.enter('shop'); g.enter('locked'); g.enter('nowhere'); expect(g.place.value).toBe('shop');
 });

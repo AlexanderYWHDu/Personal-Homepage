@@ -1,7 +1,8 @@
 // The corridor under the island: iron grey, no windows, four rooms along the sides and at each end a door that takes some opening.
 import * as THREE from 'three';
 import { makeKit, type Draw, type P3 } from './kit.ts';
-import { buildClock, buildDoor } from './shell.ts';
+import { buildClock, buildDoor, opening, pierced } from './shell.ts';
+import { buildStairs, RISE } from './stairs.ts';
 import type { Outside, Room, View } from './types.ts';
 
 const X = 1.5, Z = 4.2, H = 2.6, DOOR = 1;
@@ -39,7 +40,7 @@ export function buildCorridor(now: Outside): Room {
   const floor = mat('#ffffff', { map: texture(512, 1024, strokes('#474d4f', ['#3a4042', '#555b5b', '#424b4d'], 500, 160)) });
 
   plane(X * 2, Z * 2, floor, [0, 0, 0], -Math.PI / 2, 0); plane(X * 2, Z * 2, mat('#4a5357'), [0, H, 0], Math.PI / 2, 0);
-  plane(X * 2, H, wall, [0, H / 2, -Z], 0, 0); plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
+  const end = plane(X * 2, H, wall, [0, H / 2, -Z], 0, 0); end.geometry.dispose(); end.geometry = pierced(X * 2, H, [opening(-0.56, RISE * 2 - H / 2, 0.56, 2.32 - H / 2)]); plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
   for (const s of [-1, 1]) {
     plane(Z * 2, H, wall, [s * X, H / 2, 0], 0, -s * Math.PI / 2);
     box(scene, 0.05, 0.2, Z * 2, deep, s * (X - 0.03), 0.1, 0);
@@ -78,18 +79,24 @@ export function buildCorridor(now: Outside): Room {
     lamps.push({ id, m });
   }
 
-  // NORTH: the door nobody is meant to open from here. The bolts and the wheel move once there is a key for it
-  const fore = hotspot('corridor:fore', 0, [0, 0, -Z + 0.06]);
-  box(fore, 1.62, 2.22, 0.1, dark, 0, 1.11, 0); box(fore, 1.4, 2.0, 0.16, mat('#4a5a63', { roughness: 0.5, metalness: 0.3 }), 0, 1.06, 0.03);
-  const bolts: { m: THREE.Mesh; s: number }[] = [], wheel = new THREE.Group(); wheel.position.set(0, 1.1, 0); fore.add(wheel);
-  for (const y of [0.35, 1.06, 1.77]) for (const s of [-1, 1]) {
-    bolts.push({ m: box(fore, 0.3, 0.075, 0.07, iron, s * 0.66, y, 0.15), s }); cyl(fore, 0.055, 0.055, 0.1, brass, s * 0.58, y, 0.16, 16).rotation.x = Math.PI / 2;
+  // NORTH: two steps up to the door nobody is meant to open from here, and the rest of the stairs behind it. The bolts and the wheel move once there is a key for it
+  const fore = hotspot('corridor:fore', 0, [0, 0, -Z + 0.06]), base = RISE * 2;
+  for (let i = 0; i < 2; i++) { box(fore, 1.36, RISE * (i + 1), 0.3, iron, 0, RISE * (i + 1) / 2, 0.47 - i * 0.3); box(fore, 1.36, 0.02, 0.05, brass, 0, RISE * (i + 1) + 0.004, 0.6 - i * 0.3); }
+  for (const s of [-1, 1]) { box(fore, 0.12, 2.0, 0.16, dark, s * 0.6, base + 1.0, 0.02); rod(fore, [s * 0.74, 0, 0.58], [s * 0.74, 0.92, 0.58], 0.02, brass); rod(fore, [s * 0.74, 0.92, 0.58], [s * 0.74, 1.26, 0.04], 0.02, brass); ball(fore, 0.032, brass, s * 0.74, 0.93, 0.58); }
+  box(fore, 1.32, 0.12, 0.16, dark, 0, base + 2.0, 0.02);
+  buildStairs(kit, [0, base, -Z], 0, 7, '#9fc0ea');
+  const slab = new THREE.Group(); slab.position.set(-0.54, base, 0.05); fore.add(slab); const plate = mat('#4a5a63', { roughness: 0.5, metalness: 0.3 });
+  box(slab, 1.08, 1.94, 0.09, plate, 0.54, 0.97, 0); box(slab, 0.86, 0.05, 0.03, deep, 0.54, 1.62, 0.055); box(slab, 0.86, 0.05, 0.03, deep, 0.54, 0.24, 0.055); for (const s of [-1, 1]) box(slab, 0.05, 1.38, 0.03, deep, 0.54 + s * 0.41, 0.93, 0.055);
+  const bolts: { m: THREE.Mesh; s: number }[] = [], wheel = new THREE.Group(); wheel.position.set(0.54, 0.95, 0); slab.add(wheel);
+  for (const y of [0.4, 0.95, 1.5]) for (const s of [-1, 1]) {
+    bolts.push({ m: box(slab, 0.28, 0.07, 0.06, iron, 0.54 + s * 0.5, y, 0.1), s }); cyl(slab, 0.05, 0.05, 0.09, brass, 0.54 + s * 0.4, y, 0.1, 16).rotation.x = Math.PI / 2;
   }
-  add(wheel, new THREE.TorusGeometry(0.3, 0.032, 12, 44), brass, 0, 0, 0.24); cyl(wheel, 0.07, 0.07, 0.2, brass, 0, 0, 0.18, 20).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3; rod(wheel, [0, 0, 0.24], [Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.24], 0.018, brass); }
-  for (let i = 0; i < 14; i++) for (const s of [-1, 1]) if (i % 2) ball(fore, 0.022, iron, s * 0.755, 0.14 + i * 0.15, 0.06);
-  box(fore, 1.62, 0.18, 0.18, iron, 0, 0.09, 0.05);
-  const clock = hotspot('corridor:clock', 0, [1.1, 1.72, -Z + 0.05]); clock.scale.setScalar(0.92); buildClock(kit, clock, 2.1);
+  add(wheel, new THREE.TorusGeometry(0.27, 0.03, 12, 44), brass, 0, 0, 0.17); cyl(wheel, 0.065, 0.065, 0.18, brass, 0, 0, 0.1, 20).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3; rod(wheel, [0, 0, 0.17], [Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0.17], 0.017, brass); }
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) ball(slab, 0.018, iron, 0.54 + s * 0.5, 0.12 + i * 0.21, 0.048);
+  let gone = 0; const swing = (k: number) => { slab.rotation.y = -1.8 * Math.max(gone, k); };
+  fore.userData.way = { kind: 'stairs', rise: RISE * 9, open: swing };
+  const clock = hotspot('corridor:clock', 0, [1.12, 1.78, -Z + 0.05]); clock.scale.setScalar(0.92); buildClock(kit, clock, 2.1);
 
   // SOUTH: the door with a hole for every key, and the pipes that go in beside it
   const aft = hotspot('corridor:aft', 2, [0, 0, Z - 0.06], Math.PI);
@@ -99,6 +106,7 @@ export function buildCorridor(now: Outside): Room {
   box(leaf, 1.3, 1.96, 0.15, mat('#6a4a3c', { roughness: 0.55, metalness: 0.3 }), 0.65, 1.14, 0.03);
   const ember = new THREE.MeshStandardMaterial({ color: '#2a0f05', emissive: '#ff7a2c', emissiveIntensity: 2.2 });
   box(aft, 1.24, 0.05, 0.02, ember, 0, 0.13, 0.12).castShadow = false; box(aft, 1.5, 0.1, 0.18, iron, 0, 0.05, 0.05);
+  aft.userData.way = { kind: 'door', open: (k: number) => { leaf.rotation.y = -0.6 - k; } };
   const panel = new THREE.Group(); panel.position.set(0.65, 1.32, 0.12); leaf.add(panel); box(panel, 1.04, 0.58, 0.03, deep, 0, 0, 0);
   for (const [x, y] of [[-0.48, 0.25], [0.48, 0.25], [-0.48, -0.25], [0.48, -0.25]] as const) ball(panel, 0.018, brass, x, y, 0.02);
   const plugged: THREE.Object3D[] = [];
@@ -136,8 +144,9 @@ export function buildCorridor(now: Outside): Room {
     for (const { id, m } of lamps) m.emissiveIntensity = o.lit.includes(id) ? 1.7 : 0;
     plugged.forEach((key, i) => { key.visible = o.holes[i] ?? false; });
     const ajar = o.ready.includes('aft'), drawn = o.ready.includes('fore');
+    gone = o.been?.includes('fore') ? 1 : 0; swing(0);                                      // left open, once somebody has been up there
     leaf.rotation.y = ajar ? -0.6 : 0; gap.visible = ajar; heat = ajar ? 5 : 2.2;
-    wheel.rotation.z = drawn ? Math.PI / 4 : 0; for (const { m, s } of bolts) m.position.x = s * (drawn ? 0.55 : 0.66);
+    wheel.rotation.z = drawn ? Math.PI / 4 : 0; for (const { m, s } of bolts) m.position.x = 0.54 + s * (drawn ? 0.38 : 0.5);
   };
   sync(now);
   return {

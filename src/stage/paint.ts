@@ -30,7 +30,8 @@ export interface Paint {
   readonly depth: THREE.DepthTexture;
   setSize(w: number, h: number): void;
   set(q: Quality, on: boolean): void;
-  render(world: THREE.Scene, camera: THREE.Camera): void;
+  /** `dim` is how much of the light has gone, 0…1. */
+  render(world: THREE.Scene, camera: THREE.Camera, dim?: number): void;
   dispose(): void;
 }
 type Uniforms = Record<string, THREE.Texture | THREE.IUniform>;
@@ -45,7 +46,7 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.minFilter = noise.magFilter = THREE.LinearFilter; noise.needsUpdate = true;
 
-  const res = { value: new THREE.Vector2() }, on = { value: 1 }, radius = { value: 7 }, bristle = { value: 1 };
+  const res = { value: new THREE.Vector2() }, on = { value: 1 }, radius = { value: 7 }, bristle = { value: 1 }, dim = { value: 0 };
   const pass = (uniforms: Uniforms, body: string) => new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, vertexShader: VERT, fragmentShader: HEAD + body,
     uniforms: { res, ...Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, v instanceof THREE.Texture ? { value: v } : v])) },
@@ -115,20 +116,20 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   const ground = new THREE.Mesh(plane, mGround); ground.frustumCulled = false; ground.renderOrder = -1; easel.add(ground);
   const layers = BRUSHES.map((brush, k) => {
     const geo = new THREE.InstancedBufferGeometry(); geo.index = plane.index; geo.setAttribute('position', plane.attributes.position!); geo.setAttribute('uv', plane.attributes.uv!);
-    const grid = { value: new THREE.Vector4() };                  // columns, rows, cell width, first column
+    const grid = { value: new THREE.Vector4() }, low = { value: 0 };   // columns, rows, cell width, first column; first row
     const m = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide,
-      uniforms: { base: { value: oil.texture }, ten: { value: t1.texture }, noise: { value: noise }, res, turn, lens, grid,
+      uniforms: { base: { value: oil.texture }, ten: { value: t1.texture }, noise: { value: noise }, res, turn, lens, grid, low,
         size: { value: new THREE.Vector2(brush.long, brush.wide) }, need: { value: brush.need }, spare: { value: brush.spare }, k: { value: k } },
-      vertexShader: `uniform sampler2D base, ten; uniform vec2 res, lens, size; uniform mat3 turn; uniform vec4 grid; uniform float need, spare, k;
+      vertexShader: `uniform sampler2D base, ten; uniform vec2 res, lens, size; uniform mat3 turn; uniform vec4 grid; uniform float need, spare, k, low;
         out vec2 st; out vec2 at; flat out vec3 tone; flat out vec3 mean; flat out vec4 luck;
         uvec4 pcg(uvec4 v){ v = v*1664525u+1013904223u; v.x+=v.y*v.w; v.y+=v.z*v.x; v.z+=v.x*v.y; v.w+=v.y*v.z; v ^= v>>16u; v.x+=v.y*v.w; v.y+=v.z*v.x; v.z+=v.x*v.y; v.w+=v.y*v.z; return v; }
         void main(){
           int cols = int(grid.x), rows = int(grid.y), n = gl_InstanceID, set = n/(cols*rows); n -= set*cols*rows;
-          float c = grid.w + float(n%cols)*2. + float(set&1), r = (float(n/cols) - floor(grid.y/2.))*2. + float(set>>1);
+          float c = grid.w + float(n%cols)*2. + float(set&1), r = low + float(n/cols)*2. + float(set>>1);
           vec4 h = vec4(pcg(uvec4(uint(int(c)+100000), uint(int(r)+100000), uint(k), 7u)) >> 8u)/16777216., h2 = fract(h*vec4(97.,113.,131.,151.)+h.yzwx*31.);
           float a = (c + h.x)*grid.z, v = (r + h.y)*grid.z*.9;
-          vec3 d = turn*vec3(sin(a), v, -cos(a));
+          vec3 d = turn*vec3(cos(v)*sin(a), sin(v), -cos(v)*cos(a));
           gl_Position = vec4(2.,2.,2.,1.); st = at = vec2(0.); tone = mean = vec3(0.); luck = h2;
           if (d.z > -.2) return;
           vec2 mid = d.xy/-d.z*lens, uv0 = mid*.5+.5;
@@ -169,11 +170,11 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
         }`,
     });
     const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = k; easel.add(mesh);
-    return { geo, m, grid, mesh, cell: brush.cell };
+    return { geo, m, grid, low, mesh, cell: brush.cell };
   });
 
-  const mOut = pass({ tex: canvas.textures[0]!, plain: toned.texture, rel: canvas.textures[1]!, noise, on, bristle }, `
-    uniform sampler2D tex, plain, rel, noise; uniform float on, bristle;
+  const mOut = pass({ tex: canvas.textures[0]!, plain: toned.texture, rel: canvas.textures[1]!, noise, on, bristle, dim }, `
+    uniform sampler2D tex, plain, rel, noise; uniform float on, bristle, dim;
     void main(){
       vec4 p0 = texture2D(plain, vUv); vec3 col = p0.rgb;
       if (on > .5) {
@@ -185,7 +186,7 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
         col *= 1. + clamp(lit, -.3, .3)*.5;
         col += max(lit-.06, 0.)*.16*smoothstep(.08,.6,dot(col,vec3(.33)));
       }
-      vec2 v = vUv-.5; col *= 1.-dot(v,v)*.42;
+      vec2 v = vUv-.5; col *= (1.-dot(v,v)*.42)*(1.-dim);
       col += (texture2D(noise, gl_FragCoord.xy/256.).r-.5)/255.;
       gl_FragColor = vec4(col,1.); }`);
 
@@ -197,8 +198,10 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   const lay = (camera: THREE.PerspectiveCamera) => {
     const e = camera.projectionMatrix.elements, up = 1 / e[5]!, across = 1 / e[0]!;
     lens.value.set(e[0]!, e[5]!); turn.value.setFromMatrix4(camera.matrixWorldInverse);
-    for (const { geo, grid, cell, mesh } of layers) {
-      const step = cell * 2 * up, cols = Math.ceil(Math.atan(across * 1.12) / step) + 2, rows = Math.ceil((up * 1.12 + 0.1) / (step * 0.9)) + 1;
+    const half = Math.atan(up * 1.12) + 0.03, tilt = camera.rotation.x, steep = Math.min(1.35, Math.abs(tilt) + half), wide = Math.min(Math.PI, Math.atan(across * 1.12) / Math.cos(Math.min(1.2, Math.abs(tilt) > 0.1 ? steep : 0)));
+    for (const { geo, grid, low, cell, mesh } of layers) {
+      const step = cell * 2 * up, cols = Math.ceil(wide / step) + 2, rows = Math.ceil(half / (step * 0.9)) + 1;
+      low.value = (Math.floor(tilt / (step * 0.9) / 2) - Math.floor(rows / 2)) * 2;
       grid.value.set(cols, rows, step, (Math.floor(-camera.rotation.y / step / 2) - Math.floor(cols / 2)) * 2);
       geo.instanceCount = cols * rows * 4; mesh.visible = bristle.value > 0 || mesh.renderOrder < 2;
     }
@@ -214,7 +217,8 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
       on.value = painted ? 1 : 0; bristle.value = q.relief ? 1 : 0;
       if (mOil.defines!.SAMPLES !== q.samples) { mOil.defines!.SAMPLES = q.samples; mOil.needsUpdate = true; }
     },
-    render(world, camera) {
+    render(world, camera, dark = 0) {
+      dim.value = dark;
       renderer.setRenderTarget(raw); renderer.render(world, camera);
       blit(mTone, toned);
       if (on.value) {

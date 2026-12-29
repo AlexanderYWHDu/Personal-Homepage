@@ -8,6 +8,8 @@ import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import { UNTOUCHED, type Outside, type Room, type View } from './types.ts';
 
+/** Where the hatch is in the floor. */
+const HATCH: [number, number] = [-0.35, -1.14];
 const views: View[] = [
   { name: 'north', yaw: 0, eye: [0, 1.6, 2] },
   { name: 'east', yaw: -Math.PI / 2, eye: [-0.9, 1.6, 0] },
@@ -77,7 +79,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
 
   const LOW = 1.32, HIGH = 2.44, WIDE = 1.62, hole = new THREE.Path();
   hole.moveTo(-WIDE, LOW); hole.lineTo(-WIDE, HIGH); hole.lineTo(WIDE, HIGH); hole.lineTo(WIDE, LOW); hole.closePath();
-  buildShell(kit, { x: X, z: Z, h: H, wall, floor, ceiling: '#6f7a7c', trim: steel, eastHoles: [hole] });
+  buildShell(kit, { x: X, z: Z, h: H, wall, floor, ceiling: '#6f7a7c', trim: steel, eastHoles: [hole], hatch: HATCH });
 
   // NORTH: the big desk with the drawing on it, a stool in front, Draft at its left
   const DX = 0.62, desk = new THREE.Group(); desk.position.set(DX, 0, -2.35); scene.add(desk);
@@ -124,7 +126,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const sync = (o: Outside) => { flat.visible = o.lit.includes('workshop'); bulging.visible = !flat.visible; };
   sync(now);
 
-  buildHatch(kit, hotspot('workshop:hatch', 0, [-0.35, 0, -1.1]), ash, '#c3a5ff');
+  buildHatch(kit, hotspot('workshop:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor }, '#c3a5ff');
   const stool = hotspot('workshop:stool', 0, [0.6, 0, -1.4]);
   cyl(stool, 0.2, 0.2, 0.05, orange, 0, 0.62, 0, 36); cyl(stool, 0.17, 0.2, 0.03, dark, 0, 0.585, 0, 36); cyl(stool, 0.032, 0.032, 0.56, iron, 0, 0.3, 0, 18);
   for (let i = 0; i < 6; i++) add(stool, new THREE.TorusGeometry(0.035, 0.007, 6, 18), dark, 0, 0.36 + i * 0.035, 0).rotation.x = Math.PI / 2 + 0.12;   // the thread

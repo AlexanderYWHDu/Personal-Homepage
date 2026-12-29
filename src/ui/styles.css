@@ -200,7 +200,7 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
   .folds .items button { min-height: 44px; text-align: left; font-size: 16px; background: none; }
   .folds .items button:hover { background: #1f3b44; }
 }
-@media (max-width: 480px) { .node b { font-size: 15px; } .below .node { max-width: 88px; } .below .node b { font-size: 13px; } .below .node small { font-size: 12px; } .slots { gap: 6px; } .slots button, .slots .empty { font-size: 13px; } }
+@media (max-width: 480px) { .node b { font-size: 15px; } .below .node:not(.hallway) { max-width: 84px; } .below .hallway { min-width: 18px; } .below .hallway b { line-height: 1.1; } .below .node b { font-size: 13px; } .below .node small { font-size: 12px; } .slots { gap: 6px; } .slots button, .slots .empty { font-size: 13px; } }
 @media (max-width: 820px) and (orientation: portrait) {
   .place ~ .toast, .toast { top: 58px; right: 12px; }
   .place { grid-template: 46% minmax(0, 1fr) / minmax(0, 1fr); }

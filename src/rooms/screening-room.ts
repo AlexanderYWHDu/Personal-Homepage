@@ -7,6 +7,8 @@ import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import { buildTwentyFour } from './twenty-four.ts';
 import type { Room, View } from './types.ts';
 
+/** Where the hatch is in the floor. */
+const HATCH: [number, number] = [-1.08, -1.15];
 /** The posters hang a little south of the middle, so that Twenty-Four, by the screen, never stands in front of one. */
 const SHIFT = 0.5;
 const views: View[] = [
@@ -35,7 +37,7 @@ export function buildScreeningRoom(works: Work[]): Room {
   const floor = mat('#a08a86', { map: texture(1024, 1024, planks, [1.4, 1.4]) });
   const velvet = mat('#ffffff', { side: THREE.DoubleSide, map: texture(256, 512, strokes('#7d2231', ['#5d1626', '#98303b', '#6b1c2c'], 160, 160)) });
   const X = 3.6, Z = 3.4, H = 3.1;
-  buildShell(kit, { x: X, z: Z, h: H, wall, floor, ceiling: '#2a1d25', trim: wood });
+  buildShell(kit, { x: X, z: Z, h: H, wall, floor, ceiling: '#2a1d25', trim: wood, hatch: HATCH });
 
   /** Hanging velvet, `w` wide and `h` tall, its folds running from the top; x is measured along the wall. */
   const curtain = (p: THREE.Object3D, w: number, h: number, folds: number, x: number, y: number, z: number, ry = 0) => {
@@ -73,7 +75,7 @@ export function buildScreeningRoom(works: Work[]): Room {
     }
   }
 
-  buildHatch(kit, hotspot('screening-room:hatch', 0, [-1.08, 0, -1.12]), mat('#5a4240'), '#ff9a45');
+  buildHatch(kit, hotspot('screening-room:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor }, '#ff9a45');
 
   const spot = hotspot('screening-room:keeper', 0, [-1.74, 0, -1.9], 0.45);
   spot.scale.setScalar(0.92);
