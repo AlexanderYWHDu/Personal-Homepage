@@ -1,5 +1,6 @@
 // The engine room, right under the beach: rust, embers, four dials, and a wall of racks with nothing left in them.
 import * as THREE from 'three';
+import { dressing } from './dressing.ts';
 import { buildBallast } from './ballast.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildShell } from './shell.ts';
@@ -96,6 +97,10 @@ export function buildEngineRoom(now: Outside): Room {
   add(chute, new THREE.LatheGeometry([[0.44, 0], [0.3, 0.05], [0.17, 0.17], [0.07, 0.27], [0, 0.29]].map(([x, y]) => new THREE.Vector2(x, y)), 28), sand, 0, 0.004, -0.1);
   const fall = Array.from({ length: 16 }, (_, i) => { const g = ball(chute, 0.009, sand, (rnd() - 0.5) * 0.05, 0, (rnd() - 0.5) * 0.05); g.castShadow = false; g.userData.at = i / 16; return g; });
   for (let i = 0; i < 3; i++) box(scene, 0.03, 0.9 + i * 0.12, 0.03, wood, -1.7 - i * 0.13, 0.5 + i * 0.05, -2.45).rotation.z = 0.08 * (i - 1); box(scene, 0.3, 0.26, 0.03, iron, -1.72, 0.14, -2.4).rotation.x = -0.2;       // a shovel and two rakes
+
+  const d = dressing(kit);
+  d.valves(-1.12, -Z + 0.02, 0, H, '#8a5a3c', ['#b8392b', '#c9a345', '#3f6f7a']); d.extinguisher(0.86, -Z + 0.03, 0); d.lockers(1.68, -Z + 0.03, 0, 3, '#5c6f6a'); d.bucket(-0.75, -Z + 0.42, '#8a8f8c'); d.doormat(0, -Z + 0.5, '#3a322f');
+  d.done();
 
   // Light: the embers do most of it
   scene.add(new THREE.HemisphereLight('#cdbfb4', '#3d2c26', 1.15));

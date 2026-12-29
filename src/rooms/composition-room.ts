@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildComputer } from './computer.ts';
 import { buildHeadphones } from './headphones.ts';
+import { abstract, dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildMidi } from './midi.ts';
 import { buildRest } from './rest.ts';
@@ -111,6 +112,10 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
 
   const swing = pendant([-0.1, H, 0.35], '#5a4d78', 12, 0.12);
   scene.add(new THREE.HemisphereLight('#cfcad8', '#4a4144', 1.3));
+  const d = dressing(kit), woods = ['#8a6f5c', '#6b5348', '#a68a6a', '#5b5468', '#9a8472'];
+  d.wainscot(X, Z, 0.7, '#6d6580', '#463c50'); d.doormat(0.55, Z - 0.5, '#5b5468'); d.blocks(X - 0.03, 1.62, 1.3, -Math.PI / 2, 9, 7, woods); d.plant(3.1, 0, -2.7, 1.1, '#5b5468', '#6f7a58');
+  d.picture(2.3, 1.72, Z - 0.03, Math.PI, 0.5, 0.66, abstract('#cbbfd0', ['#5b5468', '#a497b8', '#b8904a', '#332b38']), '#463c50'); d.stool(1.55, Z - 0.42, '#7a6a92', 0.6);
+  d.done();
   sideLamp('west', hotspot('composition-room:redlamp', 3, [-X + 0.05, 2.42, 0], Math.PI / 2), 1.5); sideLamp('east', hotspot('composition-room:greenlamp', 1, [X - 0.05, 2.38, 0], -Math.PI / 2), 1.8);
   const glow = new THREE.PointLight('#b9a2ff', 1.6, 2.6, 1.6); glow.position.set(-0.55, DESK + 0.55, -2.35); scene.add(glow);     // the screen, which nobody ever switched off
   for (const [color, power, x, y, z] of [['#ffdcb0', 3.2, -2.0, 1.8, -0.2], ['#e6d6ff', 2.6, 1.3, 1.7, -0.5]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }

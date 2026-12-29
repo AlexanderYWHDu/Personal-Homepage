@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildCatalogue } from './catalogue.ts';
 import { cover } from './covers.ts';
+import { dressing, seascape } from './dressing.ts';
 import { makeKit } from './kit.ts';
 import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
@@ -161,6 +162,25 @@ export function buildBookshop(works: Work[]): Room {
   for (let i = 0; i <= 4; i++) box(shelf, 0.05, 1.0, 0.42, walnut, -1.95 + i * 0.975, 0.5, 0);
   for (const y of [0.12, 0.55]) { box(shelf, 3.9, 0.04, 0.42, walnut, 0, y, 0); box(shelf, 3.9, 0.022, 0.022, brass, 0, y + 0.1, 0.2); }
   for (const [x, y, r] of [[-1.5, 0.145, 0.2], [0.42, 0.575, -0.3], [1.3, 0.145, 0.1]] as const) box(shelf, 0.17, 0.01, 0.11, mat('#ece2c4'), x, y, 0.05, r);
+  turn.setFromEuler(e.set(0, Math.PI / 2, 0));                     // some of it is taken; there is plenty of later left
+  for (const [bay, y, from, to] of [[0, 0.57, 0, 0.62], [1, 0.57, 0, 0.42], [2, 0.57, 0.5, 0.9], [3, 0.57, 0, 0.9], [0, 0.14, 0.5, 0.9], [1, 0.14, 0, 0.9], [2, 0.14, 0, 0.55], [3, 0.14, 0, 0.36]] as const)
+    for (let x = -1.91 + bay * 0.975 + from; x < -1.91 + bay * 0.975 + to && n < 1100;) {
+      const w = 0.022 + rnd() * 0.04, h = 0.22 + rnd() * 0.12, last = x + w + 0.05 > -1.91 + bay * 0.975 + to; lean.setFromEuler(e.set(0, 0, last && to < 0.9 ? 0.2 : 0));
+      m4.compose(new THREE.Vector3(x + w / 2 + (last ? 0.02 : 0), y + h / 2, 0.02).applyQuaternion(turn).add(shelf.position), turn.clone().multiply(lean), new THREE.Vector3(w, h, 0.2 + rnd() * 0.06)); spines.setMatrixAt(n, m4); spines.setColorAt(n++, new THREE.Color(pick(colors))); x += w + 0.003;
+    }
+
+  // The rest of the room
+  const d = dressing(kit);
+  d.wainscot(X, Z, 0.92, '#203a56', '#4e3527', 1.2); d.doormat(0.5, Z - 0.5); d.rug(0.2, 1.2, 2.3, 1.5, ['#274a5c', '#c9a35e', '#8c3a2c'], -0.05);
+  d.umbrellas(-0.42, Z - 0.26, ['#8c3a2c', '#5f6d45']); d.stool(-2.0, Z - 0.42, '#8c6243', 0.46); d.pile(-2.0, 0.485, Z - 0.42, 5, colors); d.pile(-2.55, 0, Z - 0.35, 7, colors); d.plant(-3.1, 0, Z - 0.5, 1.2, '#30506a');
+  d.picture(-2.3, 1.72, Z - 0.03, Math.PI, 0.74, 0.52, seascape(kit, '#7d8fa8', '#22405a', '#eecf94'));
+  {   // a globe on the ledge under the windows
+    const g = d.spot(X - 0.25, 0.77, 0.05, 0.4); d.lathe(g, [[0, 0], [0.09, 0], [0.085, 0.015], [0.03, 0.03], [0.015, 0.06], [0, 0.06]], d.paint('#5a3b29')); ball(g, 0.115, d.paint('#3f7f93', { roughness: 0.4 }), 0, 0.2, 0); for (const [a, b, s] of [[0.5, 0.2, 0.07], [2.2, -0.1, 0.06], [3.7, 0.3, 0.075], [5.0, -0.25, 0.05]] as const) ball(g, s, d.paint('#c9b06c'), Math.sin(a) * 0.055, 0.2 + b * 0.18, Math.cos(a) * 0.055); add(g, new THREE.TorusGeometry(0.132, 0.007, 8, 40), brass, 0, 0.2, 0).rotation.set(0, 0, 0.4);
+  }
+  {   // a chair pulled up to it
+    const g = d.spot(X - 0.92, 0, 0.25, -Math.PI / 2 + 0.3), m = d.paint('#7a5236'), c = d.paint('#8c3a2c'); box(g, 0.46, 0.05, 0.44, m, 0, 0.45, 0); box(g, 0.42, 0.05, 0.4, c, 0, 0.49, 0); for (const x of [-0.2, 0.2]) { rod(g, [x, 0, 0.19], [x, 0.44, 0.17], 0.02, m); rod(g, [x, 0, -0.21], [x, 0.98, -0.23], 0.02, m); } for (const y of [0.68, 0.82, 0.95]) box(g, 0.4, 0.06, 0.02, m, 0, y, -0.225); for (const z of [0.18, -0.2]) rod(g, [-0.2, 0.2, z], [0.2, 0.2, z], 0.012, m);
+  }
+  d.done();
 
   // light
   scene.add(new THREE.HemisphereLight('#8fb0d0', '#352a28', 0.95));

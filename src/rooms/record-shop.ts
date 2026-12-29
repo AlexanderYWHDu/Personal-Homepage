@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
+import { abstract, dressing, seascape } from './dressing.ts';
 import { buildJazzy } from './jazzy.ts';
 import { makeKit } from './kit.ts';
 import { buildClock, buildDoor, buildHatch, buildShell } from './shell.ts';
@@ -26,7 +27,7 @@ export function buildRecordShop(works: Work[]): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0c1a20');
   const kit = makeKit(scene, 7);
-  const { rnd, pick, mat, add, box, cyl, hotspot, texture, strokes, planks, sideLamp, pendant } = kit;
+  const { rnd, pick, mat, add, box, cyl, rod, hotspot, texture, strokes, planks, sideLamp, pendant } = kit;
 
   const wood = mat('#6d4a35'), dark = mat('#2d2a2b'), brass = mat('#b58a45', { roughness: 0.4, metalness: 0.5 });
   const wallMat = mat('#ffffff', { map: texture(1024, 512, strokes('#3f6060', ['#2f4f54', '#4f7069', '#5f7f70', '#2b454b', '#6a6a58'], 900, 190)) });
@@ -118,6 +119,27 @@ export function buildRecordShop(works: Work[]): Room {
   buildDoor(kit, door, '#7c3f2f', wood);
   const clock = hotspot('record-shop:clock', 2, [-1.35, 1.75, Z - 0.08], Math.PI);
   buildClock(kit, clock);
+
+  // What a shop gathers over the years
+  const d = dressing(kit);
+  d.wainscot(X, Z, 0.92, '#4a5c52', '#7a5238', 1.16); d.doormat(0.5, Z - 0.5); d.rug(0.1, 1.15, 2.2, 1.5, ['#6d3528', '#c79a5e', '#2f5a5c'], 0.04);
+  d.umbrellas(1.38, Z - 0.26); d.floorLamp(3.1, 2.3, '#c98d4e', '#ffb866', 1.62); d.plant(3.05, 0, -1.05, 1.15);
+  d.picture(1.75, 1.66, Z - 0.03, Math.PI, 0.62, 0.46, seascape(kit, '#b98a6e', '#2c5564', '#f0c377')); d.picture(2.4, 1.62, Z - 0.03, Math.PI, 0.3, 0.42, abstract('#d8c9a2', ['#a8492f', '#24343c', '#37585c']));
+  {   // under the clock, a low cabinet full of records with a wireless on it
+    const g = d.spot(-1.55, 0, Z - 0.27, Math.PI), top = d.paint('#8c6243'), side = d.paint('#6d4a35'); box(g, 1.7, 0.05, 0.46, top, 0, 0.74, 0); box(g, 1.62, 0.04, 0.42, side, 0, 0.14, 0); box(g, 1.62, 0.6, 0.02, d.paint('#2d2a2b'), 0, 0.42, -0.19); for (const x of [-0.81, -0.27, 0.27, 0.81]) box(g, 0.04, 0.62, 0.42, side, x, 0.43, 0); for (const x of [-0.76, 0.76]) for (const z of [-0.15, 0.15]) cyl(g, 0.022, 0.016, 0.13, d.paint('#2d2a2b'), x, 0.065, z, 10);
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 17; i++) box(g, 0.017, 0.44 - (i % 4) * 0.012, 0.36, d.paint(spineColors[(i * 5 + k * 3) % 9]!), -0.77 + k * 0.54 + i * 0.027, 0.38, 0.0).rotation.z = i === 16 ? -0.12 : 0;
+    box(g, 0.62, 0.34, 0.24, side, 0.3, 0.935, 0); box(g, 0.34, 0.24, 0.01, d.paint('#c9b184'), 0.18, 0.935, 0.122); for (let i = 0; i < 6; i++) box(g, 0.34, 0.008, 0.014, side, 0.18, 0.84 + i * 0.038, 0.124); for (const y of [1.0, 0.88]) cyl(g, 0.036, 0.036, 0.03, d.paint('#b58a45'), 0.48, y, 0.13, 20).rotation.x = Math.PI / 2; box(g, 0.66, 0.02, 0.27, top, 0.3, 1.112, 0);
+  }
+  d.plant(-1.9, 0.765, Z - 0.28, 0.62, '#37585c');
+  for (const [x, y, c] of [[-0.42, 1.95, '#c79a4e'], [0, 2.02, '#c9c4ae'], [0.42, 1.95, '#a8492f']] as const) { const g = d.spot(x, y, -Z + 0.03); cyl(g, 0.17, 0.17, 0.012, d.paint('#15171a', { roughness: 0.35 }), 0, 0, 0.02, 40).rotation.x = Math.PI / 2; cyl(g, 0.06, 0.06, 0.016, d.paint(c), 0, 0, 0.022, 24).rotation.x = Math.PI / 2; for (const r of [0.095, 0.13]) add(g, new THREE.TorusGeometry(r, 0.003, 6, 40), d.paint('#4a4d50'), 0, 0, 0.028); }
+  {   // the till
+    const g = d.spot(0.28, 1.01, -2.12, -0.1), m = d.paint('#7c4a2c'), b = d.paint('#b58a45'); box(g, 0.4, 0.14, 0.34, m, 0, 0.07, 0); box(g, 0.36, 0.2, 0.18, m, 0, 0.24, -0.06); box(g, 0.28, 0.09, 0.02, d.paint('#dcd6bf'), 0, 0.29, 0.035); box(g, 0.3, 0.02, 0.02, b, 0, 0.07, 0.175); for (let i = 0; i < 12; i++) cyl(g, 0.014, 0.014, 0.03, b, -0.12 + (i % 4) * 0.08, 0.15 + Math.floor(i / 4) * 0.012, 0.13 - Math.floor(i / 4) * 0.04, 10); box(g, 0.4, 0.03, 0.2, b, 0, 0.35, -0.06);
+  }
+  {   // somewhere to put a cup, beside the chair
+    const g = d.spot(2.55, 0, 0.42); cyl(g, 0.24, 0.24, 0.03, d.paint('#8c6243'), 0, 0.5, 0, 32); rod(g, [0, 0, 0], [0, 0.5, 0], 0.022, d.paint('#2d2a2b')); cyl(g, 0.13, 0.15, 0.02, d.paint('#2d2a2b'), 0, 0.01, 0); cyl(g, 0.045, 0.036, 0.09, d.paint('#dcd6bf'), 0.06, 0.56, 0.05, 20); box(g, 0.16, 0.012, 0.2, d.paint('#37585c'), -0.08, 0.52, -0.04, 0.4);
+  }
+  { const l = new THREE.PointLight('#ffd2a0', 4.5, 5, 1.5); l.position.set(0, 2.5, 1.7); scene.add(l); }
+  d.done();
 
   // light
   scene.add(new THREE.HemisphereLight('#8fb3bd', '#3a2a22', 0.85));

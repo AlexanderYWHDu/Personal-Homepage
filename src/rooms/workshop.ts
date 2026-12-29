@@ -4,6 +4,7 @@ import type { Work } from '../content/types.ts';
 import { buildCar } from './car.ts';
 import { cover, type Paper } from './covers.ts';
 import { buildDraft } from './draft.ts';
+import { dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import { UNTOUCHED, type Outside, type Room, type View } from './types.ts';
@@ -193,6 +194,15 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   for (const x of [-0.55, 0.55]) for (const z of [-0.18, 0.18]) box(trolley, 0.1, 0.09, 0.1, dark, x, 0.045, z);
   const coil = new THREE.Group(); coil.position.set(2.45, 1.5, Z - 0.1); coil.rotation.y = Math.PI; scene.add(coil);
   for (let i = 0; i < 4; i++) { const c = add(coil, new THREE.TorusGeometry(0.25 - i * 0.012, 0.017, 8, 40), i % 2 ? orange : mat('#c96524'), 0, -0.02 * i, 0.02 + i * 0.022); c.rotation.z = i; } box(coil, 0.07, 0.12, 0.14, steel, 0, 0.24, 0.03);
+
+  // Everything else a workshop ends up with
+  const d = dressing(kit);
+  d.wainscot(X, Z, 0.92, '#7d949c', '#4d6b80', 1.5); d.doormat(0.5, Z - 0.5, '#54585a'); d.extinguisher(1.3, Z - 0.04, Math.PI); d.rolls(1.75, Z - 0.34, '#4d6b80', ['#dfe4dc', '#3f6f93', '#e8dcb8', '#d9e0dd', '#c96f34']); d.broom(2.95, Z - 0.05, Math.PI); d.plant(3.05, 0, -2.75, 1.1, '#c96f34'); d.stool(2.6, 1.55, '#c96f34', 0.56);
+  {   // a shelf of jars over the coil of cable
+    const g = d.spot(2.15, 2.02, Z - 0.02, Math.PI), m = d.paint('#8a6a48'); box(g, 1.2, 0.035, 0.24, m, 0, 0, 0.12); for (const s of [-1, 1]) { box(g, 0.03, 0.18, 0.03, m, s * 0.48, -0.1, 0.02); rod(g, [s * 0.48, -0.17, 0.03], [s * 0.48, -0.02, 0.2], 0.01, m); }
+    ['#c96f34', '#d9d3bd', '#3f6f93', '#8a8f55', '#a93f30', '#e0b34c', '#5a6a70'].forEach((c, i) => { const x = -0.5 + i * 0.165, h = 0.13 + (i % 3) * 0.035; cyl(g, 0.055, 0.055, h, d.paint(c, { roughness: 0.4 }), x, 0.018 + h / 2, 0.12, 20); cyl(g, 0.057, 0.057, 0.025, d.paint('#2a2628'), x, 0.03 + h, 0.12, 20); });
+  }
+  d.done();
 
   // WEST: three boards, and the chest they come out of
   works.filter((w) => w.featured).slice(0, BOARDS).forEach((w, i) => {

@@ -4,6 +4,7 @@ import type { Work } from '../content/types.ts';
 import { buildCase } from './cases.ts';
 import { buildCoin, cabinet, pixels } from './coin.ts';
 import { cover, type Paper } from './covers.ts';
+import { dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildLadder, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
@@ -118,6 +119,11 @@ export function buildArcade(works: Work[]): Room {
   // Light
   scene.add(new THREE.HemisphereLight('#a99ae0', '#3a2440', 1.15));
   const swing = pendant([-0.3, H, -0.7], '#a03a7a', 6, 0.12);
+  // A claw machine in the corner by the ladder, and what every arcade has on its walls
+  const d = dressing(kit);
+  d.wainscot(X, Z, 0.7, '#33285a', '#5a4a8c'); d.claw(-2.12, Z - 0.02, Math.PI, '#c2487e', '#ffd0ea'); d.doormat(0.55, Z - 0.5, '#4a3f63'); d.stool(3.0, -0.6, '#d2503f', 0.62); d.stool(-3.0, -1.1, '#3f7fb5', 0.62);
+  { const l = new THREE.PointLight('#ff9ad0', 2.4, 3, 1.5); l.position.set(-2.12, 1.5, Z - 1.1); scene.add(l); }
+  d.done();
   sideLamp('west', hotspot('arcade:redlamp', 3, [-X + 0.05, 2.42, 0], Math.PI / 2), 1.3);
   sideLamp('east', hotspot('arcade:greenlamp', 1, [X - 0.05, 2.42, 0], -Math.PI / 2), 1.3);
   for (const s of [-1, 1]) { const wash = new THREE.SpotLight('#ffe9d0', 13, 6, 0.8, 0.8, 1.2); wash.position.set(s * 0.8, 2.6, 0); wash.target.position.set(s * X, 1.4, 0); scene.add(wash, wash.target); }
