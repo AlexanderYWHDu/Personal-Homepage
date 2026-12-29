@@ -40,7 +40,10 @@ test('分享预览齐全，图片存在，尺寸 1200×630，不剧透；地址�
 });
 test.describe('没有 JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('有一句说明和 GitHub 链接', async ({ page }) => { await page.goto(`${origin}${BASE}`); const note = page.locator('noscript p'); await expect(note).toBeVisible(); expect(await note.evaluate((e) => (e as HTMLElement).innerText)).toMatch(/打开 JavaScript[\s\S]*need JavaScript/); await expect(note.locator('a')).toHaveAttribute('href', /^https:\/\/github\.com\//); });
+  test('有一句说明、去靠岸的两条路和 GitHub 链接', async ({ page }) => { await page.goto(`${origin}${BASE}`); const note = page.locator('noscript p'); await expect(note).toBeVisible(); expect(await note.evaluate((e) => (e as HTMLElement).innerText)).toMatch(/打开 JavaScript[\s\S]*need JavaScript/); 
+    expect(await note.locator('a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['./ashore/', './ashore/en/', expect.stringMatching(/^https:\/\/github\.com\//)]);
+    for (const [i, lang] of ['zh', 'en'].entries()) { await page.goto(`${origin}${BASE}`); await note.locator('a').nth(i).click(); await expect(page).toHaveURL(`${origin}${BASE}ashore/${lang === 'en' ? 'en/' : ''}`); await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${lang}`)); }
+  });
 });
 
 const PAGES = () => readdirSync(join(DIST, 'ashore'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('index.html')).map((f) => `ashore/${f.replaceAll('\\', '/').replace(/index\.html$/, '')}`);
