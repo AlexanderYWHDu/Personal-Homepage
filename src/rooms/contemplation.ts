@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildCase } from './cases.ts';
-import { cover, type Paper } from './covers.ts';
+import { cover } from './covers.ts';
+import { PAPERS } from './papers.ts';
 import { abstract, dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildLadder, buildShell } from './shell.ts';
@@ -95,7 +96,7 @@ export function buildContemplation(works: Work[]): Room {
   for (const [x, z, n] of [[2.95, -1.95, 9], [3.05, 1.85, 6]] as const) for (let i = 0; i < n; i++) box(scene, 0.34 - rnd() * 0.06, 0.055, 0.25, mat(pick(SPINES), { roughness: 0.6 }), x + (rnd() - 0.5) * 0.05, 0.03 + i * 0.057, z, (rnd() - 0.5) * 0.7);
 
   // WEST: the papers, frames for the ones that aren't written yet, and a case of folders
-  const at = (i: number) => GAP * ((FRAMES - 1) / 2 - i), sheets: Paper = { paper: '#ece4cc', tint: '#ddd2b2', ink: '#1f2a24' }, shown = works.filter((w) => w.featured).slice(0, FRAMES);
+  const at = (i: number) => GAP * ((FRAMES - 1) / 2 - i), sheets = PAPERS['contemplation:west']![0]!, shown = works.filter((w) => w.featured).slice(0, FRAMES);
   const frame = (g: THREE.Object3D, x: number) => { for (const s of [-1, 1]) { box(g, 0.05, SHEET.h + 0.1, 0.05, wood, x + s * (SHEET.w / 2 + 0.02), 0, 0); box(g, SHEET.w + 0.09, 0.05, 0.05, wood, x, s * (SHEET.h / 2 + 0.02), 0); } };
   shown.forEach((w, i) => {
     const g = hotspot(`work:${w.id}`, 3, [-X + 0.1, 1.61, at(i)], Math.PI / 2); cover(kit, g, short(w), SHEET, { ...sheets, sketch: page(w.year) }, dark); frame(g, 0);

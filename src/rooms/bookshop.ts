@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildCatalogue } from './catalogue.ts';
 import { cover } from './covers.ts';
+import { PAPERS } from './papers.ts';
 import { dressing, seascape } from './dressing.ts';
 import { makeKit } from './kit.ts';
 import { buildDoor, buildHatch, buildShell } from './shell.ts';
@@ -17,12 +18,7 @@ const views: View[] = [
   { name: 'west', yaw: -Math.PI * 1.5, eye: [-0.25, 1.6, 0] },
 ];
 const SHELVES = 4, GAP = 0.94;
-const papers = [
-  { paper: '#b7a884', tint: '#8f8468', ink: '#231f1d' },
-  { paper: '#6d7a4c', tint: '#46543a', ink: '#f1e9cd' },
-  { paper: '#8e3b30', tint: '#5f2a2b', ink: '#f3e4c4' },
-  { paper: '#b9c0bb', tint: '#d6d4c4', ink: '#1d2c3d' },
-];
+const papers = PAPERS['bookshop:west']!;
 
 export function buildBookshop(works: Work[]): Room {
   const scene = new THREE.Scene();

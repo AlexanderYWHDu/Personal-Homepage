@@ -7,3 +7,12 @@ island: { zh: 去岛上, en: To the island }
 menu: { zh: 菜单, en: Menu }
 skip: { zh: 跳到正文, en: Skip to content }
 other: { zh: English, en: 中文 }        # 换语言的按钮，写的是另一种语言
+# 首页上每间房的件数。英文用 | 分开单数和复数
+count-album: { zh: "{n} 张", en: "{n} record|{n} records" }
+count-book: { zh: "{n} 本", en: "{n} book|{n} books" }
+count-film: { zh: "{n} 部", en: "{n} film|{n} films" }
+count-project: { zh: "{n} 个", en: "{n} project|{n} projects" }
+count-game: { zh: "{n} 个", en: "{n} game|{n} games" }
+count-paper: { zh: "{n} 篇论文", en: "{n} paper|{n} papers" }
+count-anime: { zh: "{n} 部", en: "{n} title|{n} titles" }
+count-track: { zh: "{n} 首", en: "{n} track|{n} tracks" }

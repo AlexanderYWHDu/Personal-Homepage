@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { Bottle, Choice, Lang, Needs, ShelfEntry, Site, Talk, Text, Track, Work } from './types.ts';
+import { pictures } from '../ashore/markdown.ts';
+import type { Bottle, Choice, Lang, Needs, Post, ShelfEntry, Site, Talk, Text, Track, Work } from './types.ts';
 
 const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
@@ -36,6 +37,7 @@ const letter = {
   body: z.strictObject({ zh: str.optional(), en: str.optional() }).refine((b) => b.zh !== undefined || b.en !== undefined, '至少写一种语言'), image: z.string().optional(),
 };
 const bottle = z.strictObject({ ...letter, needs: needs.optional(), soot: z.literal(true).optional() }), thought = z.strictObject(letter);
+const postHead = z.strictObject({ title: text, date, image: str.nullish().transform((v) => v ?? undefined) }, '开头要有 --- 包起来的几行，写 title 和 date');
 const trackTable = z.array(z.strictObject({ id, title: text, file: str, length: z.string('长度要加引号，比如 "1:05"').regex(/^\d+:[0-5]\d$/, '长度写成 分:秒，比如 "1:05"').optional() }));
 const wallTable = z.array(z.strictObject({ id, slots: z.number().int().min(0), browse: z.string() }));
 const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
@@ -80,7 +82,7 @@ export function validate(files: Record<string, unknown>): Result {
   const me = table('me.yaml', meTable), stats = table('stats.yaml', statTable), items = table('items.yaml', itemTable);
   const copy = files['ashore.yaml'] == null ? {} : table('ashore.yaml', uiTable);
   const found: { file: string; bottle: Bottle }[] = [], shelves: Record<string, ShelfEntry[]> = {}, cabinets: { file: string; place: string; holds: Record<string, ShelfEntry[] | null> }[] = [];
-  const thoughts: Bottle[] = [], papers = new Map<string, Partial<Text>>(), unread = new Set<string>();
+  const written: [string, string][] = [], thoughts: Bottle[] = [], papers = new Map<string, Partial<Text>>(), unread = new Set<string>();
   const works: Work[] = [], talks: Record<string, Talk> = {}, source: Record<string, string> = {};
 
   const inOrder = Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1));   // by file name, whatever order the disk gives
@@ -89,6 +91,20 @@ export function validate(files: Record<string, unknown>): Result {
     if (!of) errors.push(`${file}: 文件名要写成 <论文编号>.zh.md 或 <论文编号>.en.md`);
     else if (typeof data !== 'string' || !data.trim()) errors.push(`${file}: （整个文件） 不能为空`);
     else { papers.set(of, { ...papers.get(of), [lang as Lang]: data }); unread.add(file); }
+  }
+  const posts = new Map<string, Post>();
+  for (const [file, data] of inOrder) if (file.startsWith('posts/')) {
+    const [, of, lang] = /^posts\/([a-z0-9-]+)\.(zh|en)\.md$/.exec(file) ?? [], { meta, body } = data as { meta?: unknown; body: string };
+    if (!of) { errors.push(`${file}: 文件名要写成 <编号>.zh.md 或 <编号>.en.md`); continue; }
+    const head = parse(file, postHead, meta), before = posts.get(of);
+    if (!body.trim()) errors.push(`${file}: （正文） 不能为空`);
+    for (const src of pictures(body)) if (!/^[^/\\:]+$/.test(src)) errors.push(`${file}: 图片 ${src} 要先放进 public/posts/，正文里只写文件名`);
+    if (!head) continue;
+    const { title, image, date } = head;
+    if (!date) { errors.push(`${file}: date 要写日期，比如 "2027-01-15"`); continue; }
+    if (!before) written.push([of, file]);
+    if (before) for (const [k, same] of Object.entries({ title: before.title.zh === title.zh && before.title.en === title.en, date: before.date === date, image: before.image === image })) if (!same) errors.push(`${file}: ${k} 和另一种语言那一份不一样`);
+    posts.set(of, { id: of, title, date, ...(image ? { image } : {}), body: { ...before?.body, [lang as Lang]: body } });
   }
   for (const [file, data] of inOrder) {
     if (file.startsWith('works/')) {
@@ -115,7 +131,7 @@ export function validate(files: Record<string, unknown>): Result {
       const b = parse(file, thought, data);
       if (!b) continue;
       if (thoughts.some((o) => o.id === b.id)) { errors.push(`${file}: id 短文编号重复 ${b.id}`); continue; }
-      thoughts.push(b as Bottle);
+      thoughts.push(b as Bottle); written.push([b.id, file]);
       if (b.draft) warnings.push(`${file}: 还是草稿，改完删掉 draft`);
     } else if (file.startsWith('shelves/')) {
       const holds = parse(file, shelf, data);
@@ -146,6 +162,11 @@ export function validate(files: Record<string, unknown>): Result {
     const n = works.filter((w) => w.room === p.id && w.wall === wall.id && w.featured).length;
     if (n > wall.slots) errors.push(`places.yaml: ${p.id} 的 ${wall.id} 墙有 ${n} 件重点藏品，但只有 ${wall.slots} 个位置`);
   }
+
+  // The four kinds of writing share one set of addresses
+  const ids = [...found.map((o) => [o.bottle.id, o.file]), ...written, ...works.filter((w) => w.kind === 'paper').map((w) => [w.id, source[`work:${w.id}`]!])] as [string, string][];
+  const taken = new Map<string, string>();
+  for (const [name, file] of ids) { const first = taken.get(name); if (first) errors.push(`${file}: id ${name} 和 ${first} 重复，它们共用网址`); else taken.set(name, file); }
 
   const given = new Set(Object.values(talks).flatMap((t) => Object.values(t).flatMap((n) => n.choices.map((c) => c.gives))));
   for (const p of places) {
@@ -206,5 +227,5 @@ export function validate(files: Record<string, unknown>): Result {
   for (const { file, bottle: b } of found) checkNeeds(`${file}:`, b.needs);
   const bottles = found.map((o) => o.bottle);
   if (errors.length) return { errors, warnings };
-  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves, copy } as Site, errors, warnings };
+  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves, copy, posts: [...posts.values()] } as Site, errors, warnings };
 }

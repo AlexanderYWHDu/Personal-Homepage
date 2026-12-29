@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildCase } from './cases.ts';
 import { buildCel } from './cel.ts';
-import { cover, type Paper } from './covers.ts';
+import { cover } from './covers.ts';
+import { PAPERS } from './papers.ts';
 import { dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildKotori } from './kotori.ts';
@@ -17,7 +18,7 @@ const views: View[] = [
   { name: 'west', yaw: -Math.PI * 1.5, eye: [-0.2, 1.6, 0] },
 ];
 const FRAMES = 3, GAP = 1.05, LEAN = 0.17;
-const papers: Paper[] = [{ paper: '#a56e1f', tint: '#83481f', ink: '#fbf0d2' }, { paper: '#4c6470', tint: '#33454f', ink: '#ece6d2' }, { paper: '#3c706c', tint: '#56805f', ink: '#f2f1da' }];
+const papers = PAPERS['anime-room:west']!;
 
 export function buildAnimeRoom(works: Work[], now = UNTOUCHED): Room {
   const scene = new THREE.Scene();

@@ -193,7 +193,7 @@ test('反问只提问', () => {
   expect(said.length).toBeGreaterThan(5); for (const l of said) { expect(l.zh).toMatch(/？”?$/); expect(l.en).toMatch(/\?”?$/); }
 });
 test('替本人起草的短文只有问题，长短合适', () => {
-  for (const b of c.thoughts.filter((o) => o.draft && ['again', 'rules', 'unsaid'].includes(o.id))) { const n = b.body.zh!.match(/[\u4e00-\u9fff]/g)!.length; expect(n, b.id).toBeGreaterThanOrEqual(60); expect(n, b.id).toBeLessThanOrEqual(150); for (const l of ['zh', 'en'] as const) for (const para of b.body[l]!.trim().split(/\n\s*\n/)) expect(para, b.id).toMatch(/[？?]$/); }
+  for (const b of c.thoughts.filter((o) => o.draft && ['seen-again', 'rules', 'unsaid'].includes(o.id))) { const n = b.body.zh!.match(/[\u4e00-\u9fff]/g)!.length; expect(n, b.id).toBeGreaterThanOrEqual(60); expect(n, b.id).toBeLessThanOrEqual(150); for (const l of ['zh', 'en'] as const) for (const para of b.body[l]!.trim().split(/\n\s*\n/)) expect(para, b.id).toMatch(/[？?]$/); }
 });
 test('拉开“不该问”，里面只有钥匙；拿走以后是空的', () => {
   const t = c.talks['contemplation:unasked']!; expect(t.open!.choices.map((o) => o.gives)).toContain('contemplation-key');

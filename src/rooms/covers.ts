@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import type { Draw, Kit } from './kit.ts';
+import type { Colours } from './papers.ts';
 
-/** `grid` rules the paper in squares of that colour; `sketch` is drawn below the title. */
-export interface Paper { paper: string; tint: string; ink: string; grid?: string; sketch?: Draw }
+/** `sketch` is drawn below the title. */
+export interface Paper extends Colours { sketch?: Draw }
 
 /** Which part of an image to show so that it fills a frame of this width/height ratio: centred, cropped, never stretched. */
 export function fit(imageW: number, imageH: number, aspect: number): { repeat: [number, number]; offset: [number, number] } {
