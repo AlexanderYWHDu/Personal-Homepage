@@ -37,6 +37,7 @@ everything: { zh: 全部, en: Show it all }
 answeredEmpty: { zh: 空的。, en: Empty. }
 stuck: { zh: 这只要到岛上才打得开。, en: This one only opens on the island. }
 drawers: { zh: 抽屉, en: Drawers }                  # 只有读屏念
+nextTime: { zh: 下集预告, en: Next time }
 now: { zh: 正在放, en: Now showing }
 next: { zh: 下一场, en: Up next }
 tba: { zh: 还没定, en: To be announced }

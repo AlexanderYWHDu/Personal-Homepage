@@ -243,6 +243,23 @@ for (const js of [true, false]) test.describe(`沉思阁的抽屉，JavaScript $
   });
 });
 
+crowded('anime-room', 'anime');
+test('动漫房：名字再长，带子也不出架子', async ({ page }) => {
+  await page.goto(`${STRESS}/ashore/anime-room/`); const edge = await page.locator('.picker').evaluate((e) => e.getBoundingClientRect().right); for (const r of await page.locator('.tape').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().right))) expect(r).toBeLessThanOrEqual(edge);
+});
+test('动漫房：换一盘带子，电视上换片名和对话；带子伸出来一截', async ({ page }) => {
+  const shows = site.works.filter((w) => w.room === 'anime-room'), x = (i: number) => picks(page).nth(i).locator('.tape').evaluate((e) => parseFloat(getComputedStyle(e).translate) || 0); await page.goto('/ashore/anime-room/'); const before = await x(1);
+  await picks(page).nth(1).click(); await expect(title(page)).toHaveText(shows[1]!.title.zh); await expect(shown(page).locator('.line').first()).toHaveText(site.talks[`work:${shows[1]!.id}`]!.start!.lines[0]!.zh); await expect.poll(() => x(1)).toBeGreaterThan(before + 10);
+  const [tv, doll] = [(await shown(page).locator('.tv').boundingBox())!, (await page.locator('.doll').boundingBox())!]; expect(doll.x + doll.width).toBeLessThanOrEqual(tv.x);
+});
+for (const js of [true, false]) test.describe(`小鸟，JavaScript ${js}`, () => {
+  test.use({ javaScriptEnabled: js });
+  test('鼠标和键盘都点得开', async ({ page }) => {
+    const says = page.locator('.doll').getByText(site.items.find((o) => o.id === 'kotori')!.memory.zh); await page.goto('/ashore/anime-room/'); await expect(says).toBeHidden(); await page.locator('.doll summary').click(); await expect(says).toBeVisible(); expect(await wide(page)).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Enter'); await expect(says).toBeHidden(); await page.keyboard.press('Space'); await expect(says).toBeVisible();
+  });
+});
+
 const games = [...site.works.filter((w) => w.room === 'arcade' && w.wall === 'novels'), ...site.works.filter((w) => w.room === 'arcade' && w.wall !== 'novels')], heard = (i: number) => site.talks[`work:${games[i]!.id}`]!.start!.lines;
 const hash = (page: Page) => new URL(page.url()).hash, line = (page: Page) => shown(page).locator('[data-now] .first');
 test('游戏厅：上下键只移光标，网址不变；回车打开，刷新还在；Esc 回来，焦点还在那一行', async ({ page }) => {

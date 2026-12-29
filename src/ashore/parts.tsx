@@ -5,6 +5,9 @@ import { say, speaker } from '../ui/names.ts';
 import { link, word, type View } from './Document.tsx';
 import { byline, maker, paperOf, passages } from './rooms.ts';
 
+/** A number that is always the same for the same thing, for what should look put there by hand. */
+export const lot = (id: string): number => [...id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 7);
+
 export function Passage({ view: v, lines }: { view: View; lines: Line[] }) {
   return <>{lines.map((l, i) => {
     const s = speaker(v.site, l.who, v.lang);

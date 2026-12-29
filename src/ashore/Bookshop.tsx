@@ -2,13 +2,13 @@
 import type { Line, Work } from '../content/types.ts';
 import { speaker } from '../ui/names.ts';
 import { word, type View } from './Document.tsx';
-import { Cover, Facts, Pick } from './parts.tsx';
+import { Cover, Facts, lot, Pick } from './parts.tsx';
 import type { Look } from './Room.tsx';
 import { paperOf, passages } from './rooms.ts';
 
 /** Thick or thin, tall or short: the same book is always the same size. */
 function size(id: string): { width: string; height: string } {
-  const n = [...id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 7);
+  const n = lot(id);
   return { width: `${42 + (n % 17)}px`, height: `${76 + (n % 7) * 3}%` };
 }
 

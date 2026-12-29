@@ -64,3 +64,13 @@ test('沉思阁：论文装在画框里，细看有摘要和对话；没写摘�
   const html = page('contemplation', [thing('paper', 'contemplation', 'a', { abstract: { zh: '摘要的话', en: 'x' }, text: { en: 'whole' } }), thing('paper', 'contemplation', 'b')]), [a, b] = html.split('<article').slice(1) as [string, string];
   expect(times(html, /class="frame"/)).toBe(2); expect(a).toContain('摘要的话'); expect(a).toMatch(/href="[^"]*writing\/a\/"/); expect(a).toContain('脑子里的话·start'); expect(b.split('</article>')[0]).not.toContain('class="abstract"');
 });
+
+test('动漫房：每部一盘带子；对话是“下集预告”', () => {
+  const html = page('anime-room', [thing('anime', 'anime-room', 'a'), thing('anime', 'anime-room', 'b')]);
+  expect(times(html, /class="tape"/)).toBe(2); expect(times(html, /下集预告<\/h3>/)).toBe(2); expect(html).toContain('脑子里的话·start');
+});
+test('动漫房：小鸟在电视旁边，点开是她在道具栏里的那句话；没有这件东西就没有她，一部动画也没有时她还在', () => {
+  const doll = site.items.find((o) => o.id === 'kotori')!, a = thing('anime', 'anime-room', 'a');
+  for (const works of [[a], []]) { const html = page('anime-room', works); expect(html).toMatch(new RegExp(`<details class="doll">.*item-kotori\\.webp.*${doll.name.zh}.*${doll.memory.zh}`)); }
+  expect(page('anime-room', [a], { items: [] })).not.toMatch(/doll|kotori/);
+});

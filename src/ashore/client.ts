@@ -6,6 +6,7 @@ import './styles/room.css';
 import './styles/home.css';
 import './styles/record-shop.css';
 import './styles/screening-room.css';
+import './styles/anime-room.css';
 import './styles/arcade.css';
 import './styles/bookshop.css';
 import './styles/workshop.css';
