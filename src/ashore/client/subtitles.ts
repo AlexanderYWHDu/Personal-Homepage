@@ -13,8 +13,8 @@ export function startSubtitles(root: HTMLElement): { open(id: string): void } {
     let at = 0;
     const draw = () => { now.className = `now ${lines[at]!.className}`; now.replaceChildren(...[...lines[at]!.childNodes].map((n) => n.cloneNode(true))); next.textContent = at === lines.length - 1 && lines.length > 1 ? next.dataset.again! : on; };
     script.open = false; now.hidden = false; next.hidden = lines.length < 2;
-    // The whole screen can be clicked; for everybody else there is the one button
-    screen.addEventListener('click', () => { if (getSelection()?.isCollapsed ?? true) { at = forward(at, lines.length); draw(); } });
+    // The whole screen can be clicked, unless that was to select something; for everybody else there is the one button
+    screen.addEventListener('click', (e) => { if (e.target === next || (getSelection()?.isCollapsed ?? true)) { at = forward(at, lines.length); draw(); } });
     films.set(work.dataset.work!, () => { at = 0; draw(); });
   }
   const tickets = root.querySelector<HTMLElement>('.tickets'), stubs = [...(tickets?.querySelectorAll<HTMLElement>('[data-pick]') ?? [])];

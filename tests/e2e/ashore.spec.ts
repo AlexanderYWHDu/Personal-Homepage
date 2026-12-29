@@ -175,10 +175,10 @@ test('放映室：字幕一次一句，中英两行，页面的语言在上；�
   await expect(nextLine(page)).toHaveText('从头放'); await nextLine(page).click(); await expect(sub(page, 'first')).toHaveText(a![0]!.zh); await expect(nextLine(page)).toHaveText('下一句');
 });
 test('放映室：放到一半换一部，从第一句开始；票根跟着改', async ({ page }) => {
-  await page.goto('/ashore/screening-room/'); const ticket = page.locator('.ticket'); await expect(ticket).toHaveCount(3); await expect(ticket.nth(0)).toContainText('正在放'); await expect(ticket.nth(1)).toContainText('下一场'); await expect(ticket.nth(2)).toContainText('还没定'); await expect(ticket.nth(2).locator('a')).toHaveCount(0);
+  await page.goto('/ashore/screening-room/'); const ticket = page.locator('.ticket'); await expect(ticket).toHaveCount(film.length + 1); await expect(ticket.nth(0)).toContainText('正在放'); await expect(ticket.nth(1)).toContainText('下一场'); await expect(ticket.last()).toContainText('还没定'); await expect(ticket.last().locator('a')).toHaveCount(0);
   await nextLine(page).click(); await picks(page).nth(1).click(); await expect(sub(page, 'first')).toHaveText(said[1]![0]!.zh); await expect(ticket.nth(1)).toContainText('正在放'); await expect(ticket.nth(0)).not.toContainText(/正在放|下一场/);
   await picks(page).nth(0).click(); await expect(sub(page, 'first')).toHaveText(said[0]![0]!.zh);
-  await page.goto(`${STRESS}/ashore/screening-room/`); await expect(ticket).toHaveCount(6); await expect(page.getByText('下一场')).toHaveCount(1);
+  await page.goto(`${STRESS}/ashore/screening-room/`); await expect(ticket).toHaveCount(film.length + 4); await expect(page.getByText('下一场')).toHaveCount(1);
 });
 test('放映室：字幕本是全部对话，写明谁说的', async ({ page }) => {
   await page.goto('/ashore/screening-room/'); const lines = shown(page).locator('.script li'); await expect(lines.first()).toBeHidden(); await shown(page).getByText('字幕本').click(); await expect(lines).toHaveCount(said[0]!.length); await expect(lines.first()).toBeVisible();
@@ -199,13 +199,13 @@ test('放映室：最长的片名和每一句字幕在 390 宽都放得下', asy
 test('按“跳到正文”不会换掉正在看的那一件', async ({ page }) => {
   await page.goto('/ashore/record-shop/#the-unattended'); await page.locator('.skip').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/#main$/); await expect(shown(page)).toHaveAttribute('data-work', 'the-unattended');
 });
-const written = articles(site), rows = (page: Page) => page.locator('[data-kind-of]:visible'), kinds = (page: Page) => page.locator('[data-kinds] a');
+const written = articles(site), papers = written.filter((o) => o.kind === 'paper').length, rows = (page: Page) => page.locator('[data-kind-of]:visible'), kinds = (page: Page) => page.locator('[data-kinds] a');
 test('列表：每一行都打得开；只看一类，刷新后还是那一类', async ({ page }) => {
   await page.goto('/ashore/writing/'); await expect(rows(page)).toHaveCount(written.length); expect(await rows(page).locator('a').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname))).toEqual(written.map((o) => `/ashore/writing/${o.id}/`));
   for (const o of written) expect((await page.request.get(`/ashore/writing/${o.id}/`)).status(), o.id).toBe(200);
   await expect(kinds(page)).toHaveText(['全部', '漂流瓶', '短文', '论文']); await expect(kinds(page).first()).toHaveAttribute('aria-current', 'true');
-  await kinds(page).filter({ hasText: '论文' }).click(); await expect(rows(page)).toHaveCount(3); await expect(page).toHaveURL(/#paper$/); await expect(page.locator('[data-kinds] [aria-current]')).toHaveText('论文');
-  await page.reload(); await expect(rows(page)).toHaveCount(3); await page.getByRole('link', { name: 'English' }).click(); await expect(page).toHaveURL(/\/en\/writing\/#paper$/); await expect(rows(page)).toHaveCount(3);
+  await kinds(page).filter({ hasText: '论文' }).click(); await expect(rows(page)).toHaveCount(papers); await expect(page).toHaveURL(/#paper$/); await expect(page.locator('[data-kinds] [aria-current]')).toHaveText('论文');
+  await page.reload(); await expect(rows(page)).toHaveCount(papers); await page.getByRole('link', { name: 'English' }).click(); await expect(page).toHaveURL(/\/en\/writing\/#paper$/); await expect(rows(page)).toHaveCount(papers);
   await kinds(page).filter({ hasText: 'All' }).click(); await expect(rows(page)).toHaveCount(written.length); expect(new URL(page.url()).hash).toBe('');
 });
 test('文章页：上一篇、下一篇和列表的次序一致，两头没有', async ({ page }) => {
@@ -255,4 +255,11 @@ test.describe('文章和关于我，没有 JavaScript', () => {
 for (const lang of ['', 'en/']) test(`390、768、1280、1920 都不横向溢出（${lang || '中文'}）`, async ({ page }) => {
   test.setTimeout(40_000);
   for (const p of ['', ...ROOMS.map((r) => `${r}/`), 'writing/', 'writing/self-control/', 'writing/loop/', 'about/']) { await page.goto(`/ashore/${lang}${p}`); for (const width of [390, 768, 1280, 1920]) { await page.setViewportSize({ width, height: 900 }); expect(await wide(page), `${p} ${width}`).toBeLessThanOrEqual(0); } }
+});
+for (const [room, n] of Object.entries(COUNTS)) if (['record-shop', 'bookshop', 'screening-room'].includes(room)) test(`脚本没下载下来：${room} 的作品照样一件不少`, async ({ page }) => {
+  await page.route('**/*.js', (r) => r.abort()); await page.goto(`/ashore/${room}/`); await expect(page.locator('html')).not.toHaveClass(/js/); await expect(shown(page)).toHaveCount(n);
+});
+test('放映室：连着快点也一句一句往下；别处选中了字，按钮照样管用', async ({ page }) => {
+  await page.goto('/ashore/screening-room/'); await sub(page, 'first').click({ clickCount: 3 }); await expect(sub(page, 'first')).toHaveText(said[0]![3]!.zh);
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('h1')!)); await nextLine(page).focus(); await page.keyboard.press('Enter'); await expect(sub(page, 'first')).toHaveText(said[0]![4 % said[0]!.length]!.zh);
 });

@@ -24,7 +24,11 @@ export function plain(markdown: string): string {
     .map((t) => t.children!.map((o) => (o.type === 'text' || o.type === 'code_inline' ? o.content : /break$/.test(o.type) ? ' ' : '')).join('').trim()).filter(Boolean).join(' ');
 }
 
+const inside = (text: string) => md.parse(text, {}).flatMap((o) => o.children ?? []);
+const decoded = (src: string) => { try { return decodeURI(src); } catch { return src; } };
+
 /** The pictures a text shows, wherever their addresses are written. */
-export function pictures(text: string): string[] {
-  return md.parse(text, {}).flatMap((o) => o.children ?? []).filter((o) => o.type === 'image').map((o) => decodeURI(String(o.attrGet('src') ?? '')));
-}
+export const pictures = (text: string): string[] => inside(text).filter((o) => o.type === 'image').map((o) => decoded(String(o.attrGet('src') ?? '')));
+
+/** What was meant to be a picture, but would show as it was typed. */
+export const broken = (text: string): string[] => inside(text).flatMap((o) => (o.type === 'text' ? (o.content.match(/!\[.*/g) ?? []) : []));

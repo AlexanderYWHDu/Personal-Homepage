@@ -1,6 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { expect, test } from 'vitest';
-import { articles, type Article } from '../../src/ashore/articles.ts';
+import type { Article } from '../../src/ashore/articles.ts';
 import { litKeys, other } from '../../src/ashore/client/home.ts';
 import type { View } from '../../src/ashore/Document.tsx';
 import { HomePage } from '../../src/ashore/Home.tsx';
@@ -19,7 +19,7 @@ test('随手翻到的总和上一次不同，除非只有一件', () => {
 test('刚漂来的是列表最前面的三篇，论文不算；不足三篇有几篇写几篇，一篇没有写“还空着”', () => {
   const site = validate(readContentDir('content')).content!, view: View = { site, lang: 'zh', route: { kind: 'home' }, root: '../' };
   const latest = (list: Article[]) => { const html = renderToString(<HomePage view={view} rooms={rooms(site)} articles={list} />); return html.slice(html.indexOf('data-drifted'), html.indexOf('data-leaves')); };
-  const all = articles(site), top = all.filter((o) => o.kind !== 'paper').slice(0, 4).map((o) => o.title.zh), three = latest(all);
-  expect(top.map((t) => three.includes(t))).toEqual([true, true, true, false]);
+  const piece = (id: string, kind: Article['kind'] = 'thought'): Article => ({ id, kind, title: { zh: `题${id}`, en: id }, body: { zh: '字' } }), all = [piece('p', 'paper'), ...['a', 'b', 'c', 'd'].map((id) => piece(id))], three = latest(all);
+  expect(all.map((o) => three.includes(o.title.zh))).toEqual([false, true, true, true, false]);
   expect(latest(all.filter((o) => o.kind === 'paper'))).toContain('还空着'); expect(latest(all.filter((o) => o.kind === 'thought').slice(0, 1)).match(/<li>/g)).toHaveLength(1);
 });

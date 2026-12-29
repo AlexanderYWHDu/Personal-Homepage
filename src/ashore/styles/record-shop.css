@@ -19,7 +19,7 @@ html.js .wall a[aria-current] { box-shadow: inset 0 0 0 2px #ffbf6b80; backgroun
 
 .tabs { display: flex; gap: 4px; } html:not(.js) .tabs { display: none; } html.js .untabbed { display: none; }
 .tabs button { padding: 7px 18px 9px; background: #7d4422; border-radius: 5px 5px 0 0; } .tabs button[aria-selected=true] { background: var(--paper); color: var(--ink); }
-.tabs + .wall { padding-top: 14px; } .tabs button:hover { text-decoration: underline; }
+.tabs + div { padding-top: 14px; } .tabs button:hover { text-decoration: underline; }
 .crate { max-height: 236px; overflow-y: auto; border: 6px solid #6b3a1d; border-top-width: 3px; background: #1a100a; scrollbar-color: #b0704c #1a100a; }
 .crate a { padding: 0; border: 0; } .crate .strip { display: block; padding: 7px 14px 8px; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 -3px 8px #0007; } .crate b { margin-right: .6em; }
 .crate a:hover .strip { translate: 6px 0; } .crate a[aria-current] .strip { margin-left: 22px; box-shadow: inset 5px 0 var(--port), 0 -3px 8px #0007; } .crate a:focus-visible { outline-offset: -3px; outline-color: var(--port); outline-width: 3px; }

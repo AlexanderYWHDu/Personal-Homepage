@@ -10,7 +10,7 @@ const ID = 'virtual:content', SITE = 'virtual:site', IDS = [ID, SITE];
 /** A post begins with a few lines of YAML between two `---`; other texts are nothing but text. */
 function prose(name: string, text: string): unknown {
   if (!name.startsWith('posts/')) return text;
-  const m = /^---\n([\s\S]*?)\n---(?:\n([\s\S]*))?$/.exec(text);
+  const m = /^\s*---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n([\s\S]*))?$/.exec(text);
   return m ? { meta: parse(m[1]!), body: m[2] ?? '' } : { body: text };
 }
 
@@ -18,7 +18,7 @@ export function readContentDir(dir: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!e.isFile() || !/\.(ya?ml|md)$/.test(e.name)) continue;
-    const full = join(e.parentPath, e.name), text = readFileSync(full, 'utf8');
+    const full = join(e.parentPath, e.name), text = readFileSync(full, 'utf8').replace(/^\uFEFF/, '');
     const name = relative(dir, full).split(sep).join('/');
     try { out[name] = e.name.endsWith('.md') ? prose(name, text.replace(/\r\n/g, '\n')) : parse(text); } catch (cause) { throw new Error(`${name} 写错了格式：${(cause as Error).message}`, { cause }); }
   }

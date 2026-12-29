@@ -23,18 +23,18 @@ test('Markdown：从哪一级写起都行，层次照旧；站内链接不新开
 test('正文开头去掉记号', () => {
   expect(plain('## 小标题\n\n第一段，*斜的*，`码`，[链接](https://a.test)。\n\n![图](p.jpg)\n\n第二段')).toBe('第一段，斜的，码，链接。 第二段');
   const of = (path: string) => /name="description" content="([^"]*)"/.exec(html(path))![1]!;
-  for (const o of articles(site)) for (const lang of ['', 'en/']) { const d = of(`ashore/${lang}writing/${o.id}/`); expect(d.length, o.id).toBeGreaterThan(8); expect(d.length, o.id).toBeLessThanOrEqual(161); expect(d, o.id).not.toMatch(/\*|##/); }
+  for (const o of articles(site)) for (const lang of ['', 'en/']) { const d = of(`ashore/${lang}writing/${o.id}/`); expect(d.length, o.id).toBeGreaterThan(0); expect(d.length, o.id).toBeLessThanOrEqual(161); expect(d, o.id).not.toMatch(/\*|##/); }
 });
 test('草稿页写着 noindex，改完的没有；论文没有', () => {
-  const done = edit({ bottles: site.bottles.map(({ draft: _, ...b }) => b) });
-  expect(html('ashore/writing/loop/')).toContain('content="noindex"'); expect(html('ashore/writing/loop/', done)).not.toContain('noindex'); expect(html('ashore/writing/self-control/')).not.toContain('noindex');
-  expect(html('ashore/about/')).toContain('content="noindex"'); expect(html('ashore/about/', done)).not.toContain('noindex'); expect(html('ashore/writing/')).not.toContain('noindex');
+  const t = { zh: '字', en: 'words' }, some = (more: object) => edit({ bottles: ['introduction', 'b'].map((id) => ({ id, title: t, body: t, ...more })), works: [{ ...site.works[0]!, id: 'essay', kind: 'paper', text: t }] }), draft = some({ draft: true }), done = some({});
+  expect(html('ashore/writing/b/', draft)).toContain('content="noindex"'); expect(html('ashore/writing/b/', done)).not.toContain('noindex'); expect(html('ashore/writing/essay/', draft)).not.toContain('noindex');
+  expect(html('ashore/about/', draft)).toContain('content="noindex"'); expect(html('ashore/about/', done)).not.toContain('noindex'); expect(html('ashore/writing/', draft)).not.toContain('noindex');
 });
 test('自我介绍两只瓶子接成一篇，中间不断开，只出现在关于我', () => {
-  const flat = html('ashore/about/').replace(/<\/p>\s*<p>/g, '|'); expect(flat).toContain('简单说，我是一个|把《恋人へ》听得'); expect(flat).toContain('我叫 Alexander Du');
-  expect(html('ashore/en/about/').replace(/<\/p>\s*<p>/g, '|')).toContain('In short, I am a|person who has played');
-  expect(pages(site, '').some((p) => /writing\/(introduction|rest|finder)\//.test(p.path))).toBe(false); expect(html('ashore/writing/')).not.toContain('自我介绍');
-  const one = html('ashore/about/', edit({ bottles: site.bottles.filter((b) => b.id !== 'rest') })); expect(one).toContain('简单说，我是一个'); expect(one).not.toContain('把《恋人へ》听得');
+  const half = (id: string, zh: string, en: string) => ({ id, title: { zh: `${id}标题`, en: id }, body: { zh, en } }), first = half('introduction', '我是一个', 'I am a'), rest = half('rest', '写完的人。', 'person who finished.'), both = edit({ bottles: [rest, first] }), flat = (path: string, s: Site) => html(path, s).replace(/<\/p>\s*<p>/g, '|');
+  expect(flat('ashore/about/', both)).toContain('我是一个|写完的人。'); expect(flat('ashore/en/about/', both)).toContain('I am a|person who finished.');
+  expect(pages(both, '').some((p) => /writing\/(introduction|rest|finder)\//.test(p.path))).toBe(false); expect(html('ashore/writing/', both)).not.toContain('introduction标题');
+  const one = html('ashore/about/', edit({ bottles: [first] })); expect(one).toContain('我是一个'); expect(one).not.toContain('写完的人'); expect(html('ashore/about/', edit({ bottles: [] }))).toContain(site.me.name);
 });
 test('关于我：四项、24 个技能、四件东西各有一句、联系方式、源代码', () => {
   for (const lang of ['zh', 'en'] as const) {

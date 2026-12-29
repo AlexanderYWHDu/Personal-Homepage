@@ -16,8 +16,8 @@ export const recordShop: Look = {
             {([['wall', 'onWall'], ['crate', 'crate']] as const).map(([id, key], i) => <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls={id} aria-selected={i === 0} tabIndex={i ? -1 : 0}>{word(v, key)}</button>)}
           </div>
         )}
-        {hung.length > 0 && <ul id="wall" class="wall">{hung.map((w) => <li key={w.id}><Pick work={w} first={w === works[0]}><Cover view={v} work={w} />{!w.image && <span class="hush">{w.title[v.lang]}</span>}</Pick></li>)}</ul>}
-        {rest.length > 0 && <><h2 class={both ? 'untabbed' : ''}>{word(v, 'crate')}</h2><ul id="crate" class="crate">{rest.map((w) => <li key={w.id}>{strip(w)}</li>)}</ul></>}
+        {hung.length > 0 && <div id="wall"><ul class="wall">{hung.map((w) => <li key={w.id}><Pick work={w} first={w === works[0]}><Cover view={v} work={w} />{!w.image && <span class="hush">{w.title[v.lang]}</span>}</Pick></li>)}</ul></div>}
+        {rest.length > 0 && <><h2 class={both ? 'untabbed' : ''}>{word(v, 'crate')}</h2><div id="crate"><ul class="crate">{rest.map((w) => <li key={w.id}>{strip(w)}</li>)}</ul></div></>}
       </>
     );
   },

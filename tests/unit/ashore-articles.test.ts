@@ -1,8 +1,12 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { articles, dateKey, introduction } from '../../src/ashore/articles.ts';
 import { pictures } from '../../src/ashore/markdown.ts';
 import { readContentDir } from '../../src/content/plugin.ts';
 import { validate } from '../../src/content/validate.ts';
+import type { Needs } from '../../src/content/types.ts';
 import { files } from './fixture.ts';
 
 const real = validate(readContentDir('content')).content!, t = { zh: '题', en: 'Title' }, body = { zh: '字', en: 'words' };
@@ -23,16 +27,16 @@ test('有日期的在前，新的在上；没日期的先瓶子再短文，各�
   });
   expect(articles(validate(f).content!).map((o) => o.id)).toEqual(['long', 'b-month', 'b-year', 'essay', 'lost', 'third', 'second', 'first', 't-two', 't-one']);
 });
-test('自我介绍和写给捡到的人不在列表里；真实内容里确实有这三只', () => {
-  const ids = articles(real).map((o) => o.id);
-  for (const id of ['introduction', 'rest', 'finder']) { expect(real.bottles.some((b) => b.id === id), id).toBe(true); expect(ids).not.toContain(id); }
-  expect(introduction(real).map((b) => b.id)).toEqual(['introduction', 'rest']);
-  expect(ids.length).toBe(real.bottles.length - 3 + real.thoughts.length + real.works.filter((w) => w.text).length + real.posts.length);
+test('自我介绍和写给捡到的人不在列表里', () => {
+  const ids = articles(real).map((o) => o.id), apart = ['introduction', 'rest', 'finder'];
+  for (const id of apart) expect(ids).not.toContain(id);
+  expect(introduction({ ...real, bottles: ['rest', 'x', 'introduction'].map((id) => ({ id, title: t, body })) }).map((b) => b.id)).toEqual(['introduction', 'rest']);
+  expect(ids.length).toBe(real.bottles.filter((b) => !apart.includes(b.id)).length + real.thoughts.length + real.works.filter((w) => w.text).length + real.posts.length);
 });
 test('瓶子和哪间房有关，由它什么时候漂来推出', () => {
-  const of = Object.fromEntries(articles(real).map((o) => [o.id, o.room]));
-  expect(of).toMatchObject({ loop: 'record-shop', heads: 'workshop', car: 'workshop', kotori: 'anime-room', 'three-records': 'record-shop', 'self-control': 'contemplation', rules: 'contemplation' });
-  expect(of.lately).toBeUndefined();
+  const needs: Record<string, Needs | undefined> = { a: { hasKey: 'workshop-key' }, b: { hasItem: 'kotori' }, c: { wall: 'record-shop' }, d: { seen: 'arcade:keeper' }, e: { been: 'corridor' }, f: { ended: true }, g: undefined };
+  const site = { ...real, thoughts: [{ id: 'h', title: t, body }], bottles: Object.entries(needs).map(([id, n]) => ({ id, title: t, body, ...(n ? { needs: n } : {}) })) }, of = Object.fromEntries(articles(site).map((o) => [o.id, o.room]));
+  expect(of).toMatchObject({ a: 'workshop', b: 'anime-room', c: 'record-shop', d: 'arcade', h: 'contemplation' }); for (const id of ['e', 'f', 'g']) expect(of[id], id).toBeUndefined();
 });
 test('瓶子、短文、论文、文章的编号合在一起不能重复', () => {
   expect(errors({ 'thoughts/1.yaml': { id: 'first', title: t, body } })).toMatch(/thoughts\/1\.yaml.*first.*bottles\/1\.yaml/);
@@ -47,6 +51,18 @@ test('文章：格式错了指出文件和原因', () => {
   expect(errors({ 'posts/a.zh.md': post('2027'), 'posts/a.en.md': post('2028') })).toMatch(/posts\/a.*date.*不一样/);
   for (const src of ['https://a.test/x.png', '//a.test/x.png', '/x.png', '../x.png']) expect(errors({ 'posts/a.zh.md': { ...post('2027'), body: `![图](${src})` } }), src).toMatch(/posts\/a\.zh\.md.*public\/posts/);
   expect(errors({ 'posts/a.zh.md': { ...post('2027'), body: '![图](x.png) [外链](https://a.test)' } })).toBe('');
+});
+test('文章：图片没读出来、文件名里有网址不认的字、多写了一行，都说清楚', () => {
+  const body = (text: string) => errors({ 'posts/a.zh.md': { ...post('2027'), body: text } });
+  for (const text of ['![图](屏幕截图 2027-01-15.png)', '![图]（p.jpg）', '![图] (p.jpg)', '![图][没有]']) expect(body(text), text).toMatch(/posts\/a\.zh\.md: 图片没有读出来.*空格.*半角/);
+  for (const text of ['![图](a#1.jpg)', '![图](a%E0.jpg)', '![图](a?.jpg)']) expect(body(text), text).toMatch(/posts\/a\.zh\.md.*# \? %/);
+  expect(body('真好！[链接](https://a.test) `![图](x y.png)` ![图](a%20b.png)')).toBe('');
+  const more = errors({ 'posts/a.zh.md': post('2027', { draft: true }) }); expect(more).toMatch(/posts\/a\.zh\.md.*不认识 draft/); expect(more).not.toContain('开头要有');
+});
+test('文章开头：前面有空行、看不见的 BOM、--- 后面多了空格，都读得出来', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ashore-')); mkdirSync(join(dir, 'posts'));
+  for (const text of ['\uFEFF---\ndate: "2027"\n---\n正文', '\n\n--- \r\ndate: "2027"\r\n---\t\r\n正文']) { writeFileSync(join(dir, 'posts/a.zh.md'), text); expect(readContentDir(dir)).toEqual({ 'posts/a.zh.md': { meta: { date: '2027' }, body: '正文' } }); }
+  rmSync(dir, { recursive: true });
 });
 test('两种语言合成一篇', () => {
   const got = validate({ ...files(), 'posts/a.zh.md': { ...post('2027'), body: '中文' }, 'posts/a.en.md': { ...post('2027'), body: 'English' } }).content!;

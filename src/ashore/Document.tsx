@@ -21,8 +21,8 @@ export function word(v: View, key: string): string {
 
 export const link = (v: View, r: Route, hash = ''): string => `${v.root}${pathOf(r, v.lang)}${hash && `#${hash}`}`;
 
-/** Runs before anything is drawn, so that nothing shows and then hides; taken back if the script never comes. */
-const EARLY = "document.documentElement.classList.add('js')", LATE = "document.documentElement.classList.remove('js')";
+/** Runs before anything is drawn, so that nothing shows and then hides; taken back if the script never comes. (Preact leaves an `onerror` out of the HTML.) */
+const EARLY = "(function(c){c.add('js');addEventListener('error',function(e){if(e.target.tagName==='SCRIPT')c.remove('js')},true)})(document.documentElement.classList)";
 
 export function Document({ view: v, head, assets, address, children }: { view: View; head: Head; assets: Assets; address: string; children: ComponentChildren }) {
   const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), title = word(v, 'title');
@@ -62,7 +62,7 @@ export function Document({ view: v, head, assets, address, children }: { view: V
         <script dangerouslySetInnerHTML={{ __html: EARLY }} />
         {assets.css.map((f) => <link key={f} rel="stylesheet" href={v.root + f} />)}
         {assets.preload.map((f) => <link key={f} rel="modulepreload" href={v.root + f} />)}
-        <script type="module" src={v.root + assets.js} {...{ onerror: LATE }} />
+        <script type="module" src={v.root + assets.js} />
       </head>
       <body class={v.route.kind} {...(v.route.kind === 'room' ? { 'data-room': v.route.id } : {})}>
         <a class="skip" href="#main">{word(v, 'skip')}</a>

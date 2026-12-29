@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pictures } from '../ashore/markdown.ts';
+import { broken, pictures } from '../ashore/markdown.ts';
 import type { Bottle, Choice, Lang, Needs, Post, ShelfEntry, Site, Talk, Text, Track, Work } from './types.ts';
 
 const str = z.string().refine((s) => s.trim() !== '', '不能为空');
@@ -37,7 +37,7 @@ const letter = {
   body: z.strictObject({ zh: str.optional(), en: str.optional() }).refine((b) => b.zh !== undefined || b.en !== undefined, '至少写一种语言'), image: z.string().optional(),
 };
 const bottle = z.strictObject({ ...letter, needs: needs.optional(), soot: z.literal(true).optional() }), thought = z.strictObject(letter);
-const postHead = z.strictObject({ title: text, date, image: str.nullish().transform((v) => v ?? undefined) }, '开头要有 --- 包起来的几行，写 title 和 date');
+const postHead = z.strictObject({ title: text, date, image: str.nullish().transform((v) => v ?? undefined) }, { error: (o) => (o.code === 'unrecognized_keys' ? `不认识 ${o.keys.join('、')}，开头只能写 title、date、image` : '开头要有 --- 包起来的几行，写 title 和 date') });
 const trackTable = z.array(z.strictObject({ id, title: text, file: str, length: z.string('长度要加引号，比如 "1:05"').regex(/^\d+:[0-5]\d$/, '长度写成 分:秒，比如 "1:05"').optional() }));
 const wallTable = z.array(z.strictObject({ id, slots: z.number().int().min(0), browse: z.string() }));
 const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
@@ -98,7 +98,11 @@ export function validate(files: Record<string, unknown>): Result {
     if (!of) { errors.push(`${file}: 文件名要写成 <编号>.zh.md 或 <编号>.en.md`); continue; }
     const head = parse(file, postHead, meta), before = posts.get(of);
     if (!body.trim()) errors.push(`${file}: （正文） 不能为空`);
-    for (const src of pictures(body)) if (!/^[^/\\:]+$/.test(src)) errors.push(`${file}: 图片 ${src} 要先放进 public/posts/，正文里只写文件名`);
+    for (const src of pictures(body)) {
+      if (!/^[^/\\:]+$/.test(src)) errors.push(`${file}: 图片 ${src} 要先放进 public/posts/，正文里只写文件名`);
+      else if (/[#?%]/.test(src)) errors.push(`${file}: 图片 ${src} 的文件名里不能有 # ? %，改个名字`);
+    }
+    for (const o of broken(body)) errors.push(`${file}: 图片没有读出来：${o}。文件名里不能有空格，括号要用半角的，紧挨着写：![说明](文件名.jpg)`);
     if (!head) continue;
     const { title, image, date } = head;
     if (!date) { errors.push(`${file}: date 要写日期，比如 "2027-01-15"`); continue; }
