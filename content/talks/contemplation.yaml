@@ -1,0 +1,333 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 屋里很暗，是一种发绿的黑。抽屉柜旁边立着一只大沙漏，上半只玻璃球里浮着两点光。
+        en: The room is dark, a black with green in it. A big hourglass stands by the chest of drawers. Two points of light are floating in the upper bulb.
+      - who: whether
+        zh: 你是来找答案的，还是来找地方坐的？
+        en: Are you here for an answer, or for somewhere to sit?
+      - who: narr
+        zh: 说话的时候，沙子往上走了一截。说完了，它等沙子慢慢漏回去，不急。
+        en: As it spoke, the sand climbed a little. Now it waits for the sand to run back down. It’s in no hurry.
+      - who: solitude
+        zh: 只有一把椅子。正好。
+        en: There’s only one chair. Perfect.
+    choices: &asks
+      - zh: “我拉开了那只抽屉。”
+        en: “I opened that drawer.”
+        go: after
+        needs:
+          hasKey: contemplation-key
+      - zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: contemplation
+      - &whose
+        zh: “这是谁的房间？”
+        en: “Whose room is this?”
+        go: whose
+      - &papers
+        zh: “墙上挂的是什么？”
+        en: “What’s that on the wall?”
+        go: papers
+      - &drawers
+        zh: “那三只抽屉是做什么的？”
+        en: “What are the three drawers for?”
+        go: drawers
+      - &look
+        zh: （打量它。）
+        en: (Look it over.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          seen: contemplation:keeper
+        go: back
+  back:
+    lines:
+      - who: whether
+        zh: 你走开的时候，那个问题有没有跟着你？
+        en: When you walked off, did the question go with you?
+    choices: *asks
+  look:
+    lines:
+      - who: narr
+        zh: 一只大沙漏，黄铜框，三只脚。顶上那截铜管弯了一道，成了一个问号。
+        en: A big hourglass in a brass frame, on three feet. The pipe on top bends round into a question mark.
+      - who: whether
+        zh: 你看的是漏下去的沙子，还是剩下的沙子？
+        en: Are you watching the sand that’s gone, or the sand that’s left?
+      - who: later
+        zh: 等它漏完我再回答。
+        en: I’ll answer when it’s run out.
+    choices:
+      - *whose
+      - *papers
+      - *drawers
+      - *bye
+  whose:
+    lines:
+      - who: whether
+        zh: 店主是不是也问过你这句？
+        en: Didn’t the owner ask you the very same thing?
+      - who: you
+        zh: 我没见过店主。
+        en: I’ve never met the owner.
+      - who: whether
+        zh: 没见过，和没认出来，差在哪里？
+        en: Never met, never recognised… where’s the difference?
+      - who: trial
+        zh: 记录在案：被告沉默了一会儿。
+        en: "Let the record show: the accused went quiet."
+    choices:
+      - *papers
+      - *drawers
+      - *bye
+  papers:
+    lines:
+      - who: whether
+        zh: 写完的那一刻，是问题没有了，还是你不问了？
+        en: The moment you finish writing, is the question gone, or have you stopped asking it?
+      - who: narr
+        zh: 沙子漏了很久。屋里没有别的声音。
+        en: The sand takes a long time to run. There’s no other sound in the room.
+      - who: occam
+        zh: 也可能只是到了交稿的日子。
+        en: Or it was simply due.
+    choices:
+      - *whose
+      - *drawers
+      - *bye
+  drawers:
+    lines:
+      - who: whether
+        zh: 你有一个问题的时候，会把它放进哪一只？
+        en: When you have a question, which one would you put it in?
+      - who: you
+        zh: 得看它有没有答案。
+        en: Depends whether it has an answer.
+      - who: whether
+        zh: 没有答案的，和没有人敢答的，该放在同一只里吗？
+        en: The ones without an answer, and the ones nobody dares answer… should those go in together?
+      - who: tidy
+        zh: 不该。要分开。可能还得再打一只。
+        en: No. Separate them. We may need another drawer.
+    choices:
+      - *whose
+      - *papers
+      - *bye
+  hint:
+    lines:
+      - who: whether
+        zh: 三只抽屉，你拉开过几只？
+        en: Three drawers. How many have you opened?
+      - who: you
+        zh: 有一只上面写着“不该问”。
+        en: One of them says “Better not asked”.
+      - who: whether
+        zh: 那几个字，是写给谁看的？
+        en: And who do you suppose that was written for?
+      - who: itchy
+        zh: 我。我已经摸到拉手了。
+        en: Me. I’ve got hold of the handle already.
+    choices:
+      - zh: 去看看那只抽屉。
+        en: Go and look at that drawer.
+        end: true
+  after:
+    lines:
+      - who: whether
+        zh: 现在它空了，你打算往里面放点什么？
+        en: Now that it’s empty, what do you mean to put in it?
+      - who: narr
+        zh: 沙子漏完了。它没有催你。
+        en: The sand runs out. It doesn’t press you.
+    choices:
+      - *whose
+      - *papers
+      - *drawers
+      - *bye
+answered:
+  start:
+    lines:
+      - who: narr
+        zh: 一拉就开，里面是空的。底板磨得很亮。
+        en: It slides open at a touch, and there’s nothing in it. The bottom has been worn to a shine.
+      - who: logic
+        zh: 有人经常来确认它是空的。
+        en: Somebody comes here often, to make sure it’s empty.
+    choices:
+      - *bye
+unanswered:
+  start:
+    lines:
+      - who: narr
+        zh: 塞得满满的，要往上提着才拉得开。纸条一张压着一张，有几张折过很多回。
+        en: Crammed full. You have to lift it to get it open. Slips of paper lie one on top of another, and some have been folded many times.
+      - who: insomnia
+        zh: 这些我都认得。大多是半夜放进来的。
+        en: I know all of these. They mostly came in at night.
+    choices:
+      - *bye
+unasked:
+  start:
+    lines:
+      - who: narr
+        zh: 这一只的标签比另外两只新，字写得也重一些。
+        en: The label on this one is newer than the other two, and whoever wrote it pressed harder.
+      - who: narr
+        zh: 拉手上落着灰。没有人拉开过。
+        en: There’s dust on the handle. Nobody has ever opened it.
+      - who: heckler
+        zh: 写着“不该问”，这不就是请人来问吗。
+        en: “Better not asked.” That’s practically an invitation.
+    choices:
+      - zh: 拉开它。
+        en: Open it.
+        go: open
+      - *bye
+    instead:
+      - needs:
+          hasKey: contemplation-key
+        go: empty
+  open:
+    lines:
+      - who: narr
+        zh: 抽屉很轻。里面没有问题，只有一把钥匙，匙柄是一个没画完的圆。
+        en: The drawer weighs nothing. There’s no question in it, only a key. Its bow is a circle that was never finished.
+      - who: unsaid
+        zh: 也许问题就是：它开的是哪扇门。
+        en: Maybe that is the question. What does it open?
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: contemplation-key
+        end: true
+  empty:
+    lines:
+      - who: narr
+        zh: 抽屉空了，和“已回答”那只一样空。
+        en: It’s empty now, as empty as “Answered”.
+      - who: logic
+        zh: 一样空，原因不一样。
+        en: Equally empty, for different reasons.
+    choices:
+      - *bye
+frames:
+  start:
+    lines:
+      - who: narr
+        zh: 墙上还空着的地方，也挂着画框。玻璃擦得很干净，像有人每天都来看一眼。
+        en: Where the wall has nothing to show yet, a frame is hanging all the same. The glass is spotless, as if somebody came by every day to look.
+      - who: whether
+        zh: 这一个，你打算什么时候挂上来？
+        en: And this one, when do you mean to hang it?
+      - who: later
+        zh: 快了。
+        en: Soon.
+    choices:
+      - *bye
+candle:
+  start:
+    lines:
+      - who: narr
+        zh: 一盏烛台灯。除了墙上那一红一绿，整间屋子只有这一盏。
+        en: A candle lamp. Apart from the red and the green on the walls, it’s the only light in the room.
+      - who: narr
+        zh: 底座用四颗螺丝拧在桌面上，怎么碰也不会倒。
+        en: Four screws hold its base to the table. You couldn’t knock it over if you tried.
+      - who: teardown
+        zh: 桌子也拧在地板上。
+        en: The table’s screwed to the floor as well.
+    choices:
+      - *bye
+chair:
+  start:
+    lines:
+      - who: narr
+        zh: 一把高背椅。坐下去，椅背比头还高，后面有什么就看不见了。
+        en: A high-backed chair. Once you’re in it, the back is taller than your head, and you can’t see what’s behind you.
+      - who: whether
+        zh: 你是坐下来想，还是想坐下来？
+        en: Do you sit down to think, or do you think you’d like to sit down?
+      - who: solitude
+        zh: 只放一把椅子，不叫孤单，叫够用。
+        en: A single chair isn’t lonely. It’s enough.
+    choices:
+      - *bye
+folders:
+  start:
+    lines:
+      - who: narr
+        zh: 文件夹一本挨一本立着，脊背上只写着年份。
+        en: Folders, shoulder to shoulder, with only the year on their spines.
+      - who: tidy
+        zh: 按年份，不按对错。
+        en: Filed by year, not by who was right.
+    choices:
+      - *bye
+ladder:
+  start:
+    lines:
+      - who: narr
+        zh: 一架直梯。每一级都刷过漆，又都在正中间磨掉了一块。
+        en: A straight ladder. Every rung has been painted, and every rung has worn bare again in the middle.
+    choices:
+      - zh: 爬上去。
+        en: Climb up.
+        enter: bookshop
+      - &stay
+        zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。墙也是绿的，看上去像墙自己亮了一块。
+        en: East wall, green lamp. The wall is green as well, so it looks as if a patch of the wall had lit up.
+    choices:
+      - *bye
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。被它一照，墙上的字都像批改过。
+        en: West wall, red lamp. In that light, everything on the wall looks as if it’s been marked.
+      - who: picky
+        zh: 没写分数。
+        en: No grade, though.
+    choices:
+      - *bye
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 一扇墨绿色的门，圆玻璃后面是走廊的灯。
+        en: A dark green door. Behind the round pane are the lights of the corridor.
+      - who: whether
+        zh: 你要走，是想通了，还是想不下去了？
+        en: Are you leaving because you’ve worked it out, or because you can’t?
+    choices:
+      - zh: 去走廊。
+        en: Out into the corridor.
+        enter: corridor
+      - *stay
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 沉思阁的灯亮了。沙子停在半空，不往上，也不往下。
+        en: The contemplation room’s lamp comes on. The sand hangs in mid-air, going neither up nor down.
+      - who: inland
+        zh: 有个问题，这座岛上谁都没有说出口。你知道是哪一个。
+        en: There’s a question nobody on this island has said out loud. You know which.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

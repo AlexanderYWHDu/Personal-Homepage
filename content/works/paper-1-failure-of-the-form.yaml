@@ -1,0 +1,39 @@
+id: failure-of-the-form
+kind: paper
+room: contemplation
+featured: true
+title:
+  zh: 理型的失败：反驳柏拉图的正义理型
+  en: "Failure of the Form: A Refutation of Plato’s Form of Justice"
+year: 2025
+note:
+  zh: Great Philosophers 课的期中论文。
+  en: A midterm essay for Great Philosophers.
+abstract:
+  zh: 苏格拉底说正义是一个理型，永恒而且唯一。这篇文章分四步反驳：在不同的语言游戏里，“正义”指的不是同一件事；人的理性定不出它们之间的分量；就算有完美的理智，它也总站在某个叙事里；一个无法证伪的理型，也没有什么可讨论的。剩下能做的，是说清楚一个词在此时此地怎么用。
+  en: Socrates calls justice a Form, eternal and single. This essay argues against that in four steps. “Justice” means different things in different language-games; human reason can’t settle the balance between them; even a perfect intellect would be reasoning from inside some narrative; and a Form nobody could falsify leaves nothing to discuss. What’s left is to say clearly how a word is being used, here and for now.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一篇讲正义的文章，从头到尾都在反驳。别人会怎么反对它，它也一条一条写了出来，再一条一条答。
+        en: An essay about justice that spends all its time arguing against. It sets out the objections to itself as well, and answers them in turn.
+      - who: trial
+        zh: 没有永恒的正义？那我手上这些案子怎么办？
+        en: No eternal justice? Then what am I to do with all these cases?
+      - who: whether
+        zh: 要是把所有的说法都摆平了，摆平它们的那个，算不算又一种说法？
+        en: If something weighed every story fairly, wouldn’t that be one more story?
+      - who: occam
+        zh: 多立一个理型，就多一样要解释的东西。
+        en: Every Form you add is one more thing to explain.
+    choices:
+      - zh: 看摘要。
+        en: Read the abstract.
+        go: abstract
+      - zh: 读全文。
+        en: Read the whole thing.
+        read: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

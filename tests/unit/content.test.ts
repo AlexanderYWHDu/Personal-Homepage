@@ -70,7 +70,7 @@ const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) 
 });
 const NOT_THINGS = /^(?!bookshop:ladder).*:(keeper|door|lit|greenlamp|redlamp|hatch|ladder)$/;
 
-const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'anime-room'];
+const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'anime-room', 'contemplation'];
 describe.each(ROOMS)('%s 的文案', (room) => {
   const place = c.places.find((p) => p.id === room)!, key = place.key!, keeper = () => c.talks[`${room}:keeper`]!;
   test('机器人的每段话都走得到', () => expect(Object.keys(keeper()).filter((n) => !paths(keeper()).has(n))).toEqual([]));
@@ -81,7 +81,7 @@ describe.each(ROOMS)('%s 的文案', (room) => {
     expect(giving(takeKey(seenAll, key))).toEqual([]);
   });
   test('至少三件普通物品', () => expect(Object.keys(c.talks).filter((k) => k.startsWith(`${room}:`) && !NOT_THINGS.test(k)).length).toBeGreaterThanOrEqual(3));
-  test('每面重点墙都有东西，又不超过位置', () => { for (const wall of place.walls) { const n = c.works.filter((w) => w.room === room && w.wall === wall.id && w.featured).length; expect(n, wall.id).toBeGreaterThan(0); expect(n, wall.id).toBeLessThanOrEqual(wall.slots); } });
+  test('每面重点墙都有东西，又不超过位置', () => { for (const wall of place.walls) { const n = c.works.filter((w) => w.room === room && w.wall === wall.id && w.featured).length; if (!(`${room}:frames` in c.talks)) expect(n, wall.id).toBeGreaterThan(0); expect(n, wall.id).toBeLessThanOrEqual(wall.slots); } });
   test('四个朝向都有名字', () => { for (const v of ['north', 'east', 'south', 'west']) expect(c.ui).toHaveProperty([`${room}.${v}`]); });
   test('翻找处有名字', () => { for (const w of place.walls) expect(c.ui[`${room}:${w.browse}`], w.id).toBeTruthy(); });
   test('每件藏品四到六句，至少两个声音', () => {
@@ -180,6 +180,26 @@ test('问投币钥匙，不必先看过藏品也能拿到；看过才会说它�
   const t = c.talks['arcade:keeper']!, asks = (p: Progress) => t.start!.choices.some((o) => o.go === 'stuck' && meets(c, p, o.needs)), seen = markSeen(fresh(), 'work:seabed');
   expect([...paths(t, 'hint')].some((n) => t[n]!.choices.some((o) => o.gives === 'arcade-key'))).toBe(true);
   expect([asks(fresh()), asks(seen), asks(takeKey(seen, 'arcade-key'))]).toEqual([false, true, false]);
+});
+test('论文都有摘要和全文，全文里没有交作业用的信息', () => {
+  const p = c.works.filter((w) => w.kind === 'paper'); expect(p.map((w) => [w.id, w.year])).toEqual([['failure-of-the-form', 2025], ['self-control', 2025], ['conceptual-omission', 2026]]);
+  for (const w of p) {
+    expect(w.abstract, w.id).toBeTruthy(); expect(w.by, w.id).toBeUndefined(); const t = w.text!.en ?? w.text!.zh!; expect(t.length, w.id).toBeGreaterThan(1000); expect(t).not.toMatch(/Professor|PHIL \d|Identification page|Alexander/);
+    const talk = c.talks[`work:${w.id}`]!; expect(talk.start!.choices.map((o) => o.go ?? (o.read ? 'read' : 'end')), w.id).toEqual(['abstract', 'read', 'end']); expect(talk.start!.lines.map((l) => l.who), w.id).toContain('whether');
+  }
+});
+test('反问只提问', () => {
+  const said = [...Object.entries(c.talks)].filter(([id]) => id.startsWith('contemplation:') || c.works.some((w) => `work:${w.id}` === id && w.kind === 'paper')).flatMap(([, t]) => Object.values(t).flatMap((n) => n.lines.filter((l) => l.who === 'whether')));
+  expect(said.length).toBeGreaterThan(12); for (const l of said) { expect(l.zh).toMatch(/？”?$/); expect(l.en).toMatch(/\?”?$/); }
+});
+test('短文只有问题，长短合适', () => {
+  expect(c.thoughts.map((b) => b.id)).toEqual(['again', 'rules', 'unsaid']);
+  for (const b of c.thoughts) { const n = b.body.zh!.match(/[\u4e00-\u9fff]/g)!.length; expect(n, b.id).toBeGreaterThanOrEqual(60); expect(n, b.id).toBeLessThanOrEqual(150); for (const l of ['zh', 'en'] as const) for (const para of b.body[l]!.trim().split(/\n\s*\n/)) expect(para, b.id).toMatch(/[？?]$/); }
+});
+test('拉开“不该问”，里面只有钥匙；拿走以后是空的', () => {
+  const t = c.talks['contemplation:unasked']!; expect(t.open!.choices.map((o) => o.gives)).toContain('contemplation-key');
+  expect(hears(fresh(), 'contemplation:unasked')).toContain('没有人拉开过'); expect(hears(takeKey(fresh(), 'contemplation-key'), 'contemplation:unasked')).toContain('空了');
+  expect(JSON.stringify(c.talks['contemplation:keeper']!.hint)).toContain('三只抽屉');
 });
 test('BSI 只写公开的内容', () => expect(JSON.stringify([c.works.find((w) => w.id === 'bsi') ?? '%', c.talks['work:bsi']])).not.toMatch(/我负责|我的数据|受试者|\bparticipants?\b|\bsubjects?\b|%/i));
 test('瓶子都等得到', () => {

@@ -6,7 +6,9 @@ import { Contact, NoWebgl } from './Contact.tsx';
 import { Items } from './Items.tsx';
 import { KeyFound } from './KeyFound.tsx';
 import { MapView } from './MapView.tsx';
+import { Paper } from './Paper.tsx';
 import { Place } from './Place.tsx';
+import { Thoughts } from './Thoughts.tsx';
 import { Title } from './Title.tsx';
 import { Toast } from './Toast.tsx';
 
@@ -22,6 +24,8 @@ export function App({ game, webgl }: { game: Game; webgl: boolean }) {
     {panel === 'items' && <Items game={game} />}
     <Toast game={game} />
     {panel === 'bottles' && <Bottles game={game} />}
+    {panel === 'thoughts' && <Thoughts game={game} />}
+    {panel === 'paper' && <Paper game={game} />}
     {panel === 'character' && <Character game={game} />}
     {panel === 'contact' && <Contact game={game} />}
   </>;

@@ -151,3 +151,15 @@ test('没有机器人的地方，第一次进去也可以有一段话', () => {
 test('从网址直接进来也算去过、算开始过，但不打招呼', () => {
   g.arrive('shop'); expect(g.progress.value).toMatchObject({ started: true, visited: ['shop'] }); expect(g.screen.value).toBe('place'); expect(g.session.value).toBeNull();
 });
+
+const study = () => createGame(validate(readContentDir('content')).content!, storage, (w: Work) => opened.push(w.id), 'zh');
+test('读全文打开阅读面板，对话停在原处', () => {
+  g = study(); g.arrive('contemplation'); g.open('work:self-control'); finish(); const s = g.session.value, n = g.history.value.length;
+  g.choose(1); expect(g.panel.value).toBe('paper'); expect(g.paper.value).toBe('self-control'); expect(g.session.value).toEqual(s); expect(g.history.value).toHaveLength(n);
+  g.panel.value = null; g.choose(0); expect(g.session.value?.node).toBe('abstract'); finish(); g.choose(0); expect(g.panel.value).toBe('paper');
+});
+test('“未回答”先说一句，再打开短文；第二次直接打开，总从列表开始', () => {
+  g = study(); g.arrive('contemplation'); g.touch('contemplation:unanswered'); expect(g.session.value?.talk).toBe('contemplation:unanswered'); expect(g.panel.value).toBe('thoughts');
+  finish(); g.choose(0); g.thought.value = 'rules'; g.panel.value = null;
+  g.touch('contemplation:unanswered'); expect(g.session.value).toBeNull(); expect(g.panel.value).toBe('thoughts'); expect(g.thought.value).toBeNull();
+});

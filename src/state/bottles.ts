@@ -19,7 +19,7 @@ export const onSand = (p: Progress, max = ON_SAND): boolean[] =>
   p.bottles.map((id) => !p.read.includes(id)).sort((a, b) => Number(b) - Number(a)).slice(0, max);
 
 /** The letter inside, in the reader's language if it was written in it; `only` when it wasn't. */
-export function letter(b: Bottle, lang: Lang): { text: string; lang: Lang; only: boolean } {
+export function letter(b: Pick<Bottle, 'body'>, lang: Lang): { text: string; lang: Lang; only: boolean } {
   const other: Lang = lang === 'zh' ? 'en' : 'zh', written = b.body[lang] !== undefined ? lang : other;
   return { text: b.body[written] ?? '', lang: written, only: written !== lang };
 }

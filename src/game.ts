@@ -6,7 +6,7 @@ import { itemsHeld, markSeen, takeKey, type Progress } from './state/progress.ts
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
-export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character';
+export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character' | 'thoughts' | 'paper';
 /** Something that has just turned up, told in the corner of the screen. */
 export interface Notice { kind: 'bottle' | 'item'; id: string }
 export interface Game {
@@ -20,6 +20,8 @@ export interface Game {
   notices: Signal<Notice[]>;
   /** The bottle being read, or null for the whole heap; and the key or thing picked out among the items. */
   bottle: Signal<string | null>; chosen: Signal<string | null>;
+  /** The short piece being read, or null for the list of them; and the paper being read, by the id of the work. */
+  thought: Signal<string | null>; paper: Signal<string | null>;
   /** The cabinet that is open, `<place>:<browse>`. */
   cabinet: Signal<string | null>;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
@@ -30,7 +32,7 @@ export interface Game {
   setLang(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
 }
 
-const INTRO = 'shore:intro', SAND = 'shore:bottles', HISTORY = 200;
+const INTRO = 'shore:intro', SAND = 'shore:bottles', DRAWER = 'contemplation:unanswered', HISTORY = 200;
 
 export function createGame(c: Content, storage: Storage | null, openLinks: (w: Work) => void, browserLang: string): Game {
   const progress = signal(receive(c, loadProgress(c, storage)).progress);
@@ -40,6 +42,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const panel = signal<Panel | null>(null), justLit = signal<string | null>(null);
   const newKey = signal<string | null>(null), turns = signal(0);
   const notices = signal<Notice[]>([]), bottle = signal<string | null>(null), chosen = signal<string | null>(null), cabinet = signal<string | null>(null);
+  const thought = signal<string | null>(null), paper = signal<string | null>(null);
   let run = 0;
 
   effect(() => saveProgress(progress.value, storage));
@@ -68,7 +71,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); },
     restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
@@ -93,6 +96,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       else if (way) game.enter(way);
       else if (here?.walls.some((w) => talk === `${here.id}:${w.browse}`)) { hearOnce(talk); cabinet.value = talk; panel.value = 'collection'; }
       else if (talk === SAND) { hearOnce(talk); game.openBottles(); }
+      else if (talk === DRAWER) { hearOnce(talk); thought.value = null; panel.value = 'thoughts'; }
       else if (session.value?.talk === talk) game.next();
       else game.open(talk);
     },
@@ -119,6 +123,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       const choice = s && options(c, progress.value, s).find((o) => o.index === index)?.choice;
       if (!s || !choice) return;
       if (choice.links) { const w = c.works.find((o) => `work:${o.id}` === s.talk); if (w) openLinks(w); return; }
+      if (choice.read) { paper.value = s.talk.slice('work:'.length); panel.value = 'paper'; return; }
       log({ run, talk: s.talk, node: s.node, choice: index });
       const key = choice.gives !== undefined ? c.keys.find((k) => k.id === choice.gives) : undefined;
       const found = key !== undefined && !progress.value.keys.includes(key.id);
@@ -130,7 +135,6 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       }
       if (choice.go !== undefined) show(enter(c, progress.value, s.talk, choice.go));
       else if (choice.enter !== undefined) game.enter(choice.enter);
-      else if (choice.read) return;
       else if (choice.map) game.openMap();
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;

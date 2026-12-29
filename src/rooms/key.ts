@@ -120,6 +120,15 @@ const telly: Shape = (kit, model, { brass, bright }) => {
   for (const x of [0.17, 0.3]) box(model, 0.075, 0.3, 0.09, bright, x, -1.26, 0); box(model, 0.2, 0.05, 0.06, brass, 0.2, -1.26, 0);
 };
 
+/** A circle drawn in one stroke, thinning as it goes, and stopped just short of where it began; the teeth are three dots. */
+const circle: Shape = ({ add, ball, rod, box }, model, { brass, bright }) => {
+  const BOW = 0.88, R = 0.5, STEPS = 64, FROM = 1.12, TURN = Math.PI * 2 - 0.62, at = (k: number): [number, number, number] => [Math.cos(FROM + k * TURN) * R, BOW + Math.sin(FROM + k * TURN) * R, 0], thick = (k: number) => 0.1 - 0.062 * k ** 1.4;
+  for (let i = 0; i < STEPS; i++) rod(model, at(i / STEPS), at((i + 1.3) / STEPS), thick(i / STEPS), brass, thick((i + 1) / STEPS));
+  ball(model, thick(0) * 1.02, brass, ...at(0)); ball(model, 0.05, bright, ...at(1 + 0.3 / STEPS));
+  for (const s of [-1, 1]) add(model, new THREE.TorusGeometry(R + 0.01, 0.012, 8, 60, TURN * 0.72), bright, 0, BOW, s * 0.082).rotation.z = FROM + 0.12;
+  for (const y of [-0.88, -1.09, -1.3]) { box(model, 0.2, 0.045, 0.05, brass, 0.13, y, 0); ball(model, 0.082, bright, 0.27, y, 0); }
+};
+
 const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
   const { mat, add, cyl } = kit;
   const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
@@ -132,4 +141,4 @@ const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
 
 /** By the id of the key. */
 export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel), 'workshop-key': whole(gear),
-  'arcade-key': whole(pad), 'anime-room-key': whole(telly) };
+  'arcade-key': whole(pad), 'anime-room-key': whole(telly), 'contemplation-key': whole(circle) };

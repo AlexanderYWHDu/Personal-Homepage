@@ -14,11 +14,12 @@ const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
   workshop: async () => (await import('../../src/rooms/workshop.ts')).buildWorkshop,
   arcade: async () => (await import('../../src/rooms/arcade.ts')).buildArcade,
   'anime-room': async () => (await import('../../src/rooms/anime-room.ts')).buildAnimeRoom,
+  contemplation: async () => (await import('../../src/rooms/contemplation.ts')).buildContemplation,
 };
 /** Which way you face to see each wall. */
 const WALLS: Record<string, Record<string, number>> = {
   'record-shop': { west: 3 }, bookshop: { west: 3 }, 'screening-room': { west: 3 }, workshop: { west: 3 },
-  arcade: { novels: 3, games: 1 }, 'anime-room': { west: 3 },
+  arcade: { novels: 3, games: 1 }, 'anime-room': { west: 3 }, contemplation: { west: 3 },
 };
 
 /** The side of a thing on the west or east wall that faces into the room. */
@@ -49,7 +50,7 @@ describe.each(Object.keys(builders))('%s', (id) => {
 
   test('写了对话的东西都摆出来了', () => {
     const placed = room.hotspots.map((h) => h.userData.talk);
-    expect(Object.keys(content.talks).filter((k) => k.startsWith(`${id}:`) && k !== `${id}:lit` && !placed.includes(k))).toEqual([]);
+    expect(Object.keys(content.talks).filter((k) => k.startsWith(`${id}:`) && k !== `${id}:lit` && !placed.includes(k)).filter((k) => k !== `${id}:frames` || works.length < place.walls[0]!.slots)).toEqual([]);
   });
 
   test('每个朝向至少两个热点', () => {
@@ -151,6 +152,25 @@ test('放映室的海报按实际数量居中', async () => {
     const r = buildScreeningRoom(Array.from({ length: n }, (_, i) => ({ ...one, id: `film-${i}` }))), z = r.hotspots.filter((h) => h.userData.talk.startsWith('work:')).map((h) => h.position.z);
     expect(z).toHaveLength(n); expect((Math.min(...z) + Math.max(...z)) / 2).toBeCloseTo(0.5);
   }
+});
+
+test('空画框跟着论文变少', async () => {
+  stubDocument();
+  const { buildContemplation } = await import('../../src/rooms/contemplation.ts'), one = content.works.find((w) => w.room === 'contemplation')!;
+  for (const n of [0, 1, 3, 4]) {
+    const r = buildContemplation(Array.from({ length: n }, (_, i) => ({ ...one, id: `paper-${i}` }))), papers = r.hotspots.filter((h) => h.userData.talk.startsWith('work:')); r.scene.updateMatrixWorld(true);
+    expect(papers).toHaveLength(n); expect(r.hotspots.filter((h) => h.userData.talk === 'contemplation:frames')).toHaveLength(n < 4 ? 1 : 0);
+    for (const [aspect, fov] of [[0.95, 68], [1.1, 58], [1.6, 58]] as const) for (const p of coverCorners(r, 3, aspect, fov)) { expect(Math.abs(p.x)).toBeLessThan(0.98); expect(Math.abs(p.y)).toBeLessThan(0.98); }
+    for (const h of papers) { const b = new THREE.Box3().setFromObject(h, true); expect(hidden(r, 3, h, [0.1, 0.5, 0.9].map((k) => new THREE.Vector3(b.max.x + 0.01, b.min.y + (b.max.y - b.min.y) * k, (b.min.z + b.max.z) / 2)))).toBe(0); }
+  }
+});
+
+test('反问说话时沙子往上走，不说就往下漏；减弱动态效果时停在一半', async () => {
+  stubDocument();
+  const { buildWhether } = await import('../../src/rooms/whether.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
+  const scene = new THREE.Scene(), w = buildWhether(makeKit(scene, 3), scene), run = (from: number, talking: boolean, calm = false) => { for (let i = 1; i <= 60; i++) w.update(from + i / 30, { calm, talking }); return w.sand(); };
+  const start = w.sand(), up = run(0, true), down = run(2, false); expect(up).toBeGreaterThan(start); expect(down).toBeLessThan(up); expect(down).toBeGreaterThan(0);
+  expect(run(4, true, true)).toBe(0.5);
 });
 
 test('钥匙拿走以后，娃娃坐正了', async () => {

@@ -37,10 +37,10 @@ const plain = (kit: Kit, w: Work, { paper, tint, ink, grid, sketch }: Paper): Dr
     }
     g.fillText(line, LEFT, y); y += size * 1.15;
   };
-  const { zh, en } = w.title;
-  if (zh === en) set(en.split(' '), ' ', en.length > 10 ? 54 : 92, 700);
+  const { zh } = w.title, en = w.title.en.replaceAll('’', "'");          // the Chinese font gives a curly one the width of a whole character
+  if (zh === w.title.en) set(en.split(' '), ' ', en.length > 10 ? 54 : 92, 700);
   else {
-    set([...zh], '', zh.length > 6 ? 68 : 92, 700);
+    set([...zh], '', zh.length > 6 ? 68 : zh.length === 5 ? 74 : 92, 700);
     y += 22; set(en.split(' '), ' ', 46, 600);
   }
   sketch?.(g, width, height);

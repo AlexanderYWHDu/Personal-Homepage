@@ -1,0 +1,40 @@
+# 原文没有标题，暂用文中的核心概念
+id: conceptual-omission
+kind: paper
+room: contemplation
+featured: true
+title:
+  zh: 概念遗漏
+  en: Conceptual Omission
+year: 2026
+note:
+  zh: 心灵哲学课的期末论文。
+  en: A final paper for Philosophy of Mind.
+abstract:
+  zh: 为什么我们会觉得，一种颜色非得亲眼看过才知道它什么样？这篇文章不问这个直觉对不对，只问它从哪儿来。概念总比眼睛分得出的差别宽，所以总要漏掉一点；每次亲眼一看，漏掉的又补上了。次数多了，我们就相信有些事只能亲自看见。
+  en: Why does it seem that you have to see a colour for yourself to know what it looks like? This paper doesn’t ask whether the intuition is right, only where it comes from. Concepts are broader than the differences our eyes can tell apart, so something is always left out, and seeing puts it back. After enough of that, we come to believe some things can only be known by looking.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一篇讲颜色的文章，里面一张图也没有。
+        en: A paper about colour, without a picture anywhere in it.
+      - who: shutter
+        zh: 拍下来也没用。照片里的红，是照片的红。
+        en: A photo wouldn’t help. The red in a photo is the photo’s red.
+      - who: whether
+        zh: 你说“就是这种红”的时候，除了指给我看，还说了什么吗？
+        en: When you say “this exact red”, have you told me anything, apart from where to look?
+      - who: grain
+        zh: 那就再造一个词。……还是漏了一点。
+        en: So make up another word for it. …No, something still got out.
+    choices:
+      - zh: 看摘要。
+        en: Read the abstract.
+        go: abstract
+      - zh: 读全文。
+        en: Read the whole thing.
+        read: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

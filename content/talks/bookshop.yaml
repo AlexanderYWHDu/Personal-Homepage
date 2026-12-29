@@ -13,6 +13,9 @@ keeper:
       - who: index
         zh: 进门时间：傍晚。来意：未说明。请随意看，看过的书放回原处。
         en: "Time of entry: evening. Purpose: not stated. Look at what you like, and put the books back where they were."
+      - who: index
+        zh: 脚下另有一室，专收没有答案的。
+        en: There is a further room below, for matters without answers.
     choices: &asks
       - &after
         zh: “那一栏填上了吗？”
@@ -243,6 +246,22 @@ ladder:
         en: So the ladder might wander off. And what would be doing the wandering?
     choices:
       - *go
+hatch:
+  start:
+    lines:
+      - who: narr
+        zh: 有一块地板严丝合缝，要蹲下来，才看得见边上漏出一丝绿光。
+        en: One piece of the floor fits almost perfectly. You have to crouch to see the thread of green light round its edge.
+      - who: index
+        zh: 下面的不在编目之内。请扶好梯子。
+        en: Nothing down there is in the catalogue. Kindly hold on to the ladder.
+    choices:
+      - zh: 掀开，下去。
+        en: Lift it and climb down.
+        enter: contemplation
+      - zh: 先不下去。
+        en: Not yet.
+        end: true
 coat:
   start:
     lines:

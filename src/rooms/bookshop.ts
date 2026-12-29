@@ -4,7 +4,7 @@ import type { Work } from '../content/types.ts';
 import { buildCatalogue } from './catalogue.ts';
 import { cover } from './covers.ts';
 import { makeKit } from './kit.ts';
-import { buildDoor, buildShell } from './shell.ts';
+import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
 
 const views: View[] = [
@@ -100,6 +100,8 @@ export function buildBookshop(works: Work[]): Room {
   const spot = hotspot('bookshop:keeper', 0, [-0.64, 0, -1.13], 0.16);
   spot.scale.setScalar(0.92);
   const index = buildCatalogue(kit, spot);
+
+  buildHatch(kit, hotspot('bookshop:hatch', 0, [0.44, 0, -1.08]), pale, '#8fd0a8');
 
   // EAST: the windows, a ledge below them, the ladder on its hooks
   const sea = kit.sea(26, 13, [X + 6, 1.6, 0], -Math.PI / 2);

@@ -70,11 +70,12 @@
   name:
     zh: 沉思阁
     en: Contemplation room
-  open: false
+  open: true
   level: below
   over: bookshop
   walls:
     - { id: west, slots: 4, browse: folders }
+  key: contemplation-key
   map:
     x: 67
     y: 31

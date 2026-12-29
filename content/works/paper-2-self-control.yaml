@@ -1,0 +1,39 @@
+id: self-control
+kind: paper
+room: contemplation
+featured: true
+title:
+  zh: 自制是意志的骗局吗？——评尼采的主人道德
+  en: Is Self-control the Will’s Deception? — A Critique of Nietzsche’s Master Morality
+year: 2025
+note:
+  zh: Great Philosophers 课的期末论文。
+  en: The final essay for Great Philosophers.
+abstract:
+  zh: 尼采把自制算作主人道德的一部分。这篇文章认为，那是意志最狡猾的骗局：它做到的正是奴隶想要的，让彼此无害；骄傲底下是恐惧，只不过怕的是输，不是受伤；它还得借用奴隶的那个虚构，把“做的人”和“做的事”分开。所以奴隶的胜利不全是从外面打进来的。
+  en: Nietzsche counts self-control as part of master morality. This essay calls it the will’s most cunning deception. It does what the slaves want done, which is to make everyone harmless. Under the pride there’s fear, though of losing rather than of harm. And it borrows the slaves’ own fiction, a doer who stands apart from the deed. So the slave revolt wasn’t won only from outside.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一篇讲忍耐的文章。它盯着尼采笔下的主人，问他们到底在怕什么。
+        en: An essay about holding back. It looks hard at Nietzsche’s masters and asks what exactly they’re afraid of.
+      - who: logic
+        zh: 怕输，也是怕。
+        en: Being afraid of losing is still being afraid.
+      - who: whether
+        zh: 你忍住的时候，忍的那个和被忍的那个，是同一个你吗？
+        en: When you hold yourself back, is the one holding the one being held?
+      - who: solitude
+        zh: 一个人待着的时候，倒不用忍给谁看。
+        en: When you’re by yourself, at least there’s nobody to hold back for.
+    choices:
+      - zh: 看摘要。
+        en: Read the abstract.
+        go: abstract
+      - zh: 读全文。
+        en: Read the whole thing.
+        read: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

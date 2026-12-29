@@ -114,6 +114,14 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     const light = new THREE.PointLight(color, power, 5, 1.6);
     light.position.z = 0.5; parent.add(light);
   };
+  /** Makes this the lamp that throws the room's shadows. It lights the whole room, so they mean drawing everything six more times:
+   *  every other frame is enough. Call the result once a frame. */
+  const throwing = (lamp: THREE.PointLight) => {
+    lamp.castShadow = true; lamp.shadow.autoUpdate = false;
+    lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.003; lamp.shadow.radius = 5;
+    let frame = 0;
+    return () => { if (frame++ % 2 === 0) lamp.shadow.needsUpdate = true; };
+  };
   /** A shaded lamp on a cord that swings with the floor. */
   const pendant = ([x, y, z]: P3, shade = '#24443f', power = 13, cord = 0.75) => {
     const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
@@ -121,14 +129,11 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat(shade, { side: THREE.DoubleSide }), 0, -cord - 0.05, 0).castShadow = false;
     ball(swing, 0.07, new THREE.MeshStandardMaterial({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -cord - 0.12, 0).castShadow = false;
     const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7);
-    lamp.position.y = -cord - 0.2; lamp.castShadow = true;
-    lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.003; lamp.shadow.radius = 5;
-    // It lights the whole room, so its shadows mean drawing everything six more times: every other frame is enough
-    lamp.shadow.autoUpdate = false;
-    let frame = 0;
+    lamp.position.y = -cord - 0.2;
+    const tick = throwing(lamp);
     swing.add(lamp);
     return (t: number, calm: boolean) => {
-      if (frame++ % 2 === 0) lamp.shadow.needsUpdate = true;
+      tick();
       const k = calm ? 0 : 1;
       swing.rotation.z = Math.sin(t * 0.9) * 0.07 * k;
       swing.rotation.x = Math.sin(t * 0.63 + 1) * 0.03 * k;
@@ -223,5 +228,5 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     });
   };
 
-  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant, sea, openSea, dropSmallShadows, dispose };
+  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, throwing, pendant, sea, openSea, dropSmallShadows, dispose };
 }

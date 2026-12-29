@@ -31,6 +31,13 @@ for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》',
     expect(await violations(page)).toEqual([]);
   });
 }
+test('沉思阁和阅读面板', async ({ page }) => {
+  await page.goto('/?place=contemplation&lang=zh'); const near = (n: string) => page.getByTestId('near').getByRole('button', { name: n, exact: true });
+  await near('“未回答”').click(); expect(await violations(page)).toEqual([]);
+  await page.getByTestId('thoughts').getByRole('button', { name: '规则' }).click(); expect(await violations(page)).toEqual([]); await btn(page, '关上').click();
+  await page.getByTestId('turn-left').click(); await near('概念遗漏').click(); await readToEnd(page); await btn(page, /读全文。/).click();
+  await expect(page.getByTestId('paper')).toBeVisible(); expect(await violations(page)).toEqual([]);
+});
 test('人物页', async ({ page }) => {
   await page.goto('/?place=record-shop&lang=zh');
   await btn(page, '人物').click();

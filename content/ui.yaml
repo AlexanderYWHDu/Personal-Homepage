@@ -65,10 +65,10 @@ dropNotice:
   zh: 收起提示
   en: Dismiss
 onlyZh:
-  zh: 这一只只有中文。
+  zh: 这一篇只有中文。
   en: This one is only in Chinese.
 onlyEn:
-  zh: 这一只只有英文。
+  zh: 这一篇只有英文。
   en: This one is only in English.
 items:
   zh: 道具栏
@@ -496,3 +496,57 @@ anime-room:door:
 screening-room:hatch:
   zh: 地板上的暗格
   en: Hatch in the floor
+contemplation.north:
+  zh: 北 · 三只抽屉
+  en: North · three drawers
+contemplation.east:
+  zh: 东 · 椅子和灯
+  en: East · chair and lamp
+contemplation.south:
+  zh: 南 · 梯子和门
+  en: South · ladder and door
+contemplation.west:
+  zh: 西 · 论文墙
+  en: West · paper wall
+contemplation:answered:
+  zh: “已回答”
+  en: “Answered”
+contemplation:unanswered:
+  zh: “未回答”
+  en: “Unanswered”
+contemplation:unasked:
+  zh: “不该问”
+  en: “Better not asked”
+contemplation:frames:
+  zh: 空画框
+  en: Empty frame
+contemplation:candle:
+  zh: 烛台灯
+  en: Candle lamp
+contemplation:chair:
+  zh: 高背椅
+  en: High-backed chair
+contemplation:folders:
+  zh: 文件柜
+  en: Folder case
+contemplation:ladder:
+  zh: 梯子
+  en: Ladder
+contemplation:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+contemplation:redlamp:
+  zh: 红灯
+  en: Red lamp
+contemplation:door:
+  zh: 门
+  en: Door
+bookshop:hatch:
+  zh: 地板上的暗格
+  en: Hatch in the floor
+thoughtsBack:
+  zh: 回到抽屉里
+  en: Back to the drawer
+paper:
+  zh: 全文
+  en: Full text
