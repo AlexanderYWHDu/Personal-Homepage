@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
 import type { Choice, Content, Needs, Talk, Work } from '../../src/content/types.ts';
@@ -320,3 +320,8 @@ test('至少三只瓶子瓶口熏黑，沙滩那句话说得到它们', () => {
   expect(hears(fresh(), 'shore:bottles')).toMatch(/瓶口[^"]*黑/); expect(c.ui.soot!.zh).toContain('熏黑');
 });
 test('梯子的话，从哪边进来都说得通', () => { for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':ladder')) expect(JSON.stringify(t), id).not.toMatch(/你刚|you(’|')ve just/i); });
+test('图片和曲子的文件名，大小写和磁盘上的一模一样', () => {                       // Windows doesn't mind; the server does
+  const there = (kind: string) => readdirSync(`public/${kind}`), low = (list: string[]) => list.map((s) => s.toLowerCase());
+  const used = { covers: c.works.map((w) => w.image), shelves: Object.values(c.shelves).flat().map((o) => o.image), bottles: [...c.bottles, ...c.thoughts].map((b) => b.image), songs: c.tracks.map((o) => o.file) };
+  for (const [kind, names] of Object.entries(used)) for (const n of names) if (n && low(there(kind)).includes(n.toLowerCase())) expect(there(kind), kind).toContain(n);
+});
