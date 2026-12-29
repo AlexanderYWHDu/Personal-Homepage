@@ -1,11 +1,13 @@
 // Frame times in a real Edge window with the refresh-rate cap off. Run `npm run build` first.
-// node scripts/measure.mjs [record-shop | bookshop | screening-room | workshop | shore | items]
+// node scripts/measure.mjs [record-shop | bookshop | screening-room | workshop | shore
+//                           | arcade | contemplation | anime-room | composition-room | corridor | items]
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
 const place = process.argv[2] ?? 'record-shop', items = place === 'items';
 const sizes = [[1280, 720, 1], [1600, 1000, 2]], SECONDS = 3;
-const save = { v: 1, started: true, seen: ['workshop:ros-car'], keys: ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key'], lang: 'zh', sound: false, paint: true };
+const save = { v: 1, started: true, seen: ['workshop:ros-car', 'anime-room:kotori', 'composition-room:midi', 'composition-room:headphones'],
+  keys: ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room'].map((r) => `${r}-key`), lang: 'zh', sound: false, paint: true };
 const server = await preview({ preview: { port: 5192, strictPort: true }, logLevel: 'error' });
 const browser = await chromium.launch({ channel: 'msedge', headless: false, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit',
   '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] /* a covered window would stop drawing */ });
