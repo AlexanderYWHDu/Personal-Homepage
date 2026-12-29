@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
-import type { Choice, Content, Needs, Talk, Work } from '../../src/content/types.ts';
+import type { Choice, Content, Needs, Site, Talk, Work } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import { enter } from '../../src/dialogue/engine.ts';
 import { receive } from '../../src/state/bottles.ts';
@@ -10,7 +10,7 @@ import { workTitle } from '../../src/ui/names.ts';
 import { mp3Seconds } from './mp3.ts';
 
 const result = validate(readContentDir('content'));
-const c = result.content as Content;
+const c = result.content as Site;
 
 const longestPath = (t: Talk, at = 'start', been: string[] = []): number => {
   if (been.includes(at)) return 0;
@@ -344,4 +344,8 @@ test('从地上的房间出门，回到岸边', () => {
     const out = Object.values(c.talks[`${p.id}:door`]!).flatMap((n) => n.choices ?? []);
     expect(out.some((o) => o.enter === 'shore'), p.id).toBe(true); expect(out.some((o) => o.map), p.id).toBe(false);
   }
+});
+test('靠岸自己的文字不提这座岛是什么', () => {
+  const own = JSON.stringify(c.copy); expect(own.length).toBeGreaterThan(100);
+  expect(own).not.toMatch(/船|航行|动力室|钥匙|\bship|\bsail|\bboat|captain|engine room|\bkeys?\b/i);
 });

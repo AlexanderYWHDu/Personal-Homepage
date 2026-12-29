@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Bottle, Choice, Content, Lang, Needs, ShelfEntry, Talk, Text, Track, Work } from './types.ts';
+import type { Bottle, Choice, Lang, Needs, ShelfEntry, Site, Talk, Text, Track, Work } from './types.ts';
 
 const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
@@ -61,7 +61,7 @@ function paperTalk(w: Omit<Work, 'wall'>): Talk {
 const named = <T>(v: T, name: string): T => (typeof v === 'string' ? v.replaceAll('{name}', name)
   : Array.isArray(v) ? v.map((o) => named(o, name)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, o]) => [k, named(o, name)])) : v) as T;
 
-export interface Result { content?: Content; errors: string[]; warnings: string[] }
+export interface Result { content?: Site; errors: string[]; warnings: string[] }
 
 /** files: path relative to content/ -> parsed YAML, or the text itself for papers/*.md. Every error reads "<file>: <field> <reason>". */
 export function validate(files: Record<string, unknown>): Result {
@@ -78,6 +78,7 @@ export function validate(files: Record<string, unknown>): Result {
   const places = table('places.yaml', placeTable), keys = table('keys.yaml', keyTable);
   const ui = table('ui.yaml', uiTable), contact = table('contact.yaml', contactTable);
   const me = table('me.yaml', meTable), stats = table('stats.yaml', statTable), items = table('items.yaml', itemTable);
+  const copy = files['ashore.yaml'] == null ? {} : table('ashore.yaml', uiTable);
   const found: { file: string; bottle: Bottle }[] = [], shelves: Record<string, ShelfEntry[]> = {}, cabinets: { file: string; place: string; holds: Record<string, ShelfEntry[] | null> }[] = [];
   const thoughts: Bottle[] = [], papers = new Map<string, Partial<Text>>(), unread = new Set<string>();
   const works: Work[] = [], talks: Record<string, Talk> = {}, source: Record<string, string> = {};
@@ -123,7 +124,7 @@ export function validate(files: Record<string, unknown>): Result {
   }
   for (const file of unread) errors.push(`${file}: 没有这篇论文，works/ 里找不到对应的编号`);
   const tracks: Track[] | undefined = files['tracks.yaml'] == null ? [] : table('tracks.yaml', trackTable) as Track[] | undefined;
-  if (!skills || !keepers || !places || !keys || !ui || !contact || !me || !stats || !items || !tracks) return { errors, warnings };
+  if (!skills || !keepers || !places || !keys || !ui || !contact || !me || !stats || !items || !tracks || !copy) return { errors, warnings };
 
   const has = (list: { id: string }[], v: string) => list.some((o) => o.id === v);
   for (const [name, list] of Object.entries({ skills, keepers, places, keys, items, tracks })) {
@@ -205,5 +206,5 @@ export function validate(files: Record<string, unknown>): Result {
   for (const { file, bottle: b } of found) checkNeeds(`${file}:`, b.needs);
   const bottles = found.map((o) => o.bottle);
   if (errors.length) return { errors, warnings };
-  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves } as Content, errors, warnings };
+  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves, copy } as Site, errors, warnings };
 }

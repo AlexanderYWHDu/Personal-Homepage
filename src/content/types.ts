@@ -37,3 +37,5 @@ export interface Content {
   skills: Skill[]; keepers: Keeper[]; places: Place[]; keys: Key[]; works: Work[];
   talks: Record<string, Talk>; ui: Record<string, Text>; contact: { name: Text; url: string }[];
 }
+/** Everything, with what only the pages under ashore/ use. */
+export interface Site extends Content { copy: Record<string, Text> }

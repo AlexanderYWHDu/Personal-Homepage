@@ -3,3 +3,8 @@ declare module 'virtual:content' {
   const content: Content;
   export default content;
 }
+declare module 'virtual:site' {
+  import type { Site } from './content/types.ts';
+  const site: Site;
+  export default site;
+}

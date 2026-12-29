@@ -11,7 +11,7 @@ const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.j
 let server: Server, origin: string;
 test.beforeAll(async () => {
   server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url!, 'http://x').pathname), file = join(DIST, path.slice(BASE.length) || 'index.html');
+    const path = decodeURIComponent(new URL(req.url!, 'http://x').pathname), file = join(DIST, path.slice(BASE.length) + (path.endsWith('/') ? 'index.html' : ''));
     if (!path.startsWith(BASE) || !statSync(file, { throwIfNoEntry: false })?.isFile()) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': statSync(file).size }); createReadStream(file).pipe(res);
   });

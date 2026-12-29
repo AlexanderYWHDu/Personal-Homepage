@@ -1,0 +1,9 @@
+# “靠岸”（ashore/ 下面那些网页）自己的界面文字。作品、对话、瓶子都从别的文件来，不写在这里。
+title: { zh: 靠岸, en: Ashore }
+tagline: { zh: 唱片、书、电影，和没写完的话, en: "Records, books, films, and a few things left unfinished" }
+writing: { zh: 文章, en: Writing }
+about: { zh: 关于我, en: About me }
+island: { zh: 去岛上, en: To the island }
+menu: { zh: 菜单, en: Menu }
+skip: { zh: 跳到正文, en: Skip to content }
+other: { zh: English, en: 中文 }        # 换语言的按钮，写的是另一种语言

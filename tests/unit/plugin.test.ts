@@ -21,3 +21,10 @@ test('瓶子和短文的图片缺了，都提醒，并且先不显示', () => {
   const out = load.call({ warn: (w: string) => warned.push(w), error: (e: string) => { throw new Error(e); } }, '\0virtual:content');
   expect(warned.join('\n')).toMatch(/bottles\/pic.*no-bottle\.webp/); expect(warned.join('\n')).toMatch(/thoughts\/pic.*no-thought\.webp/); expect(out).not.toMatch(/no-bottle|no-thought/);
 });
+test('靠岸自己的文字不进游戏，只在 virtual:site 里', () => {
+  const f = files(); f['ashore.yaml'] = { only: { zh: '只在岸上', en: 'ashore only' } };
+  for (const [name, v] of Object.entries(f)) put(name, typeof v === 'string' ? v : stringify(v));
+  const warned: string[] = [], ctx = { warn: (w: string) => warned.push(w), error: (e: string) => { throw new Error(e); } }, load = (id: string, quiet = false) => (contentPlugin(root, quiet).load as unknown as (this: object, id: string) => string).call(ctx, `\0${id}`);
+  expect(load('virtual:content')).not.toMatch(/ashore only|"copy"/); expect(load('virtual:site')).toContain('ashore only');
+  warned.length = 0; load('virtual:site', true); expect(warned).toEqual([]);
+});

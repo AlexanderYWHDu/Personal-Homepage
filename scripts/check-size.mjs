@@ -1,16 +1,27 @@
-// Adds up what index.html loads straight away (scripts and styles, gzipped; fonts not counted).
+// Adds up what a page loads straight away (gzipped; fonts and pictures not counted): the game, and the pages under ashore/.
 import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const LIMIT = 500 * 1024;
-const html = readFileSync('dist/index.html', 'utf8');
-const files = [...html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="\.?\/?([^"]+\.(?:js|css))"/g)].map((m) => m[1]);
-if (!files.length) { console.error('dist/index.html 里没有找到脚本，先运行 npm run build'); process.exit(1); }
-let total = 0;
-for (const f of files) {
-  const size = gzipSync(readFileSync(`dist/${f}`)).length;
-  total += size;
-  console.log(`${(size / 1024).toFixed(1).padStart(8)} KB  ${f}`);
+const KB = 1024;
+/** What the page's own HTML asks for, as paths inside dist/. */
+function assets(page, kind) {
+  let html;
+  try { html = readFileSync(`dist/${page}`, 'utf8'); } catch { console.error(`没有 dist/${page}，先运行 npm run build`); process.exit(1); }
+  const files = [...html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="([^":]+)"/g)].map((m) => posix.join(posix.dirname(page), m[1])).filter((f) => kind.test(f));
+  if (!files.length) { console.error(`dist/${page} 里没有找到脚本`); process.exit(1); }
+  return files;
 }
-console.log(`${(total / 1024).toFixed(1).padStart(8)} KB  合计（上限 ${LIMIT / 1024} KB）`);
-process.exit(total > LIMIT ? 1 : 0);
+function check(name, page, kind, limit) {
+  let total = 0;
+  console.log(name);
+  for (const f of assets(page, kind)) {
+    const size = gzipSync(readFileSync(`dist/${f}`)).length;
+    total += size;
+    console.log(`${(size / KB).toFixed(1).padStart(8)} KB  ${f}`);
+  }
+  console.log(`${(total / KB).toFixed(1).padStart(8)} KB  合计（上限 ${limit} KB）`);
+  return total <= limit * KB;
+}
+const ok = [check('游戏：脚本和样式', 'index.html', /\.(js|css)$/, 500), check('靠岸：脚本', 'ashore/index.html', /\.js$/, 40)];
+process.exit(ok.every(Boolean) ? 0 : 1);

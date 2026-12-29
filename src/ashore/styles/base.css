@@ -1,0 +1,25 @@
+/* The same island, on paper: the game's colours, but the page scrolls like any other. */
+:root {
+  --deep: #0c1a20; --ink: #14292f; --paper: #efe5cb; --faded: #5f5641; --bone: #f2ead6; --lamp: #ffbf6b;
+  --port: #97291a; --mind: #0b5a3d; --spirit: #1b4d7e; --body: #6b400e; --hands: #6a2a5a;
+  --serif: "Noto Serif SC Variable", "Source Han Serif SC", "Songti SC", SimSun, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html:lang(en) { --serif: "Source Serif 4 Variable", Georgia, "Noto Serif SC Variable", serif; }
+html { background: var(--deep); color: var(--bone); font-family: var(--serif); font-size: 17px; line-height: 1.75; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+
+.skip { position: absolute; left: 12px; top: -80px; padding: 8px 16px; background: var(--lamp); color: var(--ink); z-index: 9; }
+.skip:focus { top: 12px; }
+.bar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding: 10px 40px; font-size: 15.5px; }
+.bar a { padding: 8px 0; text-decoration: none; }
+.bar a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.bar .home { font-size: 19px; font-weight: 700; letter-spacing: .08em; }
+.bar .more { display: flex; gap: 22px; margin-left: auto; }
+main { flex: 1; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
