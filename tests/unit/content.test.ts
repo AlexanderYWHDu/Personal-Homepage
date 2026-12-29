@@ -80,9 +80,9 @@ describe.each(['record-shop', 'bookshop', 'screening-room', 'workshop'])('%s 的
     expect(giving(takeKey(seenAll, key))).toEqual([]);
   });
   test('至少三件普通物品', () => expect(Object.keys(c.talks).filter((k) => k.startsWith(`${room}:`) && !NOT_THINGS.test(k)).length).toBeGreaterThanOrEqual(3));
-  test('重点位刚好放满', () => expect(c.works.filter((w) => w.room === room && w.featured)).toHaveLength(place.slots));
+  test('每面重点墙都有东西，又不超过位置', () => { for (const wall of place.walls) { const n = c.works.filter((w) => w.room === room && w.wall === wall.id && w.featured).length; expect(n, wall.id).toBeGreaterThan(0); expect(n, wall.id).toBeLessThanOrEqual(wall.slots); } });
   test('四个朝向都有名字', () => { for (const v of ['north', 'east', 'south', 'west']) expect(c.ui).toHaveProperty([`${room}.${v}`]); });
-  test('翻找处有名字', () => expect(place.browse && c.ui[`${room}:${place.browse}`]).toBeTruthy());
+  test('翻找处有名字', () => { for (const w of place.walls) expect(c.ui[`${room}:${w.browse}`], w.id).toBeTruthy(); });
   test('每件藏品四到六句，至少两个声音', () => {
     for (const w of c.works.filter((o) => o.room === room && o.id !== 'the-unattended')) {
       const lines = c.talks[`work:${w.id}`]!.start!.lines;

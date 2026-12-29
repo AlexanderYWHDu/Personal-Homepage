@@ -49,7 +49,7 @@ describe.each(Object.keys(builders))('%s', (id) => {
   });
 
   test('展柜就在西墙的藏品下面', () => {
-    const place = content.places.find((p) => p.id === id)!, h = room.hotspots.find((x) => x.userData.talk === `${id}:${place.browse}`)!;
+    const place = content.places.find((p) => p.id === id)!, h = room.hotspots.find((x) => x.userData.talk === `${id}:${place.walls[0]!.browse}`)!;
     expect(h.userData.view).toBe(WALL); room.scene.updateMatrixWorld(true);
     const lowest = Math.min(...room.hotspots.filter((x) => x.userData.talk.startsWith('work:')).map((x) => new THREE.Box3().setFromObject(x, true).min.y));
     expect(new THREE.Box3().setFromObject(h, true).max.y).toBeLessThan(lowest);

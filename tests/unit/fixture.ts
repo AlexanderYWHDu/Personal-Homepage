@@ -5,6 +5,7 @@ const t = (s: string) => ({ zh: s, en: `${s} (en)` });
 const line = (who: string, s: string) => ({ who, ...t(s) });
 const bye = { ...t('走'), end: true };
 const one = (s: string) => ({ start: { lines: [line('narr', s)], choices: [bye] } });
+const way = (s: string, enter: string) => ({ start: { lines: [line('narr', s)], choices: [{ ...t('去'), enter }, bye] } });
 
 /** The smallest valid content; a fresh copy every call. */
 export const files = (): Record<string, any> => structuredClone({
@@ -13,9 +14,10 @@ export const files = (): Record<string, any> => structuredClone({
   'stats.yaml': { mind: 5, spirit: 4, body: 3, hands: 3 },
   'keepers.yaml': [{ id: 'bot', place: 'shop', name: t('机器') }],
   'places.yaml': [
-    { id: 'shore', name: t('岸边'), open: true, slots: 0, map: { x: 50, y: 90 } },
-    { id: 'shop', name: t('店'), open: true, slots: 1, key: 'shop-key', browse: 'x', map: { x: 20, y: 40 } },
-    { id: 'locked', name: t('锁'), open: false, slots: 2, map: { x: 70, y: 40 } },
+    { id: 'shore', name: t('岸边'), open: true, walls: [], map: { x: 50, y: 90 } },
+    { id: 'shop', name: t('店'), open: true, walls: [{ id: 'west', slots: 1, browse: 'x' }], key: 'shop-key', map: { x: 20, y: 40 } },
+    { id: 'locked', name: t('锁'), open: false, walls: [{ id: 'west', slots: 2, browse: 'y' }], map: { x: 70, y: 40 } },
+    { id: 'cellar', name: t('窖'), open: true, level: 'below', over: 'shop', walls: [], map: { x: 20, y: 40 } },
   ],
   'keys.yaml': [{ id: 'shop-key', place: 'shop', name: t('钥匙'), memory: t('记得') }],
   'items.yaml': [{ id: 'x', place: 'shop', name: t('物'), memory: t('记得它') }],
@@ -39,8 +41,9 @@ export const files = (): Record<string, any> => structuredClone({
       lines: [line('bot', '嗨'), line('you', '嗨')],
       choices: [bye, { ...t('拿'), gives: 'shop-key', end: true, needs: { anyWork: 'shop' } }],
     } },
-    x: one('x'), y: one('y'), door: one('门'), lit: one('亮'),
+    x: one('x'), y: one('y'), door: one('门'), lit: one('亮'), hatch: way('暗格', 'cellar'),
   },
+  'talks/cellar.yaml': { ladder: way('梯子', 'shop') },
 });
 
 export const content = (): Content => {

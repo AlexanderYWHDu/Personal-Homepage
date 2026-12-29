@@ -112,7 +112,7 @@ test('自己打开了那只瓶子，它的提示就撤掉', () => {
 });
 test('点房子进门，点柜子开展柜，点沙滩开漂流瓶', () => {
   g.touch('place:shop'); expect(g.place.value).toBe('shop');
-  g.touch('shop:x'); expect(g.panel.value).toBe('collection'); expect(g.session.value?.talk).toBe('shop:x');
+  g.touch('shop:x'); expect(g.panel.value).toBe('collection'); expect(g.cabinet.value).toBe('shop:x'); expect(g.session.value?.talk).toBe('shop:x');
   g.panel.value = null; g.choose(0); g.touch('shop:x'); expect(g.panel.value).toBe('collection'); expect(g.session.value).toBeNull();
   g.enter('shore'); g.touch('shore:bottles'); expect(g.panel.value).toBe('bottles'); expect(g.bottle.value).toBeNull(); expect(g.session.value?.talk).toBe('shore:bottles');
   g.panel.value = null; g.touch('place:locked'); expect(g.place.value).toBe('shore');

@@ -9,8 +9,8 @@ const SLOP = 6;
 
 /** What a cabinet holds, in one long row: arrows, arrow keys, wheel, mouse drag or finger. */
 export function Collection({ game }: { game: Game }) {
-  const c = game.content, lang = game.lang.value, place = game.place.value;
-  const all = cards(c, place, lang);
+  const c = game.content, lang = game.lang.value, cabinet = game.cabinet.value!;
+  const all = cards(c, cabinet, lang);
   const reel = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ first: true, last: true });
   const aim = useRef<number | null>(null), rest = useRef(0), drag = useRef<{ x: number; left: number; moved: boolean } | null>(null), dragged = useRef(false);
@@ -75,7 +75,7 @@ export function Collection({ game }: { game: Game }) {
     </button>
   );
   return (
-    <Panel game={game} testid="collection" wide title={thingName(c, `${place}:${c.places.find((p) => p.id === place)?.browse}`, lang)}>
+    <Panel game={game} testid="collection" wide title={thingName(c, cabinet, lang)}>
       {all.length === 0 ? <p class="hint">{say(c, 'cabinetEmpty', lang)}</p> : <>
         <ul class="reel" data-testid="reel" tabIndex={0} aria-label={say(c, 'cards', lang)} ref={reel}
           onScroll={onScroll} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClickCapture={onClick}>

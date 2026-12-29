@@ -20,6 +20,7 @@ export function loadProgress(c: Content, storage: Storage | null): Progress {
     seen: known(r.seen, (s) => s in c.talks),
     keys: known(r.keys, (s) => c.keys.some((k) => k.id === s)),
     bottles,
+    visited: known(r.visited, (s) => c.places.some((o) => o.id === s)),
     read: known(r.read, (s) => bottles.includes(s)),
     lang: r.lang === 'zh' || r.lang === 'en' ? r.lang : null,
     sound: flag(r.sound, base.sound),

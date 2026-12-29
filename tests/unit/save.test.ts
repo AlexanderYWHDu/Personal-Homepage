@@ -34,3 +34,7 @@ test('删掉的瓶子不留在存档里，也不算未读', () => {
   expect(p.bottles).toEqual(['first']); expect(p.read).toEqual([]); expect(unread(p)).toBe(1);
 });
 test('没收到却说读过，不作数', () => expect(loadProgress(c, mem(JSON.stringify({ ...fresh(), read: ['first'] }))).read).toEqual([]));
+test('旧存档没有去过的地点，读成空的；没有了的地点去掉', () => {
+  expect(loadProgress(c, mem('{"v":1,"started":true,"seen":["work:a"],"keys":[]}'))).toMatchObject({ seen: ['work:a'], visited: [] });
+  expect(loadProgress(c, mem(JSON.stringify({ ...fresh(), visited: ['cellar', 'gone'] }))).visited).toEqual(['cellar']);
+});

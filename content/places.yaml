@@ -4,9 +4,9 @@
     zh: 唱片店
     en: Record shop
   open: true
-  slots: 3
+  walls:
+    - { id: west, slots: 3, browse: bins }
   key: record-shop-key
-  browse: bins
   map:
     x: 38
     y: 32
@@ -15,9 +15,9 @@
     zh: 书店
     en: Bookshop
   open: true
-  slots: 4
+  walls:
+    - { id: west, slots: 4, browse: shelf }
   key: bookshop-key
-  browse: shelf
   map:
     x: 62
     y: 37
@@ -26,9 +26,9 @@
     zh: 放映室
     en: Screening room
   open: true
-  slots: 5
+  walls:
+    - { id: west, slots: 5, browse: chest }
   key: screening-room-key
-  browse: chest
   map:
     x: 38
     y: 56
@@ -37,9 +37,9 @@
     zh: 工作室
     en: Workshop
   open: true
-  slots: 3
+  walls:
+    - { id: west, slots: 3, browse: drawers }
   key: workshop-key
-  browse: drawers
   map:
     x: 63
     y: 61
@@ -48,7 +48,7 @@
     zh: 岸边
     en: Shore
   open: true
-  slots: 0
+  walls: []
   map:
     x: 50
     y: 82

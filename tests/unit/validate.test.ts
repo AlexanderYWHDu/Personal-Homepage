@@ -21,8 +21,8 @@ test('选项只能有一个去向', () =>
 test('说话人不存在', () => expect(errs(f => { f['talks/shop.yaml'].keeper.start.lines[0].who = 'ghost'; })).toMatch(/ghost/));
 test('房间不存在', () => expect(errs(f => { f['works/a.yaml'].room = 'attic'; })).toMatch(/works\/a\.yaml.*attic/));
 test('钥匙不存在', () => expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[1].gives = 'no-key'; })).toMatch(/no-key/));
-test('重点位超额', () =>
-  expect(errs(f => { f['works/b.yaml'] = { ...files()['works/a.yaml'], id: 'b' }; })).toMatch(/shop.*2.*1/));
+test('重点位按墙数', () =>
+  expect(errs(f => { f['works/b.yaml'] = { ...files()['works/a.yaml'], id: 'b' }; })).toMatch(/shop.*west.*2.*1/));
 test('作品编号重复', () =>
   expect(errs(f => { f['works/b.yaml'] = { ...files()['works/a.yaml'], featured: false }; })).toMatch(/重复.*a/));
 test('链接必须是 http 或 https', () =>
@@ -38,8 +38,10 @@ test('作者也可以分语言写', () => {
   const f = files(); f['works/a.yaml'].by = { zh: '甲', en: 'A' };
   expect(validate(f).content!.works[0]!.by).toEqual({ zh: '甲', en: 'A' });
 });
-test('翻找处必须有对应的对话', () => expect(errs(f => { f['places.yaml'][1].browse = 'nope'; })).toContain('places.yaml: browse 对话不存在 shop:nope'));
-test('翻找处有对话就行', () => expect(errs(f => { f['places.yaml'][1].browse = 'x'; })).toBe(''));
+test('翻找处必须有对应的对话', () => expect(errs(f => { f['places.yaml'][1].walls[0].browse = 'nope'; })).toContain('places.yaml: browse 对话不存在 shop:nope'));
+test('还没开放的地点，翻找处的对话可以先不写', () => {
+  expect(errs(f => { f['places.yaml'][2].walls[0].browse = 'nope'; })).toBe('');
+});
 test('needs.seen 必须是存在的对话', () =>
   expect(errs(f => { f['talks/shop.yaml'].keeper.start.choices[1].needs = { seen: 'shop:nope' }; })).toMatch(/talks\/shop\.yaml.*needs\.seen 对话不存在 shop:nope/));
 test('needs.hasKey 必须是存在的钥匙', () =>
@@ -93,6 +95,54 @@ test('没写展柜文件，或者文件是空的，展柜就是空的', () => {
 test('技能和属性最高 5', () => {
   expect(errs(f => { f['skills.yaml'][0].value = 6; })).toMatch(/skills\.yaml/);
   expect(errs(f => { f['stats.yaml'].mind = 6; })).toMatch(/stats\.yaml.*mind/);
+});
+test('一面墙不用写 wall，两面墙一定要写', () => {
+  expect(content().works[0]!.wall).toBe('west');
+  const two = (f: any) => { f['places.yaml'][1].walls.push({ id: 'east', slots: 1, browse: 'y' }); };
+  expect(errs(two)).toMatch(/works\/a\.yaml.*wall/); expect(errs((f) => { two(f); f['works/a.yaml'].wall = 'east'; })).toBe('');
+  expect(errs((f) => { f['works/a.yaml'].wall = 'north'; })).toMatch(/works\/a\.yaml.*没有叫 north 的墙/);
+  expect(errs((f) => { f['works/a.yaml'].room = 'cellar'; })).toMatch(/works\/a\.yaml.*cellar.*没有墙/);
+});
+test('楼层不写就是地上', () => expect(content().places.map((p) => p.level)).toEqual(['ground', 'ground', 'ground', 'below']));
+test('上下楼的去处要存在、要开放', () => {
+  expect(errs((f) => { f['places.yaml'].at(-1).over = 'attic'; })).toMatch(/places\.yaml.*attic/);
+  expect(errs((f) => { f['places.yaml'][1].over = 'cellar'; })).toMatch(/places\.yaml.*shop.*cellar/);
+  expect(errs((f) => { f['talks/shop.yaml'].hatch.start.choices[0].enter = 'locked'; })).toMatch(/talks\/shop\.yaml.*locked/);
+  expect(errs((f) => { f['talks/shop.yaml'].hatch.start.choices[0].enter = 'attic'; })).toMatch(/talks\/shop\.yaml.*attic/);
+});
+test('没有机器人的地点不要求钥匙', () => expect(errs((f) => { f['places.yaml'].push({ ...f['places.yaml'].at(-1), id: 'hall', over: undefined }); })).toBe(''));
+test('论文不写对话也能用', () => {
+  const f = files(), bare = (o: object) => { const { talk, image, by, ...rest } = files()['works/a.yaml']; return { ...rest, featured: false, ...o }; };
+  f['works/p.yaml'] = bare({ id: 'p', kind: 'paper', abstract: { zh: '摘要全文', en: 'The abstract' } });
+  f['papers/p.en.md'] = 'Whole text';
+  const r = validate(f); expect(r.errors).toEqual([]);
+  expect(r.content!.talks['work:p']!.abstract!.lines[0]!.zh).toBe('摘要全文');
+  expect(r.content!.talks['work:p']!.start!.choices.map((o) => o.go ?? (o.read ? 'read' : o.links ? 'links' : 'end'))).toEqual(['abstract', 'read', 'links', 'end']);
+  expect(r.content!.works.find((w) => w.id === 'p')!.text).toEqual({ en: 'Whole text' });
+  delete f['works/p.yaml']; expect(validate(f).errors.join()).toMatch(/papers\/p\.en\.md/);
+});
+test('论文什么都没有，也还有话说', () => {
+  const f = files(), { talk, image, by, ...rest } = files()['works/a.yaml'];
+  f['works/p.yaml'] = { ...rest, id: 'p', kind: 'paper', featured: false, links: [] };
+  expect(validate(f).content!.talks['work:p']!.start!.choices).toHaveLength(1);
+});
+test('别的作品必须写对话', () => expect(errs((f) => { delete f['works/a.yaml'].talk; })).toMatch(/works\/a\.yaml.*talk/));
+test('没有全文就不能有“读全文”', () => expect(errs((f) => { f['works/a.yaml'].talk.start.choices.push({ zh: '读', en: 'Read', read: true }); })).toMatch(/works\/a\.yaml.*read/));
+test('短文按文件名排，不能写条件', () => {
+  const f = files(); f['thoughts/1.yaml'] = { id: 'why', title: { zh: '问', en: 'Q' }, body: { zh: '？' } };
+  expect(validate(f).content!.thoughts.map((b) => b.id)).toEqual(['why']);
+  f['thoughts/1.yaml'].needs = { hasKey: 'shop-key' }; expect(validate(f).errors.join()).toMatch(/thoughts\/1\.yaml.*needs/);
+});
+test('曲子可以一首都没有；编号不能重复，长度写成 分:秒', () => {
+  const song = (o = {}) => ({ id: 's', title: { zh: '曲', en: 'S' }, file: 's.mp3', length: '1:05', ...o });
+  expect(content().tracks).toEqual([]);
+  const f = files(); f['tracks.yaml'] = [song()]; expect(validate(f).content!.tracks).toEqual([song()]);
+  expect(errs((o) => { o['tracks.yaml'] = [song(), song()]; })).toMatch(/tracks\.yaml.*重复 s/);
+  expect(errs((o) => { o['tracks.yaml'] = [song({ length: 65 })]; })).toMatch(/tracks\.yaml.*length/);
+});
+test('条件可以是集齐钥匙、到过某地', () => {
+  const at = (needs: object) => errs((f) => { f['bottles/3.yaml'].needs = needs; });
+  expect(at({ allKeys: true, been: 'cellar' })).toBe(''); expect(at({ been: 'attic' })).toMatch(/bottles\/3\.yaml.*attic/);
 });
 test('项目可以不写作者，别的作品不行', () => {
   expect(errs(f => { delete f['works/a.yaml'].by; })).toMatch(/works\/a\.yaml.*by/);

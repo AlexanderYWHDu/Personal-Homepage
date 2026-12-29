@@ -9,9 +9,9 @@ const ID = 'virtual:content';
 export function readContentDir(dir: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!e.isFile() || !/\.ya?ml$/.test(e.name)) continue;
-    const full = join(e.parentPath, e.name);
-    out[relative(dir, full).split(sep).join('/')] = parse(readFileSync(full, 'utf8'));
+    if (!e.isFile() || !/\.(ya?ml|md)$/.test(e.name)) continue;
+    const full = join(e.parentPath, e.name), text = readFileSync(full, 'utf8');
+    out[relative(dir, full).split(sep).join('/')] = e.name.endsWith('.md') ? text.replace(/\r\n/g, '\n') : parse(text);
   }
   return out;
 }
@@ -19,7 +19,7 @@ export function readContentDir(dir: string): Record<string, unknown> {
 /** Validates content/ at build time and serves it as `virtual:content`. */
 export function contentPlugin(root = process.cwd()): Plugin {
   const dir = resolve(root, 'content'), pictures = (kind: string) => resolve(root, 'public', kind);
-  const watched = [dir, ...['covers', 'shelves', 'bottles'].map(pictures)];
+  const watched = [dir, ...['covers', 'shelves', 'bottles', 'songs'].map(pictures)];
   return {
     name: 'offshore-content',
     resolveId: (id) => (id === ID ? `\0${ID}` : undefined),
@@ -33,6 +33,11 @@ export function contentPlugin(root = process.cwd()): Plugin {
       for (const w of content.works) check(w, 'covers', `works/${w.id}`);
       for (const b of content.bottles) check(b, 'bottles', `bottles/${b.id}`);
       for (const [name, list] of Object.entries(content.shelves)) for (const o of list) check(o, 'shelves', `shelves/${name} ${o.name.zh}`);
+      content.tracks = content.tracks.filter((o) => {
+        const there = existsSync(join(pictures('songs'), o.file));
+        if (!there) warnings.push(`tracks.yaml: public/songs/ 里找不到 ${o.file}，先不列出`);
+        return there;
+      });
       warnings.forEach((w) => this.warn(w));
       return `export default ${JSON.stringify(content)}`;
     },

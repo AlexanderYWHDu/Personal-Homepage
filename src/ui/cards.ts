@@ -6,12 +6,12 @@ export interface Card { name: string; image?: string; talk?: string }
 
 const at = (folder: string, file: string | undefined) => (file ? { image: `${import.meta.env.BASE_URL}${folder}/${file}` } : {});
 
-/** What the cabinet of `place` holds: works that are not on the wall first, then whatever its shelf file lists. */
-export function cards(c: Content, place: string, lang: Lang): Card[] {
-  const browse = c.places.find((p) => p.id === place)?.browse;
-  if (!browse) return [];
+/** What a cabinet, `<place>:<browse>`, holds: works of its wall that are not up there first, then whatever its shelf file lists. */
+export function cards(c: Content, cabinet: string, lang: Lang): Card[] {
+  const [place, browse] = cabinet.split(':'), wall = c.places.find((p) => p.id === place)?.walls.find((w) => w.browse === browse);
+  if (!wall) return [];
   return [
-    ...c.works.filter((w) => w.room === place && !w.featured).map((w) => ({ name: workTitle(w, lang), ...at('covers', w.image), ...(`work:${w.id}` in c.talks ? { talk: `work:${w.id}` } : {}) })),
-    ...(c.shelves[`${place}:${browse}`] ?? []).map((s) => ({ name: s.name[lang], ...at('shelves', s.image) })),
+    ...c.works.filter((w) => w.room === place && w.wall === wall.id && !w.featured).map((w) => ({ name: workTitle(w, lang), ...at('covers', w.image), ...(`work:${w.id}` in c.talks ? { talk: `work:${w.id}` } : {}) })),
+    ...(c.shelves[cabinet] ?? []).map((s) => ({ name: s.name[lang], ...at('shelves', s.image) })),
   ];
 }

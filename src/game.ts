@@ -20,6 +20,8 @@ export interface Game {
   notices: Signal<Notice[]>;
   /** The bottle being read, or null for the whole heap; and the key or thing picked out among the items. */
   bottle: Signal<string | null>; chosen: Signal<string | null>;
+  /** The cabinet that is open, `<place>:<browse>`. */
+  cabinet: Signal<string | null>;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
   enter(place: string): void; openMap(): void;
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
@@ -37,7 +39,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const session = signal<Session | null>(null), history = signal<Entry[]>([]);
   const panel = signal<Panel | null>(null), justLit = signal<string | null>(null);
   const newKey = signal<string | null>(null), turns = signal(0);
-  const notices = signal<Notice[]>([]), bottle = signal<string | null>(null), chosen = signal<string | null>(null);
+  const notices = signal<Notice[]>([]), bottle = signal<string | null>(null), chosen = signal<string | null>(null), cabinet = signal<string | null>(null);
   let run = 0;
 
   effect(() => saveProgress(progress.value, storage));
@@ -66,7 +68,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); },
     restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
@@ -81,7 +83,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     touch(talk) {
       const [kind, id] = talk.split(':'), here = c.places.find((p) => p.id === place.value);
       if (kind === 'place') game.enter(id!);
-      else if (here?.browse && talk === `${here.id}:${here.browse}`) { hearOnce(talk); panel.value = 'collection'; }
+      else if (here?.walls.some((w) => talk === `${here.id}:${w.browse}`)) { hearOnce(talk); cabinet.value = talk; panel.value = 'collection'; }
       else if (talk === SAND) { hearOnce(talk); game.openBottles(); }
       else if (session.value?.talk === talk) game.next();
       else game.open(talk);

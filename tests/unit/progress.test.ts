@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { fresh, isLit, isStuck, itemsHeld, markSeen, meets, takeKey } from '../../src/state/progress.ts';
-import { content } from './fixture.ts';
+import { allKeys, canGo, fresh, goneBelow, isLit, isStuck, itemsHeld, markSeen, meets, takeKey } from '../../src/state/progress.ts';
+import { content, files } from './fixture.ts';
+import { validate } from '../../src/content/validate.ts';
 
 const c = content();
 const see = (...ids: string[]) => ids.reduce(markSeen, fresh());
@@ -38,6 +39,20 @@ test('有了钥匙才满足 hasKey', () => {
   expect(meets(c, fresh(), { hasKey: 'shop-key' })).toBe(false);
   expect(meets(c, takeKey(fresh(), 'shop-key'), { hasKey: 'shop-key' })).toBe(true);
 });
+const been = (...ids: string[]) => ({ ...fresh(), visited: ids });
+test('没下去过不知道有地下；到过一间只能点那一间，到过走廊都能点', () => {
+  expect(goneBelow(c, been('shop'))).toBe(false); expect(goneBelow(c, been('cellar'))).toBe(true);
+  const f = files(), extra = (id: string) => f['places.yaml'].push({ ...f['places.yaml'].at(-1), id, over: undefined }); extra('den'); extra('corridor');
+  const d = validate(f).content!;
+  expect(canGo(d, been('cellar'), 'cellar')).toBe(true); expect(canGo(d, been('cellar'), 'den')).toBe(false); expect(canGo(d, been('corridor'), 'den')).toBe(true);
+  expect(canGo(d, been(), 'shop')).toBe(true); expect(canGo(d, been('corridor'), 'locked')).toBe(false);
+});
+test('集齐只算开着的房间', () => {
+  expect(allKeys(c, fresh())).toBe(false); expect(allKeys(c, takeKey(fresh(), 'shop-key'))).toBe(true);
+  expect(allKeys({ ...c, places: c.places.filter((p) => !p.key) }, fresh())).toBe(false);
+  expect(meets(c, fresh(), { allKeys: true })).toBe(false); expect(meets(c, takeKey(fresh(), 'shop-key'), { allKeys: true })).toBe(true);
+});
+test('到过某地才满足 been', () => { expect(meets(c, fresh(), { been: 'cellar' })).toBe(false); expect(meets(c, been('cellar'), { been: 'cellar' })).toBe(true); });
 test('看完一面墙、想起一件物品', () => {
   expect(meets(c, fresh(), { wall: 'shop' })).toBe(false);
   expect(meets(c, see('work:a'), { wall: 'shop' })).toBe(true);

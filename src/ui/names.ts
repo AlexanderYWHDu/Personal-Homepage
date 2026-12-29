@@ -1,7 +1,7 @@
 import type { Content, Lang, Text, Work } from '../content/types.ts';
 
 export const say = (c: Content, key: string, lang: Lang): string => c.ui[key]?.[lang] ?? key;
-export const workTitle = (w: Work, lang: Lang): string => (lang === 'zh' && w.kind !== 'project' ? `《${w.title.zh}》` : w.title[lang]);
+export const workTitle = (w: Work, lang: Lang): string => (lang === 'zh' && w.kind !== 'project' && w.kind !== 'paper' ? `《${w.title.zh}》` : w.title[lang]);
 
 /** What a clickable thing is called on its button and on the tag that follows the mouse. */
 export function thingName(c: Content, talk: string, lang: Lang): string {
