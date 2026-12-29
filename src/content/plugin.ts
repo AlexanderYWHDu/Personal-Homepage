@@ -11,7 +11,8 @@ export function readContentDir(dir: string): Record<string, unknown> {
   for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!e.isFile() || !/\.(ya?ml|md)$/.test(e.name)) continue;
     const full = join(e.parentPath, e.name), text = readFileSync(full, 'utf8');
-    out[relative(dir, full).split(sep).join('/')] = e.name.endsWith('.md') ? text.replace(/\r\n/g, '\n') : parse(text);
+    const name = relative(dir, full).split(sep).join('/');
+    try { out[name] = e.name.endsWith('.md') ? text.replace(/\r\n/g, '\n') : parse(text); } catch (cause) { throw new Error(`${name} 写错了格式：${(cause as Error).message}`, { cause }); }
   }
   return out;
 }
@@ -32,6 +33,7 @@ export function contentPlugin(root = process.cwd()): Plugin {
       };
       for (const w of content.works) check(w, 'covers', `works/${w.id}`);
       for (const b of content.bottles) check(b, 'bottles', `bottles/${b.id}`);
+      for (const b of content.thoughts) check(b, 'bottles', `thoughts/${b.id}`);
       for (const [name, list] of Object.entries(content.shelves)) for (const o of list) check(o, 'shelves', `shelves/${name} ${o.name.zh}`);
       content.tracks = content.tracks.filter((o) => {
         const there = existsSync(join(pictures('songs'), o.file));

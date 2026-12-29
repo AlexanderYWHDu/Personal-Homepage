@@ -742,3 +742,6 @@ voyage.blank:
 voyage.fix:
   zh: "南纬 {lat}\n西经 {lon}"
   en: "{lat} S\n{lon} W"
+soot:
+  zh: 瓶口有一圈熏黑。
+  en: The neck is scorched.

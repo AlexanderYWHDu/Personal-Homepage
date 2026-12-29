@@ -17,11 +17,12 @@ export function blocks(text: string): Block[] {
 }
 
 /** Something written: a bottle's letter, a short piece, or a whole paper. */
-export function Letter({ content: c, lang, title, date, image, body }: { content: Content; lang: Lang; title: Text; date?: string; image?: string; body: Partial<Text> }) {
+export function Letter({ content: c, lang, title, date, image, soot, body }: { content: Content; lang: Lang; title: Text; date?: string; image?: string; /** the bottle it came in is scorched */ soot?: true; body: Partial<Text> }) {
   const { text, lang: written, only } = letter({ body }, lang);
   return (
     <article class="letter">
       <h3>{title[lang]}</h3>
+      {soot && <p class="date">{say(c, 'soot', lang)}</p>}
       {date && <p class="date">{date}</p>}
       {image && <img src={`${import.meta.env.BASE_URL}bottles/${image}`} alt="" />}
       {only && <p class="date">{say(c, written === 'zh' ? 'onlyZh' : 'onlyEn', lang)}</p>}

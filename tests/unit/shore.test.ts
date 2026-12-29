@@ -30,6 +30,10 @@ test('瓶子跟着进度变，不用重建', () => {
   r.sync!({ lit: [], bottles: [false, false, false], holes: [], playing: false, ready: [] }); expect(shown()).toEqual([false, false, false]);
 });
 
+test('每三只瓶子有一只瓶口是黑的', () => {
+  const dark = (b: THREE.Object3D) => { let n = 0; b.traverse((o) => { if (o.userData.part === 'soot') n++; }); return n > 0; };
+  const all = bottles(shore.buildShore(none)).map(dark); expect(all.slice(0, 3).filter(Boolean)).toHaveLength(1); expect(all.slice(3).filter(Boolean)).toHaveLength(1);
+});
 test('六只瓶子在电脑和手机上都看得见', () => {
   const r = shore.buildShore({ lit: [], bottles: Array(6).fill(true), holes: [], playing: false, ready: [] });
   r.scene.updateMatrixWorld(true);

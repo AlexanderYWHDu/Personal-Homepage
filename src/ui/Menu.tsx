@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
 import { unread } from '../state/bottles.ts';
 import { say } from './names.ts';
@@ -12,10 +12,10 @@ export function Menu({ game }: { game: Game }) {
   /** What a button is called while there are bottles nobody has opened. */
   const called = (name: string, rest: string) => (waiting ? `${t(name)}${comma}${t(rest).replace('{n}', String(waiting))}` : undefined);
 
-  useEffect(() => {
+  useLayoutEffect(() => {                                        // listening at once: the next key may come before the next frame
     if (!open) return;
     const away = (e: PointerEvent) => { if (!root.current!.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); root.current!.querySelector('button')!.focus(); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !game.panel.value) { setOpen(false); root.current!.querySelector('button')!.focus(); } };
     addEventListener('pointerdown', away); addEventListener('keydown', esc);
     return () => { removeEventListener('pointerdown', away); removeEventListener('keydown', esc); };
   }, [open]);

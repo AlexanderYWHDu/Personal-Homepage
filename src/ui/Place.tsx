@@ -18,6 +18,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const { content: c } = game;
   const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
+  const held = useRef(false);                                    // whether one of the things nearby had the focus when you turned
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
@@ -25,6 +26,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p), holes: c.places.filter((o) => o.open && o.key).map((o) => isLit(c, p, o.id)), playing: game.track.value?.on ?? false, ready: c.places.filter((o) => isReady(c, p, o.id)).map((o) => o.id) }; };
   const turn = (dir: -1 | 1) => {
     if (!stage.current || !room) { waiting.current += dir; return; }
+    held.current = nearby.current?.contains(document.activeElement) ?? false;
     stage.current.turn(dir);
     game.view.value = stage.current.view;
   };
@@ -79,6 +81,8 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
 
   // Whatever was pressed to get here is gone. Unless somebody is already talking, the name of the place takes the focus.
   useLayoutEffect(() => { if (!intro) takeFocus(title.current); }, [place, intro, room]);
+
+  useLayoutEffect(() => { if (held.current) takeFocus(title.current); held.current = false; }, [view]);
 
   const things = room ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
   return (

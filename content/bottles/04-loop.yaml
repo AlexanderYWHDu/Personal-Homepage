@@ -1,5 +1,6 @@
 id: loop
 draft: true
+soot: true
 needs: { hasKey: record-shop-key }
 title:
   zh: 循环播放

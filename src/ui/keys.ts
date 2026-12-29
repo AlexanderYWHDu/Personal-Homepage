@@ -8,6 +8,9 @@ export function takeFocus(to: HTMLElement | null): void {
   if (!document.activeElement || document.activeElement === document.body) to?.focus({ preventScroll: true });
 }
 
+/** The name of the place or the map: where the focus goes when what had it is gone. */
+export const home = (): HTMLElement | null => document.querySelector<HTMLElement>('h1[tabindex]');
+
 /** Space and Enter go on, digits choose, arrows turn. A focused button or link keeps its own keys. */
 export function useKeys(game: Game, turn?: (dir: -1 | 1) => void): void {
   const latest = useRef(turn);

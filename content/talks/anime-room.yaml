@@ -224,6 +224,9 @@ sofa:
       - who: narr
         zh: 一张矮沙发，有一头陷下去一块，刚好一个人。
         en: A low sofa. One end of it has sunk, by exactly one person.
+      - who: narr
+        zh: 你把手伸到坐垫底下。是暖的，可没有人坐过。
+        en: You put a hand under the cushion. It’s warm, and nobody’s been sitting there.
       - who: snooze
         zh: 就躺五分钟。这次真的是五分钟。
         en: Five minutes. Really five, this time.

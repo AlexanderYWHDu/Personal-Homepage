@@ -308,3 +308,15 @@ test('结局之后，登记簿写着店主的名字，岸边不再说水在往�
   expect(hears(p, 'bookshop:ledger')).not.toContain(c.me.name); expect(hears(over, 'bookshop:ledger')).toContain(c.me.name); expect(hears(over, 'bookshop:ledger')).toContain('不是很多人');
   expect(hears(p, 'shore:sea')).toContain('水在往后退'); expect(hears(over, 'shore:sea')).not.toContain('水在往后退'); expect(hears(over, 'shore:sea')).toMatch(/岛在往前走[\s\S]*不是潮水/);
 });
+const inside = (id: string) => JSON.stringify(Object.entries(c.talks).filter(([k]) => k.startsWith(`${id}:`)));
+test('地下靠船尾的两间提到暖、颤或烧纸味，靠船头的两间没有', () => {
+  const zh = /暖(?!光)|在很轻地颤|纸烧过/, en = /\bwarm\b(?! light)|trembl|burnt paper/i;
+  for (const id of ['anime-room', 'composition-room']) { expect(inside(id), id).toMatch(zh); expect(inside(id), id).toMatch(en); }
+  for (const id of ['contemplation', 'arcade']) { expect(inside(id), id).not.toMatch(zh); expect(inside(id), id).not.toMatch(en); }
+  expect(inside('contemplation')).toMatch(/凉的/);
+});
+test('至少三只瓶子瓶口熏黑，沙滩那句话说得到它们', () => {
+  expect(c.bottles.filter((b) => b.soot).length).toBeGreaterThanOrEqual(3); expect(c.bottles.filter((b) => !b.needs).some((b) => b.soot)).toBe(true);
+  expect(hears(fresh(), 'shore:bottles')).toMatch(/瓶口[^"]*黑/); expect(c.ui.soot!.zh).toContain('熏黑');
+});
+test('梯子的话，从哪边进来都说得通', () => { for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':ladder')) expect(JSON.stringify(t), id).not.toMatch(/你刚|you(’|')ve just/i); });

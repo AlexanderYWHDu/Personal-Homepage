@@ -250,8 +250,8 @@ chair:
   start:
     lines:
       - who: narr
-        zh: 一把高背椅。坐下去，椅背比头还高，后面有什么就看不见了。
-        en: A high-backed chair. Once you’re in it, the back is taller than your head, and you can’t see what’s behind you.
+        zh: 一把高背椅，木头是凉的。坐下去，椅背比头还高，后面有什么就看不见了。
+        en: A high-backed chair, the wood cool to the touch. Once you’re in it, the back is taller than your head, and you can’t see what’s behind you.
       - who: whether
         zh: 你是坐下来想，还是想坐下来？
         en: Do you sit down to think, or do you think you’d like to sit down?

@@ -121,6 +121,7 @@ export function buildContemplation(works: Work[]): Room {
     update(t, mood) {
       const s = mood.calm ? 0 : t;
       tick(); flame.scale.y = 1.75 + Math.sin(s * 7.3) * 0.08 + Math.sin(s * 3.1) * 0.07; lamp.intensity = 15 + Math.sin(s * 5.1) * 0.25;
+      flame.rotation.z = Math.sin(s * 0.9) * 0.3; flame.position.x = -Math.sin(s * 0.9) * 0.012;      // there's no wind in here: it leans the way the floor does
       whether.update(t, mood);
     },
     dispose: kit.dispose,

@@ -83,7 +83,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
     add(g, new THREE.LatheGeometry(outline, 20), glass, 0, 0, 0);
     const scroll = cyl(g, 0.045, 0.045, 0.26, paper, 0, 0.17, 0, 14), light = new THREE.Group();
     cyl(g, 0.036, 0.03, 0.09, burnt ? soot : cork, 0, 0.6, 0, 12);
-    if (burnt) cyl(g, 0.047, 0.043, 0.09, soot, 0, 0.51, 0, 16);
+    if (burnt) cyl(g, 0.047, 0.043, 0.09, soot, 0, 0.51, 0, 16).userData.part = 'soot';
     cyl(light, 0.05, 0.05, 0.035, glow, 0, 0.45, 0, 14).castShadow = false; ball(light, 0.062, glow, 0, 0.4, 0).castShadow = false;
     g.add(light); g.userData = { bottle: true };
     return { g, sealed: [scroll, light] };

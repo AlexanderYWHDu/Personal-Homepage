@@ -237,3 +237,13 @@ for (const [width, height] of [[768, 1024], [810, 1010], [820, 1180], [375, 553]
     for (const [i, a] of all.entries()) { expect(a.b, a.name!).toBeLessThanOrEqual(hint.y + 2); for (const b of all.slice(i + 1)) expect(a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b, `${a.name} / ${b.name}`).toBe(false); }
   });
 }
+const seen = (page: Page) => page.evaluate(() => { const e = document.activeElement; return !e || e === document.body || !e.checkVisibility() ? '' : `${e.tagName} ${e.textContent}`; });
+test('方向键转身，刚才那样东西不在眼前了，焦点回到房间的名字', async ({ page }) => {
+  await page.goto('/?place=record-shop&lang=zh'); const first = page.getByTestId('near').getByRole('button').first(); await first.waitFor(); await page.keyboard.press('Tab'); await first.focus();
+  await page.keyboard.press('ArrowRight'); await expect.poll(() => seen(page)).toMatch(/^H1 唱片店/); await page.keyboard.press('ArrowRight'); expect(await seen(page)).toMatch(/^H1 唱片店/);
+});
+test('从折叠菜单打开的面板，按 Esc 回到菜单里那一项；再按一次收起菜单', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 }); await page.goto('/?place=record-shop&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor();
+  await page.locator('.fold').press('Enter'); await btn(page, '道具栏').press('Enter'); await expect(page.getByTestId('items')).toBeVisible(); await page.keyboard.press('Escape');
+  await expect(page.getByTestId('items')).toHaveCount(0); expect(await seen(page)).toBe('BUTTON 道具栏'); await page.keyboard.press('Escape'); await expect(btn(page, '道具栏')).toBeHidden(); expect(await seen(page)).toMatch(/^BUTTON 菜单/);
+});

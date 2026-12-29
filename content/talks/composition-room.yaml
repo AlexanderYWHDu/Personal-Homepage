@@ -133,6 +133,9 @@ midi:
       - who: narr
         zh: 一只 MIDI 键盘，落着灰。白键上的灰很匀，没有指印。
         en: A MIDI keyboard, under dust. It lies evenly on the white keys, without a single fingerprint.
+      - who: narr
+        zh: 手悬在上面，也觉得出琴键在很轻地颤。空气里有一点纸烧过的味道。
+        en: Hold a hand just above the keys and you can feel them trembling, very slightly. There’s a trace of burnt paper in the air.
       - who: nostalgia
         zh: 很久没弹了。手指还记得该放在哪里。
         en: It’s been a long time. The fingers still know where they go.
@@ -267,8 +270,8 @@ ladder:
   start:
     lines:
       - who: narr
-        zh: 一架直梯。横档上的灰比别处都厚，只有你刚踩过的地方是干净的。
-        en: A straight ladder. The dust’s thicker on the rungs than anywhere else, apart from where you’ve just stepped.
+        zh: 一架直梯。横档上的灰比别处都厚，只有中间那一截是干净的。
+        en: A straight ladder. The dust’s thicker on the rungs than anywhere else, apart from a clean stretch in the middle of each.
     choices:
       - zh: 爬上去。
         en: Climb up.

@@ -49,6 +49,13 @@ describe.each(Object.keys(builders))('%s', (id) => {
     }
   });
 
+  test('墙上有红绿舷灯；除了机器人，还有东西自己跟着地板歪；calm 时不动', () => {
+    const talks = room.hotspots.map((h) => h.userData.talk); expect(talks).toContain(`${id}:redlamp`); expect(talks).toContain(`${id}:greenlamp`);
+    const keeper = room.hotspots.find((h) => h.userData.talk === `${id}:keeper`)!, tilt = () => { const out: number[] = [], walk = (o: THREE.Object3D) => { if (o === keeper) return; out.push(o.rotation.z); o.children.forEach(walk); }; walk(room.scene); return out; };
+    const mood = (calm: boolean) => ({ calm, talking: false }); room.update(0, mood(false)); const a = tilt(); room.update(2, mood(false)); expect(tilt()).not.toEqual(a);
+    room.update(0, mood(true)); const b = tilt(); room.update(2, mood(true)); expect(tilt()).toEqual(b);
+  });
+
   test('写了对话的东西都摆出来了', () => {
     const placed = room.hotspots.map((h) => h.userData.talk);
     expect(Object.keys(content.talks).filter((k) => k.startsWith(`${id}:`) && k !== `${id}:lit` && !placed.includes(k)).filter((k) => k !== `${id}:frames` || works.length < place.walls[0]!.slots)).toEqual([]);

@@ -95,6 +95,9 @@ bottles:
       - who: narr
         zh: 沙子只有这么一小片，像是谁倒在这里的。
         en: There’s only this one patch of sand, as if somebody had tipped it out here.
+      - who: narr
+        zh: 有的瓶口是黑的，像在火边放过。
+        en: Some of the bottles are black round the neck, as if they’d been left too near a fire.
       - who: tidy
         zh: 瓶子是一只一只摆好的。浪不会这样摆。
         en: The bottles have been laid out one by one. Waves don’t do that.

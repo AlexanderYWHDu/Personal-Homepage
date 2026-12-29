@@ -1,5 +1,6 @@
 id: dust
 draft: true
+soot: true
 needs: { hasKey: composition-room-key }
 title:
   zh: 很久没弄的事

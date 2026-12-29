@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { btn, preload, takeKey } from './steps.ts';
 
 test('拿到钥匙后，收好弹窗才出现提示，点开直接看', async ({ page }) => {
@@ -96,4 +96,21 @@ test('手机上长正文能滚到底，横向不溢出；菜单按钮上看得�
   const last = page.getByTestId('bottle').getByText(/You needn’t wait until the end/);
   await last.scrollIntoViewIfNeeded(); await expect(last).toBeInViewport();
   expect(await page.getByTestId('bottles').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('瓶口熏黑的写着，别的不写', async ({ page }) => {
+  await page.goto('/?place=record-shop&lang=zh'); await btn(page, '漂流瓶，3 只没读过').click(); const list = page.getByTestId('bottles');
+  await list.getByRole('button', { name: /最近在做的事/ }).click(); await expect(list).toContainText('瓶口有一圈熏黑'); await list.locator('.back').click();
+  await list.getByRole('button', { name: /写给捡到的人/ }).click(); await expect(list).not.toContainText('熏黑');
+});
+/** What has the focus, if it can be seen: its tag and its words. */
+const focus = (page: Page) => page.evaluate(() => { const e = document.activeElement; return !e || e === document.body || !e.checkVisibility() ? '' : `${e.tagName} ${e.textContent}`; });
+test('用键盘关掉或打开角落的提示，焦点留在看得见的地方', async ({ page }) => {
+  await takeKey(page); const toast = page.getByTestId('toast'); await expect(toast).not.toBeEmpty();
+  await toast.getByRole('button').first().press('Enter'); await expect(page.locator('dialog')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('dialog')).toHaveCount(0); expect(await focus(page)).not.toBe('');
+});
+test('用键盘收起提示，焦点回到房间的名字', async ({ page }) => {
+  await takeKey(page); const drop = page.getByTestId('toast').getByRole('button', { name: '收起提示' });
+  for (let i = 0; i < 6 && await drop.isVisible(); i++) { await drop.press('Enter'); expect(await focus(page)).not.toBe(''); }
+  await expect(page.getByTestId('toast')).toBeEmpty(); expect(await focus(page)).toContain('H1 唱片店');
 });
