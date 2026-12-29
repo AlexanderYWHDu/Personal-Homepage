@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { articles } from '../../src/ashore/articles.ts';
 import { readContentDir } from '../../src/content/plugin.ts';
 import { validate } from '../../src/content/validate.ts';
 
@@ -193,4 +194,61 @@ test('放映室：最长的片名和每一句字幕在 390 宽都放得下', asy
     await page.goto('about:blank'); await page.goto(`${at}/${lang}screening-room/#${id}`); await expect(shown(page)).toHaveAttribute('data-work', id);
     for (let i = 0; i < n; i++) { expect(await wide(page), id).toBeLessThanOrEqual(0); expect(await shown(page).locator('[data-screen]').evaluate((e) => e.scrollHeight - e.clientHeight), `${id} ${i}`).toBeLessThanOrEqual(1); if (i < n - 1) await nextLine(page).click(); }
   }
+});
+
+test('按“跳到正文”不会换掉正在看的那一件', async ({ page }) => {
+  await page.goto('/ashore/record-shop/#the-unattended'); await page.locator('.skip').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/#main$/); await expect(shown(page)).toHaveAttribute('data-work', 'the-unattended');
+});
+const written = articles(site), rows = (page: Page) => page.locator('[data-kind-of]:visible'), kinds = (page: Page) => page.locator('[data-kinds] a');
+test('列表：每一行都打得开；只看一类，刷新后还是那一类', async ({ page }) => {
+  await page.goto('/ashore/writing/'); await expect(rows(page)).toHaveCount(written.length); expect(await rows(page).locator('a').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname))).toEqual(written.map((o) => `/ashore/writing/${o.id}/`));
+  for (const o of written) expect((await page.request.get(`/ashore/writing/${o.id}/`)).status(), o.id).toBe(200);
+  await expect(kinds(page)).toHaveText(['全部', '漂流瓶', '短文', '论文']); await expect(kinds(page).first()).toHaveAttribute('aria-current', 'true');
+  await kinds(page).filter({ hasText: '论文' }).click(); await expect(rows(page)).toHaveCount(3); await expect(page).toHaveURL(/#paper$/); await expect(page.locator('[data-kinds] [aria-current]')).toHaveText('论文');
+  await page.reload(); await expect(rows(page)).toHaveCount(3); await page.getByRole('link', { name: 'English' }).click(); await expect(page).toHaveURL(/\/en\/writing\/#paper$/); await expect(rows(page)).toHaveCount(3);
+  await kinds(page).filter({ hasText: 'All' }).click(); await expect(rows(page)).toHaveCount(written.length); expect(new URL(page.url()).hash).toBe('');
+});
+test('文章页：上一篇、下一篇和列表的次序一致，两头没有', async ({ page }) => {
+  await page.goto(`/ashore/writing/${written[0]!.id}/`); await expect(page.locator('[rel=prev]')).toHaveCount(0);
+  for (const o of written) { await expect(page).toHaveURL(new RegExp(`/writing/${o.id}/$`)); await expect(page.locator('h1')).toHaveText(o.title.zh); if (o !== written.at(-1)) await page.locator('[rel=next]').click(); }
+  await expect(page.locator('[rel=next]')).toHaveCount(0); await page.locator('[rel=prev]').click(); await expect(page).toHaveURL(new RegExp(`/writing/${written.at(-2)!.id}/$`));
+});
+test('只有英文的论文，中文网址也有，注明只有英文，正文标着 lang="en"', async ({ page }) => {
+  await page.goto('/ashore/writing/self-control/'); await expect(page.getByText('这一篇只有英文。')).toBeVisible(); await expect(page.locator('.text')).toHaveAttribute('lang', 'en'); await expect(page.locator('.text h2').first()).toBeVisible(); await expect(page.locator('.text em').first()).toBeVisible();
+  await page.goto('/ashore/en/writing/self-control/'); await expect(page.getByText('This one is only in English.')).toHaveCount(0);
+});
+test('一行不超过 38 个汉字或 75 个英文字母', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const longest = () => page.locator('.text p').evaluateAll((ps) => Math.max(...ps.map((p) => {
+    const lines = new Map<number, number>(), walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), r = document.createRange();
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.textContent!.length; i++) { r.setStart(n, i); r.setEnd(n, i + 1); const y = Math.round(r.getBoundingClientRect().bottom / 8); lines.set(y, (lines.get(y) ?? 0) + 1); }
+    return Math.max(...lines.values());
+  })));
+  await page.goto('/ashore/writing/loop/'); expect(await longest()).toBeLessThanOrEqual(38);
+  for (const url of ['/ashore/writing/self-control/', '/ashore/en/writing/failure-of-the-form/']) { await page.goto(url); const n = await longest(); expect(n).toBeLessThanOrEqual(75); expect(n).toBeGreaterThan(55); }
+  await page.goto('/ashore/about/'); expect(await longest()).toBeLessThanOrEqual(38);
+});
+test('有关的房间：循环播放 → 唱片店；最近 → 没有这一行', async ({ page }) => {
+  await page.goto('/ashore/writing/loop/'); await page.locator('[data-belongs] a').click(); await expect(page).toHaveURL(/\/ashore\/record-shop\/$/);
+  await page.goto('/ashore/writing/lately/'); await expect(page.locator('[data-belongs]')).toHaveCount(0);
+});
+test('三篇试写的文章：两种语言、一种语言、图片都显示', async ({ page }) => {
+  await page.goto(`${STRESS}/ashore/writing/`); await expect(kinds(page)).toHaveText(['全部', '漂流瓶', '短文', '论文', '文章']); await kinds(page).last().click(); await expect(rows(page)).toHaveCount(3);
+  const loaded = async (at: string) => { await page.locator(at).scrollIntoViewIfNeeded(); await expect.poll(() => page.locator(at).evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0); };
+  await page.goto(`${STRESS}/ashore/writing/both/`); await expect(page.locator('h1')).toHaveText('两种语言'); await expect(page.locator('.text h2')).toHaveText('小标题'); await expect(page.getByText('<b>不是粗体</b>')).toBeVisible(); await loaded('.text img');
+  await page.goto(`${STRESS}/ashore/en/writing/both/`); await expect(page.locator('.text')).toHaveText(/The first paragraph/);
+  await page.goto(`${STRESS}/ashore/en/writing/only-zh/`); await expect(page.getByText('This one is only in Chinese.')).toBeVisible(); await expect(page.locator('.text')).toHaveAttribute('lang', 'zh-CN'); await loaded('.letter > img');
+  await page.goto(`${STRESS}/ashore/writing/only-en/`); await expect(page.getByText('这一篇只有英文。')).toBeVisible();
+});
+test('技能点开看介绍，键盘也行', async ({ page }) => {
+  await page.goto('/ashore/about/'); const skill = page.locator('[data-skill]').first(), says = skill.getByText(site.skills[0]!.intro.zh); await expect(says).toBeHidden(); await skill.locator('summary').click(); await expect(says).toBeVisible();
+  await skill.locator('summary').focus(); await page.keyboard.press('Enter'); await expect(says).toBeHidden(); await page.keyboard.press('Space'); await expect(says).toBeVisible();
+  await page.locator('[data-site] a').click(); await expect(page).toHaveURL(/5191\/\?lang=zh$/);
+});
+test.describe('文章和关于我，没有 JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('列表一篇不少，没有按了没用的按钮；技能也点得开', async ({ page }) => {
+    await page.goto('/ashore/writing/'); await expect(rows(page)).toHaveCount(written.length); await expect(kinds(page).first()).toBeHidden();
+    await page.goto('/ashore/about/'); await page.locator('[data-skill] summary').first().click(); await expect(page.getByText(site.skills[0]!.intro.zh)).toBeVisible();
+  });
 });

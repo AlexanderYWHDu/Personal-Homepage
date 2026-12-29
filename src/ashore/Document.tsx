@@ -27,7 +27,7 @@ const EARLY = "document.documentElement.classList.add('js')", LATE = "document.d
 export function Document({ view: v, head, assets, address, children }: { view: View; head: Head; assets: Assets; address: string; children: ComponentChildren }) {
   const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), title = word(v, 'title');
   const front = v.route.kind === 'home', full = front ? `${title} · ${v.site.me.name}` : `${head.title} · ${title}`;
-  const go = (r: Route, name: string) => <a href={link(v, r)} {...(pathOf(r, v.lang) === pathOf(v.route, v.lang) ? { 'aria-current': 'page' as const } : {})}>{name}</a>;
+  const go = (r: Route, name: string) => <a href={link(v, r)} {...(pathOf(r, v.lang) === pathOf(v.route, v.lang) ? { 'aria-current': 'page' as const } : r.kind === 'writing' && v.route.kind === 'article' ? { 'aria-current': 'true' as const } : {})}>{name}</a>;
   const inside = rooms(v.site).map((r) => go({ kind: 'room', id: r.place.id }, r.place.name[v.lang]));
   // Written out twice, once in a row and once folded up; only one of the two is ever on show
   const more = (

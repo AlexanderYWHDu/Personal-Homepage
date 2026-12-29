@@ -50,6 +50,7 @@ export function startPicker(root: HTMLElement, onChange: (id: string) => void = 
     if (inside) links.find((a) => a.dataset.pick === now)?.focus();
   });
   const follow = () => { show(pick(ids, location.hash)!); others.forEach((a) => { a.hash = location.hash ? now : ''; }); if (location.hash === `#${now}`) reveal(); };
-  addEventListener('hashchange', follow);
+  // Some other place on the page, such as the one “skip to content” leads to, is nothing to change for
+  addEventListener('hashchange', () => { if (!location.hash || pick(ids, location.hash) === pick([''].concat(ids), location.hash)) follow(); });
   follow();
 }

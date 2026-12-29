@@ -44,3 +44,23 @@ count-game: { zh: "{n} 个", en: "{n} game|{n} games" }
 count-paper: { zh: "{n} 篇论文", en: "{n} paper|{n} papers" }
 count-anime: { zh: "{n} 部", en: "{n} title|{n} titles" }
 count-track: { zh: "{n} 首", en: "{n} track|{n} tracks" }
+# 文章和关于我
+all: { zh: 全部, en: All }
+which: { zh: 只看一类, en: Show only }              # 只有读屏念
+kind-bottle: { zh: 漂流瓶, en: Bottles }
+kind-thought: { zh: 短文, en: Short pieces }
+kind-paper: { zh: 论文, en: Papers }
+kind-post: { zh: 文章, en: Articles }
+one-bottle: { zh: 漂流瓶, en: Bottle }
+one-thought: { zh: 短文, en: Short piece }
+one-paper: { zh: 论文, en: Paper }
+one-post: { zh: 文章, en: Article }
+newer: { zh: 上一篇, en: Previous }
+older: { zh: 下一篇, en: Next }
+around: { zh: 前后两篇, en: Before and after }      # 只有读屏念
+belongs: { zh: 和这间房有关, en: Goes with }
+voices: { zh: 脑子里的声音, en: The voices }
+site: { zh: 这个网站, en: This site }
+siteText:
+  zh: 这个网站有两种逛法，你现在看的是其中一种。另一种是一座可以走进去的岛，房间是同样的房间，多几个陪你说话的机器人。这样的结构，还有脑子里的那些声音，灵感来自《极乐迪斯科》。
+  en: "There are two ways round this site, and this is one of them. The other is an island you can walk into: the same rooms, plus a few robots to talk to. The shape of it, and the voices in the head, were inspired by Disco Elysium."
