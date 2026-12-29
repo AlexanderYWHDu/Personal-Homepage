@@ -21,6 +21,7 @@ lit: { zh: （你点亮过）, en: (you’ve lit this one) }
 onWall: { zh: 墙上的, en: On the wall }
 others: { zh: 没上墙的, en: Not on the wall }
 also: { zh: 还有这些, en: Also here }
+crate: { zh: 唱片箱里, en: In the crates }
 empty: { zh: 还空着, en: Nothing here yet }
 related: { zh: 说到这间房的, en: Writing that belongs here }
 readAll: { zh: 读全文, en: Read the whole thing }

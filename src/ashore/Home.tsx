@@ -1,7 +1,7 @@
 // The front page: the island, cut open down the middle. Every room is a door to its own page.
 import { link, HTML_LANG, otherLang, word, type View } from './Document.tsx';
 import type { Article } from './articles.ts';
-import { Tracks } from './Room.tsx';
+import { Tracks } from './parts.tsx';
 import { count, type RoomInfo } from './rooms.ts';
 
 const LATEST = 3;

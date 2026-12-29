@@ -132,3 +132,34 @@ test.describe('首页，没有 JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('随手翻到有一件，曲子有原生播放器', async ({ page }) => { await page.goto('/ashore/'); await expect(page.locator('[data-leaf]:visible')).toHaveCount(1); await expect(page.locator('audio:visible')).toHaveCount(1); await expect(page.locator('.cell')).toHaveCount(8); });
 });
+
+const tab = (page: Page, name: string) => page.getByRole('tab', { name });
+test('唱片店：选中的抽到最前面，黑胶露出一半；原来的地方空着', async ({ page }) => {
+  await page.goto('/ashore/record-shop/'); await expect(page.getByRole('tab')).toHaveCount(0);                              // nothing in the crates yet, so no tabs
+  for (const i of [0, 1]) {
+    await picks(page).nth(i).click(); await page.waitForTimeout(500); const [sleeve, disc] = [(await shown(page).locator('.cover').boundingBox())!, (await shown(page).locator('.disc').boundingBox())!];
+    const out = (disc.x + disc.width - (sleeve.x + sleeve.width)) / disc.width; expect(out).toBeGreaterThan(0.4); expect(out).toBeLessThan(0.6);
+    expect(await shown(page).locator('.cover').evaluate((e) => { const b = e.getBoundingClientRect(), top = document.elementFromPoint(b.right - 12, b.top + b.height / 2); return e.contains(top); })).toBe(true);
+    await expect(nowPicked(page).locator('.cover')).toHaveCSS('opacity', '0'); await expect(page.locator('[data-pick]:not([aria-current]) .cover').first()).toHaveCSS('opacity', '1');
+  }
+});
+test('唱片箱：翻标签看没上墙的，每张都抽得出来；从墙上往后按，箱子自己打开', async ({ page }) => {
+  await page.goto(`${STRESS}/ashore/record-shop/`); await expect(page.locator('[data-pick]:visible')).toHaveCount(3); await tab(page, '唱片箱里').click(); await expect(page.locator('[data-pick]:visible')).toHaveCount(17); await expect(shown(page)).toHaveAttribute('data-work', 'koibito-e');
+  for (const i of [0, 8, 16]) { const p = page.locator('[data-pick]:visible').nth(i); await p.click(); await expect(shown(page)).toHaveAttribute('data-work', (await p.getAttribute('data-pick'))!); await expect(shown(page).locator('.cover')).toBeVisible(); }
+  await tab(page, '唱片箱里').focus(); await page.keyboard.press('ArrowLeft'); await expect(tab(page, '墙上的')).toBeFocused(); await expect(page.locator('[data-pick]:visible')).toHaveCount(3);
+  await picks(page).nth(2).focus(); await page.keyboard.press('ArrowRight'); await expect(picks(page).nth(3)).toBeFocused(); await expect(tab(page, '唱片箱里')).toHaveAttribute('aria-selected', 'true');
+  await page.goto(`${STRESS}/ashore/en/record-shop/#spare-9`); await expect(tab(page, 'In the crates')).toHaveAttribute('aria-selected', 'true');
+});
+for (const [width, height] of [[1280, 720], [390, 844]] as const) test(`唱片店：内页放得下整段对话，唱片堆不压住它，${width} 宽`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  for (const [at, ids] of [['/ashore', site.works.filter((w) => w.room === 'record-shop').map((w) => w.id)], [`${STRESS}/ashore`, ['spare-1', 'spare-2', 'spare-3', 'spare-4']]] as const) for (const lang of ['', 'en/']) for (const id of ids) {
+    await page.goto('about:blank'); await page.goto(`${at}/${lang}record-shop/#${id}`); await expect(shown(page)).toHaveAttribute('data-work', id); expect(await wide(page), id).toBeLessThanOrEqual(0);
+    const sheet = shown(page).locator('.sheet'); expect(await sheet.evaluate((e) => e.scrollHeight - e.clientHeight), id).toBeLessThanOrEqual(1);
+    const boxes = (await Promise.all([page.locator('.picker'), sheet, shown(page).locator('.sleeve'), page.locator('.ways')].map((l) => l.boundingBox()))).map((b) => b!);
+    for (let i = 0; i < 4; i++) for (let k = i + 1; k < 4; k++) { const [a, b] = [boxes[i]!, boxes[k]!]; expect(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1, `${lang}${id} ${i}-${k}`).toBe(true); }
+  }
+});
+test.describe('减少动态效果', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test('唱片店：黑胶直接在外面', async ({ page }) => { await page.goto('/ashore/record-shop/'); await picks(page).nth(1).click(); await expect(shown(page).locator('.disc')).toHaveCSS('animation-name', 'none'); });
+});

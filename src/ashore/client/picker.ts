@@ -44,9 +44,9 @@ export function startPicker(root: HTMLElement, onChange: (id: string) => void = 
     if (e.detail === 0) work(now).querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });        // by keyboard: go where the link leads
   });
   addEventListener('keydown', (e) => {
-    const inside = picker.contains(document.activeElement), idle = document.activeElement === document.body && /^Arrow(Left|Right)$/.test(e.key);
-    if (!(e.key in STEPS) || e.ctrlKey || e.metaKey || e.altKey || !(idle || (inside && document.activeElement!.matches('[data-pick]')))) return;
-    e.preventDefault(); show(step(ids, now, e.key)); address(now);
+    const at = document.activeElement!.closest<HTMLElement>('[data-pick]'), inside = picker.contains(at), idle = document.activeElement === document.body && /^Arrow(Left|Right)$/.test(e.key);
+    if (!(e.key in STEPS) || e.ctrlKey || e.metaKey || e.altKey || !(idle || inside)) return;
+    e.preventDefault(); show(step(ids, inside ? at!.dataset.pick! : now, e.key)); address(now);
     if (inside) links.find((a) => a.dataset.pick === now)?.focus();
   });
   const follow = () => { show(pick(ids, location.hash)!); others.forEach((a) => { a.hash = location.hash ? now : ''; }); if (location.hash === `#${now}`) reveal(); };
