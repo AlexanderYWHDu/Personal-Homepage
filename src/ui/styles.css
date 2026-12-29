@@ -19,6 +19,7 @@ a { color: inherit; }
 .stage header { position: absolute; inset: 0 0 auto; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
 .stage h1 { font-size: 17px; font-weight: 600; text-shadow: 0 1px 6px #000a; }
 .stage h1 small { font-size: 15px; font-weight: 400; margin-left: 1em; }
+html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { display: block; margin-left: 0; }   /* English names are too long to share a line with the menu */
 .tools, .tools .items { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; pointer-events: auto; }
 .fold { display: none; }
 .tools button, .near button { min-height: 36px; padding: 4px 10px; font-size: 14px; background: #0c1a20d9; border-radius: 3px; white-space: nowrap; }

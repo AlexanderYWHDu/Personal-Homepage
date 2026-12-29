@@ -189,7 +189,7 @@ test('下去过一间：别的门还不认得，进过走廊以后都认得', as
   await expect(page.getByTestId('map')).toContainText('走进走廊以后，别的门就都认得了。');
   await expect(btn(page, '锁着的门，北面')).toBeDisabled(); await expect(btn(page, '锁着的门，南面')).toBeDisabled();
 });
-test.fixme('在地下打开地图，停在 B1；八格钥匙', async ({ page }) => {
+test('在地下打开地图，停在 B1；八格钥匙', async ({ page }) => {
   await preload(page, ALL, [], ['arcade', 'corridor']); await page.goto('/?place=corridor&lang=zh'); await btn(page, '地图').click();
   await expect(btn(page, 'B1')).toHaveAttribute('aria-pressed', 'true');
   for (const name of [/^游戏厅/, /^沉思阁/, /^动漫房/, /^编曲间/, /^走廊/]) await expect(btn(page, name)).toBeEnabled();
@@ -206,3 +206,17 @@ for (const [width, height] of [[375, 667], [390, 844], [812, 375]] as const) for
     for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) expect(a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b, `${a.name} / ${b.name}`).toBe(false);
   });
 }
+
+test('只用键盘下楼、过走廊、从另一间上来，焦点一直看得见', async ({ page }) => {
+  test.setTimeout(40_000);
+  await preload(page, ALL, ['record-shop:hatch', 'arcade:keeper', 'corridor:arrive', 'anime-room:keeper', 'anime-room:ladder', 'screening-room:keeper'], ['record-shop', 'arcade', 'corridor', 'anime-room']);
+  /** The name of whatever has the focus; nothing if it's lost or out of sight. */
+  const focus = () => page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth ? e.textContent || e.getAttribute('aria-label')! : ''; });
+  const at = async (name: string) => { await expect(page.getByRole('heading', { level: 1 })).toContainText(name); await expect.poll(focus).not.toBe(''); await page.getByTestId('near').getByRole('button').first().waitFor(); expect(await focus()).not.toBe(''); };
+  const press = async (name: string) => { for (let i = 0; i < 40; i++) { if (await focus() === name) { await page.keyboard.press('Enter'); return; } await page.keyboard.press('Tab'); } throw new Error(`按 Tab 走不到 ${name}`); };
+  const face = async (name: string) => { for (let i = 0; i < 4 && !(await page.getByRole('heading', { level: 1 }).textContent())!.includes(name); i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); } };
+  await page.goto('/?place=record-shop&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor(); await press('地板上的暗格');
+  await at('游戏厅'); await face('南 ·'); await press('门'); await page.keyboard.press('Space'); await page.keyboard.press('Space'); await page.waitForTimeout(450); await press('1去走廊。');
+  await at('走廊'); await face('西 ·'); await press('动漫房'); await at('动漫房'); await face('南 ·'); await press('梯子');
+  await at('放映室'); await press('地图'); await expect(page.getByTestId('map')).toBeVisible(); await expect.poll(focus).not.toBe('');
+});

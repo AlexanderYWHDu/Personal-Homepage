@@ -237,3 +237,18 @@ test('一开始就有三只瓶子，第一只写着名字', () => {
 test('瓶子和台词都不说破岛是怎么回事', () => {
   expect(JSON.stringify([c.bottles, c.talks, c.items, c.keys, c.ui, c.skills, c.places, c.thoughts, c.tracks, c.works.map(({ text, ...w }) => w)])).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
 });
+
+test('一开始就说明有地下，游戏和动漫在下面', () => {
+  const b = c.bottles.find((o) => o.id === 'finder')!; expect(b.body.zh).toMatch(/暗格[\s\S]*游戏[\s\S]*动漫/); expect(b.body.en).toMatch(/hatch[\s\S]*games[\s\S]*anime/i);
+});
+const GROUND = c.places.filter((p) => p.level === 'ground' && p.key).map((p) => p.id);
+test('地上每间房的机器人第一次打招呼都提到脚下', () => {
+  expect(GROUND).toHaveLength(4);
+  for (const id of GROUND) { const keeper = c.keepers.find((k) => k.place === id)!.id, said = c.talks[`${id}:keeper`]!.start!.lines.filter((l) => l.who === keeper); expect(said.some((l) => /脚下|下面/.test(l.zh) && /\b(below|under|down)\b/i.test(l.en)), id).toBe(true); }
+});
+test('八间房都有钥匙、有暗格或梯子，瓶子全部等得到', () => {
+  const rooms = c.places.filter((p) => p.key); expect(rooms).toHaveLength(8); expect(rooms.every((p) => p.open)).toBe(true);
+  for (const p of rooms) expect(Object.keys(c.talks), p.id).toContain(`${p.id}:${p.level === 'ground' ? 'hatch' : 'ladder'}`);
+  const all = { ...c.keys.reduce((q, k) => takeKey(q, k.id), seenAll), started: true, visited: c.places.filter((p) => p.open).map((p) => p.id) };
+  expect(receive(c, all).progress.bottles.length).toBe(c.bottles.length); expect(receive(c, all).fresh).toEqual(expect.arrayContaining(c.bottles.map((b) => b.id)));
+});

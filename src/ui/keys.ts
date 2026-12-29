@@ -2,6 +2,12 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { atEnd, options } from '../dialogue/engine.ts';
 import type { Game } from '../game.ts';
 
+/** Moves the focus here if it would otherwise be lost. On a page that has only just opened there was none to lose. */
+export function takeFocus(to: HTMLElement | null): void {
+  if (!(navigator.userActivation?.hasBeenActive ?? true)) return;
+  if (!document.activeElement || document.activeElement === document.body) to?.focus({ preventScroll: true });
+}
+
 /** Space and Enter go on, digits choose, arrows turn. A focused button or link keeps its own keys. */
 export function useKeys(game: Game, turn?: (dir: -1 | 1) => void): void {
   const latest = useRef(turn);

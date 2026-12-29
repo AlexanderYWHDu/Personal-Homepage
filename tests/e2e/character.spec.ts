@@ -32,11 +32,12 @@ test('标题页写着名字，网页标题也是', async ({ page }) => {
   }
 });
 
-for (const lang of ['zh', 'en']) test(`电脑上菜单排成一行，不压住标题，哪间房哪一面都是（${lang}）`, async ({ page }) => {
+const FLOORS = { 地上: ['shore', 'record-shop', 'bookshop', 'screening-room', 'workshop'], 地下: ['corridor', 'arcade', 'contemplation', 'anime-room', 'composition-room'] };
+for (const lang of ['zh', 'en']) for (const [floor, places] of Object.entries(FLOORS)) test(`电脑上菜单排成一行，不压住标题，哪间房哪一面都是（${floor}，${lang}）`, async ({ page }) => {
   test.setTimeout(60_000);
-  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key'], ['work:induction-heads']);
+  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key', 'arcade-key', 'contemplation-key', 'anime-room-key', 'composition-room-key'], ['work:induction-heads']);
   const bad: string[] = [];
-  for (const place of ['shore', 'record-shop', 'bookshop', 'screening-room', 'workshop']) {
+  for (const place of places) {
     await page.goto(`/?place=${place}&lang=${lang}`);
     await page.getByTestId('near').getByRole('button').first().waitFor();
     const h1 = page.locator('.stage h1'), first = await h1.textContent();
@@ -44,7 +45,7 @@ for (const lang of ['zh', 'en']) test(`电脑上菜单排成一行，不压住�
       const now = await h1.textContent();
       const boxes = await page.locator('.items button').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect));
       const title = (await h1.boundingBox())!;
-      if (new Set(boxes.map((b) => b.y)).size > 1 || title.x + title.width >= Math.min(...boxes.map((b) => b.x)) || title.height >= 40) bad.push(`${place}: ${now}`);
+      if (new Set(boxes.map((b) => b.y)).size > 1 || title.x + title.width >= Math.min(...boxes.map((b) => b.x)) || title.height >= (lang === 'zh' ? 40 : 44)) bad.push(`${place}: ${now}`);
       await page.keyboard.press('ArrowRight');
       await expect(h1).not.toHaveText(now!);
     } while (await h1.textContent() !== first);

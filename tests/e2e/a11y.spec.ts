@@ -17,7 +17,7 @@ test('唱片店', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await violations(page)).toEqual([]);
 });
-for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》', '红灯'], ['放映室', 'screening-room', '《一一》', '红灯'], ['工作室', 'workshop', '脑脊接口', '红灯']] as const) {
+for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》', '红灯'], ['放映室', 'screening-room', '《一一》', '红灯'], ['工作室', 'workshop', '脑脊接口', '红灯'], ['游戏厅', 'arcade', '《SeaBed》', '红灯'], ['动漫房', 'anime-room', '《漂流少年》', '红灯']] as const) {
   test(name, async ({ page }) => {
     const near = (n: string) => page.getByTestId('near').getByRole('button', { name: n, exact: true });
     await page.goto(`/?place=${place}&lang=zh`);
@@ -31,6 +31,10 @@ for (const [name, place, thing, last] of [['书店', 'bookshop', '《审判》',
     expect(await violations(page)).toEqual([]);
   });
 }
+test('走廊和 B1 地图', async ({ page }) => {
+  await page.goto('/?place=corridor&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor(); expect(await violations(page)).toEqual([]);
+  await openMap(page); await expect(btn(page, 'B1')).toHaveAttribute('aria-pressed', 'true'); expect(await violations(page)).toEqual([]);
+});
 test('沉思阁和阅读面板', async ({ page }) => {
   await page.goto('/?place=contemplation&lang=zh'); const near = (n: string) => page.getByTestId('near').getByRole('button', { name: n, exact: true });
   await near('“未回答”').click(); expect(await violations(page)).toEqual([]);

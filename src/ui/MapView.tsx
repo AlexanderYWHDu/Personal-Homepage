@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { canGo, goneBelow, isLit } from '../state/progress.ts';
 import { COAST, doorTo, HALL, pathTo, type Point } from './chart.ts';
+import { takeFocus } from './keys.ts';
 import { Menu } from './Menu.tsx';
 import { say } from './names.ts';
 
@@ -15,6 +16,8 @@ export function MapView({ game }: { game: Game }) {
   const deep = goneBelow(c, p);
   const [floor, setFloor] = useState(deep ? c.places.find((o) => o.id === game.place.value)!.level : 'ground');
   const shore = c.places.find((o) => o.id === 'shore')!, places = c.places.filter((o) => o.level === floor);
+  const title = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => takeFocus(title.current), []);
   useEffect(() => () => { game.justLit.value = null; }, []);
   /** The state of a room. The shore and the corridor have none, nor do doors nobody knows anything about. */
   const status = (o: Place) => {
@@ -25,7 +28,7 @@ export function MapView({ game }: { game: Game }) {
   return (
     <main class="map" data-testid="map">
       <header>
-        <h1>{t('island')}</h1>
+        <h1 ref={title} tabIndex={-1}>{t('island')}</h1>
         {deep && <div class="floors" role="group" aria-label={t('floors')}>
           {(['ground', 'below'] as const).map((f) => <button key={f} type="button" aria-pressed={floor === f} onClick={() => setFloor(f)}>{t(`floor.${f}`)}</button>)}
         </div>}

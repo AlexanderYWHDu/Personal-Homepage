@@ -6,7 +6,7 @@ import type { Outside, Room } from '../rooms/types.ts';
 import { onSand } from '../state/bottles.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
 import { Collection } from './Collection.tsx';
-import { useKeys } from './keys.ts';
+import { takeFocus, useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
 import { Menu } from './Menu.tsx';
 import { say, thingName } from './names.ts';
@@ -77,13 +77,17 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
     last.current = null;
   }, [s]);
 
+  // Whatever was pressed to get here is gone. Unless somebody is already talking, the name of the place takes the focus.
+  const title = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => { if (!intro) takeFocus(title.current); }, [place, intro, room]);
+
   const things = room ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
   return (
     <div class={`place${intro && s?.node !== EYES_OPEN ? ' dark' : ''}`}>
       <main class="stage" data-testid="stage">
         <canvas ref={canvas} aria-hidden="true" />
         <header>
-          <h1>{here.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
+          <h1 ref={title} tabIndex={-1}>{here.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
           <Menu game={game} />
         </header>
         {!room && !intro && (

@@ -45,6 +45,7 @@ test.describe('装满的展柜', () => {
     await open(page);
     const back = btn(page, '前一张'), on = btn(page, '后一张');
     await expect(back).toBeDisabled();
+    await expect.poll(() => page.locator('.reel img').evaluateAll((all) => (all as HTMLImageElement[]).slice(0, 4).every((i) => i.complete && i.naturalWidth > 0))).toBe(true);   // until then the cards aren’t as wide as they will be
     /** How far the reel is from having card `i` at its left edge. */
     const off = (i: number) => page.getByTestId('reel').evaluate((e, n) => { const all = [...e.children] as HTMLElement[]; return Math.abs(all[n]!.offsetLeft - all[0]!.offsetLeft - e.scrollLeft); }, i);
     for (const [key, card] of [['ArrowRight', 1], ['ArrowRight', 2], ['ArrowLeft', 1]] as const) { await page.keyboard.press(key); await expect.poll(() => off(card)).toBeLessThan(3); }
