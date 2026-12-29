@@ -15,11 +15,14 @@ export const step = (ids: string[], now: string, key: string): string => {
 
 export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Shows one thing at a time, and keeps the address on it. `onChange` hears about every change, the first one included. */
-export function startPicker(root: HTMLElement, onChange: (id: string) => void = () => {}): void {
+/**
+ * Shows one thing at a time, and keeps the address on it. `onChange` hears about every change, the first one included.
+ * With `onOpen`, choosing and opening are two steps: the arrows only choose, and the address follows what is opened, by a click, Enter or a link that names it.
+ */
+export function startPicker(root: HTMLElement, onChange: (id: string) => void = () => {}, onOpen?: (id: string) => void): void {
   const picker = root.querySelector<HTMLElement>('[data-picker]');
   if (!picker) return;
-  const works = [...root.querySelectorAll<HTMLElement>('[data-work]')], ids = works.map((w) => w.dataset.work!), links = [...picker.querySelectorAll<HTMLAnchorElement>('[data-pick]')];
+  const works = [...root.querySelectorAll<HTMLElement>('[data-work]')], links = [...picker.querySelectorAll<HTMLAnchorElement>('[data-pick]')], ids = links.map((a) => a.dataset.pick!);
   const others = [...document.querySelectorAll<HTMLAnchorElement>('[data-other]')], work = (id: string) => works.find((w) => w.dataset.work === id)!;
   let now = '';
 
@@ -40,16 +43,16 @@ export function startPicker(root: HTMLElement, onChange: (id: string) => void = 
   picker.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('[data-pick]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); show(a.dataset.pick!); address(now); reveal();
+    e.preventDefault(); show(a.dataset.pick!); onOpen?.(now); address(now); reveal();
     if (e.detail === 0) work(now).querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });        // by keyboard: go where the link leads
   });
   addEventListener('keydown', (e) => {
-    const at = document.activeElement!.closest<HTMLElement>('[data-pick]'), inside = picker.contains(at), idle = document.activeElement === document.body && /^Arrow(Left|Right)$/.test(e.key);
+    const at = document.activeElement!.closest<HTMLElement>('[data-pick]'), inside = picker.contains(at), idle = !onOpen && document.activeElement === document.body && /^Arrow(Left|Right)$/.test(e.key);
     if (!(e.key in STEPS) || e.ctrlKey || e.metaKey || e.altKey || !(idle || inside)) return;
-    e.preventDefault(); show(step(ids, inside ? at!.dataset.pick! : now, e.key)); address(now);
+    e.preventDefault(); show(step(ids, inside ? at!.dataset.pick! : now, e.key)); if (!onOpen) address(now);
     if (inside) links.find((a) => a.dataset.pick === now)?.focus();
   });
-  const follow = () => { show(pick(ids, location.hash)!); others.forEach((a) => { a.hash = location.hash ? now : ''; }); if (location.hash === `#${now}`) reveal(); };
+  const follow = () => { show(pick(ids, location.hash)!); others.forEach((a) => { a.hash = location.hash ? now : ''; }); if (location.hash === `#${now}`) { onOpen?.(now); reveal(); } };
   // Some other place on the page, such as the one “skip to content” leads to, is nothing to change for
   addEventListener('hashchange', () => { if (!location.hash || pick(ids, location.hash) === pick([''].concat(ids), location.hash)) follow(); });
   follow();

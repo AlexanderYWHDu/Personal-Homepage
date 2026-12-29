@@ -30,8 +30,8 @@ export function Links({ view: v, work: w }: { view: View; work: Work }) {
   );
 }
 
-/** Title, maker, note, links, and what is said about it. */
-export function About({ view: v, work: w }: { view: View; work: Work }) {
+/** Title, maker, note, links. */
+export function Facts({ view: v, work: w }: { view: View; work: Work }) {
   const by = byline(w, v.lang);
   return (
     <>
@@ -39,6 +39,15 @@ export function About({ view: v, work: w }: { view: View; work: Work }) {
       {by && <p class="by">{by}</p>}
       <p class="note">{w.note[v.lang]}</p>
       <Links view={v} work={w} />
+    </>
+  );
+}
+
+/** The facts, and what is said about it. */
+export function About({ view: v, work: w }: { view: View; work: Work }) {
+  return (
+    <>
+      <Facts view={v} work={w} />
       {w.abstract && <p class="abstract"><b>{word(v, 'abstract')}</b> {w.abstract[v.lang]}</p>}
       {passages(v.site, w).map((lines, i) => <div key={i} class="passage"><Passage view={v} lines={lines} /></div>)}
     </>

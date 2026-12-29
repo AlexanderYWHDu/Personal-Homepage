@@ -86,7 +86,7 @@ for (const width of [390, 1280]) test(`二十件、很长的名字、没有作�
       if (ratio) await expect.poll(() => real.evaluate((e: HTMLImageElement) => { const s = getComputedStyle(e); return e.naturalWidth && (s.objectFit === 'contain' || Math.abs(e.clientWidth / e.clientHeight - e.naturalWidth / e.naturalHeight) < 0.02); })).toBe(true);
     }
   }
-  await page.goto(`${STRESS}/ashore/anime-room/`); await expect(page.locator('main')).toContainText('还空着'); expect(await wide(page)).toBeLessThanOrEqual(0);
+  await page.goto(`${STRESS}/ashore/composition-room/`); await expect(page.locator('main')).toContainText('还空着'); expect(await wide(page)).toBeLessThanOrEqual(0);
 });
 
 const cell = (page: Page, id: string) => page.locator(`.cell[data-room=${id}]`);
@@ -195,6 +195,30 @@ test('放映室：最长的片名和每一句字幕在 390 宽都放得下', asy
     for (let i = 0; i < n; i++) { expect(await wide(page), id).toBeLessThanOrEqual(0); expect(await shown(page).locator('[data-screen]').evaluate((e) => e.scrollHeight - e.clientHeight), `${id} ${i}`).toBeLessThanOrEqual(1); if (i < n - 1) await nextLine(page).click(); }
   }
 });
+
+test('书店：点书脊，书摊开，右页是借书卡；左右键一本一本换', async ({ page }) => {
+  const books = site.works.filter((w) => w.room === 'bookshop'); await page.goto('/ashore/bookshop/');
+  const spine = page.locator('.spine'), up = (i: number) => spine.nth(i).evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).f + parseFloat(getComputedStyle(e).translate.split(' ')[1] ?? '0'));
+  await picks(page).nth(1).click(); await expect(title(page)).toHaveText(books[1]!.title.zh); await expect.poll(() => up(1)).toBeLessThan(-8); await expect.poll(() => up(0)).toBe(0);
+  const card = shown(page).getByRole('table', { name: '借书卡' }), lines = site.talks[`work:${books[1]!.id}`]!.start!.lines; await expect(card.getByRole('row')).toHaveCount(lines.length + 1); await expect(card.getByRole('rowheader')).toHaveCount(lines.filter((l) => l.who !== 'narr').length);
+  const [l, r] = [(await shown(page).locator('.left').boundingBox())!, (await shown(page).locator('.right').boundingBox())!]; expect(r.x).toBeGreaterThanOrEqual(l.x + l.width - 1); expect(r.y).toBe(l.y);
+  await page.keyboard.press('ArrowLeft'); await expect(title(page)).toHaveText(books[0]!.title.zh);
+});
+/** Twenty things in a room, the longest name and the oddest covers among them: all can be picked, and nothing sticks out. */
+const crowded = (room: string, prefix: string) => { for (const width of [390, 1280]) test(`${room}：二十件都点得到，长名字、扁的高的封面都放得下，${width} 宽`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  for (const lang of ['', 'en/']) {
+    await page.goto(`${STRESS}/ashore/${lang}${room}/`); await expect(picks(page)).toHaveCount(20); expect(await wide(page)).toBeLessThanOrEqual(0);
+    for (const i of [19, 8, 0]) { const p = picks(page).nth(i), id = (await p.getAttribute('data-pick'))!; await p.click(); await expect(shown(page), id).toHaveAttribute('data-work', id); }
+    for (const n of [1, 2, 3, 4]) {
+      await page.goto('about:blank'); await page.goto(`${STRESS}/ashore/${lang}${room}/#${prefix}-${n}`); await expect(shown(page)).toHaveAttribute('data-work', `${prefix}-${n}`); expect(await wide(page), `${lang}${n}`).toBeLessThanOrEqual(0);
+      const out = await shown(page).evaluate((w) => { const b = w.getBoundingClientRect(); return [...w.querySelectorAll('h2, p, li, td, th, img, .cover')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < b.left - 2 || r.right > b.right + 2); }).map((e) => e.outerHTML.slice(0, 80)); }); expect(out, `${lang}${n}`).toEqual([]);
+      const cover = shown(page).locator('img.cover'), ratio = { 3: 2, 4: 1 / 3 }[n];
+      if (ratio) await expect.poll(() => cover.evaluate((e: HTMLImageElement) => { const s = getComputedStyle(e); return e.naturalWidth && (s.objectFit === 'contain' || Math.abs(e.clientWidth / e.clientHeight - e.naturalWidth / e.naturalHeight) < 0.02); })).toBe(true);
+    }
+  }
+}); };
+crowded('bookshop', 'book');
 
 test('按“跳到正文”不会换掉正在看的那一件', async ({ page }) => {
   await page.goto('/ashore/record-shop/#the-unattended'); await page.locator('.skip').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/#main$/); await expect(shown(page)).toHaveAttribute('data-work', 'the-unattended');

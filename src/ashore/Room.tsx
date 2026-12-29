@@ -1,7 +1,8 @@
 // A room's page: what its keeper says, what there is to pick from, the one that was picked, and the ways on.
 // All the things are in the page from the start, one under the other; the script then shows one at a time.
 import type { VNode } from 'preact';
-import type { Work } from '../content/types.ts';
+import type { Track, Work } from '../content/types.ts';
+import { bookshop } from './Bookshop.tsx';
 import { link, word, type View } from './Document.tsx';
 import { About, Cover, Pick, Tracks } from './parts.tsx';
 import { recordShop } from './RecordShop.tsx';
@@ -9,7 +10,17 @@ import { byline, type RoomInfo } from './rooms.ts';
 import { screeningRoom } from './ScreeningRoom.tsx';
 
 /** How a room shows its things. The picker has to hold one `data-pick` link for each of them. */
-export interface Look { picker(p: { view: View; works: Work[] }): VNode; detail(p: { view: View; work: Work }): VNode; /** the picker comes below what was picked */ after?: true }
+export interface Look {
+  picker(p: { view: View; works: Work[] }): VNode;
+  detail(p: { view: View; work: Work }): VNode;
+  /** the picker comes below what was picked */
+  after?: true;
+  /** another order than the wall first and then the rest */
+  sort?(works: Work[]): Work[];
+  /** what else is in the room, below the things themselves */
+  beside?(p: { view: View; room: RoomInfo }): VNode | null;
+  tracks?(p: { view: View; tracks: Track[] }): VNode;
+}
 
 const plain: Look = {
   picker: ({ view: v, works }) => {
@@ -21,12 +32,12 @@ const plain: Look = {
 };
 
 /** Room id → its own way of showing things; the others share the plain one. */
-export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, 'screening-room': screeningRoom };
+export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom };
 
 export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo; all: RoomInfo[] }) {
   const { id } = r.place, look = LOOKS[id] ?? plain, at = all.findIndex((o) => o.place.id === id), next = (by: number) => all[(at + by + all.length) % all.length]!;
-  const Picker = look.picker, Detail = look.detail;
-  const picker = <nav class="picker" data-picker aria-label={word(v, 'pick')}><Picker view={v} works={r.works} /></nav>;
+  const Picker = look.picker, Detail = look.detail, Beside = look.beside, Player = look.tracks, works = look.sort?.(r.works) ?? r.works;
+  const picker = <nav class="picker" data-picker aria-label={word(v, 'pick')}><Picker view={v} works={works} /></nav>;
   return (
     <main id="main">
       <img class="back" src={`${v.root}ashore/img/${id}.webp`} alt="" />
@@ -34,12 +45,13 @@ export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo
       {r.works.length > 0 && (
         <div class="desk">
           {!look.after && picker}
-          <div class="details">{r.works.map((w, i) => <article key={w.id} id={w.id} data-work={w.id} class={i ? 'work' : 'work on'}><Detail view={v} work={w} /></article>)}</div>
+          <div class="details">{works.map((w, i) => <article key={w.id} id={w.id} data-work={w.id} class={i ? 'work' : 'work on'}><Detail view={v} work={w} /></article>)}</div>
           {look.after && picker}
         </div>
       )}
-      {r.tracks.length > 0 && <div class="sheet alone"><Tracks view={v} tracks={r.tracks} /></div>}
+      {r.tracks.length > 0 && (Player ? <Player view={v} tracks={r.tracks} /> : <div class="sheet alone"><Tracks view={v} tracks={r.tracks} /></div>)}
       {!r.works.length && !r.tracks.length && <p class="sheet alone">{word(v, 'empty')}</p>}
+      {Beside && <Beside view={v} room={r} />}
       {r.shelf.length > 0 && (
         <section class="shelf"><h2>{word(v, 'also')}</h2>
           <ul>{r.shelf.map((o) => <li key={o.name.zh}>{o.image && <img src={`${v.root}shelves/${o.image}`} alt="" loading="lazy" />}{o.name[v.lang]}</li>)}</ul>

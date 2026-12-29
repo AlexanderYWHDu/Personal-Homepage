@@ -3,7 +3,7 @@ import type { Keeper, Lang, Line, Place, ShelfEntry, Site, Track, Work } from '.
 import { PAPERS, type Colours } from '../rooms/papers.ts';
 import { articles, type Article } from './articles.ts';
 
-export interface RoomInfo { place: Place; keeper: Keeper; /** the first thing its keeper says to a visitor */ hello: Line; works: Work[]; /** in the cabinets, by name only */ shelf: ShelfEntry[]; tracks: Track[]; related: Article[] }
+export interface RoomInfo { place: Place; keeper: Keeper; /** the first thing its keeper says to a visitor */ hello: Line; works: Work[]; /** in the cabinets, by name only */ shelf: ShelfEntry[]; tracks: Track[]; /** the owner's short pieces, in the one room that keeps them */ thoughts: Article[]; related: Article[] }
 
 const TRACKS_ROOM = 'composition-room';
 
@@ -17,7 +17,7 @@ export function rooms(site: Site): RoomInfo[] {
     return {
       place, keeper, hello, works: [...works.filter((w) => w.featured), ...works.filter((w) => !w.featured)],
       shelf: place.walls.flatMap((w) => site.shelves[`${place.id}:${w.browse}`] ?? []), tracks: place.id === TRACKS_ROOM ? site.tracks : [],
-      related: written.filter((o) => o.room === place.id && o.kind !== 'paper'),
+      thoughts: written.filter((o) => o.room === place.id && o.kind === 'thought'), related: written.filter((o) => o.room === place.id && o.kind !== 'paper' && o.kind !== 'thought'),
     };
   });
 }

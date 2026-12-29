@@ -22,6 +22,9 @@ onWall: { zh: 墙上的, en: On the wall }
 others: { zh: 没上墙的, en: Not on the wall }
 also: { zh: 还有这些, en: Also here }
 crate: { zh: 唱片箱里, en: In the crates }
+card: { zh: 借书卡, en: Library card }
+borrower: { zh: 借书人, en: Borrower }
+remark: { zh: 留言, en: Remarks }
 now: { zh: 正在放, en: Now showing }
 next: { zh: 下一场, en: Up next }
 tba: { zh: 还没定, en: To be announced }

@@ -1,0 +1,33 @@
+/* A bookcase on the left, as many boards as it takes; the book taken down from it lies open on the right. */
+[data-room=bookshop] { --row: 250px; } html:lang(en) [data-room=bookshop] { --row: 296px; }      /* English titles run on for longer */
+[data-room=bookshop] .desk { grid-template-columns: 316px minmax(0, 1fr); }
+[data-room=bookshop] .picker { padding: 0 12px; border: solid #4a2f1a; border-width: 8px 8px 0; background: #1a110b; scrollbar-color: #7a5a36 #1a110b; }
+.picker .shelves { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 2px; margin: 0 -12px; padding: 0 12px; background: repeating-linear-gradient(#0000 0 calc(var(--row) - 14px), #7a5233 0 calc(var(--row) - 11px), #5b3a21 0 var(--row)); }
+.shelves li { height: var(--row); padding-bottom: 14px; }
+.shelves a { height: 100%; padding: 0; border: 0; display: flex; align-items: flex-end; background: none !important; }
+.spine { display: grid; align-items: center; padding: 14px 0 20px; writing-mode: vertical-rl; border-radius: 3px 3px 1px 1px; box-shadow: inset 5px 0 6px -3px #fff4, inset -6px 0 8px -3px #0007, 0 0 5px #000a; transition: translate .2s;
+  background-image: linear-gradient(#0003, #0003), linear-gradient(#0003, #0003) !important; background-size: 100% 2px !important; background-repeat: no-repeat !important; background-position: 0 7px, 0 calc(100% - 11px) !important; }
+.spine b { font-size: 19px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 100%; }
+html:lang(en) .spine b { text-orientation: sideways; }
+.shelves a:hover .spine { translate: 0 -6px; } .shelves a[aria-current] .spine { translate: 0 -14px; box-shadow: inset 5px 0 6px -3px #fff6, inset -6px 0 8px -3px #0005, 0 0 0 2px var(--lamp), 0 16px 12px -6px #000; }
+.shelves a:focus-visible { outline: 0; } .shelves a:focus-visible .spine { outline: 2px solid var(--lamp); outline-offset: 4px; }
+
+[data-room=bookshop] .work { display: block; } html.js [data-room=bookshop] .work:not(.on) { display: none; }
+.open-book { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); color: var(--ink); background: var(--paper); box-shadow: 0 0 0 1px #0004, 0 5px 0 -1px #d9cda9, 0 6px 0 0 #0004, 0 10px 0 -1px #d9cda9, 0 11px 0 0 #0004, 0 26px 44px #000b; }
+.open-book > * { padding: 30px 32px 34px; min-width: 0; }
+.open-book .left { background: linear-gradient(90deg, #0000 82%, #14292f3d); } .open-book .right { background: linear-gradient(90deg, #14292f3d, #0000 13%); }
+.open-book .cover { max-width: 330px; margin: 0 auto; box-shadow: 0 6px 18px #0007; } .open-book img.cover { box-shadow: none; filter: drop-shadow(0 5px 10px #0007); margin: 0 auto; width: auto; max-width: 100%; }
+.open-book h2 { font-size: 32px; line-height: 1.25; } .open-book h2:focus { outline: 0; } .open-book :focus-visible { outline-color: var(--port); }
+.open-book .by { color: var(--faded); font-size: 15.5px; } .open-book .note { margin-top: 10px; }
+.card { width: 100%; table-layout: fixed; margin-top: 22px; border-collapse: collapse; background: #ead9ae; font-size: 15.5px; line-height: 1.6; box-shadow: 0 3px 10px #0005; rotate: -.4deg; }
+.card caption { padding: 8px 14px 6px; text-align: left; font-weight: 700; letter-spacing: .12em; background: #ead9ae; border-bottom: 2px solid var(--port); box-shadow: 0 3px 10px #0005; } html:lang(en) .card caption { letter-spacing: .04em; }
+.card th, .card td { padding: 7px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid #14292f38; } .card thead th { font-size: 14px; font-weight: 600; padding-block: 3px; }
+.card thead th:first-child { width: 7.4em; } .card th { border-right: 1px solid #14292f38; } .card tbody th { padding-left: 14px; border-left: 0; color: var(--c, var(--port)); } .card tr:last-child > * { border-bottom: 0; }
+
+@media (max-width: 1100px) {
+  [data-room=bookshop] .desk { grid-template-columns: minmax(0, 1fr); } [data-room=bookshop] .picker { position: static; max-height: none; } html.js [data-room=bookshop] .work { scroll-margin-top: 12px; }
+}
+@media (max-width: 760px) {
+  [data-room=bookshop] { --row: 206px; } html:lang(en) [data-room=bookshop] { --row: 270px; } .open-book { grid-template-columns: minmax(0, 1fr); } .open-book > * { padding: 22px 18px 24px; }
+  .open-book .left { background: linear-gradient(#0000 86%, #14292f33); } .open-book .right { background: linear-gradient(#14292f33, #0000 40px); } .open-book h2 { font-size: 26px; } .open-book .cover { margin: 0 auto; }
+}

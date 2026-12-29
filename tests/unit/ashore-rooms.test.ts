@@ -17,12 +17,12 @@ test('八间房，上下对齐', () => {
 test('每间房都有看店的第一句话，长短放得下', () => {
   for (const r of all) { expect(r.hello.who, r.place.id).toBe(r.keeper.id); expect(r.hello.zh.length).toBeLessThanOrEqual(60); expect(r.hello.en.length).toBeLessThanOrEqual(130); }
 });
-test('作品先墙上，后其余；曲子只在编曲间；说到这间房的文章里没有论文', () => {
+test('作品先墙上，后其余；曲子只在编曲间；说到这间房的文章里没有论文，短文另外放', () => {
   const more: Site = { ...site, works: [{ ...record, id: 'spare', featured: false }, record, { ...record, id: 'two' }] };
   expect(rooms(more)[0]!.works.map((o) => o.id)).toEqual(['one', 'two', 'spare']); expect(rooms(more)[1]!.works).toEqual([]);
   expect(all.map((r) => r.tracks.length)).toEqual([0, 0, 0, 0, 0, 0, 0, site.tracks.length]);
   const t = { zh: '题', en: 'T' }, piece = { id: 'p', title: t, body: t }, written = rooms({ ...site, bottles: [{ ...piece, id: 'b', needs: { wall: 'record-shop' } }], thoughts: [piece], works: [{ ...record, kind: 'paper', room: 'contemplation', text: t }] });
-  expect(written[0]!.related.map((o) => o.id)).toEqual(['b']); expect(written[5]!.related.map((o) => o.kind)).toEqual(['thought']);
+  expect(written[0]!.related.map((o) => o.id)).toEqual(['b']); expect(written[5]!.related).toEqual([]); expect(written.map((r) => r.thoughts.map((o) => o.id))).toEqual([[], [], [], [], [], ['p'], [], []]);
 });
 test('件数：单位跟着东西走，英文分单复数，没有就不写', () => {
   const of = (kind: Work['kind'], n: number, lang: 'zh' | 'en') => count({ ...all[0]!, tracks: [], works: Array<Work>(n).fill({ ...record, kind }) }, lang, site);
