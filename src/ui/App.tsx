@@ -23,7 +23,7 @@ export function App({ game, player, webgl }: { game: Game; player: Player; webgl
   return <>
     {screen === 'title' ? <Title game={game} />
       : screen === 'map' ? <MapView game={game} />
-      : <Place game={game} onNoWebgl={(lost) => setDraws(lost ? 'no more' : 'never')} />}
+      : <Place game={game} onNoWebgl={(lost) => { game.silence(); setDraws(lost ? 'no more' : 'never'); }} />}
     {panel === 'key' && <KeyFound game={game} />}
     {panel === 'items' && <Items game={game} />}
     <Toast game={game} />

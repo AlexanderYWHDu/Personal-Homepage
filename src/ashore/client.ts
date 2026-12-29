@@ -26,6 +26,6 @@ const main = document.getElementById('main')!;
 startMenu(document.querySelector('details.menu'));
 if (main.matches('.island')) startHome(main);
 const bringUp = startTabs(main), said = startSubtitles(main), arcade = startArcade(main);
-startPicker(main, (id) => { bringUp(main.querySelector(`[data-pick="${id}"]`)); said.open(id); }, arcade && ((id) => { said.open(id); arcade.open(); }));
+startPicker(main, (id) => { bringUp(main.querySelector(`[data-pick="${id}"]`)); said.open(id); }, arcade && ((id) => { if (id) { said.open(id); arcade.open(); } else arcade.leave(); }));
 startTracks(main);
 startFilter(main);

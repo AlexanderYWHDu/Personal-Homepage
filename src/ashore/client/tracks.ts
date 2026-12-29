@@ -8,13 +8,18 @@ export function startTracks(root: HTMLElement): void {
   let now: HTMLElement | null = null, on = false;
   const part = (li: HTMLElement) => ({ button: li.querySelector('button')!, far: li.querySelector<HTMLElement>('.far')!, bar: li.querySelector('input')!, time: li.querySelector('.far span')!, status: li.querySelector('[role=status]')!, words: li.closest<HTMLElement>('[data-tracks]')!.dataset });
   const draw = () => {
+    const heard = player.sounding.value;          // read every time, or the effect below would not hear of it
     for (const li of rows) {
       const { button, far, words } = part(li), playing = li === now && on;
-      li.classList.toggle('playing', playing); button.setAttribute('aria-label', `${playing ? words.pause : words.play} ${li.querySelector('b')!.textContent}`);
+      li.classList.toggle('playing', playing); li.classList.toggle('sounding', playing && heard); button.setAttribute('aria-label', `${playing ? words.pause : words.play} ${li.querySelector('b')!.textContent}`);
       if (li !== now) far.hidden = true;
     }
   };
-  const player = createPlayer((ok) => { on = false; if (!ok && now) { const { status, words, far } = part(now); status.textContent = words.failed!; far.hidden = true; now = null; } draw(); });
+  const player = createPlayer({
+    done(ok) { on = false; if (!ok && now) { const { status, words, far } = part(now); status.textContent = words.failed!; far.hidden = true; now = null; } draw(); },
+    outside(yes) { on = yes; draw(); },
+  });
+  effect(draw);                 // whenever the sound itself starts or stops
   effect(() => {
     const { at, length } = player.clock.value;
     if (!now || !length) return;

@@ -27,7 +27,7 @@ function fill(): void {
       ...(i === 1 ? { title: { zh: long, en: longer } } : {}), ...(i === 2 ? { links: [], by: '……', year: undefined, talk: says('start') } : {}), ...(i === 3 ? { image: 'wide.svg' } : {}), ...(i === 4 ? { image: 'tall.svg' } : {}), ...more(i),
     }));
   };
-  crowd('spare', '1-koibito-e.yaml', 17); crowd('book', 'book-1-the-trial.yaml', 16); crowd('anime', 'anime-1-tatami-galaxy.yaml', 17); crowd('paper', 'paper-2-self-control.yaml', 17, (i) => ({ talk: says('start'), ...(i === 2 ? { abstract: undefined } : {}) }));
+  crowd('spare', '1-koibito-e.yaml', 17); crowd('book', 'book-1-the-trial.yaml', 16); crowd('anime', 'anime-1-tatami-galaxy.yaml', 17); crowd('paper', 'paper-2-self-control.yaml', 17, (i) => ({ talk: i === 5 ? undefined : says('start'), ...(i === 2 ? { abstract: undefined } : {}) }));
   // One project without “how”, one without “state”
   crowd('project', 'project-1-learning-ros2.yaml', 17, (i) => (i === 5 ? { talk: says('start', 'state') } : i === 6 ? { talk: says('start', 'how') } : {}));
   crowd('novel', 'game-1-seabed.yaml', 7); crowd('play', 'game-4-disco-elysium.yaml', 7);

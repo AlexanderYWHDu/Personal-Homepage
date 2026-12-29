@@ -24,11 +24,13 @@ export const contemplation: Look = {
       {works.map((w, i) => { const { paper, ink } = paperOf(v.site, w); return <li key={w.id}><Pick work={w} first={i === 0}><span class="frame"><span class="page" style={{ background: paper, color: ink }}><b>{w.title[v.lang]}</b><small>{byline(w, v.lang)}</small></span></span></Pick></li>; })}
     </ul>
   ),
-  detail: ({ view: v, work: w }) => (
-    <div class="sheet thesis">
+  detail: ({ view: v, work: w }) => {
+    // Without a talk of its own a paper says its note, which stands under the title already
+    const remarks = passages(v.site, w).map((lines) => lines.filter((l) => l[v.lang] !== w.note[v.lang])).filter((lines) => lines.length);
+    return <div class="sheet thesis">
       <div>{w.image && <img class="cover paper" src={`${v.root}covers/${w.image}`} alt="" loading="lazy" />}<Facts view={v} work={w} /><Abstract view={v} work={w} /></div>
-      <div class="remarks">{passages(v.site, w).map((lines, i) => <Passage key={i} view={v} lines={lines} />)}</div>
-    </div>
-  ),
+      {remarks.length > 0 && <div class="remarks">{remarks.map((lines, i) => <Passage key={i} view={v} lines={lines} />)}</div>}
+    </div>;
+  },
   beside: Drawers,
 };

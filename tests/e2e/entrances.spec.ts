@@ -42,6 +42,12 @@ test('画面断了又自己接上：什么也不出', async ({ page }) => {
   await save(page); await page.goto('/?place=bookshop&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor({ state: 'attached' }); await lose(page); await page.waitForTimeout(1500); await page.evaluate(() => (window as unknown as { gone: WEBGL_lose_context }).gone.restoreContext());
   await page.waitForTimeout(4500); await expect(page.getByTestId('stage')).toBeVisible(); await expect(page.getByText('画面断了')).toHaveCount(0);
 });
+test('画面断了的时候曲子在放：跟着停，不会关不掉', async ({ page }) => {
+  await page.addInitScript(() => { const w = window as unknown as { sound: HTMLAudioElement }, Plain = window.Audio; window.Audio = class extends Plain { constructor() { super(); w.sound ??= this; } } as typeof Audio; });
+  const quiet = () => page.evaluate(() => (window as unknown as { sound: HTMLAudioElement }).sound.paused);
+  await save(page); await page.goto('/?place=composition-room&lang=zh'); await page.getByTestId('near').getByRole('button', { name: '电脑' }).click(); await page.getByRole('button', { name: '播放 萨特' }).click(); await expect.poll(quiet).toBe(false);
+  await lose(page); await expect(page.getByRole('alert')).toContainText('画面断了', { timeout: 8000 }); await expect.poll(quiet).toBe(true);
+});
 test('画面断了没有接上：出现“靠岸”和“再试一次”，再试能接着玩', async ({ page }) => {
   await save(page); await page.goto('/?place=bookshop&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor({ state: 'attached' }); await lose(page); await page.waitForTimeout(1500); await expect(page.getByTestId('stage')).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('画面断了', { timeout: 6000 }); await expect(page.getByRole('link', { name: '去靠岸看，那边不用 3D' })).toHaveAttribute('href', 'ashore/bookshop/'); await expect(page.getByText('WebGL 2')).toHaveCount(0);

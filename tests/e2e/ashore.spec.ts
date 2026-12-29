@@ -68,10 +68,23 @@ const beat = (page: Page) => page.locator('.rest').evaluate((e) => getComputedSt
 test('放曲子时休止打拍子，换一首接着打；暂停、放完、断了都停下', async ({ page }) => {
   let block = false; await page.route('**/*.mp3', (r) => (block ? r.abort() : r.continue())); await page.goto('/ashore/composition-room/'); const row = (i: number) => page.locator('[data-track]').nth(i), button = (i: number) => row(i).getByRole('button'), bar = (i: number) => row(i).getByRole('slider');
   await expect(page.getByRole('img', { name: '休止' })).toBeVisible(); expect(await beat(page)).toBe('none');
-  await button(0).click(); await expect(bar(0)).toBeVisible(); expect(await beat(page)).not.toBe('none'); await button(1).click(); await expect(bar(1)).toBeVisible(); expect(await beat(page)).not.toBe('none');
-  await button(1).click(); expect(await beat(page)).toBe('none'); await button(1).click(); expect(await beat(page)).not.toBe('none');
+  await button(0).click(); await expect(bar(0)).toBeVisible(); await expect.poll(() => beat(page)).toBe('beat'); await button(1).click(); await expect(bar(1)).toBeVisible(); await expect.poll(() => beat(page)).toBe('beat');
+  await button(1).click(); await expect.poll(() => beat(page)).toBe('none'); await button(1).click(); await expect.poll(() => beat(page)).toBe('beat');
   await bar(1).fill((await bar(1).getAttribute('max'))!); await expect.poll(() => beat(page)).toBe('none');
   block = true; await button(2).click(); await expect(row(2).getByRole('status')).toHaveText('放不出来'); expect(await beat(page)).toBe('none');
+});
+/** Lets a test reach the sound, which is nowhere in the page. */
+const hear = (page: Page) => page.addInitScript(() => { const w = window as unknown as { sound: HTMLAudioElement }, Plain = window.Audio; window.Audio = class extends Plain { constructor() { super(); w.sound = this; } } as typeof Audio; });
+const sound = (page: Page, does: 'pause' | 'play') => page.evaluate((d) => { void (window as unknown as { sound: HTMLAudioElement }).sound[d](); }, does);
+test('耳机上按了暂停，休止也停，按钮跟着变，再点一下就接着放；耳机上按播放也一样', async ({ page }) => {
+  await hear(page); await page.goto('/ashore/composition-room/'); const button = page.locator('[data-track]').first().getByRole('button');
+  await button.click(); await expect.poll(() => beat(page)).toBe('beat'); await sound(page, 'pause'); await expect.poll(() => beat(page)).toBe('none'); await expect(button).toHaveAccessibleName(/^播放/);
+  await button.click(); await expect.poll(() => beat(page)).toBe('beat'); await expect(button).toHaveAccessibleName(/^暂停/);
+  await sound(page, 'pause'); await expect(button).toHaveAccessibleName(/^播放/); await sound(page, 'play'); await expect(button).toHaveAccessibleName(/^暂停/); await expect.poll(() => beat(page)).toBe('beat');
+});
+test('曲子还没读到，休止先不打拍子', async ({ page }) => {
+  let go = () => {}; const held = new Promise<void>((ok) => { go = ok; }); await page.route('**/*.mp3', async (r) => { await held; await r.continue(); }); await page.goto('/ashore/composition-room/');
+  await page.locator('[data-track]').first().getByRole('button').click(); await page.waitForTimeout(300); expect(await beat(page)).toBe('none'); go(); await expect.poll(() => beat(page)).toBe('beat');
 });
 test('一首曲子都没有，休止还在', async ({ page }) => { await page.goto(`${STRESS}/ashore/composition-room/`); await expect(page.getByText('还空着')).toBeVisible(); await expect(page.getByRole('img', { name: '休止' })).toBeVisible(); });
 test.describe('手机', () => {
@@ -284,6 +297,17 @@ test('游戏厅：点一下就打开；“选别的”回去；换语言跟着�
   await page.goto('/ashore/arcade/'); await picks(page).nth(3).click(); await expect(title(page)).toHaveText(games[3]!.title.zh); await expect(page.locator('[data-other]').first()).toHaveJSProperty('hash', `#${games[3]!.id}`);
   await page.getByRole('button', { name: '选别的' }).click(); await expect(picks(page).nth(3)).toBeFocused(); expect(hash(page)).toBe(''); await expect(page.locator('[data-other]').first()).toHaveJSProperty('hash', '');
 });
+test('游戏厅：后退回到选关，前进又打开；用 Esc 回来的，再后退就离开', async ({ page }) => {
+  const at = (id: string) => expect.poll(() => hash(page)).toBe(id); await page.goto('/ashore/'); await page.goto('/ashore/arcade/');
+  await picks(page).nth(2).click(); await expect(title(page)).toHaveText(games[2]!.title.zh); await page.goBack(); await expect(shown(page)).toHaveCount(0); await expect(picks(page).nth(2)).toBeFocused(); await at('');
+  await page.goForward(); await expect(title(page)).toHaveText(games[2]!.title.zh); await at(`#${games[2]!.id}`);
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await expect(shown(page)).toHaveCount(0); await at(''); await expect(picks(page).nth(2)).toBeFocused();
+  await page.goBack(); await expect(page).toHaveURL(/\/ashore\/$/);
+});
+test('游戏厅：从链接直接进来的，Esc 到选关，后退回到来的地方；先跳到正文再打开，后退也回到选关', async ({ page }) => {
+  await page.goto('/ashore/'); await page.goto('/ashore/arcade/#rewrite'); await page.keyboard.press('Escape'); await expect(picks(page).first()).toBeVisible(); expect(hash(page)).toBe(''); await page.goBack(); await expect(page).toHaveURL(/\/ashore\/$/);
+  for (const h of ['#main', '#no-such']) { await page.goto('/ashore/'); await page.goto(`/ashore/arcade/${h}`); await expect(page.locator('[data-other]').first()).toHaveJSProperty('hash', ''); await picks(page).nth(1).click(); await expect(title(page)).toHaveText(games[1]!.title.zh); await page.goBack(); await expect(shown(page)).toHaveCount(0); await expect(picks(page).nth(1)).toBeVisible(); }
+});
 test('游戏厅：带编号的链接直接看到那个游戏；编号写错停在选关，没有报错', async ({ page }) => {
   const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message));
   await page.goto('/ashore/arcade/#rewrite'); await expect(shown(page)).toHaveAttribute('data-work', 'rewrite'); await expect(picks(page).first()).toBeHidden();
@@ -379,4 +403,8 @@ for (const [room, n] of Object.entries(COUNTS)) if (n) test(`脚本没下载下�
 test('放映室：连着快点也一句一句往下；别处选中了字，按钮照样管用', async ({ page }) => {
   await page.goto('/ashore/screening-room/'); await sub(page, 'first').click({ clickCount: 3 }); await expect(sub(page, 'first')).toHaveText(said[0]![3]!.zh);
   await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('h1')!)); await nextLine(page).focus(); await page.keyboard.press('Enter'); await expect(sub(page, 'first')).toHaveText(said[0]![4 % said[0]!.length]!.zh);
+});
+for (const [room, id] of [['anime-room', 'anime-17'], ['bookshop', 'book-16'], ['record-shop', 'spare-17']] as const) test(`带编号的链接：左边那一列也滚到选中的那件，页面不动（${room}）`, async ({ page }) => {
+  await page.goto(`${STRESS}/ashore/${room}/#${id}`); const seen = () => page.evaluate(() => { const box = document.querySelector('[data-picker]')!.getBoundingClientRect(), a = document.querySelector('[data-picker] [aria-current]')!.getBoundingClientRect(); return a.top >= box.top - 1 && a.bottom <= box.bottom + 1; });
+  await expect(page.locator('[data-picker] [aria-current]')).toHaveAttribute('data-pick', id); await expect.poll(seen).toBe(true); expect(await page.evaluate(() => scrollY)).toBe(0);
 });

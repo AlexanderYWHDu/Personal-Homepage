@@ -9,7 +9,7 @@
 .frames a:hover .frame { translate: 0 -3px; } .frames a[aria-current] .frame { box-shadow: 0 0 0 3px var(--lamp), 0 0 46px 6px #ffcf7a66, inset 0 0 0 2px #0005; } .frames a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 
 [data-room=contemplation] .work { display: block; margin-bottom: 0; } html.js [data-room=contemplation] .work:not(.on) { display: none; } html.js [data-room=contemplation] .work { scroll-margin-top: 210px; } html:not(.js) [data-room=contemplation] .work { margin-bottom: 26px; }
-.thesis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 44px; } .thesis h2 { font-size: 28px; text-wrap: balance; } .thesis .remarks { padding-left: 40px; border-left: 1px solid #14292f33; }
+.thesis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 44px; } .thesis > :only-child { grid-column: 1 / -1; max-width: 46em; } .thesis h2 { font-size: 28px; text-wrap: balance; } .thesis .remarks { padding-left: 40px; border-left: 1px solid #14292f33; }
 .thesis .cover { width: auto; max-width: 100%; max-height: 300px; aspect-ratio: auto; margin-bottom: 16px; }
 
 .chest { width: min(1200px, 100% - 80px); margin: 24px auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 10px 14px; padding: 14px; background: #2e1c0e; box-shadow: 0 14px 34px #000b, inset 0 0 0 2px #0006; }

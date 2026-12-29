@@ -60,6 +60,10 @@ test('沉思阁：三只抽屉，“未回答”里是全部短文，“已回�
     if (!n) expect(drawers[1]).toContain('还空着'); expect(drawers[2]).toContain('这只要到岛上才打得开。'); expect(times(html, /writing\/t0\//)).toBe(n ? 1 : 0);
   }
 });
+test('沉思阁：论文没写对话，简介只出现一次，右边那栏不留空', () => {
+  const w = thing('paper', 'contemplation', 'a', { note: { zh: '只说一次', en: 'once' } }), own = { ...site.talks, 'work:a': { start: { lines: [{ who: 'narr', ...w.note }], choices: [] } } }, html = page('contemplation', [w], { talks: own });
+  expect(times(html, /只说一次/)).toBe(1); expect(html).not.toContain('class="remarks"');
+});
 test('沉思阁：论文装在画框里，细看有摘要和对话；没写摘要就没有那一段', () => {
   const html = page('contemplation', [thing('paper', 'contemplation', 'a', { abstract: { zh: '摘要的话', en: 'x' }, text: { en: 'whole' } }), thing('paper', 'contemplation', 'b')]), [a, b] = html.split('<article').slice(1) as [string, string];
   expect(times(html, /class="frame"/)).toBe(2); expect(a).toContain('摘要的话'); expect(a).toMatch(/href="[^"]*writing\/a\/"/); expect(a).toContain('脑子里的话·start'); expect(b.split('</article>')[0]).not.toContain('class="abstract"');

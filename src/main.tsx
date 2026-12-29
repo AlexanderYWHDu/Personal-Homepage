@@ -35,7 +35,7 @@ effect(() => {
 });
 const tide = createTide();
 effect(() => tide.set(game.progress.value.sound && !game.track.value?.on));   // the sea steps aside while a track is on
-const player = createPlayer((ok) => game.silence(ok));
+const player = createPlayer({ done: (ok) => game.silence(ok), outside: (on) => { const now = game.track.value; if (now) game.track.value = { ...now, on }; } });
 follow(game.track, (id) => `${import.meta.env.BASE_URL}songs/${content.tracks.find((o) => o.id === id)!.file}`, player);
 
 function hasWebgl(): boolean {
