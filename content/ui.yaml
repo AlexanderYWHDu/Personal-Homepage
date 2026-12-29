@@ -32,11 +32,11 @@ next:
   zh: 往下听
   en: Go on
 idle:
-  zh: 点一样东西，或者转个方向。
-  en: Pick something, or turn around.
+  zh: 四处看看。能碰的东西，指上去会亮起绿边。也可以转个方向。
+  en: Look around. Whatever can be touched lights up green when you point at it. You can also turn.
 idleShore:
-  zh: 点一样东西，转个身，或者打开地图。
-  en: Pick something, turn around, or open the map.
+  zh: 四处看看。能碰的东西，指上去会亮起绿边。也可以转个身，或者打开地图。
+  en: Look around. Whatever can be touched lights up green when you point at it. You can also turn, or open the map.
 menu:
   zh: 菜单
   en: Menu

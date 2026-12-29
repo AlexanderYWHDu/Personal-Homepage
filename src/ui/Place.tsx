@@ -104,9 +104,11 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
           <button type="button" class="turn right" data-testid="turn-right" aria-label={say(c, 'right', lang)} onClick={() => turn(1)}><svg viewBox="0 0 24 40"><path d="m5 3 14 17L5 37" /></svg></button>
         </>}
         {hover && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, progress, hover.talk, lang)}</p>}
+        {/* Nothing to see: the things themselves are what the mouse finds. These are for keys and for screen readers, and light the thing up when they have the focus. */}
         {!intro && <nav class="near" data-testid="near" aria-label={say(c, 'near', lang)} ref={nearby}>
           {things.map((talk) => (
-            <button key={talk} type="button" data-talk={talk} class={hover?.talk === talk ? 'on' : ''} onClick={() => game.touch(talk)}>{thingName(c, progress, talk, lang)}</button>
+            <button key={talk} type="button" data-talk={talk} onClick={() => game.touch(talk)}
+              onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHover(stage.current?.point(talk) ?? null); }} onBlur={() => { stage.current?.point(null); setHover(null); }}>{thingName(c, progress, talk, lang)}</button>
           ))}
         </nav>}
       </main>

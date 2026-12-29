@@ -1,5 +1,18 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { btn, openAlbumToEnd, settle } from './steps.ts';
+
+/** How many points of the picture are the green of the line round a thing. */
+async function green(page: Page): Promise<number> {
+  const shot = (await page.getByTestId('stage').screenshot()).toString('base64');
+  return page.evaluate(async (data) => {
+    const im = new Image(); im.src = `data:image/png;base64,${data}`; await im.decode();
+    const g = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }).getContext('2d')!; g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, im.width, im.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 1]! > 190 && d[i]! < 150 && d[i + 2]! < 190 && d[i + 1]! > d[i + 2]! + 50) n++;
+    return n;
+  }, shot);
+}
 
 test('首次打开就撑满窗口', async ({ page }) => {
   await page.goto('/?place=record-shop');
@@ -51,6 +64,20 @@ test('点画面里的东西会开口，焦点到对话栏', async ({ page }) => 
   await expect(page.getByTestId('lines')).toBeFocused();
   await expect(page.getByTestId('log')).toContainText('门在你身后合上');
   expect(errors.filter((e) => /shader|program|GL_INVALID|THREE/i.test(e))).toEqual([]);
+});
+
+test('画面下面不列名字；鼠标指到才有绿边和名字，移开就没了', async ({ page }) => {
+  await page.goto('/?place=record-shop&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor({ state: 'attached' }); await page.waitForTimeout(400);
+  for (const b of await page.getByTestId('near').getByRole('button').all()) { const s = (await b.boundingBox())!; expect(Math.max(s.width, s.height)).toBeLessThan(4); expect(await b.evaluate((e) => getComputedStyle(e).opacity)).toBe('0'); }
+  const tag = page.locator('.tag'), box = (await page.getByTestId('stage').boundingBox())!; await expect(tag).toHaveCount(0);
+  const before = await green(page); await page.mouse.move(box.width * 0.37, box.height * 0.6); await expect(tag).toHaveText('爵士'); await page.waitForTimeout(300); expect(await green(page)).toBeGreaterThan(before + 400);
+  await page.mouse.move(box.width * 0.5, box.height * 0.3); await expect(tag).toHaveCount(0); await page.waitForTimeout(100); expect(await green(page)).toBeLessThan(before + 100);
+});
+test('用键盘走到一样东西，它也亮绿边、写名字；转身以后没有', async ({ page }) => {
+  await page.goto('/?place=record-shop&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor({ state: 'attached' }); await page.waitForTimeout(400);
+  const before = await green(page), tag = page.locator('.tag'); await page.getByTestId('turn-right').focus(); await page.keyboard.press('Tab');
+  await expect(tag).toHaveText((await page.locator('[data-talk]:focus').textContent())!); await page.waitForTimeout(300); expect(await green(page)).toBeGreaterThan(before + 100);
+  await page.keyboard.press('ArrowRight'); await expect(tag).toHaveCount(0);
 });
 
 test('连点“往下听”不会误选冒出来的选项', async ({ page }) => {

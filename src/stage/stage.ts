@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import type { Room } from '../rooms/types.ts';
 import { createRig, type Rig } from './camera.ts';
+import { createOutline } from './outline.ts';
 import { createPaint } from './paint.ts';
 import { createGovernor, LEVELS, renderSize, TARGET } from './quality.ts';
 
 export interface Hover { talk: string; x: number; y: number }
 export interface Stage {
   readonly view: number;
+  /** Puts a line round one of the things in front of you, and says where to write its name; `null` takes it away. */
+  point(talk: string | null): Hover | null;
   setRoom(r: Room): void; turn(dir: -1 | 1): void;
   setPaint(on: boolean): void; setTalking(on: boolean): void;
   /** While a panel lies over the picture it is drawn every other frame, which leaves time for the models on the panel;
@@ -17,6 +20,8 @@ export interface Stage {
 }
 
 const TURN_MS = 1000;
+const KINDLE_MS = 130;                              // how long the line takes to come up
+const HINT_MS = 1700;                               // how long everything is shown to somebody who has no mouse to look with
 
 /** Draws one room at a time. Returns null when the browser has no WebGL 2. */
 export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobile: boolean }): Stage | null {
@@ -29,10 +34,11 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;      // the paint pass does tone and gamma
 
-  const paint = createPaint(renderer);
+  const paint = createPaint(renderer), outline = createOutline(renderer);
   const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
   cam.rotation.order = 'YXZ';
   let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false, covered = false, skip = false;
+  let pointed: string | null = null, since = 0, hint = 0;
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
 
   const governor = createGovernor(o.mobile ? TARGET.mobile : TARGET.desktop, () => size());
@@ -42,7 +48,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     canvas.dataset.quality = String(governor.level);            // for measuring; nothing reads it
     const q = LEVELS[governor.level]!;
     renderer.setPixelRatio(Math.min(dpr, 2)); renderer.setSize(w, h, false);
-    paint.setSize(...renderSize(w, h, dpr, q.scale)); paint.set(q, painted);
+    const [pw, ph] = renderSize(w, h, dpr, q.scale); outline.setSize(pw, ph); paint.setSize(pw, ph); paint.set(q, painted);
     skip = false;                                               // resizing wipes the canvas
     cam.aspect = w / h; cam.fov = cam.aspect < 1.1 ? 68 : 58; cam.updateProjectionMatrix();
   }
@@ -61,7 +67,16 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     cam.rotation.set(-0.045, p.yaw, Math.sin(t * 0.45) * 0.006 * k);
     room.update(t, { calm: o.calm, talking });
     paint.render(room.scene, cam);
+    if (hint && now > hint) { hint = 0; mark(); }
+    if (pointed) outline.render(room.scene, cam, paint.depth, o.calm ? 1 : Math.min(1, (now - since) / KINDLE_MS));
+    else if (hint) { const left = (hint - now) / HINT_MS; if (left < 1) outline.render(room.scene, cam, paint.depth, o.calm ? 0.8 : Math.sin(left * Math.PI) ** 0.6 * 0.9); }
   });
+
+  const here = () => room && rig ? room.hotspots.filter((h) => h.userData.view === rig!.view) : [];
+  const mark = () => outline.set(here().filter((h) => pointed ? h.userData.talk === pointed : hint > 0));
+  /** On a screen with no mouse, everything within reach shows itself once, when you have stopped turning. */
+  const beckon = (after: number) => { hint = o.mobile ? performance.now() + after + HINT_MS : 0; mark(); };
+  const point = (talk: string | null) => { if (talk === pointed) return; pointed = talk; since = performance.now(); if (talk) hint = 0; mark(); };
 
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
   const hit = (e: MouseEvent): string | null => {
@@ -76,9 +91,10 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   const onMove = (e: PointerEvent) => {
     const talk = e.pointerType === 'touch' ? null : hit(e);
     canvas.style.cursor = talk ? 'pointer' : 'default';
+    point(talk);
     hover(talk ? { talk, x: e.offsetX, y: e.offsetY } : null);
   };
-  const onLeave = () => hover(null);
+  const onLeave = () => { point(null); hover(null); };
   const onClick = (e: MouseEvent) => pick(hit(e));
   const onLost = (e: Event) => { e.preventDefault(); lost = true; };
   const onRestored = () => { lost = false; size(); };
@@ -90,8 +106,23 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
 
   return {
     get view() { return rig?.view ?? 0; },
-    setRoom(r) { room?.dispose(); room = r; rig = createRig(r.views, o.calm ? 0 : TURN_MS); hover(null); },
-    turn(dir) { rig?.turn(dir, performance.now()); hover(null); },
+    setRoom(r) { room?.dispose(); room = r; rig = createRig(r.views, o.calm ? 0 : TURN_MS); pointed = null; beckon(500); hover(null); },
+    turn(dir) { rig?.turn(dir, performance.now()); pointed = null; beckon(o.calm ? 0 : TURN_MS); hover(null); },
+    point(talk) {
+      point(talk);
+      const thing = here().find((h) => h.userData.talk === talk);
+      if (!thing || !rig) return null;
+      // where it will be once the room has stopped turning
+      const eye = cam.clone(), to = rig.at(Infinity); eye.position.set(...to.eye); eye.rotation.set(-0.045, to.yaw, 0); eye.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(thing), v = new THREE.Vector3(); let left = 1, right = -1, top = -1;
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(eye.matrixWorldInverse);
+        if (v.z > -0.1) continue;
+        v.applyMatrix4(eye.projectionMatrix); left = Math.min(left, v.x); right = Math.max(right, v.x); top = Math.max(top, v.y);
+      }
+      left = Math.max(left, -1); right = Math.min(right, 1);
+      return { talk: talk!, x: ((left + right) / 2 + 1) / 2 * canvas.clientWidth - 45, y: Math.max((1 - Math.min(top, 0.8)) / 2 * canvas.clientHeight, 60) };
+    },
     setPaint(on) { painted = on; paint.set(LEVELS[governor.level]!, on); },
     setTalking(on) { talking = on; },
     setCovered(on) { covered = on; },
@@ -104,7 +135,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
       canvas.removeEventListener('click', onClick);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
-      room?.dispose(); paint.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      room?.dispose(); outline.dispose(); paint.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }

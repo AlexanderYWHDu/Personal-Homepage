@@ -53,7 +53,7 @@ test('手机上曲目放得下，按钮够大', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/?place=composition-room&lang=en'); await near(page, 'Computer').click();
   const pc = page.getByTestId('tracks'); await pc.getByRole('button', { name: 'Play Wittgenstein' }).click(); await expect(pc.getByRole('slider')).toBeVisible();
   expect(await pc.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0); for (const b of await pc.getByRole('listitem').getByRole('button').all()) { const s = (await b.boundingBox())!; expect(Math.min(s.width, s.height)).toBeGreaterThanOrEqual(44); }
-  await btn(page, 'Close').click(); const bar = (await page.getByTestId('playing').getByRole('button').boundingBox())!, row = (await page.getByTestId('near').boundingBox())!; expect(bar.y + bar.height).toBeLessThanOrEqual(row.y + 8);
+  await btn(page, 'Close').click(); const bar = (await page.getByTestId('playing').getByRole('button').boundingBox())!, log = (await page.getByTestId('log').boundingBox())!; expect(bar.y + bar.height).toBeLessThanOrEqual(log.y);
 });
 
 test('还没读出来时不说“正在放”；关着面板放不出来，也说一声', async ({ page }) => {

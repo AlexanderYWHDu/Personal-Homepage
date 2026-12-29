@@ -26,6 +26,8 @@ const BRUSHES = [
 ];
 
 export interface Paint {
+  /** How far away everything in the picture is. */
+  readonly depth: THREE.DepthTexture;
   setSize(w: number, h: number): void;
   set(q: Quality, on: boolean): void;
   render(world: THREE.Scene, camera: THREE.Camera): void;
@@ -35,7 +37,7 @@ type Uniforms = Record<string, THREE.Texture | THREE.IUniform>;
 
 export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   const rt = (o: THREE.RenderTargetOptions = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...o });
-  const raw = rt({ samples: 4, depthBuffer: true }), toned = rt(), t1 = rt(), t2 = rt(), oil = rt();
+  const depth = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType), raw = rt({ samples: 4, depthBuffer: true, depthTexture: depth }), toned = rt(), t1 = rt(), t2 = rt(), oil = rt();
 
   const N = 256, px = new Uint8Array(N * N * 4);
   for (let i = 0; i < px.length; i++) px[i] = Math.random() * 256;
@@ -203,6 +205,7 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
     renderer.setRenderTarget(canvas); renderer.render(easel, camera);
   };
   return {
+    depth,
     setSize(w, h) {
       for (const t of targets) t.setSize(w, h);
       res.value.set(w, h); radius.value = Math.max(3, h / 190);
@@ -222,6 +225,7 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
     },
     dispose() {
       for (const t of targets) t.dispose();
+      depth.dispose();
       for (const m of [mTone, mTensor, mBlurX, mBlurY, mOil, mGround, mOut]) m.dispose();
       for (const { geo, m } of layers) { geo.dispose(); m.dispose(); }
       noise.dispose(); plane.dispose(); quad.geometry.dispose();

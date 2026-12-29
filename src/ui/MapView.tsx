@@ -59,7 +59,7 @@ export function MapView({ game }: { game: Game }) {
           const lit = isLit(c, p, o.id) || isReady(c, p, o.id), state = status(o);
           return (
             <button key={o.id} type="button" disabled={!canGo(c, p, o.id)} onClick={() => game.enter(o.id)} style={{ left: `${o.map.x}%`, top: `${o.map.y}%` }}
-              aria-label={shut(o) ? [t(`map.${o.id}`), state].filter(Boolean).join(' ') : undefined} class={`node${lit ? ' lit' : ''}${game.justLit.value === o.id ? ' new' : ''}`}>
+              aria-label={shut(o) ? [t(`map.${o.id}`), state].filter(Boolean).join(' ') : undefined} class={`node${o.id === 'corridor' ? ' hallway' : ''}${lit ? ' lit' : ''}${game.justLit.value === o.id ? ' new' : ''}`}>
               {o !== shore && o.id !== 'corridor' && <i aria-hidden="true" />}<b>{placeName(c, p, o.id, lang)}</b>{state && <small>{` ${state}`}</small>}
             </button>
           );
