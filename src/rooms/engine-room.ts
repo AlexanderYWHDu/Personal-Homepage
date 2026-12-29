@@ -13,7 +13,7 @@ const views: View[] = [
   { name: 'west', yaw: -Math.PI * 1.5, eye: [1.7, 1.6, 0] },
 ];
 /** What each dial measures, and how far round its needle stands: 0 is the stop on the left, 1 the one on the right. */
-const DIALS = [{ zh: '航速', en: 'SPEED', at: 0.34 }, { zh: '航向', en: 'HEADING', at: 0.5 }, { zh: '里程', en: 'MILES', at: 0.72 }, { zh: '燃料', en: 'FUEL', at: 0 }];
+const DIALS = [{ en: 'SPEED', at: 0.34 }, { en: 'HEADING', at: 0.5 }, { en: 'MILES', at: 0.72 }, { en: 'FUEL', at: 0 }];
 const COLS = 9, ROWS = 5, CELL = 0.36;
 
 export function buildEngineRoom(now: Outside): Room {
@@ -56,7 +56,7 @@ export function buildEngineRoom(now: Outside): Room {
   const glass = mat('#7fae95', { roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.62 }), profile = [[0, 0], [0.085, 0], [0.095, 0.02], [0.095, 0.2], [0.075, 0.26], [0.034, 0.3], [0.032, 0.38], [0.042, 0.385], [0.042, 0.405], [0, 0.405]].map(([x, y]) => new THREE.Vector2(x, y));
   const bottle = add(last, new THREE.LatheGeometry(profile, 32), glass, 0, 1.08, 0.02); bottle.castShadow = false; cyl(last, 0.036, 0.036, 0.05, black, 0, 1.45, 0.02, 20).castShadow = false;
   add(last, new THREE.CylinderGeometry(0.0975, 0.0975, 0.13, 24, 1, true, -0.85, 1.7), mat('#ffffff', { side: THREE.DoubleSide, map: texture(256, 128, (g, w, h) => {
-    strokes('#eadfc0', ['#dccfa9', '#f3ead2'], 14, 60)(g, w, h); g.fillStyle = '#2b1d16'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 42px "Noto Serif SC Variable", SimSun, serif'; g.fillText('这瓶最后烧', w / 2, 46); g.font = 'italic 600 24px Georgia, serif'; g.fillText('burn this one last', w / 2, 94);
+    strokes('#eadfc0', ['#dccfa9', '#f3ead2'], 14, 60)(g, w, h); g.fillStyle = '#2b1d16'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 700 40px "Noto Serif SC Variable", Georgia, serif'; g.fillText('burn this', w / 2, 40); g.fillText('one last', w / 2, 88);
   }) }), 0, 1.19, 0.02).castShadow = false;
   const cork = cyl(last, 0.03, 0.026, 0.06, mat('#b98d5a'), 0, 1.5, 0.02, 18), inside = new THREE.Group(); cork.userData.part = 'cork'; last.add(inside);
   add(inside, new THREE.TorusGeometry(0.028, 0.009, 8, 20), brass, 0.02, 1.125, 0.02).rotation.x = 0.5; rod(inside, [0.02, 1.1, 0.02], [-0.045, 1.095, 0.05], 0.007, brass);
@@ -64,7 +64,7 @@ export function buildEngineRoom(now: Outside): Room {
   // EAST: four dials in a row on one long plate
   const gauges = hotspot('aft:gauges', 1, [X - 0.06, 1.55, 0], -Math.PI / 2);
   box(gauges, 3.5, 0.98, 0.05, dark, 0, 0, 0); for (const y of [-0.47, 0.47]) box(gauges, 3.5, 0.045, 0.08, iron, 0, y, 0.01);
-  const needles = DIALS.map(({ zh, en, at }, i) => {
+  const needles = DIALS.map(({ en, at }, i) => {
     const g = new THREE.Group(); g.position.set((i - 1.5) * 0.85, 0.02, 0.04); gauges.add(g);
     cyl(g, 0.37, 0.37, 0.07, black, 0, 0, 0, 48).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.36, 0.035, 12, 52), brass, 0, 0, 0.045);
     add(g, new THREE.CircleGeometry(0.345, 48), mat('#ffffff', { map: texture(384, 384, (c, w) => {
@@ -72,7 +72,7 @@ export function buildEngineRoom(now: Outside): Room {
       for (let k = 0; k <= 20; k++) { const a = Math.PI * (0.8 + k / 20 * 1.4), long = k % 5 ? 12 : 24; c.lineWidth = k % 5 ? 4 : 8; c.beginPath(); c.moveTo(Math.cos(a) * 168, Math.sin(a) * 168); c.lineTo(Math.cos(a) * (168 - long), Math.sin(a) * (168 - long)); c.stroke(); }
       if (en === 'HEADING') { c.font = '700 40px Georgia, serif'; c.fillText('N', 0, -118); }
       if (en === 'MILES') { c.fillStyle = '#231a16'; c.fillRect(-72, 12, 144, 46); c.fillStyle = '#eadfc4'; c.font = '700 36px monospace'; c.fillText('0207', 0, 36); c.fillStyle = '#2a201a'; }
-      c.font = '700 48px "Noto Serif SC Variable", SimSun, serif'; c.fillText(zh, 0, 96); c.font = '600 25px Georgia, serif'; c.fillText(en, 0, 138);
+      c.font = '700 34px "Noto Serif SC Variable", Georgia, serif'; c.fillText(en, 0, 112);
     }), transparent: true, opacity: 0.6, blending: THREE.NoBlending }), 0, 0, 0.046).castShadow = false;
     const n = new THREE.Group(); n.position.z = 0.06; g.add(n); rod(n, [0, -0.07, 0], [0, 0.26, 0], 0.014, mat('#8e2a1c'), 0.005).castShadow = false; cyl(n, 0.036, 0.036, 0.03, brass, 0, 0, 0, 20).rotation.x = Math.PI / 2;
     return { n, rest: Math.PI * (0.7 - at * 1.4), shake: at };

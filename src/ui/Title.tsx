@@ -26,6 +26,10 @@ export function Title({ game }: { game: Game }) {
           : <button type="button" onClick={() => game.start()}>{t('wake')}</button>}
         <button type="button" class="quiet" data-testid="lang" onClick={() => game.setLang(lang === 'zh' ? 'en' : 'zh')}>{t('otherLang')}</button>
       </nav>
+      <div class="about">
+        <p>{t('about')}</p>
+        {c.me.repo && <a href={c.me.repo} target="_blank" rel="noopener">{t('source')}</a>}
+      </div>
       {game.panel.value === 'restart' && (
         <Panel game={game} testid="restart" title={t('restart')} bare>
           <p>{t('restartAsk')}</p>

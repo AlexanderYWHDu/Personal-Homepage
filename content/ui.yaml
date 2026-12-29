@@ -1,6 +1,12 @@
 title:
   zh: 离岸
   en: OFFSHORE
+about:
+  zh: 这是我的个人主页，做成了一座可以走进去的岛。你在岸边醒来，什么都不记得；岛上的几间屋子里，放着我喜欢的唱片、书、电影、动漫和游戏，还有我自己做的东西。玩法的灵感来自《极乐迪斯科》。
+  en: This is my personal homepage, built as an island you can walk around. You wake on the shore remembering nothing; its rooms hold the records, books, films, anime and games I like, and some things I’ve made. The way it plays is inspired by Disco Elysium.
+source:
+  zh: 在 GitHub 上看源代码
+  en: Source code on GitHub
 wake:
   zh: 醒来
   en: Wake up

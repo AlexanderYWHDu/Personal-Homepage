@@ -30,7 +30,7 @@ const itemTable = z.array(z.strictObject({ id, place: z.string(), name: text, me
 const shelf = z.record(z.string(), z.array(z.strictObject({ name: text, image: z.string().optional() })).nullable());
 /** Left empty is not written. YAML reads a bare 2026.10 as the number 2026.1, so only whole years may go without quotes. */
 const date = z.union([z.string().transform((s) => s.trim() || undefined), z.number().int().transform(String), z.null().transform(() => undefined)], '日期要加引号，比如 "2026.10"').optional();
-const meTable = z.strictObject({ name: str, from: text.nullish().transform((v) => v ?? undefined), date });
+const meTable = z.strictObject({ name: str, repo: url.optional(), from: text.nullish().transform((v) => v ?? undefined), date });
 const letter = {
   id, draft: z.literal(true).optional(), title: text, date,
   body: z.strictObject({ zh: str.optional(), en: str.optional() }).refine((b) => b.zh !== undefined || b.en !== undefined, '至少写一种语言'), image: z.string().optional(),

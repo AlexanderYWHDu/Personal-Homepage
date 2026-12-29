@@ -31,7 +31,7 @@ export interface Bottle { id: string; draft?: true; needs?: Needs; title: Text; 
 export interface Item { id: string; place: string; name: Text; memory: Text }
 export interface ShelfEntry { name: Text; image?: string }
 export interface Content {
-  me: { name: string; /** where and when the voyage began; washed out while nobody has said */ from?: Text; date?: string }; stats: Record<Stat, number>; bottles: Bottle[]; items: Item[]; /** short pieces, always there to read */ thoughts: Bottle[]; tracks: Track[];
+  me: { name: string; /** where the site’s own source is */ repo?: string; /** where and when the voyage began; washed out while nobody has said */ from?: Text; date?: string }; stats: Record<Stat, number>; bottles: Bottle[]; items: Item[]; /** short pieces, always there to read */ thoughts: Bottle[]; tracks: Track[];
   /** What a cabinet holds besides works, by the talk of that cabinet: `<place>:<browse>`. */
   shelves: Record<string, ShelfEntry[]>;
   skills: Skill[]; keepers: Keeper[]; places: Place[]; keys: Key[]; works: Work[];

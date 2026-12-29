@@ -36,6 +36,11 @@ test('通向地图的选项打开地图', () => {
   g = createGame(validate(f).content!, storage, () => {}, 'zh'); g.enter('shop'); g.open('shop:door'); g.choose(0);
   expect(g.screen.value).toBe('map'); expect(g.session.value).toBeNull();
 });
+test('出门回到岸边，面朝那几栋房子', () => {
+  const f = files(); f['talks/shop.yaml'].door.start.choices[0] = { zh: '走', en: 'Go', enter: 'shore' };
+  g = createGame(validate(f).content!, storage, () => {}, 'zh'); g.enter('shop'); g.open('shop:door'); g.choose(0);
+  expect(g.screen.value).toBe('place'); expect(g.place.value).toBe('shore'); expect(g.view.value).toBe(1);
+});
 test('没开放或不存在的地点进不去', () => {
   g.enter('shop'); g.enter('locked'); g.enter('nowhere'); expect(g.place.value).toBe('shop');
 });

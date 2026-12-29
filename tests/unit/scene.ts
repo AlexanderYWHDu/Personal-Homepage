@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import type { Room } from '../../src/rooms/types.ts';
 
+/** Every word drawn into a texture so far. */
+export const written: string[] = [];
 /** Lets room scenes be built in Node: canvases accept any drawing call, images never load. */
 export function stubDocument(): void {
   const pen: unknown = new Proxy({}, {
-    get: (_, key) => key === 'measureText' ? (s: string) => ({ width: s.length * 20 }) : () => {},
+    get: (_, key) => key === 'measureText' ? (s: string) => ({ width: s.length * 20 }) : key === 'fillText' ? (s: string) => { written.push(s); } : () => {},
     set: () => true,
   });
   const element = () => ({ width: 0, height: 0, getContext: () => pen, addEventListener() {}, removeEventListener() {} });

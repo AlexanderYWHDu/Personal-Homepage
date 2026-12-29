@@ -291,7 +291,7 @@ door:
     choices:
       - zh: 跨过去。
         en: Step over it.
-        map: true
+        enter: shore
       - zh: 再待一会儿。
         en: Stay a while.
         end: true

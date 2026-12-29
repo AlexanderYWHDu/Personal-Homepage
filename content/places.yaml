@@ -1,4 +1,4 @@
-# map 是地图上的位置，单位为百分比
+# map 是地图上的位置，单位为百分比。下层的房间（有 over 的）和它上面那栋用同一个位置
 - id: record-shop
   name:
     zh: 唱片店
@@ -8,7 +8,7 @@
     - { id: west, slots: 3, browse: bins }
   key: record-shop-key
   map:
-    x: 38
+    x: 36
     y: 32
 - id: bookshop
   name:
@@ -19,7 +19,7 @@
     - { id: west, slots: 4, browse: shelf }
   key: bookshop-key
   map:
-    x: 62
+    x: 64
     y: 37
 - id: screening-room
   name:
@@ -30,7 +30,7 @@
     - { id: west, slots: 5, browse: chest }
   key: screening-room-key
   map:
-    x: 38
+    x: 36
     y: 56
 - id: workshop
   name:
@@ -41,7 +41,7 @@
     - { id: west, slots: 3, browse: drawers }
   key: workshop-key
   map:
-    x: 63
+    x: 64
     y: 61
 - id: shore
   name:
@@ -64,8 +64,8 @@
     - { id: games, slots: 3, browse: game-case }
   key: arcade-key
   map:
-    x: 33
-    y: 31
+    x: 36
+    y: 32
 - id: contemplation
   name:
     zh: 沉思阁
@@ -77,8 +77,8 @@
     - { id: west, slots: 4, browse: folders }
   key: contemplation-key
   map:
-    x: 67
-    y: 31
+    x: 64
+    y: 37
 - id: anime-room
   name:
     zh: 动漫房
@@ -90,8 +90,8 @@
     - { id: west, slots: 3, browse: tapes-chest }
   key: anime-room-key
   map:
-    x: 33
-    y: 66
+    x: 36
+    y: 56
 - id: composition-room
   name:
     zh: 编曲间
@@ -102,8 +102,8 @@
   walls: []
   key: composition-room-key
   map:
-    x: 67
-    y: 66
+    x: 64
+    y: 61
 - id: corridor
   name:
     zh: 走廊

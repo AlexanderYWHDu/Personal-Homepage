@@ -11,6 +11,7 @@ import { mp3Seconds } from './mp3.ts';
 
 const result = validate(readContentDir('content'));
 const c = result.content as Content;
+
 const longestPath = (t: Talk, at = 'start', been: string[] = []): number => {
   if (been.includes(at)) return 0;
   const n = t[at]!;
@@ -332,4 +333,15 @@ test('到过结局以后，还能从第一页再读一遍，一直读到最后�
 });
 test('没听过的话，不说成说过', () => {                                              // these two can be the first thing anyone hears on the subject
   for (const t of ['fore:arrive', 'aft:furnace']) expect(JSON.stringify(c.talks[t]), t).not.toMatch(/我说过|我在走廊里|I did say|in the corridor/);
+});
+
+test('下层的房间在地图上正对着它上面的那栋', () => {
+  const below = c.places.filter((p) => p.over); expect(below).toHaveLength(4);
+  for (const p of below) expect(p.map, p.id).toEqual(c.places.find((o) => o.id === p.over)!.map);
+});
+test('从地上的房间出门，回到岸边', () => {
+  for (const p of c.places.filter((o) => o.level === 'ground' && o.id !== 'shore')) {
+    const out = Object.values(c.talks[`${p.id}:door`]!).flatMap((n) => n.choices ?? []);
+    expect(out.some((o) => o.enter === 'shore'), p.id).toBe(true); expect(out.some((o) => o.map), p.id).toBe(false);
+  }
 });

@@ -44,7 +44,7 @@ export function fixAt(ms: number): { lat: string; lon: string } {
 export const pathTo = ([sx, sy]: Point, [x, y]: Point): string => `M${sx} ${sy - 3.5}C${50 + (x - 50) * 0.1} ${(sy + y) / 2 + 9} ${x} ${y + 17} ${x} ${y + 9.5}`;
 
 /** The corridor below, and the short way from it to the lamp (or the name) of a door. */
-export const HALL = { x: 45.5, y: 24, w: 9, h: 54 };
+export const HALL = { x: 46.5, y: 24, w: 7, h: 54 };
 export function doorTo([x, y]: Point): string {
   if (x === 50) return `M50 ${y < 50 ? HALL.y : HALL.y + HALL.h}V${y < 50 ? y + 8 : y - 2.6}`;
   return `M${x < 50 ? HALL.x : HALL.x + HALL.w} ${y}H${x < 50 ? x + 2.2 : x - 2.2}`;

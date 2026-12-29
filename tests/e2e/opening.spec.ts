@@ -9,6 +9,17 @@ test('新访客只有“醒来”', async ({ page }) => {
   await expect(btn(page, '继续')).toHaveCount(0);
 });
 
+test('标题页说清楚这是谁的主页、灵感从哪来，还有仓库链接；各种屏幕上都放得下', async ({ page }) => {
+  for (const [lang, width, height] of [['zh', 1280, 720], ['en', 1280, 720], ['en', 390, 844], ['zh', 375, 667], ['en', 812, 375]] as const) {
+    await page.setViewportSize({ width, height }); await page.goto(`/?lang=${lang}`);
+    const about = page.locator('.title .about'); await expect(about).toContainText(lang === 'zh' ? '极乐迪斯科' : 'Disco Elysium');
+    const link = about.getByRole('link'); await expect(link).toHaveAttribute('href', 'https://github.com/AlexanderYWHDu/Personal-Homepage'); await expect(link).toHaveAttribute('rel', 'noopener');
+    const boxes = await page.evaluate(() => ['.about', '.name', 'nav'].map((s) => { const r = document.querySelector(`.title ${s}`)!.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] as const; }));
+    for (const [l, t, r, b] of boxes) { expect(l).toBeGreaterThanOrEqual(0); expect(t).toBeGreaterThanOrEqual(0); expect(r).toBeLessThanOrEqual(width); expect(b).toBeLessThanOrEqual(height); }
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], `${lang} ${width}`).toBe(false);
+  }
+});
+
 test('走完开场到达岸边', async ({ page }) => {
   await page.goto('/?lang=zh');
   await btn(page, '醒来').click();

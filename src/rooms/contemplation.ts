@@ -42,10 +42,11 @@ export function buildContemplation(works: Work[]): Room {
   // NORTH: three drawers side by side in one chest, and a circle somebody nearly finished
   const chest = new THREE.Group(); chest.position.set(-1.0, 0, -2.98); scene.add(chest);
   box(chest, 2.86, 0.07, 0.72, wood, 0, 1.05, 0); box(chest, 2.8, 0.66, 0.62, dark, 0, 0.69, -0.03); box(chest, 2.86, 0.06, 0.7, wood, 0, 0.35, 0); for (const x of [-1.34, 1.34]) for (const z of [-0.28, 0.28]) rod(chest, [x, 0.34, z], [x * 1.02, 0, z], 0.04, wood, 0.028);
-  /** Both languages, as it was written; `ink` presses harder. */
-  const label = (zh: string, en: string, paper: string, ink: number) => mat('#ffffff', { transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(384, 192, (g, w, h) => {
+  /** A card in a brass holder; `ink` presses harder. */
+  const label = (text: string, paper: string, ink: number) => mat('#ffffff', { transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(384, 192, (g, w, h) => {
     strokes(paper, [paper, '#cdbb8c'], 14, 90)(g, w, h); g.fillStyle = g.strokeStyle = '#241c16'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = ink;
-    g.font = '700 78px "Noto Serif SC Variable", "Songti SC", SimSun, serif'; g.fillText(zh, w / 2, 74); if (ink) g.strokeText(zh, w / 2, 74); g.font = '600 32px "Noto Serif SC Variable", Georgia, serif'; g.fillText(en, w / 2, 148);
+    g.font = '700 54px "Noto Serif SC Variable", Georgia, serif';
+    const lines = text.split('\n'); lines.forEach((line, i) => { const y = h / 2 + (i - (lines.length - 1) / 2) * 62; g.fillText(line, w / 2, y); if (ink) g.strokeText(line, w / 2, y); });
   }) });
   const drawer = (talk: string, x: number, out: number, card: THREE.Material, pull: THREE.Material) => {
     const g = hotspot(talk, 0, [-1.0 + x, 0.69, -2.66 + out]);
@@ -54,10 +55,10 @@ export function buildContemplation(works: Work[]): Room {
     for (const s of [-1, 1]) ball(g, 0.024, brass, s * 0.11, -0.12, 0.066); const ring = add(g, new THREE.TorusGeometry(0.11, 0.015, 10, 28, Math.PI), pull, 0, -0.12, 0.078); ring.rotation.set(0.25, 0, Math.PI);
     return g;
   };
-  drawer('contemplation:answered', -0.92, 0, label('已回答', 'ANSWERED', '#d8c593', 0), worn);
-  const full = drawer('contemplation:unanswered', 0, 0.12, label('未回答', 'UNANSWERED', '#d8c593', 0), brass);
+  drawer('contemplation:answered', -0.92, 0, label('ANSWERED', '#d8c593', 0), worn);
+  const full = drawer('contemplation:unanswered', 0, 0.12, label('NOT YET\nANSWERED', '#d8c593', 0), brass);
   for (let i = 0; i < 16; i++) { const slip = box(full, 0.1 + rnd() * 0.12, 0.004, 0.14, i % 3 ? cream : mat('#d6c391'), -0.32 + i * 0.043, 0.27 + rnd() * 0.05, -0.05 + rnd() * 0.05, (rnd() - 0.5) * 0.8); slip.rotation.x = (rnd() - 0.5) * 1.3; slip.rotation.z = (rnd() - 0.5) * 0.9; }
-  drawer('contemplation:unasked', 0.92, 0, label('不该问', 'BETTER NOT ASKED', '#f4eedb', 5), mat('#8d7444', { roughness: 0.75, metalness: 0.2 }));
+  drawer('contemplation:unasked', 0.92, 0, label('BETTER\nNOT ASKED', '#f4eedb', 5), mat('#8d7444', { roughness: 0.75, metalness: 0.2 }));
   const circle = add(scene, new THREE.PlaneGeometry(1.0, 0.86), mat('#ffffff', { map: texture(512, 440, (g, w, h) => {
     strokes('#e5dcc2', ['#d8cda9', '#eee6cf'], 60, 160)(g, w, h); g.lineCap = 'round'; g.strokeStyle = '#1c1a18';
     for (let k = 0; k < 26; k++) { g.globalAlpha = 0.3 + rnd() * 0.5; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.arc(w / 2 + (rnd() - 0.5) * 5, h / 2 + (rnd() - 0.5) * 5, 126 + k * 1.35, -0.55 + rnd() * 0.16, 4.95 - rnd() * 0.55 + k * 0.012); g.stroke(); } g.globalAlpha = 1;

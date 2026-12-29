@@ -4,7 +4,7 @@ import { readContentDir } from '../../src/content/plugin.ts';
 import type { Work } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import type { Room } from '../../src/rooms/types.ts';
-import { hidden, onScreen, stubDocument, trackDisposals } from './scene.ts';
+import { hidden, onScreen, stubDocument, trackDisposals, written } from './scene.ts';
 
 const content = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
@@ -38,7 +38,9 @@ function coverCorners(room: Room, view: number, aspect: number, fov: number): TH
 describe.each(Object.keys(builders))('%s', (id) => {
   const works = content.works.filter((w) => w.room === id && w.featured), place = content.places.find((p) => p.id === id)!, walls = WALLS[id]!, below = place.level === 'below';
   let build: (works: Work[]) => Room, room: Room;
-  beforeAll(async () => { stubDocument(); build = await builders[id]!(); room = build(works); });
+  beforeAll(async () => { stubDocument(); build = await builders[id]!(); written.length = 0; room = build(works); });
+
+  test('画里只写英文，中文名留给鼠标提示', () => expect(written.filter((s) => /\p{Script=Han}/u.test(s) && !works.some((w) => w.title.en.includes(s.trim())))).toEqual([]));
 
   test('四个朝向', () => expect(room.views.map((v) => v.name)).toEqual(['north', 'east', 'south', 'west']));
 
@@ -119,7 +121,7 @@ describe.each(Object.keys(builders))('%s', (id) => {
 
   test('地下的房间有梯子和通走廊的门，没有窗', () => {
     const at = (thing: string) => room.hotspots.find((h) => h.userData.talk === `${id}:${thing}`)?.userData.view, leads = JSON.stringify(content.talks[`${id}:door`]);
-    if (!below) { expect(leads).toContain('"map":true'); return; }
+    if (!below) { expect(leads).toContain('"enter":"shore"'); return; }
     expect(at('ladder')).toBe(2); expect(at('door')).toBe(2); expect(at('window')).toBeUndefined();
     expect(leads).toContain('"enter":"corridor"'); expect(JSON.stringify(content.talks[`${id}:ladder`])).toContain(`"enter":"${place.over}"`);
   });

@@ -38,6 +38,8 @@ export interface Game {
   setLang(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
 }
 
+/** The view from the shore with the houses in it. */
+const HOUSES = 1;
 const INTRO = 'shore:intro', SAND = 'shore:bottles', DRAWER = 'contemplation:unanswered', COMPUTER = 'composition-room:computer', HISTORY = 200;
 
 export function createGame(c: Content, storage: Storage | null, openLinks: (w: Work) => void, browserLang: string): Game {
@@ -159,7 +161,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
         if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); announce(key.id); return; }
       }
       if (choice.go !== undefined) show(enter(c, progress.value, s.talk, choice.go));
-      else if (choice.enter !== undefined) game.enter(choice.enter);
+      else if (choice.enter !== undefined) { game.enter(choice.enter); if (choice.enter === 'shore') view.value = HOUSES; }      // out of one house, and facing the others
       else if (choice.map) game.openMap();
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;

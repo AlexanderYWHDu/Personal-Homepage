@@ -24,32 +24,24 @@ const plain = (kit: Kit, w: Work, { paper, tint, ink, grid, sketch }: Paper): Dr
     g.stroke();
   }
   g.fillStyle = ink; g.textBaseline = 'top';
-  let y = 60;
-  /** Sets `parts` in lines no wider than the paper; `gap` goes between them. */
-  const set = (parts: string[], gap: string, size: number, weight: number) => {
-    g.font = `${weight} ${size}px ${SERIF}`;
-    const widest = Math.max(...parts.map((p) => g.measureText(p).width));
-    if (widest > 416) { size *= 416 / widest; g.font = `${weight} ${size}px ${SERIF}`; }   // one very long word
-    let line = '';
-    for (const part of parts) {
-      if (g.measureText(line + part).width > 380) { g.fillText(line, LEFT, y); y += size * 1.15; line = ''; }
-      line += part + gap;
-    }
-    g.fillText(line, LEFT, y); y += size * 1.15;
-  };
-  const { zh } = w.title, en = w.title.en.replaceAll('’', "'");          // the Chinese font gives a curly one the width of a whole character
-  if (zh === w.title.en) set(en.split(' '), ' ', en.length > 10 ? 54 : 92, 700);
-  else {
-    set([...zh], '', zh.length > 6 ? 68 : zh.length === 5 ? 74 : 92, 700);
-    y += 22; set(en.split(' '), ' ', 46, 600);
+  /** Breaks `words` into lines of at most `most`, at the size the pen is set to. */
+  const wrap = (words: string[], most: number) => words.reduce<string[]>((lines, word) => {
+    const last = lines.at(-1), longer = last === undefined ? word : `${last} ${word}`;
+    return last !== undefined && g.measureText(longer).width <= most ? [...lines.slice(0, -1), longer] : [...lines, word];
+  }, []);
+  // The lettering is English whatever language the visitor reads: the tag under the mouse says it in theirs.
+  const words = w.title.en.replaceAll('’', "'").split(' ');               // the Chinese font gives a curly one the width of a whole character
+  let lines: string[] = [], size = 0;
+  for (size of [96, 80, 66, 54, 44, 38]) {                                   // as large as goes in three lines
+    g.font = `700 ${size}px ${SERIF}`; lines = wrap(words, 416);
+    if (lines.length <= 3 && words.every((o) => g.measureText(o).width <= 416)) break;
   }
+  lines.forEach((line, k) => g.fillText(line, LEFT, 60 + k * size * 1.12));
   sketch?.(g, width, height);
   if (!w.by) return;
-  g.fillStyle = ink; g.textBaseline = 'top';
-  const two = w.by.zh !== w.by.en;
-  g.font = `${two ? '600 34px' : '30px'} "Noto Serif SC Variable", SimSun, serif`;
-  if (two) g.fillText(w.by.zh, LEFT, height - 140);
-  g.fillText(w.by.en, LEFT, height - 92);
+  g.fillStyle = ink; g.textBaseline = 'bottom'; g.font = `600 32px ${SERIF}`;
+  const by = wrap(w.by.en.replaceAll('’', "'").split(' '), 416);
+  by.forEach((line, k) => g.fillText(line, LEFT, height - 48 - (by.length - 1 - k) * 40));
 };
 
 /** One cover, facing +z. `edge` is the material of its sides and back. */
