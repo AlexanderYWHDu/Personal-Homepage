@@ -38,6 +38,11 @@ test('沉思阁和阅读面板', async ({ page }) => {
   await page.getByTestId('turn-left').click(); await near('概念遗漏').click(); await readToEnd(page); await btn(page, /读全文。/).click();
   await expect(page.getByTestId('paper')).toBeVisible(); expect(await violations(page)).toEqual([]);
 });
+test('编曲间、曲目和“正在放”', async ({ page }) => {
+  await page.goto('/?place=composition-room&lang=zh'); await page.getByTestId('near').getByRole('button', { name: '电脑' }).click(); const pc = page.getByTestId('tracks');
+  await pc.getByRole('button', { name: '播放 尼采' }).click(); await expect(pc.getByRole('slider')).toBeVisible(); expect(await violations(page)).toEqual([]);
+  await btn(page, '关上').click(); await expect(page.getByTestId('playing')).toContainText('尼采'); expect(await violations(page)).toEqual([]);
+});
 test('人物页', async ({ page }) => {
   await page.goto('/?place=record-shop&lang=zh');
   await btn(page, '人物').click();

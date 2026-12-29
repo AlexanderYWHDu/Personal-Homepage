@@ -10,6 +10,9 @@ keeper:
       - who: narr
         zh: 它左手的橡皮举在半空，好像想把刚才那几句擦掉。
         en: The eraser in its left hand hovers, as though it would like to rub those out.
+      - who: draft
+        zh: 下面那间很久没开灯了。这句不改。
+        en: Nobody’s had the light on down there for a long time. I’m leaving that one as it is.
       - who: itchy
         zh: 桌上有铅笔。好多铅笔。
         en: There are pencils on that desk. So many pencils.
@@ -304,4 +307,20 @@ lit:
     choices:
       - zh: 继续。
         en: Go on.
+        end: true
+hatch:
+  start:
+    lines:
+      - who: narr
+        zh: 图板和圆凳中间，有一块地板拼得特别准。边上漏出一线淡紫色的光。
+        en: Between the drawing board and the stool, one piece of the floor has been fitted very exactly. A line of pale violet light shows round the edge.
+      - who: tidy
+        zh: 把手上有灰。擦一下再拉。
+        en: There’s dust on the handle. Wipe it before you pull.
+    choices:
+      - zh: 掀开，下去。
+        en: Lift it and climb down.
+        enter: composition-room
+      - zh: 先不下去。
+        en: Not yet.
         end: true

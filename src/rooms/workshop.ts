@@ -5,7 +5,7 @@ import { buildCar } from './car.ts';
 import { cover, type Paper } from './covers.ts';
 import { buildDraft } from './draft.ts';
 import { makeKit, type Draw } from './kit.ts';
-import { buildDoor, buildShell } from './shell.ts';
+import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import { UNTOUCHED, type Outside, type Room, type View } from './types.ts';
 
 const views: View[] = [
@@ -124,6 +124,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const sync = (o: Outside) => { flat.visible = o.lit.includes('workshop'); bulging.visible = !flat.visible; };
   sync(now);
 
+  buildHatch(kit, hotspot('workshop:hatch', 0, [-0.35, 0, -1.1]), ash, '#c3a5ff');
   const stool = hotspot('workshop:stool', 0, [0.6, 0, -1.4]);
   cyl(stool, 0.2, 0.2, 0.05, orange, 0, 0.62, 0, 36); cyl(stool, 0.17, 0.2, 0.03, dark, 0, 0.585, 0, 36); cyl(stool, 0.032, 0.032, 0.56, iron, 0, 0.3, 0, 18);
   for (let i = 0; i < 6; i++) add(stool, new THREE.TorusGeometry(0.035, 0.007, 6, 18), dark, 0, 0.36 + i * 0.035, 0).rotation.x = Math.PI / 2 + 0.12;   // the thread

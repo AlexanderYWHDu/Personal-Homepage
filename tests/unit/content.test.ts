@@ -7,6 +7,7 @@ import { enter } from '../../src/dialogue/engine.ts';
 import { receive } from '../../src/state/bottles.ts';
 import { fresh, itemsHeld, markSeen, meets, takeKey, type Progress } from '../../src/state/progress.ts';
 import { workTitle } from '../../src/ui/names.ts';
+import { mp3Seconds } from './mp3.ts';
 
 const result = validate(readContentDir('content'));
 const c = result.content as Content;
@@ -70,7 +71,7 @@ const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) 
 });
 const NOT_THINGS = /^(?!bookshop:ladder).*:(keeper|door|lit|greenlamp|redlamp|hatch|ladder)$/;
 
-const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'anime-room', 'contemplation'];
+const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'anime-room', 'contemplation', 'composition-room'];
 describe.each(ROOMS)('%s 的文案', (room) => {
   const place = c.places.find((p) => p.id === room)!, key = place.key!, keeper = () => c.talks[`${room}:keeper`]!;
   test('机器人的每段话都走得到', () => expect(Object.keys(keeper()).filter((n) => !paths(keeper()).has(n))).toEqual([]));
@@ -201,6 +202,20 @@ test('拉开“不该问”，里面只有钥匙；拿走以后是空的', () =>
   expect(hears(fresh(), 'contemplation:unasked')).toContain('没有人拉开过'); expect(hears(takeKey(fresh(), 'contemplation-key'), 'contemplation:unasked')).toContain('空了');
   expect(JSON.stringify(c.talks['contemplation:keeper']!.hint)).toContain('三只抽屉');
 });
+test('音阶不看提示也弹得到，钥匙就在那个键下面', () => {
+  const t = c.talks['composition-room:midi']!, free = (at: string, been = new Set<string>()): Set<string> => { if (!been.has(at)) { been.add(at); for (const o of t[at]!.choices) if (o.go && !o.needs) free(o.go, been); } return been; };
+  expect([...free('start')].some((n) => t[n]!.choices.some((o) => o.gives === 'composition-room-key' && !o.needs))).toBe(true);
+  expect(JSON.stringify(c.talks['composition-room:keeper']!.hint)).toContain('第七个音'); expect(hears(takeKey(fresh(), 'composition-room-key'), 'composition-room:midi')).toContain('每个键都按得下去');
+  expect(itemsHeld(c, ['composition-room:midi', 'composition-room:headphones'].reduce(markSeen, fresh())).map((o) => o.id)).toEqual(['midi', 'headphones']);
+});
+test('曲子都有音频文件，长度和文件一致', () => {
+  expect(c.tracks.map((o) => o.id)).toEqual(['ambience', 'plato', 'nietzsche', 'wittgenstein', 'benjamin', 'sartre']);
+  for (const o of c.tracks) {
+    const file = readFileSync(`public/songs/${o.file}`); if (!o.file.endsWith('.mp3') || !o.length) continue;
+    const [m, s] = o.length.split(':').map(Number); expect(m! * 60 + s!, o.id).toBe(Math.round(mp3Seconds(file)));
+  }
+});
+test('休止只说梦话', () => { for (const n of Object.values(c.talks['composition-room:keeper']!)) for (const l of n.lines) if (l.who === 'rest') { expect(l.zh).toMatch(/^……/); expect(l.en).toMatch(/^…/); } });
 test('BSI 只写公开的内容', () => expect(JSON.stringify([c.works.find((w) => w.id === 'bsi') ?? '%', c.talks['work:bsi']])).not.toMatch(/我负责|我的数据|受试者|\bparticipants?\b|\bsubjects?\b|%/i));
 test('瓶子都等得到', () => {
   const p = c.keys.reduce((q, k) => takeKey(q, k.id), seenAll);

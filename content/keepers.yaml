@@ -33,3 +33,8 @@
   name:
     zh: 反问
     en: Whether
+- id: rest
+  place: composition-room
+  name:
+    zh: 休止
+    en: Rest

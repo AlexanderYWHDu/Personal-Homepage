@@ -54,3 +54,11 @@
   memory:
     zh: 匙柄是一个没画完的圆。手指转到缺口那里，会自己停一下。
     en: The bow is a circle nobody finished. Your finger stops by itself when it gets to the gap.
+- id: composition-room-key
+  place: composition-room
+  name:
+    zh: 编曲间的钥匙
+    en: The composition room key
+  memory:
+    zh: 匙柄是一个休止符。它不是没有声音，是轮到安静了。
+    en: The bow is a rest. It isn’t the absence of a note. It’s the quiet’s turn.

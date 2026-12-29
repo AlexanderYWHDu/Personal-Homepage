@@ -163,3 +163,24 @@ test('“未回答”先说一句，再打开短文；第二次直接打开，�
   finish(); g.choose(0); g.thought.value = 'rules'; g.panel.value = null;
   g.touch('contemplation:unanswered'); expect(g.session.value).toBeNull(); expect(g.panel.value).toBe('thoughts'); expect(g.thought.value).toBeNull();
 });
+
+const music = () => createGame(validate(readContentDir('content')).content!, storage, () => {}, 'zh');
+test('同一首在播放和暂停之间切换，换一首从头放', () => {
+  g = music(); g.arrive('composition-room'); g.play('plato'); expect(g.track.value).toEqual({ id: 'plato', on: true });
+  g.play('plato'); expect(g.track.value).toEqual({ id: 'plato', on: false }); g.play('plato'); expect(g.track.value).toEqual({ id: 'plato', on: true });
+  g.play('sartre'); expect(g.track.value).toEqual({ id: 'sartre', on: true }); g.play('nobody'); expect(g.track.value?.id).toBe('sartre');
+});
+test('换房间、开地图、重新开始都停；关掉面板不停', () => {
+  g = music(); for (const leave of [() => g.arrive('corridor'), () => g.openMap(), () => g.restart()]) {
+    g.arrive('composition-room'); g.touch('composition-room:computer'); expect(g.panel.value).toBe('tracks'); g.play('plato'); g.panel.value = null; expect(g.track.value?.on).toBe(true); leave(); expect(g.track.value).toBeNull();
+  }
+});
+test('放不出来的记下来，再点一次会清掉重试；走开就忘了', () => {
+  g = music(); g.arrive('composition-room'); g.play('plato'); g.silence(false); expect(g.track.value).toBeNull(); expect(g.failed.value).toBe('plato');
+  g.play('plato'); expect(g.failed.value).toBeNull(); expect(g.track.value?.on).toBe(true); g.silence(); expect(g.failed.value).toBeNull();
+  g.play('plato'); g.silence(false); g.arrive('corridor'); expect(g.failed.value).toBeNull();
+});
+test('电脑先说一句，再打开曲目；第二次直接打开', () => {
+  g = music(); g.arrive('composition-room'); g.touch('composition-room:computer'); expect(g.session.value?.talk).toBe('composition-room:computer'); expect(g.panel.value).toBe('tracks');
+  finish(); g.choose(0); g.panel.value = null; g.touch('composition-room:computer'); expect(g.session.value).toBeNull(); expect(g.panel.value).toBe('tracks');
+});

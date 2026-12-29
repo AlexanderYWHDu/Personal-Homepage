@@ -1,9 +1,11 @@
 // Keys and remembered things, each alone on dark cloth: a key hangs against it, a thing stands on it.
 import * as THREE from 'three';
 import { buildCar } from './car.ts';
+import { buildHeadphones } from './headphones.ts';
 import { KEY_SHAPES } from './key.ts';
 import { makeKit, type Kit } from './kit.ts';
 import { buildKotori } from './kotori.ts';
+import { buildMidi } from './midi.ts';
 
 export interface ModelScene {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; model: THREE.Group;
@@ -14,7 +16,8 @@ export interface ModelScene {
 /** A thing one unit long on y = 0: `facing` shows its best side, `tall` is its height. */
 interface Thing { build(kit: Kit, parent: THREE.Object3D): { update(t: number, calm: boolean): void }; facing: number; tall: number; /** where it is looked at from */ eye?: [number, number, number] }
 
-const THINGS: Record<string, Thing> = { 'ros-car': { build: buildCar, facing: -2.2, tall: 0.6 }, kotori: { build: buildKotori, facing: -0.22, tall: 1, eye: [0, 2.5, 6.1] } };
+const THINGS: Record<string, Thing> = { 'ros-car': { build: buildCar, facing: -2.2, tall: 0.6 }, kotori: { build: buildKotori, facing: -0.22, tall: 1, eye: [0, 2.5, 6.1] },
+  midi: { build: buildMidi, facing: -0.5, tall: 0.1, eye: [0, 4.3, 5.0] }, headphones: { build: buildHeadphones, facing: -0.55, tall: 0.96, eye: [0, 2.9, 6.25] } };
 const LONG = 2.05;                                                // how long a thing is drawn
 export const MODELS: readonly string[] = [...Object.keys(KEY_SHAPES), ...Object.keys(THINGS)];
 

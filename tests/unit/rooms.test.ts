@@ -15,11 +15,12 @@ const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
   arcade: async () => (await import('../../src/rooms/arcade.ts')).buildArcade,
   'anime-room': async () => (await import('../../src/rooms/anime-room.ts')).buildAnimeRoom,
   contemplation: async () => (await import('../../src/rooms/contemplation.ts')).buildContemplation,
+  'composition-room': async () => (await import('../../src/rooms/composition-room.ts')).buildCompositionRoom,
 };
 /** Which way you face to see each wall. */
 const WALLS: Record<string, Record<string, number>> = {
   'record-shop': { west: 3 }, bookshop: { west: 3 }, 'screening-room': { west: 3 }, workshop: { west: 3 },
-  arcade: { novels: 3, games: 1 }, 'anime-room': { west: 3 }, contemplation: { west: 3 },
+  arcade: { novels: 3, games: 1 }, 'anime-room': { west: 3 }, contemplation: { west: 3 }, 'composition-room': {},
 };
 
 /** The side of a thing on the west or east wall that faces into the room. */
@@ -173,10 +174,43 @@ test('反问说话时沙子往上走，不说就往下漏；减弱动态效果�
   expect(run(4, true, true)).toBe(0.5);
 });
 
+test('电脑一进门就完整入镜，屏幕前没有东西挡着', async () => {
+  stubDocument();
+  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), r = buildCompositionRoom([]); r.scene.updateMatrixWorld(true);
+  const pc = r.hotspots.find((h) => h.userData.talk === 'composition-room:computer')!, all = new THREE.Box3().setFromObject(pc, true); expect(pc.userData.view).toBe(0);
+  for (const aspect of [0.95, 1.1, 1.6]) for (const x of [all.min.x, all.max.x]) for (const y of [all.min.y, all.max.y]) { const p = onScreen(r, 0, new THREE.Vector3(x, y, all.max.z), aspect); expect(Math.abs(p.x)).toBeLessThan(0.9); expect(Math.abs(p.y)).toBeLessThan(0.9); }
+  let glass: THREE.Object3D | undefined; pc.traverse((o) => { if (o.userData.part === 'screen') glass = o; });
+  const b = new THREE.Box3().setFromObject(glass!, true), at = [0.05, 0.35, 0.65, 0.95];
+  expect(hidden(r, 0, pc, at.flatMap((u) => at.map((v) => new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, b.max.z + 0.02))))).toBe(0);
+});
+test('放曲子时屏幕上的波形和摆杆在动，停了波形就平了；减弱动态效果时都不动', async () => {
+  stubDocument();
+  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), r = buildCompositionRoom([]), now = (playing: boolean) => ({ lit: [], bottles: [], holes: [], playing });
+  const parts = (name: string) => { const out: THREE.Object3D[] = []; r.scene.traverse((o) => { if (o.userData.part === name) out.push(o); }); return out; };
+  const at = (t: number, calm = false) => { r.update(t, { calm, talking: false }); return { wave: parts('wave').map((o) => o.scale.y), arm: parts('arm')[0]!.rotation.z }; };
+  const high = (w: number[]) => Math.max(...w), swing = (from: number) => Math.max(...Array.from({ length: 60 }, (_, i) => Math.abs(at(from + i / 10).arm)));
+  expect(parts('wave').length).toBeGreaterThan(8); expect(at(1).wave).toEqual(at(2).wave); const quiet = high(at(2).wave), slow = swing(3);
+  r.sync!(now(true)); expect(at(11).wave).not.toEqual(at(11.3).wave); expect(high(at(12).wave)).toBeGreaterThan(quiet * 2); expect(swing(13)).toBeGreaterThan(slow * 1.3);
+  expect(at(20, true)).toEqual(at(27, true)); r.sync!(now(false)); expect(high(at(28).wave)).toBe(quiet);
+});
+test('休止说梦话时，摆杆停在正中间', async () => {
+  stubDocument();
+  const { buildRest } = await import('../../src/rooms/rest.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
+  const scene = new THREE.Scene(), rest = buildRest(makeKit(scene, 3), scene); let arm: THREE.Object3D | undefined; scene.traverse((o) => { if (o.userData.part === 'arm') arm = o; });
+  for (let i = 0; i < 90; i++) rest.update(i / 30, { calm: false, talking: true }, false); expect(Math.abs(arm!.rotation.z)).toBeLessThan(0.02);
+});
+test('钥匙拿走以后，第七个键和别的一样平', async () => {
+  stubDocument();
+  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), found = { lit: ['composition-room'], bottles: [], holes: [], playing: false };
+  const whites = (r: Room) => { const out: THREE.Object3D[] = []; r.scene.traverse((o) => { if (o.userData.part === 'white') out.push(o); }); return out.map((o) => o.position.y); };
+  const r = buildCompositionRoom([]), before = whites(r); expect(before.filter((y) => y !== before[0])).toEqual([before[6]]);
+  r.sync!(found); expect(new Set(whites(r)).size).toBe(1); expect(new Set(whites(buildCompositionRoom([], found))).size).toBe(1);
+});
+
 test('钥匙拿走以后，娃娃坐正了', async () => {
   stubDocument();
   const { buildAnimeRoom } = await import('../../src/rooms/anime-room.ts'), works = content.works.filter((w) => w.room === 'anime-room');
-  const lean = (r: Room) => Math.abs(r.hotspots.find((h) => h.userData.talk === 'anime-room:kotori')!.rotation.z), found = { lit: ['anime-room'], bottles: [], holes: [] };
+  const lean = (r: Room) => Math.abs(r.hotspots.find((h) => h.userData.talk === 'anime-room:kotori')!.rotation.z), found = { lit: ['anime-room'], bottles: [], holes: [], playing: false };
   const r = buildAnimeRoom(works); expect(lean(r)).toBeGreaterThan(0.08); r.sync!(found); expect(lean(r)).toBe(0); expect(lean(buildAnimeRoom(works, found))).toBe(0);
 });
 
@@ -189,8 +223,8 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
     sheet.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && o.geometry instanceof THREE.PlaneGeometry) { const at = o.geometry.attributes.position!; for (let i = 0; i < at.count; i++) heights.push(at.getZ(i)); } });
     return Math.max(...heights) - Math.min(...heights);
   };
-  const r = buildWorkshop(works, { lit: [], bottles: [], holes: [] });
+  const r = buildWorkshop(works, { lit: [], bottles: [], holes: [], playing: false });
   expect(bump(r)).toBeGreaterThan(0.015);
-  r.sync!({ lit: ['workshop'], bottles: [], holes: [] }); expect(bump(r)).toBe(0);
-  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [] }))).toBe(0);
+  r.sync!({ lit: ['workshop'], bottles: [], holes: [], playing: false }); expect(bump(r)).toBe(0);
+  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [], playing: false }))).toBe(0);
 });

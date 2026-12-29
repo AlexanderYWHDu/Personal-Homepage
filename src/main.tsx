@@ -6,6 +6,7 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import raw from 'virtual:content';
 import type { Content } from './content/types.ts';
+import { createPlayer, follow } from './audio/player.ts';
 import { createTide } from './audio/tide.ts';
 import { createGame } from './game.ts';
 import { App } from './ui/App.tsx';
@@ -32,11 +33,13 @@ effect(() => {
   document.title = `${content.ui.title![game.lang.value]} · ${content.me.name}`;
 });
 const tide = createTide();
-effect(() => tide.set(game.progress.value.sound));
+effect(() => tide.set(game.progress.value.sound && !game.track.value?.on));   // the sea steps aside while a track is on
+const player = createPlayer((ok) => game.silence(ok));
+follow(game.track, (id) => `${import.meta.env.BASE_URL}songs/${content.tracks.find((o) => o.id === id)!.file}`, player);
 
 function hasWebgl(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return gl !== null;
 }
-render(<App game={game} webgl={hasWebgl()} />, document.getElementById('app')!);
+render(<App game={game} player={player} webgl={hasWebgl()} />, document.getElementById('app')!);

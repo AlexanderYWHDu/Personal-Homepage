@@ -550,3 +550,75 @@ thoughtsBack:
 paper:
   zh: 全文
   en: Full text
+composition-room.north:
+  zh: 北 · 电脑
+  en: North · computer
+composition-room.east:
+  zh: 东 · 日历
+  en: East · calendar
+composition-room.south:
+  zh: 南 · 梯子和门
+  en: South · ladder and door
+composition-room.west:
+  zh: 西 · 谱架
+  en: West · music stand
+composition-room:computer:
+  zh: 电脑
+  en: Computer
+composition-room:midi:
+  zh: MIDI 键盘
+  en: MIDI keyboard
+composition-room:headphones:
+  zh: 耳机
+  en: Headphones
+composition-room:calendar:
+  zh: 日历
+  en: Calendar
+composition-room:score:
+  zh: 谱纸
+  en: Music paper
+composition-room:foam:
+  zh: 墙上的海绵
+  en: Foam on the wall
+composition-room:ladder:
+  zh: 梯子
+  en: Ladder
+composition-room:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+composition-room:redlamp:
+  zh: 红灯
+  en: Red lamp
+composition-room:door:
+  zh: 门
+  en: Door
+workshop:hatch:
+  zh: 地板上的暗格
+  en: Hatch in the floor
+tracks:
+  zh: 曲目
+  en: Tracks
+trackPlay:
+  zh: 播放
+  en: Play
+trackPause:
+  zh: 暂停
+  en: Pause
+trackStop:
+  zh: 停
+  en: Stop
+trackLoading:
+  zh: 正在读取
+  en: Loading
+trackFailed:
+  zh: 放不出来
+  en: It won’t play
+trackAt:
+  zh: 进度
+  en: Position
+trackSpan:
+  zh: "{at}，共 {length}"
+  en: "{at} of {length}"
+trackNow:
+  zh: 正在放：
+  en: "Playing: "

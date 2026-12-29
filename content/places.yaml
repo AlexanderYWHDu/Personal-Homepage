@@ -96,10 +96,11 @@
   name:
     zh: 编曲间
     en: Composition room
-  open: false
+  open: true
   level: below
   over: workshop
   walls: []
+  key: composition-room-key
   map:
     x: 67
     y: 66

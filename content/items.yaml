@@ -14,3 +14,19 @@
   memory:
     zh: 头很大，所以总要靠着什么才坐得住。绿眼睛一直看着门那边。
     en: Her head’s so big she always needs something to lean on. The green eyes keep watching the door.
+- id: midi
+  place: composition-room
+  name:
+    zh: MIDI 键盘
+    en: MIDI keyboard
+  memory:
+    zh: 它自己不会响。要有人先想好要说什么，再按下去。
+    en: It makes no sound by itself. Somebody has to know what they mean first, and then press.
+- id: headphones
+  place: composition-room
+  name:
+    zh: 耳机
+    en: Headphones
+  memory:
+    zh: 戴上它，世界就只剩里面那一点声音。现在里面也很安静。
+    en: Put them on and the world shrinks to whatever’s inside. Just now that’s quiet too.

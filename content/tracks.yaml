@@ -1,0 +1,37 @@
+# 编曲间电脑里的曲子，按这个顺序列出来；file 放在 public/songs/
+- id: ambience
+  title:
+    zh: ambience
+    en: ambience
+  file: ambience.mp3
+  length: "2:24"
+- id: plato
+  title:
+    zh: 柏拉图
+    en: Plato
+  file: plato.mp3
+  length: "0:28"
+- id: nietzsche
+  title:
+    zh: 尼采
+    en: Nietzsche
+  file: nietzsche.mp3
+  length: "1:23"
+- id: wittgenstein
+  title:
+    zh: 维特根斯坦
+    en: Wittgenstein
+  file: wittgenstein.mp3
+  length: "1:14"
+- id: benjamin
+  title:
+    zh: 本雅明
+    en: Benjamin
+  file: benjamin.mp3
+  length: "2:14"
+- id: sartre
+  title:
+    zh: 萨特
+    en: Sartre
+  file: sartre.mp3
+  length: "1:28"

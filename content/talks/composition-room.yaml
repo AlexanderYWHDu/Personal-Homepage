@@ -1,0 +1,326 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 角落里立着一样东西，盖着防尘布。布一起一落，很慢。它在睡觉。
+        en: Something’s standing in the corner under a dust sheet. The sheet rises and falls, very slowly. It’s asleep.
+      - who: you
+        zh: 你好？
+        en: Hello?
+      - who: rest
+        zh: ……从第二小节……再来一遍……
+        en: …once more… from bar two…
+      - who: pulse
+        zh: 它在打拍子。很慢，慢得差一点就停了。
+        en: It’s keeping time. Slowly. So slowly it’s nearly not.
+      - who: snooze
+        zh: 别叫醒它。羡慕就行。
+        en: Don’t wake it. Just envy it.
+    choices: &asks
+      - zh: “那个键弹得响了。”
+        en: “That key plays now.”
+        go: after
+        needs:
+          hasKey: composition-room-key
+      - zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: composition-room
+      - &whose
+        zh: “这是谁的房间？”
+        en: “Whose room is this?”
+        go: whose
+      - &look
+        zh: （掀起一角看看。）
+        en: (Lift a corner of the sheet.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          seen: composition-room:keeper
+        go: back
+  back:
+    lines:
+      - who: narr
+        zh: 布还是一起一落，和你走开时一样慢。
+        en: The sheet’s still rising and falling, as slowly as when you left it.
+      - who: rest
+        zh: ……刚才那里……停得很好……
+        en: …that pause just now… lovely…
+    choices: *asks
+  look:
+    lines:
+      - who: narr
+        zh: 布下面是一只木壳的节拍器，上窄下宽。摆杆上有一只坠子，坠子上有一道闭着的眼缝。
+        en: Under the sheet is a metronome in a wooden case, narrow at the top and wide at the bottom. There’s a weight on its arm, and on the weight a single closed eye.
+      - who: narr
+        zh: 光一照进去，摆杆停在了正中间。你把布放下来，它又慢慢晃起来。
+        en: When the light gets in, the arm stops dead centre. You let the sheet fall, and it slowly starts to swing again.
+      - who: rest
+        zh: ……四拍……都是休止……
+        en: …four beats… all of them rests…
+    choices:
+      - *whose
+      - *bye
+  whose:
+    lines:
+      - who: rest
+        zh: ……店主……嘘……还在想下一句……
+        en: …the owner’s… shh… still thinking of the next phrase…
+      - who: you
+        zh: 想了多久了？
+        en: Thinking for how long?
+      - who: rest
+        zh: ……没有数……
+        en: …stopped counting…
+      - who: logic
+        zh: 一只节拍器，说它没有数。
+        en: A metronome, telling you it stopped counting.
+    choices:
+      - *look
+      - *bye
+  hint:
+    lines:
+      - who: rest
+        zh: ……第七个音……没有睡醒……
+        en: …the seventh note… isn’t awake yet…
+      - who: rest
+        zh: ……它下面……有东西硌着……
+        en: …something underneath it… digging in…
+      - who: itchy
+        zh: 键盘。从头往上数。我来按。
+        en: The keyboard. Count up from the bottom. I’ll do the pressing.
+    choices:
+      - zh: 去弹一遍音阶。
+        en: Go and play a scale.
+        end: true
+  after:
+    lines:
+      - who: rest
+        zh: ……听见了……第七个音……早啊……
+        en: …heard you… seventh note… good morning…
+      - who: narr
+        zh: 它翻了个身，如果节拍器也能翻身的话。没有醒。
+        en: It rolls over, if a metronome can roll over. It doesn’t wake up.
+    choices:
+      - *whose
+      - *look
+      - *bye
+computer:
+  start:
+    lines:
+      - who: narr
+        zh: 屏幕上一层灰。你碰了一下，它醒得很慢，风扇先响，灯后亮。
+        en: There’s a film of dust on the screen. You touch it and it wakes up slowly, first the fan, then the light.
+      - who: narr
+        zh: 桌面很空，只有几个音频文件，差不多都是人名。
+        en: The desktop’s nearly bare. Just a few audio files, almost all of them named after people.
+      - who: logic
+        zh: 有两个名字，隔壁墙上也有。
+        en: Two of those names are on a wall next door as well.
+      - who: pulse
+        zh: 别念名字了，点一个。
+        en: Stop reading out names and pick one.
+    choices:
+      - *bye
+midi:
+  start:
+    lines:
+      - who: narr
+        zh: 一只 MIDI 键盘，落着灰。白键上的灰很匀，没有指印。
+        en: A MIDI keyboard, under dust. It lies evenly on the white keys, without a single fingerprint.
+      - who: nostalgia
+        zh: 很久没弹了。手指还记得该放在哪里。
+        en: It’s been a long time. The fingers still know where they go.
+      - who: itchy
+        zh: 就弹一遍音阶。不算弹琴。
+        en: Just one scale. That doesn’t count as playing.
+    choices:
+      - zh: 弹一遍音阶。
+        en: Play a scale.
+        go: scale
+      - *bye
+    instead:
+      - needs:
+          hasKey: composition-room-key
+        go: mended
+      - needs:
+          seen: composition-room:midi
+        go: again
+  again:
+    lines:
+      - who: narr
+        zh: 键盘还在那里。灰上多了几个指印，是你的。
+        en: The keyboard’s where it was. There are a few fingerprints in the dust now, all yours.
+    choices:
+      - zh: 再弹一遍音阶。
+        en: Play the scale again.
+        go: scale
+      - *bye
+  scale:
+    lines:
+      - who: narr
+        zh: 一个一个往上按。前六个都按得下去，第七个不动。再往上，又都好好的。
+        en: You press them one by one, going up. The first six go down. The seventh won’t move. After that they’re all fine again.
+      - who: pulse
+        zh: 就差那一个。心里会自己把它补上。
+        en: Only that one’s missing. Your head fills it in by itself.
+      - who: teardown
+        zh: 不是坏了，是下面垫着东西。
+        en: It isn’t broken. There’s something under it.
+    choices:
+      - zh: 看看那个键下面。
+        en: Look under that key.
+        go: under
+      - zh: 再弹一遍音阶。
+        en: Play the scale again.
+        go: scale
+      - *bye
+  under:
+    lines:
+      - who: narr
+        zh: 你把那个键轻轻抬起来。下面压着一把钥匙，匙柄是一个休止符。
+        en: You lift the key gently. Under the key there’s a key. Its bow is a rest.
+      - who: heckler
+        zh: 琴键下面藏钥匙。换成英文说，就是一个笑话。
+        en: A key under a key. Whoever hid it must have waited a long time for someone to laugh.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: composition-room-key
+        end: true
+  mended:
+    lines:
+      - who: narr
+        zh: 现在每个键都按得下去了。第七个比别的干净一点。
+        en: Every key goes down now. The seventh’s a little cleaner than the rest.
+    choices:
+      - zh: 再弹一遍音阶。
+        en: Play the scale again.
+        go: whole
+      - *bye
+  whole:
+    lines:
+      - who: narr
+        zh: 一个一个往上，到顶了。中间没有断。
+        en: Up they go, one by one, all the way to the top, with no gap.
+      - who: throat
+        zh: 往下呢？
+        en: And back down?
+    choices:
+      - *bye
+headphones:
+  start:
+    lines:
+      - who: narr
+        zh: 一副耳机，挂在桌子边上。插头拔着，线绕了几圈。
+        en: Headphones, hung on the edge of the desk. They’re unplugged, with the cable wound round a few times.
+      - who: narr
+        zh: 你戴上。明明没有插着，还是能听见一点什么。
+        en: You put them on. They aren’t plugged into anything, and still you can hear something.
+      - who: pulse
+        zh: 那是你自己的。
+        en: That’s your own.
+    choices:
+      - *bye
+calendar:
+  start:
+    lines:
+      - who: narr
+        zh: 一本日历，停在很久以前的一页。日期晒得发白，看不清是哪一天。
+        en: A calendar, still open at a page from long ago. The date’s bleached so pale you can’t tell which day it was.
+      - who: narr
+        zh: 你等着拖延来说点什么。拖延没有说话。
+        en: You wait for Later to say something. Later doesn’t say a word.
+    choices:
+      - *bye
+score:
+  start:
+    lines:
+      - who: narr
+        zh: 谱架上夹着一张五线谱。开头画了一个休止符，后面全空着。
+        en: There’s a sheet of music paper on the stand. Somebody drew a rest at the start and left all the rest blank.
+      - who: picky
+        zh: 开头不错。
+        en: Strong opening.
+      - who: inland
+        zh: 也可能已经写完了。
+        en: It might already be finished.
+    choices:
+      - *bye
+foam:
+  start:
+    lines:
+      - who: narr
+        zh: 墙上贴着一块一块的海绵，尖角朝外。在这里拍一下手，声音马上就没有了。
+        en: The wall’s covered in squares of foam, points facing out. Clap your hands in here and the sound’s gone at once.
+      - who: balance
+        zh: 海的声音还是进得来。不是从墙那边，是从脚底下。
+        en: You can still hear the sea. It doesn’t come through the wall. It comes up through your feet.
+    choices:
+      - *bye
+ladder:
+  start:
+    lines:
+      - who: narr
+        zh: 一架直梯。横档上的灰比别处都厚，只有你刚踩过的地方是干净的。
+        en: A straight ladder. The dust’s thicker on the rungs than anywhere else, apart from where you’ve just stepped.
+    choices:
+      - zh: 爬上去。
+        en: Climb up.
+        enter: workshop
+      - &stay
+        zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。灯罩上也有灰，光出来的时候软了一点。
+        en: East wall, green lamp. There’s dust on this shade too, and the light comes out a little softer for it.
+    choices:
+      - *bye
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。照在一排一排的海绵尖上，像一台没关的调音台。
+        en: West wall, red lamp. It catches the tips of the foam, row after row, like a mixing desk somebody left on.
+      - who: heckler
+        zh: “正在录音。”
+        en: “Recording in progress.”
+    choices:
+      - *bye
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 一扇灰紫色的门，门缝上贴了一圈绒布。关上的时候几乎没有声音。
+        en: A grey-violet door with felt all the way round the frame. It makes almost no sound when it shuts.
+      - who: unsaid
+        zh: 走的时候也轻一点。
+        en: Go out quietly, too.
+    choices:
+      - zh: 去走廊。
+        en: Out into the corridor.
+        enter: corridor
+      - *stay
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 编曲间的灯亮了。光照进来，才看见空气里有那么多灰，都在慢慢往下落。
+        en: The composition room’s lamp comes on. Only now can you see how much dust there is in the air, all of it slowly coming down.
+      - who: rest
+        zh: ……好……就停在这里……
+        en: …good… hold it there…
+      - who: solitude
+        zh: 灯先开着吧。不弹也可以开着。
+        en: Leave the light on. It can be on even if nobody’s playing.
+    choices:
+      - *bye

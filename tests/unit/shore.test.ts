@@ -7,7 +7,7 @@ import { hidden, onScreen, stubDocument, trackDisposals } from './scene.ts';
 
 const content = validate(readContentDir('content')).content!;
 let shore: typeof Shore;
-const none = { lit: [], bottles: [], holes: [] };
+const none = { lit: [], bottles: [], holes: [], playing: false };
 const bottles = (r: { scene: THREE.Scene }) => { const out: THREE.Object3D[] = []; r.scene.traverse((o) => { if (o.userData.bottle) out.push(o); }); return out; };
 beforeAll(async () => { stubDocument(); shore = await import('../../src/rooms/shore.ts'); });
 
@@ -26,12 +26,12 @@ test('面前是海、礁石和瓶子，身后是四栋房子、灯、小路和�
 test('瓶子跟着进度变，不用重建', () => {
   const r = shore.buildShore(none), shown = () => bottles(r).filter((b) => b.visible).map((b) => b.userData.unread);
   expect(bottles(r)).toHaveLength(6); expect(shown()).toEqual([]);
-  r.sync!({ lit: [], bottles: [true, true, false], holes: [] }); expect(shown()).toEqual([true, true, false]);
-  r.sync!({ lit: [], bottles: [false, false, false], holes: [] }); expect(shown()).toEqual([false, false, false]);
+  r.sync!({ lit: [], bottles: [true, true, false], holes: [], playing: false }); expect(shown()).toEqual([true, true, false]);
+  r.sync!({ lit: [], bottles: [false, false, false], holes: [], playing: false }); expect(shown()).toEqual([false, false, false]);
 });
 
 test('六只瓶子在电脑和手机上都看得见', () => {
-  const r = shore.buildShore({ lit: [], bottles: Array(6).fill(true), holes: [] });
+  const r = shore.buildShore({ lit: [], bottles: Array(6).fill(true), holes: [], playing: false });
   r.scene.updateMatrixWorld(true);
   for (const b of bottles(r)) {
     const box = new THREE.Box3().setFromObject(b, true), centre = box.getCenter(new THREE.Vector3()), top = centre.clone().setY(box.max.y - 0.02);
@@ -89,13 +89,13 @@ test('房子的左右远近和地图一致', () => {
 
 test('四盏灯对应四间房，只有点亮的发光', () => {
   expect(shore.LAMPS).toEqual(content.places.filter((p) => p.level === 'ground' && p.id !== 'shore').map((p) => p.id));
-  const glowing = (lit: string[]) => { const out: string[] = []; shore.buildShore({ lit, bottles: [], holes: [] }).scene.traverse((o) => { if (o.userData.glow) out.push(o.userData.glow); }); return out; };
+  const glowing = (lit: string[]) => { const out: string[] = []; shore.buildShore({ lit, bottles: [], holes: [], playing: false }).scene.traverse((o) => { if (o.userData.glow) out.push(o.userData.glow); }); return out; };
   expect(glowing([])).toEqual([]);
   expect(glowing(['record-shop'])).toEqual(['record-shop']);
 });
 
 test('dispose 释放全部几何体和材质', () => {
-  const r = shore.buildShore({ lit: ['record-shop'], bottles: [true, false], holes: [] }), left = trackDisposals(r.scene);
+  const r = shore.buildShore({ lit: ['record-shop'], bottles: [true, false], holes: [], playing: false }), left = trackDisposals(r.scene);
   r.dispose();
   expect(left()).toEqual([]);
 });

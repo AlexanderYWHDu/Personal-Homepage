@@ -6,7 +6,7 @@ import { itemsHeld, markSeen, takeKey, type Progress } from './state/progress.ts
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
-export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character' | 'thoughts' | 'paper';
+export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character' | 'thoughts' | 'paper' | 'tracks';
 /** Something that has just turned up, told in the corner of the screen. */
 export interface Notice { kind: 'bottle' | 'item'; id: string }
 export interface Game {
@@ -24,6 +24,10 @@ export interface Game {
   thought: Signal<string | null>; paper: Signal<string | null>;
   /** The cabinet that is open, `<place>:<browse>`. */
   cabinet: Signal<string | null>;
+  /** The track that has been put on, playing or paused; and the one that wouldn’t play. */
+  track: Signal<{ id: string; on: boolean } | null>; failed: Signal<string | null>;
+  /** Puts a track on from the top, or pauses and resumes the one that is on. */
+  play(id: string): void; /** Takes it off; `ok` is false when it was the file’s fault. */ silence(ok?: boolean): void;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
   enter(place: string): void; /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(): void;
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
@@ -32,7 +36,7 @@ export interface Game {
   setLang(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
 }
 
-const INTRO = 'shore:intro', SAND = 'shore:bottles', DRAWER = 'contemplation:unanswered', HISTORY = 200;
+const INTRO = 'shore:intro', SAND = 'shore:bottles', DRAWER = 'contemplation:unanswered', COMPUTER = 'composition-room:computer', HISTORY = 200;
 
 export function createGame(c: Content, storage: Storage | null, openLinks: (w: Work) => void, browserLang: string): Game {
   const progress = signal(receive(c, loadProgress(c, storage)).progress);
@@ -43,6 +47,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const newKey = signal<string | null>(null), turns = signal(0);
   const notices = signal<Notice[]>([]), bottle = signal<string | null>(null), chosen = signal<string | null>(null), cabinet = signal<string | null>(null);
   const thought = signal<string | null>(null), paper = signal<string | null>(null);
+  const track = signal<{ id: string; on: boolean } | null>(null), failed = signal<string | null>(null);
   let run = 0;
 
   effect(() => saveProgress(progress.value, storage));
@@ -62,7 +67,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     log({ run, talk: s.talk, node: s.node, line: s.shown - 1 });
     if (atEnd(c, s) && !progress.value.seen.includes(s.talk)) move(markSeen(progress.value, s.talk));
   };
-  const reset = () => { session.value = null; history.value = []; justLit.value = null; panel.value = null; notices.value = []; };
+  const reset = () => { game.silence(); session.value = null; history.value = []; justLit.value = null; panel.value = null; notices.value = []; };
   const leaveIntro = () => game.arrive('shore');
   const heard = (talk: string) => progress.value.seen.includes(talk);
 
@@ -71,7 +76,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper, track, failed,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); },
     restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
@@ -83,11 +88,12 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (hello && !heard(hello)) game.open(hello);
     },
     arrive(id) {
+      game.silence();
       place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place';
       const p = progress.value;
       move({ ...p, started: true, visited: p.visited.includes(id) ? p.visited : [...p.visited, id] });
     },
-    openMap() { session.value = null; panel.value = null; screen.value = 'map'; },
+    openMap() { game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
     touch(talk) {
       const [kind, id] = talk.split(':'), here = c.places.find((p) => p.id === place.value);
       const way = !here || !heard(talk) ? undefined                              // the first time, a hatch or a ladder has something to say
@@ -97,9 +103,17 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       else if (here?.walls.some((w) => talk === `${here.id}:${w.browse}`)) { hearOnce(talk); cabinet.value = talk; panel.value = 'collection'; }
       else if (talk === SAND) { hearOnce(talk); game.openBottles(); }
       else if (talk === DRAWER) { hearOnce(talk); thought.value = null; panel.value = 'thoughts'; }
+      else if (talk === COMPUTER) { hearOnce(talk); panel.value = 'tracks'; }
       else if (session.value?.talk === talk) game.next();
       else game.open(talk);
     },
+    play(id) {
+      const now = track.value;
+      if (!c.tracks.some((o) => o.id === id)) return;
+      failed.value = null;
+      track.value = { id, on: now?.id === id ? !now.on : true };
+    },
+    silence(ok = true) { failed.value = ok ? null : track.value?.id ?? null; track.value = null; },
     openBottles(id) {
       bottle.value = id ?? null;
       if (id !== undefined) {

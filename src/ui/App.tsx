@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import type { Player } from '../audio/player.ts';
 import type { Game } from '../game.ts';
 import { Bottles } from './Bottles.tsx';
 import { Character } from './Character.tsx';
@@ -6,13 +7,15 @@ import { Contact, NoWebgl } from './Contact.tsx';
 import { Items } from './Items.tsx';
 import { KeyFound } from './KeyFound.tsx';
 import { MapView } from './MapView.tsx';
+import { NowPlaying } from './NowPlaying.tsx';
 import { Paper } from './Paper.tsx';
 import { Place } from './Place.tsx';
 import { Thoughts } from './Thoughts.tsx';
 import { Title } from './Title.tsx';
 import { Toast } from './Toast.tsx';
+import { Tracks } from './Tracks.tsx';
 
-export function App({ game, webgl }: { game: Game; webgl: boolean }) {
+export function App({ game, player, webgl }: { game: Game; player: Player; webgl: boolean }) {
   const [canDraw, setCanDraw] = useState(webgl);
   if (!canDraw) return <NoWebgl game={game} />;
   const screen = game.screen.value, panel = game.panel.value;
@@ -23,9 +26,11 @@ export function App({ game, webgl }: { game: Game; webgl: boolean }) {
     {panel === 'key' && <KeyFound game={game} />}
     {panel === 'items' && <Items game={game} />}
     <Toast game={game} />
+    <NowPlaying game={game} />
     {panel === 'bottles' && <Bottles game={game} />}
     {panel === 'thoughts' && <Thoughts game={game} />}
     {panel === 'paper' && <Paper game={game} />}
+    {panel === 'tracks' && <Tracks game={game} player={player} />}
     {panel === 'character' && <Character game={game} />}
     {panel === 'contact' && <Contact game={game} />}
   </>;

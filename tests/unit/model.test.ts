@@ -59,3 +59,19 @@ test('娃娃坐在地上，高一个单位，两只眼睛、两条辫子、两�
   expect([count('eye'), count('braid'), count('flower')]).toEqual([2, 2, 2]);
   const box = new THREE.Box3().setFromObject(scene, true); expect(Math.abs(box.min.y)).toBeLessThan(0.02); expect(box.max.y).toBeGreaterThan(0.95); expect(box.max.y).toBeLessThan(1.05);
 });
+
+test('键盘的黑键和真的一样排：两个一组、三个一组', async () => {
+  const { buildMidi } = await import('../../src/rooms/midi.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
+  const scene = new THREE.Scene(); buildMidi(makeKit(scene, 3), scene); scene.updateMatrixWorld(true);
+  const xs = (part: string) => { const out: number[] = []; scene.traverse((o) => { if (o.userData.part === part) out.push(new THREE.Box3().setFromObject(o, true).getCenter(new THREE.Vector3()).x); }); return out.sort((a, b) => a - b); };
+  const white = xs('white'), black = xs('black'); expect(white.length).toBeGreaterThanOrEqual(14);
+  const after = black.map((x) => white.filter((w) => w < x).length - 1);                                    // the white key each black one stands behind, from C
+  expect(after).toEqual(white.slice(0, -1).map((_, i) => i).filter((i) => [0, 1, 3, 4, 5].includes(i % 7)));
+  const box = new THREE.Box3().setFromObject(scene, true); expect(Math.abs(box.min.y)).toBeLessThan(0.02); expect(box.max.x - box.min.x).toBeGreaterThan(0.95); expect(box.max.x - box.min.x).toBeLessThan(1.05);
+});
+test('耳机有两只耳罩，插头没有插着', async () => {
+  const { buildHeadphones } = await import('../../src/rooms/headphones.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
+  const scene = new THREE.Scene(), count = (part: string) => { let n = 0; scene.traverse((o) => { if (o.userData.part === part) n++; }); return n; };
+  buildHeadphones(makeKit(scene, 3), scene); scene.updateMatrixWorld(true); expect([count('cup'), count('plug')]).toEqual([2, 1]);
+  const box = new THREE.Box3().setFromObject(scene, true); expect(Math.abs(box.min.y)).toBeLessThan(0.02); expect(box.max.y).toBeGreaterThan(0.95); expect(box.max.y).toBeLessThan(1.05);
+});

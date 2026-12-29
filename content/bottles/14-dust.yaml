@@ -1,0 +1,23 @@
+id: dust
+draft: true
+needs: { hasKey: composition-room-key }
+title:
+  zh: 很久没打开的软件
+  en: The program I haven’t opened
+body:
+  zh: |
+    以前编过曲，很久没弄了。
+
+    软件还装在电脑里。图标也在，我每天都从它旁边经过。
+
+    一件事停下来以后，还算不算在？
+
+    我没有删掉它。大概这就是我的回答。
+  en: |
+    I used to write music. I haven’t for a long time.
+
+    The program’s still installed. The icon’s still there, and I go past it every day.
+
+    When you stop doing something, is it still yours?
+
+    I haven’t deleted it. I suppose that’s my answer.

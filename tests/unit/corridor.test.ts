@@ -10,7 +10,7 @@ import { onScreen, stubDocument, trackDisposals } from './scene.ts';
 const c = validate(readContentDir('content')).content!;
 stubDocument();
 const { buildCorridor } = await import('../../src/rooms/corridor.ts'), { buildHatch, buildLadder } = await import('../../src/rooms/shell.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
-const now = (n: number, lit: string[] = []): Outside => ({ lit, bottles: [], holes: Array.from({ length: 8 }, (_, i) => i < n) });
+const now = (n: number, lit: string[] = []): Outside => ({ lit, bottles: [], holes: Array.from({ length: 8 }, (_, i) => i < n), playing: false });
 const spot = (r: Room, talk: string) => r.hotspots.find((h) => h.userData.talk === talk)!;
 const at = (r: Room, view: number) => r.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk);
 const parts = (o: THREE.Object3D, name: string) => { const out: THREE.Object3D[] = []; o.traverse((x) => { if (x.userData.part === name) out.push(x); }); return out; };
