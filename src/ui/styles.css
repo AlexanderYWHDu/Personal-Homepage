@@ -8,7 +8,7 @@
 html:lang(en) { --serif: "Source Serif 4 Variable", Georgia, "Noto Serif SC Variable", serif; }
 html { height: 100%; background: var(--deep); }
 body { position: fixed; inset: 0; overflow: hidden; background: var(--deep); color: var(--ink); font-family: var(--serif); }
-#app { height: 100%; }
+#app { height: 100%; } #app:empty { height: 0; }      /* so that what is said without JavaScript can be seen */
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
@@ -22,8 +22,9 @@ a { color: inherit; }
 html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { display: block; margin-left: 0; }   /* English names are too long to share a line with the menu */
 .tools, .tools .items { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; pointer-events: auto; }
 .fold { display: none; }
-.tools button { min-height: 36px; padding: 4px 10px; font-size: 14px; background: #0c1a20d9; border-radius: 3px; white-space: nowrap; }
-.tools button:hover { background: #1f3b44; }
+.tools :is(button, a) { min-height: 36px; padding: 4px 10px; font-size: 14px; background: #0c1a20d9; border-radius: 3px; white-space: nowrap; }
+.tools a { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+.tools :is(button, a):hover { background: #1f3b44; }
 .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 5px; border-radius: 10px; background: var(--lamp); color: var(--ink); font-size: 13px; line-height: 20px; text-align: center; }
 .dot { display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--lamp); }
 .near { position: absolute; left: 0; bottom: 0; display: flex; } .near button { width: 2px; height: 2px; min-width: 0; padding: 0; overflow: hidden; opacity: 0; font-size: 1px; white-space: nowrap; }
@@ -79,7 +80,7 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
 .map { height: 100%; display: flex; flex-direction: column; background: var(--sheet); container-type: size; }
 .map header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px 0; color: var(--ink); position: relative; z-index: 1; }
 .map h1 { font-size: 22px; }
-.map .tools button { color: var(--bone); }
+.map .tools :is(button, a) { color: var(--bone); }
 .chart { position: relative; flex: 1; min-height: 0; aspect-ratio: 1; max-width: 100%; margin: 0 auto; }
 @container (max-aspect-ratio: 1) { .chart { flex: none; width: 100%; margin: auto; } }
 .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; stroke-linecap: round; }
@@ -108,6 +109,7 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
 
 .nogl { height: 100%; overflow-y: auto; padding: 12vh 9vw; display: grid; align-content: start; justify-items: start; gap: 16px; background: var(--sheet); line-height: 1.7; }
 .nogl h1 { font-size: 44px; } .nogl h2 { font-size: 20px; margin-top: 16px; }
+.nogl .instead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; } .nogl .instead a { padding: 9px 18px; background: var(--ink); color: var(--sheet); text-decoration: none; border-radius: 3px; } .nogl .instead a:hover { text-decoration: underline; }
 .nogl button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule); border-radius: 3px; }
 .title { position: relative; height: 100%; overflow: hidden; color: var(--bone); background: linear-gradient(#0c1a20, #1c3a43 38%, #6b5546 54%, #d08a52 60%); }
 .horizon { position: absolute; left: -4%; top: 45%; width: 108%; height: 60%; overflow: visible; animation: roll 14s ease-in-out infinite alternate; }
@@ -119,13 +121,14 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
 .title h1 { font-size: clamp(40px, min(13vh, 13.5vw), 132px); line-height: 1.05; font-weight: 700; letter-spacing: .06em; }
 .title .name p { font-size: 20px; letter-spacing: .3em; margin-top: 8px; } .title .name .by { font-size: 19px; letter-spacing: .02em; margin-top: 14px; }
 .title nav { position: absolute; left: clamp(24px, 9vw, 130px); top: calc(60% + 34px); display: grid; justify-items: start; gap: 2px; }
-.title nav button { min-height: 46px; padding: 6px 14px; margin-left: -14px; font-size: 21px; border-radius: 3px; }
-.title nav button:hover { background: var(--lamp); color: var(--ink); }
-.title nav .quiet { font-size: 16px; margin-top: 8px; }
+.title nav :is(button, a) { min-height: 46px; padding: 6px 14px; margin-left: -14px; font-size: 21px; border-radius: 3px; }
+.title nav :is(button, a):hover { background: var(--lamp); color: var(--ink); }
+.title nav .quiet { display: flex; align-items: center; gap: 18px; margin-top: 8px; } .title nav .quiet > * { font-size: 16px; white-space: nowrap; } .title nav a { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .title .about { position: absolute; right: clamp(24px, 7vw, 110px); bottom: calc(40% + 84px); width: min(44ch, 42vw); font-size: 16px; line-height: 1.75; color: #d9d2bd; }
 .title .about a { display: inline-block; padding: 10px 0; color: var(--lamp); text-underline-offset: 4px; }
 @media (min-width: 701px) and (max-width: 1200px) and (min-height: 481px) { .title .about { bottom: auto; top: calc(60% + 40px); } .title .glints { display: none; } }
 @media (max-width: 700px) and (min-height: 481px) {
+  .title nav .quiet { gap: 4px; }
   .title { overflow-y: auto; } .title .name { bottom: auto; top: 6%; } .title nav { top: calc(6% + 152px); }
   .title .about { left: clamp(24px, 9vw, 130px); right: 24px; bottom: 0; width: auto; padding-bottom: 12px; font-size: 15px; line-height: 1.65; }
 }
@@ -197,9 +200,10 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
   .folds { position: relative; } .fold { display: block; }
   .folds .items { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 4; gap: 2px; padding: 6px; background: var(--deep); border-radius: 4px; }
   .folds.open .items { display: grid; grid-template-columns: auto auto; max-height: calc(100cqh - 64px); overflow-y: auto; }
-  .folds .items button { min-height: 44px; text-align: left; font-size: 16px; background: none; }
-  .folds .items button:hover { background: #1f3b44; }
+  .folds .items :is(button, a) { min-height: 44px; text-align: left; font-size: 16px; background: none; }
+  .folds .items :is(button, a):hover { background: #1f3b44; }
 }
+@container (max-width: 860px) and (max-height: 300px) { .folds.open .items { grid-template-columns: repeat(3, auto); } }      /* all of it in sight above a short room */
 @media (max-width: 480px) { .node b { font-size: 15px; } .below .node:not(.hallway) { max-width: 84px; } .below .hallway { min-width: 18px; } .below .hallway b { line-height: 1.1; } .below .node b { font-size: 13px; } .below .node small { font-size: 12px; } .slots { gap: 6px; } .slots button, .slots .empty { font-size: 13px; } }
 @media (max-width: 820px) and (orientation: portrait) {
   .place ~ .toast, .toast { top: 58px; right: 12px; }

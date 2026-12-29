@@ -10,8 +10,9 @@ test('新访客只有“醒来”', async ({ page }) => {
 });
 
 test('标题页说清楚这是谁的主页、灵感从哪来，还有仓库链接；各种屏幕上都放得下', async ({ page }) => {
-  for (const [lang, width, height] of [['zh', 1280, 720], ['en', 1280, 720], ['en', 390, 844], ['zh', 375, 667], ['en', 812, 375]] as const) {
+  for (const played of [false, true]) for (const [lang, width, height] of [['zh', 1280, 720], ['en', 1280, 720], ['en', 390, 844], ['zh', 375, 667], ['en', 320, 568], ['zh', 320, 568], ['en', 812, 375], ['en', 844, 390]] as const) {
     await page.setViewportSize({ width, height }); await page.goto(`/?lang=${lang}`);
+    if (played) { await page.evaluate((s) => localStorage.setItem('offshore.v1', s), JSON.stringify({ v: 1, started: true, lang })); await page.reload(); await expect(btn(page, lang === 'zh' ? '继续' : /^(Resume|Continue|Go on)/)).toBeVisible(); }
     const about = page.locator('.title .about'); await expect(about).toContainText(lang === 'zh' ? '极乐迪斯科' : 'Disco Elysium');
     const link = about.getByRole('link'); await expect(link).toHaveAttribute('href', 'https://github.com/AlexanderYWHDu/Personal-Homepage'); await expect(link).toHaveAttribute('rel', 'noopener');
     const boxes = await page.evaluate(() => ['.about', '.name', 'nav'].map((s) => { const r = document.querySelector(`.title ${s}`)!.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] as const; }));

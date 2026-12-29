@@ -289,7 +289,7 @@ test.describe('没有 JavaScript', …)                                    // no
 | `ui.yaml` 键 | zh | en |
 |---|---|---|
 | `ashore` | 靠岸 | Ashore |
-| `ashoreTitle` | 靠岸：不玩也能逛 | Ashore: the same rooms, no game |
+| `ashoreTitle` | 靠岸：不玩也能逛 | Ashore: same rooms, no game |
 | `ashoreNoGl` | 去靠岸看，那边不用 3D | Go ashore instead. It needs no 3D |
 | `lostGl` | 画面断了，没有自己接上。 | The picture dropped out and hasn’t come back. |
 

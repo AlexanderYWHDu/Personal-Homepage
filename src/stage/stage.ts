@@ -22,12 +22,15 @@ export interface Stage {
    *  and slow frames may be the panel's doing, so they don't count against the room. */
   setCovered(on: boolean): void;
   onPick(cb: (talk: string | null) => void): void; onHover(cb: (h: Hover | null) => void): void;
+  /** Calls back once if the picture is gone and has not come back by itself after a few seconds of somebody looking. */
+  onLost(cb: () => void): void;
   dispose(): void;
 }
 
 const TURN_MS = 1000;
 const KINDLE_MS = 130;                              // how long the line takes to come up
 const RISE_MS = 700;                                // how long the light takes to come up in the room you have come out in
+const PATIENCE = 4;                                  // how many seconds a lost picture has to come back in
 const HINT_MS = 1700;                               // how long everything is shown to somebody who has no mouse to look with
 
 /** Draws one room at a time. Returns null when the browser has no WebGL 2. */
@@ -109,8 +112,12 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   };
   const onLeave = () => { point(null); hover(null); };
   const onClick = (e: MouseEvent) => pick(hit(e));
-  const onLost = (e: Event) => { e.preventDefault(); lost = true; };
-  const onRestored = () => { lost = false; size(); };
+  let gone = () => {}, clock = 0;
+  const onLost = (e: Event) => {
+    e.preventDefault(); lost = true; clearInterval(clock); let seconds = 0;
+    clock = window.setInterval(() => { if (document.visibilityState === 'visible' && ++seconds >= PATIENCE) { clearInterval(clock); gone(); } }, 1000);
+  };
+  const onRestored = () => { clearInterval(clock); lost = false; size(); };
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('click', onClick);
@@ -152,8 +159,9 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     setCovered(on) { covered = on; },
     onPick(cb) { pick = cb; },
     onHover(cb) { hover = cb; },
+    onLost(cb) { gone = cb; },
     dispose() {
-      renderer.setAnimationLoop(null); watch.disconnect();
+      renderer.setAnimationLoop(null); watch.disconnect(); clearInterval(clock);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('click', onClick);
