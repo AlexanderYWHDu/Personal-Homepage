@@ -116,8 +116,14 @@
     y: 53.6
 - id: fore
   name:
-    zh: 锁着的门
-    en: A locked door
+    zh: 船长室
+    en: Captain’s room
+  before:
+    name:
+      zh: 锁着的门
+      en: A locked door
+    until: { hasKey: fore-key }
+  needs: { hasKey: fore-key }
   open: false
   level: below
   walls: []
@@ -126,9 +132,15 @@
     y: 14
 - id: aft
   name:
-    zh: 锁着的门
-    en: A locked door
-  open: false
+    zh: 动力室
+    en: Engine room
+  before:                         # 进去过之前叫这个
+    name:
+      zh: 锁着的门
+      en: A locked door
+    until: { been: aft }
+  needs: { allKeys: true }        # 集齐了才进得去
+  open: true
   level: below
   walls: []
   map:

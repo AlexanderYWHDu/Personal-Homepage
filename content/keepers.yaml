@@ -38,3 +38,8 @@
   name:
     zh: 休止
     en: Rest
+- id: ballast
+  place: aft
+  name:
+    zh: 压舱
+    en: Ballast

@@ -10,7 +10,7 @@ import { onScreen, stubDocument, trackDisposals } from './scene.ts';
 const c = validate(readContentDir('content')).content!;
 stubDocument();
 const { buildCorridor } = await import('../../src/rooms/corridor.ts'), { buildHatch, buildLadder } = await import('../../src/rooms/shell.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
-const now = (n: number, lit: string[] = []): Outside => ({ lit, bottles: [], holes: Array.from({ length: 8 }, (_, i) => i < n), playing: false });
+const now = (n: number, lit: string[] = []): Outside => ({ lit, bottles: [], holes: Array.from({ length: 8 }, (_, i) => i < n), playing: false, ready: [] });
 const spot = (r: Room, talk: string) => r.hotspots.find((h) => h.userData.talk === talk)!;
 const at = (r: Room, view: number) => r.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk);
 const parts = (o: THREE.Object3D, name: string) => { const out: THREE.Object3D[] = []; o.traverse((x) => { if (x.userData.part === name) out.push(x); }); return out; };
@@ -56,8 +56,14 @@ test('暗格和梯子：各自一整块，全部释放', () => {
   expect(new THREE.Box3().setFromObject(l, true).max.y).toBeGreaterThan(2.65);
   const left = trackDisposals(scene); kit.dispose(); expect(left()).toEqual([]);
 });
-test('集齐以后，南面的门换一种说法，但还是不开', () => {
+test('集齐以后，南面的门开了，能走进去；少一把就不行', () => {
   const said = (keys: string[]) => { const p = keys.reduce(takeKey, fresh()), s = enter(c, p, 'corridor:aft'); return JSON.stringify(c.talks['corridor:aft']![s.node]); };
   const all = c.places.filter((p) => p.open && p.key).map((p) => p.key!);
-  expect(said(all.slice(1))).not.toContain('还没到换班的时候'); expect(said(all)).toContain('还没到换班的时候');
+  expect(said(all.slice(1))).not.toContain('"enter":"aft"'); expect(said(all)).toContain('"enter":"aft"');
+});
+test('哪扇门能开，就只有哪扇门动', () => {
+  const r = buildCorridor(now(8)), pose = (talk: string) => { const out: number[] = []; spot(r, talk).updateMatrixWorld(true); spot(r, talk).traverse((o) => { if (o.userData.part !== 'key') out.push(...o.matrixWorld.elements); }); return out; };
+  const shut = { fore: pose('corridor:fore'), aft: pose('corridor:aft') };
+  r.sync!({ ...now(8), ready: ['aft'] }); expect(pose('corridor:aft')).not.toEqual(shut.aft); expect(pose('corridor:fore')).toEqual(shut.fore);
+  r.sync!({ ...now(8), ready: ['fore'] }); expect(pose('corridor:aft')).toEqual(shut.aft); expect(pose('corridor:fore')).not.toEqual(shut.fore);
 });

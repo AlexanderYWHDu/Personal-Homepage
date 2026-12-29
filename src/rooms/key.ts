@@ -139,6 +139,17 @@ const rest: Shape = ({ mat, add, box, cyl }, model, { brass, bright }) => {
   for (let i = 0; i < 4; i++) box(model, 0.36, 0.142, 0.1, ivory, 0.3, -0.87 - i * 0.152, 0); for (const i of [0, 1, 2]) if (i !== 1) box(model, 0.21, 0.08, 0.16, ebony, 0.23, -0.946 - i * 0.152, 0);
 };
 
+/** A ship's wheel, worn bright on one side; the teeth are a little pennant. */
+const helm: Shape = ({ mat, add, box, cyl, rod, ball }, model, { brass, bright }) => {
+  const BOW = 0.92, R = 0.4, wood = mat('#6d3f28', { roughness: 0.4 }), on = (a: number, r: number): [number, number, number] => [Math.cos(a) * r, BOW + Math.sin(a) * r, 0];
+  add(model, new THREE.TorusGeometry(R, 0.065, 14, 64), wood, 0, BOW, 0); add(model, new THREE.TorusGeometry(R, 0.071, 14, 30, Math.PI * 0.7), bright, 0, BOW, 0).rotation.z = -Math.PI * 0.35;
+  for (const s of [-1, 1]) add(model, new THREE.TorusGeometry(R, 0.016, 8, 60), brass, 0, BOW, s * 0.062);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; rod(model, on(a, 0.1), on(a, R + 0.17), 0.026, brass, 0.03); ball(model, 0.045, i % 2 ? brass : bright, ...on(a, R + 0.18)); }
+  cyl(model, 0.12, 0.12, 0.14, brass, 0, BOW, 0, 32).rotation.x = Math.PI / 2; cyl(model, 0.055, 0.055, 0.19, bright, 0, BOW, 0, 24).rotation.x = Math.PI / 2;
+  const flag = new THREE.Shape([[0, 0.2], [0.42, 0.12], [0.29, 0], [0.42, -0.12], [0, -0.2]].map(([x, y]) => new THREE.Vector2(x, y)));
+  add(model, new THREE.ExtrudeGeometry(flag, { depth: 0.09, bevelEnabled: false }), bright, 0.05, -0.98, -0.045); box(model, 0.2, 0.07, 0.08, brass, 0.13, -1.31, 0);
+};
+
 const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
   const { mat, add, cyl } = kit;
   const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
@@ -151,4 +162,5 @@ const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
 
 /** By the id of the key. */
 export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel), 'workshop-key': whole(gear),
-  'arcade-key': whole(pad), 'anime-room-key': whole(telly), 'contemplation-key': whole(circle), 'composition-room-key': whole(rest) };
+  'arcade-key': whole(pad), 'anime-room-key': whole(telly), 'contemplation-key': whole(circle), 'composition-room-key': whole(rest),
+  'fore-key': whole(helm) };

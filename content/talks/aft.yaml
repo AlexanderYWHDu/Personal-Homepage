@@ -1,0 +1,323 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 一只锅炉站在炉子旁边，脸是一块压力表。指针抖了一下，朝你这边偏过来。
+        en: A boiler is standing beside the furnace, with a pressure gauge for a face. The needle twitches and swings your way.
+      - who: ballast
+        zh: 钥匙，八把。齐了。
+        en: Keys, eight. All here.
+      - who: ballast
+        zh: 航速，四节。航向，零。
+        en: Speed, four knots. Heading, zero.
+      - who: you
+        zh: 什么的航速？
+        en: The speed of what?
+      - who: ballast
+        zh: 岛的。一共就一座。
+        en: The island. There’s only one.
+    choices: &asks
+      - &moving
+        zh: “岛在走？”
+        en: “The island’s moving?”
+        go: moving
+      - &burns
+        zh: “炉子里烧的是什么？”
+        en: “What’s in the furnace?”
+        go: burns
+      - &sender
+        zh: “瓶子是谁送来的？”
+        en: “Who sends the bottles?”
+        go: sender
+      - &mine
+        zh: “沙滩上的那些呢？”
+        en: “What about the ones on the beach?”
+        go: mine
+      - &shelf
+        zh: “架子上怎么还留着一只？”
+        en: “Why’s there one left on the shelf?”
+        go: shelf
+        needs:
+          lacksKey: fore-key
+      - &look
+        zh: （打量它。）
+        en: (Look it over.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          hasKey: fore-key
+        go: spent
+      - needs:
+          seen: aft:keeper
+        go: back
+  back:
+    lines:
+      - who: ballast
+        zh: 压力，六。还在走，四节。
+        en: Pressure, six. Still going, four knots.
+    choices: *asks
+  spent:
+    lines:
+      - who: ballast
+        zh: 燃料，零。航速，四节。查了两遍。
+        en: Fuel, zero. Speed, four knots. Checked it twice.
+    choices: *asks
+  moving:
+    lines:
+      - who: ballast
+        zh: 一直在走。停过，零次。
+        en: Always has been. Times stopped, zero.
+      - who: narr
+        zh: 你想起岸边的水，一直在往后退。
+        en: You think of the water off the shore, going backwards and backwards.
+      - who: logic
+        zh: 左边红灯，右边绿灯，拧死的桌子，高门槛，八个数字的钟。第三步不用我替你走了。
+        en: Red lamp on the left, green on the right. Tables bolted down, sills you trip over, clocks that stop at eight. You don’t need me for step three.
+      - who: balance
+        zh: 我说了一路了。这座岛是一条船。
+        en: I’ve been telling you the whole way. This island is a ship.
+    choices:
+      - *burns
+      - *sender
+      - *mine
+      - *shelf
+      - *bye
+  burns:
+    lines:
+      - who: ballast
+        zh: 瓶子。一瓶，一段想法，或者一段记忆。
+        en: Bottles. One bottle, one thought. Or one memory.
+      - who: ballast
+        zh: 一瓶，走三海里。烧完，剩零。
+        en: One bottle, three miles. After that, zero left.
+      - who: you
+        zh: 烧掉的还能想起来吗？
+        en: Can you still remember it, once it’s burnt?
+      - who: ballast
+        zh: 想起来的，零段。
+        en: Remembered so far, zero.
+      - who: nostalgia
+        zh: 走了这么远。你算算，那是多少段。
+        en: All this way. Work out how many that makes.
+    choices:
+      - *moving
+      - *sender
+      - *mine
+      - *shelf
+      - *bye
+  sender:
+    lines:
+      - who: ballast
+        zh: 送的人，登记了零个。瓶子从上面下来，我接，两只手。
+        en: Senders on record, zero. They come down from above. I catch them. Two hands.
+      - who: ballast
+        zh: 最近送来的，零瓶。
+        en: Sent lately, zero.
+      - who: insomnia
+        zh: 那个人不送了，是没有了，还是忘了要送？
+        en: Did whoever it was run out, or forget they were sending?
+    choices:
+      - *moving
+      - *burns
+      - *mine
+      - *shelf
+      - *bye
+  mine:
+    lines:
+      - who: ballast
+        zh: 不归我管。你的瓶子，一只都不烧。
+        en: Not my department. Of yours, I burn zero.
+      - who: narr
+        zh: 它说这句的时候，指针一动也没动。
+        en: The needle doesn’t move at all while it says this.
+    choices:
+      - *moving
+      - *burns
+      - *sender
+      - *shelf
+      - *bye
+  shelf:
+    lines:
+      - who: ballast
+        zh: 有字，五个。照着办。你去看一眼。
+        en: It has writing on it, four words. I follow them. Go and take one look.
+    choices:
+      - *moving
+      - *burns
+      - *sender
+      - *mine
+      - *bye
+  look:
+    lines:
+      - who: narr
+        zh: 铁皮的肚子，铆钉排成两行。两只手是阀门轮，一只红，一只黑，转得很慢，都很准。头顶有一根细管，时不时冒一口白汽。
+        en: An iron belly with two rows of rivets. Its hands are valve wheels, one red, one black, and they turn slowly and exactly. A thin pipe on top lets out a puff of steam now and then.
+      - who: ballast
+        zh: 看完了？压力，还是六。
+        en: Finished? Pressure, still six.
+      - who: heckler
+        zh: 它脸红的时候，应该会爆炸。
+        en: I’d hate to be here when it blushes.
+    choices: *asks
+last:
+  start:
+    lines:
+      - who: narr
+        zh: 架子上只剩一只瓶子。瓶身贴着一张纸条：“这瓶最后烧”。
+        en: "One bottle left on the shelf. There’s a slip of paper pasted to it: “Burn this one last”."
+      - who: trial
+        zh: “后”字底下的那个“口”，没有封上。又是这只手写的。
+        en: The o in “one” doesn’t quite close. That hand again.
+      - who: ballast
+        zh: 别的都烧了。这瓶，晃一次，响一声。金属，一件。金属不能烧，等了很久，零进展。
+        en: The others are burnt. This one, shake it once, it clinks once. Metal, one piece. Metal doesn’t burn. Waited a long time. Progress, zero.
+    choices:
+      - &shake
+        zh: （拿起来晃一晃。）
+        en: (Pick it up and shake it.)
+        go: shake
+      - &open
+        zh: “能打开吗？”
+        en: “Can you open it?”
+        go: open
+      - &go
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          hasKey: fore-key
+        go: empty
+  shake:
+    lines:
+      - who: narr
+        zh: 叮。很短的一声，像有人在杯子里放了一枚硬币。
+        en: Clink. Very short, like somebody putting a coin in a glass.
+      - who: ballast
+        zh: 一声。对得上。
+        en: One clink. That matches.
+      - who: itchy
+        zh: 打开打开打开。
+        en: Open it, open it, open it.
+    choices:
+      - *open
+      - *go
+  open:
+    lines:
+      - who: ballast
+        zh: 问过这句话的，零个。你，第一个。
+        en: People who’ve asked that, zero. You’re the first.
+      - who: narr
+        zh: 阀门轮转了半圈，塞子出来了。里面没有信。一把钥匙滑出来，落在你手心里，是温的。
+        en: The valve wheel makes half a turn and the cork is out. There’s no letter. A key slides into your palm, still warm.
+    choices:
+      - zh: 收好钥匙。
+        en: Put the key away.
+        go: taken
+        gives: fore-key
+  taken:
+    lines:
+      - who: ballast
+        zh: 燃料，零。航速，四节。……不合算。算了两遍，还是四节。
+        en: Fuel, zero. Speed, four knots. …That doesn’t add up. Did it twice. Still four.
+      - who: whatif
+        zh: 要是它从来就不只靠烧呢？
+        en: What if burning was never the only thing that moved it?
+    choices:
+      - *go
+  empty:
+    lines:
+      - who: narr
+        zh: 瓶子空了，还立在原来的地方。纸条也还贴着。
+        en: The bottle’s empty, still standing where it stood. The slip of paper’s still on it.
+      - who: ballast
+        zh: 空瓶，一只。烧不出半步。留着。
+        en: Empty bottle, one. Wouldn’t take us half a yard. Keeping it.
+    choices:
+      - *go
+furnace:
+  start:
+    lines:
+      - who: narr
+        zh: 炉门是圆的，铁栅后面只剩一层余火，暗下去，又自己亮回来。
+        en: A round furnace door. Behind the bars there’s only a bed of embers, dimming, then coming back by itself.
+      - who: narr
+        zh: 灰里有一角没烧完的纸，看得出两个字：“记得”。
+        en: "In the ash there’s one corner of paper that didn’t burn. You can make out a word: “remember”."
+      - who: appetite
+        zh: 我在走廊里闻到的就是它。我说过，不是饭。
+        en: This is what I smelt in the corridor. I did say it wasn’t dinner.
+    choices:
+      - *go
+gauges:
+  start:
+    lines:
+      - who: narr
+        zh: 四只大表。航速，四节。航向，正北。里程的数字已经转过了头，从零开始数第三遍了。燃料，指针躺在最左边。
+        en: Four big dials. Speed, four knots. Heading, due north. The miles have gone right round the counter and are on their third time through. Fuel, with the needle lying down on the left.
+      - who: walk
+        zh: 走了这么远，也没说去哪。我喜欢。
+        en: All that way, and not a word about where to. I like it.
+      - who: logic
+        zh: 四只表，没有一只写着还剩多远。
+        en: Four dials, and none of them says how far there is to go.
+    choices:
+      - *go
+racks:
+  start:
+    lines:
+      - who: narr
+        zh: 一整面墙的架子，一格正好放一只瓶子。每一格都空着，格口是黑的。
+        en: A whole wall of racks, each hole the size of one bottle. Every hole is empty, and black round the edge.
+      - who: tidy
+        zh: 这是我见过最整齐的一面墙。我不喜欢。
+        en: It’s the tidiest wall I’ve ever seen. I don’t like it.
+      - who: nostalgia
+        zh: 原来是满的。
+        en: It used to be full.
+    choices:
+      - *go
+chute:
+  start:
+    lines:
+      - who: narr
+        zh: 天花板上有一只方口，盖着铁网，一直往下漏沙子，地上已经堆起一小撮。
+        en: There’s a square opening in the ceiling with a grating over it. Sand keeps trickling through, and has made a small heap on the floor.
+      - who: teardown
+        zh: 上面就是岸边。怪不得沙子只有那么一小片。
+        en: The shore’s right above. No wonder there was only that one patch of sand.
+    choices:
+      - *go
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。这一次你知道它是什么了：左舷灯。
+        en: "West wall, red lamp. This time you know what it is: the port light."
+    choices:
+      - *go
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。右舷。整座岛的灯都没有挂错过。
+        en: East wall, green lamp. Starboard. There hasn’t been one hung wrong on the whole island.
+    choices:
+      - *go
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 铁门的里面没有锁孔，只有一个把手。从里面出去，从来不用钥匙。
+        en: There are no keyholes on this side of the door, only a handle. Getting out never took a key.
+    choices:
+      - zh: 回走廊。
+        en: Back to the corridor.
+        enter: corridor
+      - zh: 再待一会儿。
+        en: Stay a while.
+        end: true

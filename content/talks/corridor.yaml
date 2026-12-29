@@ -43,19 +43,22 @@ aft:
     instead:
       - needs:
           allKeys: true
-        go: full
-  full:
+        go: open
+  open:
     lines:
       - who: narr
-        zh: 八把钥匙都插在孔里，每一把都转得动。你一把一把转过去，最后一把也响了。
-        en: Eight keys in eight holes, and every one of them turns. You go along the rows. The last one clicks too.
+        zh: 八把钥匙都插在孔里。你一把一把转过去，最后一把也响了。门往外让了一点，热气先出来。
+        en: Eight keys in eight holes. You go along the rows, turning them one at a time. The last one clicks too. The door gives an inch, and the heat comes out first.
       - who: narr
-        zh: 门没有开。里面有个很闷的声音说：“还没到换班的时候。”
-        en: "The door stays shut. From behind it a muffled voice says: “It isn’t time to change over yet.”"
+        zh: 里面有个很闷的声音说：“压力，六。门，开。”
+        en: "From inside, a muffled voice says: “Pressure, six. Door, open.”"
       - who: heckler
-        zh: 至少里面有人上班。
-        en: Well, somebody’s got a job, anyway.
+        zh: 里面有人上班。这种时候还有人上班。
+        en: Somebody’s at work in there. At this hour.
     choices:
+      - zh: 进去。
+        en: Go in.
+        enter: aft
       - *go
 pipes:
   start:

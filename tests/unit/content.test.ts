@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
-import type { Choice, Content, Talk, Work } from '../../src/content/types.ts';
+import type { Choice, Content, Needs, Talk, Work } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import { enter } from '../../src/dialogue/engine.ts';
 import { receive } from '../../src/state/bottles.ts';
@@ -237,7 +237,32 @@ test('一开始就有三只瓶子，第一只写着名字', () => {
   for (const l of ['zh', 'en'] as const) expect(first[0]!.body[l]).toContain('Alexander Du');
 });
 test('瓶子和台词都不说破岛是怎么回事', () => {
-  expect(JSON.stringify([c.bottles, c.talks, c.items, c.keys, c.ui, c.skills, c.places, c.thoughts, c.tracks, c.works.map(({ text, ...w }) => w)])).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
+  expect(JSON.stringify(early())).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
+  expect(JSON.stringify([c.talks['aft:keeper'], c.talks['corridor:aft']!.open, c.places.find((p) => p.id === 'fore')!.name])).toMatch(/四节/);     // and what comes later is really there to be left out
+});
+/** Everything a visitor can come across before the door at the south end has opened. */
+function early() {
+  const late = (n?: Needs) => !!n && (n.ended || n.allKeys || [n.hasKey, n.lacksKey].includes('fore-key') || ['aft', 'fore'].includes(n.been ?? ''));
+  const talks = Object.entries(c.talks).filter(([id]) => !/^(aft|fore):/.test(id)).map(([id, t]) => {
+    const reach = (at: string, been = new Set<string>()): Set<string> => { if (!been.has(at)) { been.add(at); for (const o of t[at]!.instead ?? []) if (!late(o.needs)) reach(o.go, been); for (const o of t[at]!.choices) if (o.go && !late(o.needs)) reach(o.go, been); } return been; };
+    return [id, [...reach('start')].map((n) => ({ ...t[n]!, choices: t[n]!.choices.filter((o) => !late(o.needs)) }))];
+  });
+  return [talks, c.bottles.filter((b) => !late(b.needs)), c.keys.filter((k) => k.id !== 'fore-key'), Object.entries(c.ui).filter(([k]) => !/^(aft|fore|voyage)[.:]/.test(k)),
+    c.items, c.skills, c.places.map((p) => p.before?.name ?? p.name), c.thoughts, c.tracks, c.works.map(({ text, ...w }) => w)];
+}
+test('压舱只报数', () => {
+  const said = Object.entries(c.talks).filter(([id]) => /^aft:/.test(id)).flatMap(([, t]) => Object.values(t).flatMap((n) => n.lines.filter((l) => l.who === 'ballast'))); expect(said.length).toBeGreaterThan(8);
+  for (const l of said) { expect(l.zh).toMatch(/[零一二三四五六七八九十两半]/); expect(l.en).toMatch(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|half|first|once|twice)\b/i); }
+});
+test('动力室说破岛在走、烧的是瓶子，不说是谁装的', () => {
+  const said = JSON.stringify(Object.entries(c.talks).filter(([id]) => /^aft:/.test(id)));
+  expect(said).toMatch(/是一条船/); expect(said).toMatch(/is a ship/); expect(said).toMatch(/瓶子。/);
+  expect(said).not.toMatch(/Alexander|船长|captain|店主是|你就是|是你装的|you filled|you are the owner/i);
+});
+test('不看提示也拿得到最后一瓶里的钥匙；拿走以后瓶子是空的', () => {
+  const t = c.talks['aft:last']!, free = (at: string, been = new Set<string>()): Set<string> => { if (!been.has(at)) { been.add(at); for (const o of t[at]!.choices) if (o.go && !o.needs) free(o.go, been); } return been; };
+  expect([...free('start')].some((n) => t[n]!.choices.some((o) => o.gives === 'fore-key' && !o.needs))).toBe(true);
+  expect(hears(takeKey(fresh(), 'fore-key'), 'aft:last')).toContain('空'); expect(JSON.stringify(c.talks['aft:keeper'])).toMatch(/架子/);
 });
 
 test('一开始就说明有地下，游戏和动漫在下面', () => {

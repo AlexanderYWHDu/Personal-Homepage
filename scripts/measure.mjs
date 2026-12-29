@@ -1,20 +1,20 @@
 // Frame times in a real Edge window with the refresh-rate cap off. Run `npm run build` first.
 // node scripts/measure.mjs [record-shop | bookshop | screening-room | workshop | shore
-//                           | arcade | contemplation | anime-room | composition-room | corridor | items]
+//                           | arcade | contemplation | anime-room | composition-room | corridor | aft | fore | items]
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
-const place = process.argv[2] ?? 'record-shop', items = place === 'items';
+const place = process.argv[2] ?? 'record-shop', items = place === 'items';   // aft: the engine room, fore: the captain's room; neither opens without its keys
 const sizes = [[1280, 720, 1], [1600, 1000, 2]], SECONDS = 3;
 const save = { v: 1, started: true, seen: ['workshop:ros-car', 'anime-room:kotori', 'composition-room:midi', 'composition-room:headphones'],
-  keys: ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room'].map((r) => `${r}-key`), lang: 'zh', sound: false, paint: true };
+  keys: ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room', 'fore'].map((r) => `${r}-key`), lang: 'zh', sound: false, paint: true };
 const server = await preview({ preview: { port: 5192, strictPort: true }, logLevel: 'error' });
 const browser = await chromium.launch({ channel: 'msedge', headless: false, args: ['--disable-gpu-vsync', '--disable-frame-rate-limit',
   '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] /* a covered window would stop drawing */ });
 for (const [width, height, deviceScaleFactor] of sizes) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor });
   page.on('crash', () => { console.error(`页面崩溃：${place} ${width}×${height}`); process.exit(1); });
-  if (items) await page.addInitScript((s) => localStorage.setItem('offshore.v1', s), JSON.stringify(save));
+  if (items || place === 'aft' || place === 'fore') await page.addInitScript((s) => localStorage.setItem('offshore.v1', s), JSON.stringify(save));
   await page.goto(`http://localhost:5192/?place=${items ? 'record-shop' : place}&lang=zh`);
   await page.getByTestId('near').getByRole('button').first().waitFor();
   if (items) { await page.getByRole('button', { name: '道具栏', exact: true }).click(); await page.locator('canvas[data-live]').waitFor(); }

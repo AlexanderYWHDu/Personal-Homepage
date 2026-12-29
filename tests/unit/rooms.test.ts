@@ -185,7 +185,7 @@ test('电脑一进门就完整入镜，屏幕前没有东西挡着', async () =>
 });
 test('放曲子时屏幕上的波形和摆杆在动，停了波形就平了；减弱动态效果时都不动', async () => {
   stubDocument();
-  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), r = buildCompositionRoom([]), now = (playing: boolean) => ({ lit: [], bottles: [], holes: [], playing });
+  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), r = buildCompositionRoom([]), now = (playing: boolean) => ({ lit: [], bottles: [], holes: [], playing, ready: [] });
   const parts = (name: string) => { const out: THREE.Object3D[] = []; r.scene.traverse((o) => { if (o.userData.part === name) out.push(o); }); return out; };
   const at = (t: number, calm = false) => { r.update(t, { calm, talking: false }); return { wave: parts('wave').map((o) => o.scale.y), arm: parts('arm')[0]!.rotation.z }; };
   const high = (w: number[]) => Math.max(...w), swing = (from: number) => Math.max(...Array.from({ length: 60 }, (_, i) => Math.abs(at(from + i / 10).arm)));
@@ -201,7 +201,7 @@ test('休止说梦话时，摆杆停在正中间', async () => {
 });
 test('钥匙拿走以后，第七个键和别的一样平', async () => {
   stubDocument();
-  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), found = { lit: ['composition-room'], bottles: [], holes: [], playing: false };
+  const { buildCompositionRoom } = await import('../../src/rooms/composition-room.ts'), found = { lit: ['composition-room'], bottles: [], holes: [], playing: false, ready: [] };
   const whites = (r: Room) => { const out: THREE.Object3D[] = []; r.scene.traverse((o) => { if (o.userData.part === 'white') out.push(o); }); return out.map((o) => o.position.y); };
   const r = buildCompositionRoom([]), before = whites(r); expect(before.filter((y) => y !== before[0])).toEqual([before[6]]);
   r.sync!(found); expect(new Set(whites(r)).size).toBe(1); expect(new Set(whites(buildCompositionRoom([], found))).size).toBe(1);
@@ -210,7 +210,7 @@ test('钥匙拿走以后，第七个键和别的一样平', async () => {
 test('钥匙拿走以后，娃娃坐正了', async () => {
   stubDocument();
   const { buildAnimeRoom } = await import('../../src/rooms/anime-room.ts'), works = content.works.filter((w) => w.room === 'anime-room');
-  const lean = (r: Room) => Math.abs(r.hotspots.find((h) => h.userData.talk === 'anime-room:kotori')!.rotation.z), found = { lit: ['anime-room'], bottles: [], holes: [], playing: false };
+  const lean = (r: Room) => Math.abs(r.hotspots.find((h) => h.userData.talk === 'anime-room:kotori')!.rotation.z), found = { lit: ['anime-room'], bottles: [], holes: [], playing: false, ready: [] };
   const r = buildAnimeRoom(works); expect(lean(r)).toBeGreaterThan(0.08); r.sync!(found); expect(lean(r)).toBe(0); expect(lean(buildAnimeRoom(works, found))).toBe(0);
 });
 
@@ -223,8 +223,8 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
     sheet.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && o.geometry instanceof THREE.PlaneGeometry) { const at = o.geometry.attributes.position!; for (let i = 0; i < at.count; i++) heights.push(at.getZ(i)); } });
     return Math.max(...heights) - Math.min(...heights);
   };
-  const r = buildWorkshop(works, { lit: [], bottles: [], holes: [], playing: false });
+  const r = buildWorkshop(works, { lit: [], bottles: [], holes: [], playing: false, ready: [] });
   expect(bump(r)).toBeGreaterThan(0.015);
-  r.sync!({ lit: ['workshop'], bottles: [], holes: [], playing: false }); expect(bump(r)).toBe(0);
-  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [], playing: false }))).toBe(0);
+  r.sync!({ lit: ['workshop'], bottles: [], holes: [], playing: false, ready: [] }); expect(bump(r)).toBe(0);
+  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [], playing: false, ready: [] }))).toBe(0);
 });

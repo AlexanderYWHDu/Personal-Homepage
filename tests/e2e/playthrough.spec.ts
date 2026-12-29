@@ -117,8 +117,7 @@ for (const lang of ['zh', 'en'] as const) {
       await face(id, 'south'); await near(ui(`${id}:door`)).click(); await listen(`${id}:door`, ['enter']);
     }
     await listen('corridor:arrive', ['end']);
-    await face('corridor', 'south'); await near(ui('corridor:aft')).click(); await expect(page.getByTestId('lines')).toContainText(c.talks['corridor:aft']!.full!.lines[0]![lang]); await listen('corridor:aft', ['end']);
-    await expect(page.getByTestId('lines')).toContainText(lang === 'zh' ? '还没到换班的时候' : 'It isn’t time to change over yet');
+    await face('corridor', 'south'); await near(ui('corridor:aft')).click(); await expect(page.getByTestId('lines')).toContainText(c.talks['corridor:aft']!.open!.lines[0]![lang]); await listen('corridor:aft', ['end']);
     await button(ui('map')).click(); await expect(button(ui('floor.below'))).toHaveAttribute('aria-pressed', 'true'); await allLit(rooms, 8, 4);
     await page.goto(`/?lang=${lang}`); await button(ui('resume')).click(); await button(ui('floor.below')).click(); await allLit(rooms, 8, 4);
     expect(errors).toEqual([]);

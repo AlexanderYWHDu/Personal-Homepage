@@ -637,3 +637,39 @@ trackFailedNow:
 trackOk:
   zh: 知道了
   en: OK
+aft.north:
+  zh: 北 · 门
+  en: North · door
+aft.east:
+  zh: 东 · 四只表
+  en: East · four dials
+aft.south:
+  zh: 南 · 炉子
+  en: South · furnace
+aft.west:
+  zh: 西 · 空架子
+  en: West · empty racks
+aft:furnace:
+  zh: 炉子
+  en: Furnace
+aft:last:
+  zh: 最后一瓶
+  en: The last bottle
+aft:gauges:
+  zh: 仪表
+  en: Dials
+aft:racks:
+  zh: 空架子
+  en: Empty racks
+aft:chute:
+  zh: 漏沙的口子
+  en: Trickling sand
+aft:redlamp:
+  zh: 红灯
+  en: Red lamp
+aft:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+aft:door:
+  zh: 门
+  en: Door

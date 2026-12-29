@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
-import { isLit } from '../state/progress.ts';
+import { isLit, isReady } from '../state/progress.ts';
 import { loadRoom } from '../rooms/index.ts';
 import type { Outside, Room } from '../rooms/types.ts';
 import { onSand } from '../state/bottles.ts';
@@ -22,7 +22,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
-  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p), holes: c.places.filter((o) => o.open && o.key).map((o) => isLit(c, p, o.id)), playing: game.track.value?.on ?? false }; };
+  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p), holes: c.places.filter((o) => o.open && o.key).map((o) => isLit(c, p, o.id)), playing: game.track.value?.on ?? false, ready: c.places.filter((o) => isReady(c, p, o.id)).map((o) => o.id) }; };
   const turn = (dir: -1 | 1) => {
     if (!stage.current || !room) { waiting.current += dir; return; }
     stage.current.turn(dir);
