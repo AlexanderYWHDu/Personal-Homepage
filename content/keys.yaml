@@ -38,3 +38,11 @@
   memory:
     zh: 匙柄是一只方向键，左边那一侧磨得最亮。有人总想往回走。
     en: The bow is a direction pad, worn brightest on the left. Somebody kept wanting to go back.
+- id: anime-room-key
+  place: anime-room
+  name:
+    zh: 动漫房的钥匙
+    en: The anime room key
+  memory:
+    zh: 匙柄是一台小电视，屏幕是空的。总觉得下一集就在里面。
+    en: The bow is a little television with an empty screen. It feels as if the next episode is in there.

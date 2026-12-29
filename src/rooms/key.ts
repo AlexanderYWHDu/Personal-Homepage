@@ -100,6 +100,26 @@ const pad: Shape = (kit, model, { brass, bright }) => {
   }
 };
 
+/** A round-cornered little television with two aerials and nothing on; the teeth are “play” and “pause”. */
+const telly: Shape = (kit, model, { brass, bright }) => {
+  const { mat, add, box, cyl, rod, ball } = kit, BOW = 0.74, W = 0.56, T = 0.42, R = 0.13;
+  const shell = mat('#d9803a', { roughness: 0.45 }), glass = mat('#2a3236', { roughness: 0.12, metalness: 0.2 }), dark = mat('#2a211d', { roughness: 0.6 });
+  const round = (w: number, h: number, r: number) => { const s = new THREE.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -Math.PI / 2, 0, false); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, Math.PI / 2, false); s.lineTo(-w + r, h); s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-w, -h + r); s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5, false); return s; };
+  add(model, new THREE.ExtrudeGeometry(round(W, T, R), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 12 }), shell, 0, BOW, -0.1);
+  for (const s of [-1, 1]) {
+    const frame = add(model, new THREE.ExtrudeGeometry(round(0.38, 0.3, 0.1), { depth: 0.02, bevelEnabled: false, curveSegments: 12 }), bright, -s * 0.1, BOW, s > 0 ? 0.115 : -0.135);
+    frame.castShadow = false; add(model, new THREE.ExtrudeGeometry(round(0.33, 0.25, 0.08), { depth: 0.02, bevelEnabled: false, curveSegments: 12 }), glass, -s * 0.1, BOW, s > 0 ? 0.13 : -0.15).castShadow = false;
+    for (const y of [0.16, -0.02]) cyl(model, 0.052, 0.052, 0.05, brass, s * 0.415, BOW + y, s * 0.13, 24).rotation.x = Math.PI / 2;
+    for (const y of [-0.17, -0.23]) box(model, 0.12, 0.025, 0.02, dark, s * 0.415, BOW + y, s * 0.13);
+    rod(model, [s * 0.05, BOW + T, 0], [s * 0.24, BOW + T + 0.27, 0], 0.024, bright, 0.014); ball(model, 0.036, brass, s * 0.24, BOW + T + 0.27, 0);
+  }
+  ball(model, 0.07, brass, 0, BOW + T + 0.02, 0);
+  const play = new THREE.Shape([[0, 0.17], [0.3, 0], [0, -0.17]].map(([x, y]) => new THREE.Vector2(x, y)));
+  add(model, new THREE.ExtrudeGeometry(play, { depth: 0.09, bevelEnabled: false }), bright, 0.06, -0.9, -0.045);
+  box(model, 0.12, 0.06, 0.07, brass, 0.1, -1.16, 0); box(model, 0.12, 0.06, 0.07, brass, 0.1, -1.36, 0);
+  for (const x of [0.17, 0.3]) box(model, 0.075, 0.3, 0.09, bright, x, -1.26, 0); box(model, 0.2, 0.05, 0.06, brass, 0.2, -1.26, 0);
+};
+
 const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
   const { mat, add, cyl } = kit;
   const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
@@ -112,4 +132,4 @@ const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
 
 /** By the id of the key. */
 export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel), 'workshop-key': whole(gear),
-  'arcade-key': whole(pad) };
+  'arcade-key': whole(pad), 'anime-room-key': whole(telly) };

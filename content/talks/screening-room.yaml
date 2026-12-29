@@ -13,6 +13,9 @@ keeper:
       - who: throat
         zh: 小声一点。在这种地方，连咳嗽都要先想一想。
         en: Keep it down. In a place like this you think twice before you cough.
+      - who: twenty-four
+        zh: 座位左边那块板会响。下面总在放片头曲，我已经习惯了。
+        en: The board to the left of the seats creaks. They’re always playing theme songs down there. One gets used to it.
     choices: &asks
       - zh: “那只空盒子还留着吗？”
         en: “Did you keep the empty can?”
@@ -69,10 +72,10 @@ keeper:
     choices:
       - *window
       - *whose
-      - &five
-        zh: “墙上为什么是这五部？”
-        en: “Why those five on the wall?”
-        go: five
+      - &these
+        zh: “墙上为什么挂这些？”
+        en: “Why these, on the wall?”
+        go: these
       - *bye
   window:
     lines:
@@ -92,7 +95,7 @@ keeper:
         zh: 它的镜头没有亮。那光是从哪里来的？
         en: Its lens isn’t lit. So where’s the light coming from?
     choices:
-      - *five
+      - *these
       - *whose
       - *bye
   whose:
@@ -110,19 +113,19 @@ keeper:
         zh: 灯暗下来以后，一个人来和几个人来，就没有区别了。
         en: Once the lights go down it makes no difference how many of you came.
     choices:
-      - *five
+      - *these
       - *bye
-  five:
+  these:
     lines:
       - who: twenty-four
-        zh: 别的片子放完，人们站起来，走了。这五部放完，人们还坐着。
-        en: When other films finish, people get up and leave. When these five finish, people stay in their seats.
+        zh: 别的片子放完，人们站起来，走了。墙上这些放完，人们还坐着。
+        en: When other films finish, people get up and leave. When the ones on that wall finish, people stay in their seats.
       - who: narr
         zh: 它把手电照过去，一张一张地停，像在点名。
         en: It runs the torch along them and stops at each, as if taking a register.
       - who: whatif
-        zh: 五部问的是同一件事：眼前这一种，是不是唯一的一种。
-        en: "All five ask the same thing: is the version in front of you the only one there is?"
+        zh: 它们问的是同一件事：眼前这一种，是不是唯一的一种。
+        en: "They’re all asking the same thing: is the version in front of you the only one there is?"
     choices:
       - *whose
       - *bye
@@ -198,7 +201,7 @@ keeper:
         en: You’re in it now.
     choices:
       - *window
-      - *five
+      - *these
       - *whose
       - *bye
 screen:
@@ -232,6 +235,22 @@ seats:
         en: All it needs is popcorn.
     choices:
       - *go
+hatch:
+  start:
+    lines:
+      - who: narr
+        zh: 座位左边，有一块地板比别处亮一点。橙色的光从边上漏出来。
+        en: To the left of the seats, one piece of the floor looks brighter than the rest. Orange light is leaking out round it.
+      - who: throat
+        zh: 下面在放片头曲。跟着哼一句？小声点哼。
+        en: That’s a theme song down there. Shall we hum along? Quietly.
+    choices:
+      - zh: 掀开，下去。
+        en: Lift it and climb down.
+        enter: anime-room
+      - zh: 先不下去。
+        en: Not yet.
+        end: true
 can:
   start:
     lines:

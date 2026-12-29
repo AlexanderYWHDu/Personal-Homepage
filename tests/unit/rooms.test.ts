@@ -13,11 +13,12 @@ const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
   'screening-room': async () => (await import('../../src/rooms/screening-room.ts')).buildScreeningRoom,
   workshop: async () => (await import('../../src/rooms/workshop.ts')).buildWorkshop,
   arcade: async () => (await import('../../src/rooms/arcade.ts')).buildArcade,
+  'anime-room': async () => (await import('../../src/rooms/anime-room.ts')).buildAnimeRoom,
 };
 /** Which way you face to see each wall. */
 const WALLS: Record<string, Record<string, number>> = {
   'record-shop': { west: 3 }, bookshop: { west: 3 }, 'screening-room': { west: 3 }, workshop: { west: 3 },
-  arcade: { novels: 3, games: 1 },
+  arcade: { novels: 3, games: 1 }, 'anime-room': { west: 3 },
 };
 
 /** The side of a thing on the west or east wall that faces into the room. */
@@ -141,6 +142,22 @@ describe.each(Object.keys(builders))('%s', (id) => {
     room.dispose();
     expect(left()).toEqual([]);
   });
+});
+
+test('放映室的海报按实际数量居中', async () => {
+  stubDocument();
+  const { buildScreeningRoom } = await import('../../src/rooms/screening-room.ts'), one = content.works.find((w) => w.room === 'screening-room')!;
+  for (const n of [1, 2, 5]) {
+    const r = buildScreeningRoom(Array.from({ length: n }, (_, i) => ({ ...one, id: `film-${i}` }))), z = r.hotspots.filter((h) => h.userData.talk.startsWith('work:')).map((h) => h.position.z);
+    expect(z).toHaveLength(n); expect((Math.min(...z) + Math.max(...z)) / 2).toBeCloseTo(0.5);
+  }
+});
+
+test('钥匙拿走以后，娃娃坐正了', async () => {
+  stubDocument();
+  const { buildAnimeRoom } = await import('../../src/rooms/anime-room.ts'), works = content.works.filter((w) => w.room === 'anime-room');
+  const lean = (r: Room) => Math.abs(r.hotspots.find((h) => h.userData.talk === 'anime-room:kotori')!.rotation.z), found = { lit: ['anime-room'], bottles: [], holes: [] };
+  const r = buildAnimeRoom(works); expect(lean(r)).toBeGreaterThan(0.08); r.sync!(found); expect(lean(r)).toBe(0); expect(lean(buildAnimeRoom(works, found))).toBe(0);
 });
 
 test('钥匙拿走以后，工作室的图纸平了', async () => {

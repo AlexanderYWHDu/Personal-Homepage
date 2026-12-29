@@ -454,3 +454,45 @@ arcade:door:
 record-shop:hatch:
   zh: 地板上的暗格
   en: Hatch in the floor
+anime-room.north:
+  zh: 北 · 电视和沙发
+  en: North · television and sofa
+anime-room.east:
+  zh: 东 · 灯箱桌
+  en: East · light table
+anime-room.south:
+  zh: 南 · 梯子和门
+  en: South · ladder and door
+anime-room.west:
+  zh: 西 · 海报墙
+  en: West · poster wall
+anime-room:kotori:
+  zh: 神户小鸟布娃娃
+  en: Kotori plush
+anime-room:lightbox:
+  zh: 灯箱桌
+  en: Light table
+anime-room:sofa:
+  zh: 矮沙发
+  en: Low sofa
+anime-room:tv:
+  zh: 旧电视
+  en: Old television
+anime-room:tapes-chest:
+  zh: 录像带柜
+  en: Tape chest
+anime-room:ladder:
+  zh: 梯子
+  en: Ladder
+anime-room:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+anime-room:redlamp:
+  zh: 红灯
+  en: Red lamp
+anime-room:door:
+  zh: 门
+  en: Door
+screening-room:hatch:
+  zh: 地板上的暗格
+  en: Hatch in the floor

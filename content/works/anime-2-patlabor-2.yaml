@@ -1,6 +1,6 @@
 id: patlabor-2
 kind: anime
-room: screening-room
+room: anime-room
 featured: true
 title:
   zh: 机动警察剧场版 2
@@ -26,9 +26,9 @@ talk:
       - who: teardown
         zh: 机器人的片子，却把机器人放在后面，把城市放在前面。
         en: A robot film that puts its robots at the back and the city at the front.
-      - who: twenty-four
-        zh: 这扇窗里，街上很静。我不敢转得太响。
-        en: It’s very quiet in the streets out there. I try not to turn too loudly.
+      - who: cel
+        zh: 本回没有必杀技。本回，街上很静。
+        en: No finishing move this week. This week, the streets are quiet.
       - who: trial
         zh: 这种安静，谁该负责？每个人都有一份。
         en: Who’s responsible for a quiet like that? Everybody gets a share.

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { buildCar } from './car.ts';
 import { KEY_SHAPES } from './key.ts';
 import { makeKit, type Kit } from './kit.ts';
+import { buildKotori } from './kotori.ts';
 
 export interface ModelScene {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera; model: THREE.Group;
@@ -11,9 +12,9 @@ export interface ModelScene {
   dispose(): void;
 }
 /** A thing one unit long on y = 0: `facing` shows its best side, `tall` is its height. */
-interface Thing { build(kit: Kit, parent: THREE.Object3D): { update(t: number, calm: boolean): void }; facing: number; tall: number }
+interface Thing { build(kit: Kit, parent: THREE.Object3D): { update(t: number, calm: boolean): void }; facing: number; tall: number; /** where it is looked at from */ eye?: [number, number, number] }
 
-const THINGS: Record<string, Thing> = { 'ros-car': { build: buildCar, facing: -2.2, tall: 0.6 } };
+const THINGS: Record<string, Thing> = { 'ros-car': { build: buildCar, facing: -2.2, tall: 0.6 }, kotori: { build: buildKotori, facing: -0.22, tall: 1, eye: [0, 2.5, 6.1] } };
 const LONG = 2.05;                                                // how long a thing is drawn
 export const MODELS: readonly string[] = [...Object.keys(KEY_SHAPES), ...Object.keys(THINGS)];
 
@@ -40,11 +41,11 @@ export function buildModelScene(id: string): ModelScene {
     camera.position.z = 6.6;
     update = (t, calm, turned) => { model.rotation.set(0, 0.35 + turned + sway(t, calm), -0.3); };
   } else {
-    const { build, facing, tall } = thing!, low = -tall * LONG / 2;
+    const { build, facing, tall, eye = [0, 3.1, 5.83] } = thing!, low = -tall * LONG / 2;
     kit.plane(45, 45, mat('#ffffff', { map: texture(512, 512, weave, [5, 5]) }), [0, low, 0], -Math.PI / 2, 0);
     const parts = build(kit, model); model.scale.setScalar(LONG); model.position.y = low;
     rim.position.y = 1.5;
-    camera.position.set(0, 3.1, 5.83); camera.lookAt(0, 0, 0);
+    camera.position.set(...eye); camera.lookAt(0, 0, 0);
     update = (t, calm, turned) => { model.rotation.y = facing + turned + sway(t, calm); parts.update(t, calm); };
   }
   update(0, true, 0);

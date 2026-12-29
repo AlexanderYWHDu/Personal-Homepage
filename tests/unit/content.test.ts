@@ -5,7 +5,7 @@ import type { Choice, Content, Talk } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import { enter } from '../../src/dialogue/engine.ts';
 import { receive } from '../../src/state/bottles.ts';
-import { fresh, markSeen, meets, takeKey, type Progress } from '../../src/state/progress.ts';
+import { fresh, itemsHeld, markSeen, meets, takeKey, type Progress } from '../../src/state/progress.ts';
 import { workTitle } from '../../src/ui/names.ts';
 
 const result = validate(readContentDir('content'));
@@ -70,7 +70,7 @@ const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) 
 });
 const NOT_THINGS = /^(?!bookshop:ladder).*:(keeper|door|lit|greenlamp|redlamp|hatch|ladder)$/;
 
-const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade'];
+const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'anime-room'];
 describe.each(ROOMS)('%s 的文案', (room) => {
   const place = c.places.find((p) => p.id === room)!, key = place.key!, keeper = () => c.talks[`${room}:keeper`]!;
   test('机器人的每段话都走得到', () => expect(Object.keys(keeper()).filter((n) => !paths(keeper()).has(n))).toEqual([]));
@@ -154,6 +154,23 @@ test('项目都有外链，不写作者和年份，中文标题不加书名号',
     const t = c.talks[`work:${w.id}`]!;
     for (const n of ['start', 'how', 'state']) { expect(paths(t).has(n), `${w.id} ${n}`).toBe(true); expect(t[n]!.choices.some((o) => o.links), `${w.id} ${n}`).toBe(true); }
   }
+});
+test('动漫都在动漫房，放映室只剩电影，编号没变', () => {
+  expect(c.works.filter((w) => w.kind === 'anime').map((w) => [w.id, w.room])).toEqual([['tatami-galaxy', 'anime-room'], ['patlabor-2', 'anime-room'], ['sonny-boy', 'anime-room']]);
+  expect(c.works.filter((w) => w.room === 'screening-room').map((w) => w.id)).toEqual(['terrorizers', 'yi-yi']);
+});
+test('在哪间房说话的，就是哪间房的机器人', () => {
+  for (const [talk, t] of Object.entries(c.talks)) {
+    const room = c.works.find((w) => `work:${w.id}` === talk)?.room ?? talk.split(':')[0];
+    for (const who of Object.values(t).flatMap((n) => n.lines.map((l) => l.who))) { const keeper = c.keepers.find((k) => k.id === who); if (keeper) expect(keeper.place, `${talk} ${who}`).toBe(room); }
+  }
+});
+test('二十四不数墙上有几部', () => expect(JSON.stringify([c.talks['screening-room:keeper']!.these!.lines, Object.values(c.talks['screening-room:keeper']!).flatMap((n) => n.choices.filter((o) => o.go === 'these'))]).replaceAll('twenty-four', '')).not.toMatch(/[两三四五]部|\b(two|three|four|five)\b/i));
+test('扶正娃娃就拿到钥匙，之后她一直坐得端正；看过她就想起来', () => {
+  const t = c.talks['anime-room:kotori']!; expect(t.under!.choices.map((o) => o.gives)).toContain('anime-room-key');
+  expect(hears(takeKey(fresh(), 'anime-room-key'), 'anime-room:kotori')).toContain('端端正正');
+  expect(itemsHeld(c, markSeen(fresh(), 'anime-room:kotori')).map((o) => o.id)).toEqual(['kotori']);
+  expect(JSON.stringify(c.talks['anime-room:keeper']!.hint)).toContain('小鸟');
 });
 test('游戏都有作者、年份和外链', () => {
   const all = c.works.filter((w) => w.kind === 'game'); expect(all).toHaveLength(6);

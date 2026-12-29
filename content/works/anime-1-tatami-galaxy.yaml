@@ -1,6 +1,6 @@
 id: tatami-galaxy
 kind: anime
-room: screening-room
+room: anime-room
 featured: true
 title:
   zh: 四叠半神话大系
@@ -26,9 +26,9 @@ talk:
       - who: detour
         zh: 十一集，绕来绕去，还是那间四叠半的屋子。
         en: Eleven episodes, round and round, and it’s still that same four-and-a-half-mat room.
-      - who: twenty-four
-        zh: 它的话很多。我得转快一点才跟得上。
-        en: It has a great deal to say. I have to turn faster to keep up.
+      - who: cel
+        zh: 它说得太快了！我换脸都来不及！
+        en: It talks so fast! I can’t change faces in time!
       - who: whatif
         zh: 你以为是自己选错了。也许每条路上的你，都这么以为。
         en: You think you chose wrong. Maybe the you on every other road thinks so too.

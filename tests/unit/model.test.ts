@@ -51,3 +51,11 @@ describe('小车', () => {
     expect(at(4, false) - at(1, false)).toBeCloseTo(Math.PI * 2);
   });
 });
+
+test('娃娃坐在地上，高一个单位，两只眼睛、两条辫子、两朵花', async () => {
+  const { buildKotori } = await import('../../src/rooms/kotori.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
+  const scene = new THREE.Scene(), count = (part: string) => { let n = 0; scene.traverse((o) => { if (o.userData.part === part) n++; }); return n; };
+  buildKotori(makeKit(scene, 3), scene); scene.updateMatrixWorld(true);
+  expect([count('eye'), count('braid'), count('flower')]).toEqual([2, 2, 2]);
+  const box = new THREE.Box3().setFromObject(scene, true); expect(Math.abs(box.min.y)).toBeLessThan(0.02); expect(box.max.y).toBeGreaterThan(0.95); expect(box.max.y).toBeLessThan(1.05);
+});

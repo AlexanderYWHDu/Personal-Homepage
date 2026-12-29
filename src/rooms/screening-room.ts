@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
 import { makeKit } from './kit.ts';
-import { buildDoor, buildShell } from './shell.ts';
+import { buildDoor, buildHatch, buildShell } from './shell.ts';
 import { buildTwentyFour } from './twenty-four.ts';
 import type { Room, View } from './types.ts';
 
@@ -59,7 +59,7 @@ export function buildScreeningRoom(works: Work[]): Room {
   box(scene, 4.6, 0.3, 0.7, wood, 0, 0.15, -Z + 0.4); box(scene, 4.7, 0.05, 0.78, rail, 0, 0.32, -Z + 0.42);   // a low stage
 
   // Four folding seats, bolted down. The third is worn.
-  const seats = hotspot('screening-room:seats', 0, [0.45, 0, -1]);
+  const seats = hotspot('screening-room:seats', 0, [0.87, 0, -1]);
   const plush = mat('#8c2a36', { roughness: 0.9 }), worn = mat('#cf9f94', { roughness: 0.75 }), iron = mat('#2a2a2e', { roughness: 0.5 });
   for (let i = 0; i < 4; i++) {
     const g = new THREE.Group(), m = i === 2 ? worn : plush; g.position.x = (i - 1.5) * 0.66; seats.add(g);
@@ -72,6 +72,8 @@ export function buildScreeningRoom(works: Work[]): Room {
       for (const z of [-0.07, 0.19]) for (const e of [-0.045, 0.045]) ball(g, 0.013, brass, s * 0.33 + e, 0.034, z);
     }
   }
+
+  buildHatch(kit, hotspot('screening-room:hatch', 0, [-1.08, 0, -1.12]), mat('#5a4240'), '#ff9a45');
 
   const spot = hotspot('screening-room:keeper', 0, [-1.74, 0, -1.9], 0.45);
   spot.scale.setScalar(0.92);
@@ -129,9 +131,9 @@ export function buildScreeningRoom(works: Work[]): Room {
   const spool = cyl(tickets, 0.1, 0.1, 0.05, stub[0]!, 0.4, 0.1, 0, 32); spool.rotation.x = Math.PI / 2;
   box(tickets, 0.085, 0.004, 0.2, stub[0]!, 0.4, 0.005, 0.12);
 
-  // WEST: the five, framed, each under its own lamp
-  works.filter((w) => w.featured).slice(0, FRAMES).forEach((w, i) => {
-    const g = hotspot(`work:${w.id}`, 3, [-X + 0.09, 1.62, GAP * (2 - i) + SHIFT], Math.PI / 2);
+  // WEST: up to five, framed, side by side round the middle however many there are
+  works.filter((w) => w.featured).slice(0, FRAMES).forEach((w, i, all) => {
+    const g = hotspot(`work:${w.id}`, 3, [-X + 0.09, 1.62, GAP * ((all.length - 1) / 2 - i) + SHIFT], Math.PI / 2);
     cover(kit, g, w, { w: 0.72, h: 1.07 }, papers[i]!, dark);
     for (const s of [-1, 1]) { box(g, 0.035, 1.14, 0.05, brass, s * 0.375, 0, 0); box(g, 0.785, 0.035, 0.05, brass, 0, s * 0.55, 0); }
   });
@@ -155,7 +157,7 @@ export function buildScreeningRoom(works: Work[]): Room {
   sideLamp('east', hotspot('screening-room:greenlamp', 1, [X - 0.05, 2.6, -1.5], -Math.PI / 2), 2.8);
   const glow = new THREE.SpotLight('#8fc0d0', 26, 9, 1.05, 0.7, 1.1);
   glow.position.set(0, 1.9, -Z + 0.5); glow.target.position.set(0, 0.4, 2); scene.add(glow, glow.target);
-  const wash = new THREE.SpotLight('#ffe0b0', 10, 7.5, 0.85, 0.8, 1.2);  // picture light on the five
+  const wash = new THREE.SpotLight('#ffe0b0', 10, 7.5, 0.85, 0.8, 1.2);  // picture light on the posters
   wash.position.set(-0.2, 2.95, SHIFT); wash.target.position.set(-X, 1.4, SHIFT); scene.add(wash, wash.target);
   const desk = new THREE.SpotLight('#ffd9a0', 14, 7, 0.8, 0.8, 1.2);     // and one on the cabinet
   desk.position.set(0.6, 2.95, 0.5); desk.target.position.set(X, 0.9, 0.3); scene.add(desk, desk.target);

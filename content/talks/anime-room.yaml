@@ -1,0 +1,319 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 一只立着的灯箱亮了起来。它正面夹着一张透明片，片上画着一张脸。
+        en: An upright light box flickers on. There’s a clear sheet clipped to the front of it, with a face drawn on.
+      - who: cel
+        zh: 上回：有人推开了门。本回：这个人迟迟没有坐下。究竟是为什么！
+        en: "Previously: somebody opened the door. This week: they still haven’t sat down. But why?!"
+      - who: narr
+        zh: 它抽掉那张脸，换上一张更惊讶的。
+        en: It whips that face out and slots in a more astonished one.
+      - who: snooze
+        zh: 因为刚刚才看见沙发。
+        en: Because we’ve only just noticed the sofa.
+    choices: &asks
+      - zh: “她坐正了。”
+        en: “She’s sitting up straight now.”
+        go: after
+        needs:
+          hasKey: anime-room-key
+      - zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: anime-room
+      - &previews
+        zh: “你为什么总在说预告？”
+        en: “Why do you talk in previews?”
+        go: previews
+      - &whose
+        zh: “这是谁的沙发？”
+        en: “Whose sofa is this?”
+        go: whose
+      - &wall
+        zh: “墙上那些你都看过？”
+        en: “Have you seen the ones on the wall?”
+        go: wall
+      - &look
+        zh: （打量它。）
+        en: (Look it over.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          seen: anime-room:keeper
+        go: back
+  back:
+    lines:
+      - who: cel
+        zh: 上回：访客离开了。本回：访客又回来了！感人！
+        en: "Previously: the visitor left. This week: the visitor is back! So moving!"
+    choices: *asks
+  previews:
+    lines:
+      - who: cel
+        zh: 因为正片会结束。预告不会！
+        en: Because episodes end. Previews don’t!
+      - who: you
+        zh: 预告播完了，不也是结束？
+        en: Don’t previews end as well?
+      - who: cel
+        zh: 预告播完，就说明还有下周！
+        en: If there was a preview, there’s a next week!
+      - who: later
+        zh: 我喜欢这个机器人。
+        en: I like this robot.
+    choices:
+      - *whose
+      - *wall
+      - *bye
+  whose:
+    lines:
+      - who: cel
+        zh: 店主的！每次都说，看完这一集就睡！
+        en: "The owner’s! And every time: one more episode, then bed!"
+      - who: cel
+        zh: 下一回：天亮了。
+        en: "Next time: sunrise."
+      - who: insomnia
+        zh: 那一集里有我。
+        en: I’m in that episode.
+    choices:
+      - *previews
+      - *wall
+      - *bye
+  wall:
+    lines:
+      - who: cel
+        zh: 当然！每天都在我里面重播！
+        en: Of course! I rerun them in here every day!
+      - who: narr
+        zh: 它敲了敲自己的灯箱，里面的灯管闪了两下。
+        en: It raps on its own box. The tube inside flickers twice.
+      - who: cel
+        zh: 好结局有两种。一种让你睡得着，一种让你去阳台上站一会儿。
+        en: There are two kinds of good ending. One lets you sleep. The other sends you out to stand on the balcony for a bit.
+      - who: unsaid
+        zh: 墙上的都是后一种。
+        en: Everything on that wall is the second kind.
+    choices:
+      - *previews
+      - *whose
+      - *bye
+  look:
+    lines:
+      - who: narr
+        zh: 身子是一只竖起来的灯箱，两只手是两枚大夹子。脑后露出一叠备用的脸，高兴的那几张用得最旧。
+        en: Its body is a light box stood on end, and its hands are two big clips. A stack of spare faces sticks up behind. The happy ones are the most worn.
+      - who: cel
+        zh: 请选一张你喜欢的！……选好了吗？那就是下回的我！
+        en: Pick your favourite! …Got one? That’s me next week!
+      - who: grain
+        zh: 选哭的那张。没有人选过。
+        en: Pick the crying one. Nobody ever has.
+    choices:
+      - *previews
+      - *whose
+      - *bye
+  hint:
+    lines:
+      - who: cel
+        zh: 下回预告：钥匙近在眼前！然而有一位，一直没有坐正！
+        en: "Next time: the key is right under our noses! And yet there is one among us who isn’t sitting up straight!"
+      - who: you
+        zh: 哪一位？
+        en: Who?
+      - who: narr
+        zh: 它换上一张侧脸，用夹子悄悄指了指沙发旁边。
+        en: It swaps in a profile and points a clip, very discreetly, at the floor beside the sofa.
+      - who: cel
+        zh: 神户小鸟！别说是我说的！
+        en: Kotori! And you didn’t hear it from me!
+    choices:
+      - zh: 去看看她。
+        en: Go and have a look at her.
+        end: true
+  after:
+    lines:
+      - who: cel
+        zh: 大结局！眼泪！全剧终！……骗你的，还有下周。
+        en: The finale! Tears! The end! …Only joking. There’s next week.
+      - who: narr
+        zh: 它擦了擦脸，把擦花的那张收到最后面去了。
+        en: It wipes its face, then files the smudged one right at the back.
+    choices:
+      - *previews
+      - *whose
+      - *wall
+      - *bye
+kotori:
+  start:
+    lines:
+      - who: narr
+        zh: 一只坐着的布娃娃，头比身子还大。绿眼睛，两条麻花辫，头上两朵粉瓣黄心的花。
+        en: A plush, sitting down, her head bigger than the rest of her. Green eyes, two braids, and two flowers in her hair, pink with yellow middles.
+      - who: narr
+        zh: 头顶翘着一撮头发，按下去，又弹起来。
+        en: One lock of hair stands up on top. Press it down and it springs back.
+      - who: itchy
+        zh: 是我按的。
+        en: That was me.
+      - who: balance
+        zh: 她坐得有点歪。
+        en: She’s sitting a little crooked.
+    choices:
+      - zh: 把她扶正。
+        en: Sit her up straight.
+        go: under
+      - *bye
+    instead:
+      - needs:
+          hasKey: anime-room-key
+        go: straight
+  under:
+    lines:
+      - who: narr
+        zh: 你把她抱起来。她很轻，头一歪，靠在你胳膊上。
+        en: You pick her up. She weighs next to nothing. Her head tips over and rests on your arm.
+      - who: narr
+        zh: 坐垫底下压着一把铜钥匙，匙柄是一台小电视。
+        en: Under the cushion lies a brass key, with a little television for a bow.
+      - who: solitude
+        zh: 先把她放好，再拿钥匙。
+        en: Put her back first. Then take the key.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: anime-room-key
+        end: true
+  straight:
+    lines:
+      - who: narr
+        zh: 她坐得端端正正，像什么也没发生过。
+        en: She’s sitting up perfectly straight, as if nothing had happened.
+      - who: balance
+        zh: 现在歪的是你。
+        en: Now you’re the crooked one.
+    choices:
+      - *bye
+lightbox:
+  start:
+    lines:
+      - who: narr
+        zh: 一张发光的桌子，上面一叠透明片。每一张上的手，都比下面那张抬高一点点。
+        en: A glowing table with a stack of clear sheets on it. In each one the hand is a tiny bit higher than in the one below.
+      - who: logic
+        zh: 单看哪一张，它都没有动。
+        en: Take any one of them, and nothing moves.
+      - who: narr
+        zh: 你捏住一角，飞快地翻过去。它朝你挥了挥手。
+        en: You riffle the corner. It waves at you.
+      - who: shutter
+        zh: 再翻一遍。
+        en: Do it again.
+    choices:
+      - *bye
+sofa:
+  start:
+    lines:
+      - who: narr
+        zh: 一张矮沙发，有一头陷下去一块，刚好一个人。
+        en: A low sofa. One end of it has sunk, by exactly one person.
+      - who: snooze
+        zh: 就躺五分钟。这次真的是五分钟。
+        en: Five minutes. Really five, this time.
+    choices:
+      - *bye
+tv:
+  start:
+    lines:
+      - who: narr
+        zh: 一台老电视，没有信号。雪花不往下落，全往一个方向飘。
+        en: An old television with no signal. The snow on it isn’t falling. It’s all drifting the same way.
+      - who: cel
+        zh: 这一集是慢热型的！
+        en: This episode’s a slow burn!
+      - who: occam
+        zh: 天线歪了。
+        en: The aerial’s bent.
+    choices:
+      - *bye
+tapes-chest:
+  start:
+    lines:
+      - who: narr
+        zh: 录像带一盒一盒立着放，每盒脊背上只写着第几集。
+        en: Tapes standing side by side, with nothing on their spines but the number of the episode.
+      - who: tidy
+        zh: 第七集不在。谁拿走了第七集。
+        en: Number seven isn’t here. Who has number seven.
+    choices:
+      - *bye
+ladder:
+  start:
+    lines:
+      - who: narr
+        zh: 一架直梯，通到上面的黑暗里。有一小圈手电光在洞口等着。
+        en: A straight ladder, up into the dark. One small circle of torchlight is waiting at the top.
+    choices:
+      - zh: 爬上去。
+        en: Climb up.
+        enter: screening-room
+      - &stay
+        zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。灯箱桌的白光一照，它显得有点淡。
+        en: East wall, green lamp. Next to the light table it looks a little washed out.
+      - who: cel
+        zh: 主角登场之前，总要先亮一盏灯！
+        en: There’s always a light just before the hero comes on!
+    choices:
+      - *bye
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。是正在录制的那种红。
+        en: West wall, red lamp. The red that means it’s recording.
+      - who: trial
+        zh: 从什么时候开始录的？
+        en: Since when?
+    choices:
+      - *bye
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 一扇橙色的门。外面是走廊，风是从门缝底下来的。
+        en: An orange door. The corridor’s outside, and there’s a draught along the bottom.
+      - who: cel
+        zh: 访客能否跨过这道高高的门槛？答案就在——现在！
+        en: Will our visitor make it over that high sill? Find out… now!
+    choices:
+      - zh: 去走廊。
+        en: Out into the corridor.
+        enter: corridor
+      - *stay
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 动漫房的灯亮了。赛璐璐没有出声，挑了很久，换上一张笑着的脸。
+        en: The anime room’s lamp comes on. Cel doesn’t make a sound. It takes a long time choosing, then puts on a smiling face.
+      - who: inland
+        zh: 你以为故事是从醒来那天开始的。前面还有好多集。
+        en: You thought the story began the day you woke up. There were a great many episodes before that.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

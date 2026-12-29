@@ -1,0 +1,27 @@
+id: kotori
+draft: true
+needs: { hasItem: kotori }
+title:
+  zh: 她坐在那里
+  en: She just sits there
+body:
+  zh: |
+    她什么也不做。
+
+    不说话，不走动，也不问今天过得怎么样。有人推门，她还是看着那个方向。
+
+    可是屋子里有她和没有她，是两间屋子。
+
+    一样东西什么也没做，为什么也算陪着？
+
+    也许陪着本来就不是一件要去做的事。
+  en: |
+    She doesn’t do anything.
+
+    She doesn’t talk or move, or ask how your day went. When somebody opens the door she’s already looking that way.
+
+    And yet the room with her in it and the room without her are two different rooms.
+
+    How can a thing that does nothing still count as company?
+
+    Perhaps keeping somebody company was never something you do.

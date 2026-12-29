@@ -82,11 +82,12 @@
   name:
     zh: 动漫房
     en: Anime room
-  open: false
+  open: true
   level: below
   over: screening-room
   walls:
     - { id: west, slots: 3, browse: tapes-chest }
+  key: anime-room-key
   map:
     x: 33
     y: 66

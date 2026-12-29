@@ -1,6 +1,7 @@
 // The arcade: violet, windowless, under the record shop. One wall to read, one wall to hit things.
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
+import { buildCase } from './cases.ts';
 import { buildCoin, cabinet, pixels } from './coin.ts';
 import { cover, type Paper } from './covers.ts';
 import { makeKit, type Draw } from './kit.ts';
@@ -99,29 +100,9 @@ export function buildArcade(works: Work[]): Room {
   });
   hang('novels', -1, READ, lilac); hang('games', 1, PLAY, cyan);
 
-  const LONG = 3.3, TALL = 0.72;
-  const carcass = (talk: string, side: number, rows: number) => {
-    const g = hotspot(talk, side < 0 ? 3 : 1, [side * (X - 0.28), 0, 0], -side * Math.PI / 2);
-    box(g, LONG, 0.05, 0.46, violet, 0, TALL, 0); box(g, LONG, 0.06, 0.46, black, 0, 0.05, 0); box(g, LONG, TALL, 0.03, black, 0, TALL / 2, -0.21);
-    for (let i = 0; i <= 3; i++) box(g, 0.04, TALL, 0.44, violet, (i / 3 - 0.5) * (LONG - 0.04), TALL / 2, 0);
-    for (let r = 0; r < rows; r++) { const y = 0.08 + r * (TALL - 0.1) / rows; if (r) box(g, LONG, 0.025, 0.42, violet, 0, y - 0.0125, 0); box(g, LONG, 0.03, 0.02, brass, 0, y + 0.05, 0.22); }
-    return g;
-  };
-  const m4 = new THREE.Matrix4(), size = new THREE.Vector3(), at = new THREE.Vector3(), still = new THREE.Quaternion();
-  /** Fills each of the three bays with things of slightly different widths, side by side. */
-  const fill = (g: THREE.Object3D, rows: number, [thin, thick]: readonly [number, number], high: number, colors: readonly string[]) => {
-    const all = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.34), mat('#ffffff'), 240); let n = 0;
-    for (let r = 0; r < rows; r++) for (let b = 0; b < 3; b++) {
-      const from = (b / 3 - 0.5) * LONG + 0.05, to = from + LONG / 3 - 0.09;
-      for (let x = from; n < 240;) {
-        const w = thin + rnd() * (thick - thin), h = high * (0.92 + rnd() * 0.08); if (x + w > to) break;
-        all.setMatrixAt(n, m4.compose(at.set(x + w / 2, 0.08 + r * (TALL - 0.1) / rows + h / 2, 0), still, size.set(w - 0.006, h, 1))); all.setColorAt(n++, new THREE.Color(pick(colors))); x += w;
-      }
-    }
-    all.count = n; all.receiveShadow = true; g.add(all);
-  };
-  fill(carcass('arcade:novel-case', -1, 1), 1, [0.1, 0.2], 0.54, ['#d9c9b0', '#8fb3c4', '#c98a94', '#5d6d8e', '#9aa87a', '#e4dcc8', '#4a3f63']);
-  fill(carcass('arcade:game-case', 1, 2), 2, [0.045, 0.07], 0.25, ['#d2503f', '#e0b64a', '#3f7fb5', '#50505c', '#4f9a78', '#c9c4b4', '#8a5bb0']);
+  const shelves = { long: 3.3, tall: 0.72, wood: violet, back: black, lip: brass };
+  buildCase(kit, hotspot('arcade:novel-case', 3, [-X + 0.28, 0, 0], Math.PI / 2), { ...shelves, rows: 1, thick: [0.1, 0.2], colors: ['#d9c9b0', '#8fb3c4', '#c98a94', '#5d6d8e', '#9aa87a', '#e4dcc8', '#4a3f63'] });
+  buildCase(kit, hotspot('arcade:game-case', 1, [X - 0.28, 0, 0], -Math.PI / 2), { ...shelves, rows: 2, thick: [0.045, 0.07], colors: ['#d2503f', '#e0b64a', '#3f7fb5', '#50505c', '#4f9a78', '#c9c4b4', '#8a5bb0'] });
 
   // SOUTH: the high scores, the door, and the ladder up to the record shop
   const scores = hotspot('arcade:scores', 2, [2.05, 1.52, Z - 0.05], Math.PI);
