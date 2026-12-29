@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { allKeys, canGo, fresh, goneBelow, isLit, isStuck, itemsHeld, markSeen, meets, takeKey } from '../../src/state/progress.ts';
-import { content, files } from './fixture.ts';
+import { allKeys, canGo, fresh, goneBelow, isLit, isReady, isStuck, itemsHeld, markSeen, meets, takeKey } from '../../src/state/progress.ts';
+import { content, files, ship } from './fixture.ts';
 import { validate } from '../../src/content/validate.ts';
 
 const c = content();
@@ -62,3 +62,14 @@ test('看完一面墙、想起一件物品', () => {
   expect(meets(c, see('shop:x'), { hasItem: 'x' })).toBe(true);
   expect(itemsHeld(c, see('shop:x')).map((o) => o.id)).toEqual(['x']);
 });
+
+const s = ship(), all = takeKey(fresh(), 'shop-key');
+test('进不去的门，走过走廊也进不去；条件满足就进得去', () => {
+  const p = { ...fresh(), visited: ['corridor'] }, full = { ...p, keys: all.keys };
+  expect(canGo(s, p, 'aft')).toBe(false); expect(canGo(s, full, 'aft')).toBe(true); expect(canGo(s, full, 'fore')).toBe(false);
+  expect([isReady(s, p, 'aft'), isReady(s, full, 'aft'), isReady(s, full, 'shop'), isReady(s, full, 'nowhere')]).toEqual([false, true, false, false]);
+});
+test('第九把钥匙不影响“集齐”：少一把房间钥匙，拿着它也不算齐；那扇门也不算点亮', () => {
+  const odd = takeKey(fresh(), 'fore-key'); expect(allKeys(s, odd)).toBe(false); expect(allKeys(s, all)).toBe(true); expect(isLit(s, odd, 'fore')).toBe(false); expect(isReady(s, odd, 'fore')).toBe(true);
+});
+test('ended 条件只在到过结局后满足', () => { expect(meets(s, fresh(), { ended: true })).toBe(false); expect(meets(s, { ...fresh(), ended: true }, { ended: true })).toBe(true); });

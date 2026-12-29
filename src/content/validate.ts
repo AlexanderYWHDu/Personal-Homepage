@@ -5,11 +5,11 @@ const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
 const url = z.string().regex(/^https?:\/\//, '链接必须以 http:// 或 https:// 开头');
 const id = z.string().regex(/^[a-z0-9-]+$/, '编号只能用小写字母、数字和连字符');
-const needs = z.strictObject({ anyWork: z.string().optional(), stuck: z.string().optional(), lacksKey: z.string().optional(), hasKey: z.string().optional(), seen: z.string().optional(), wall: z.string().optional(), hasItem: z.string().optional(), allKeys: z.literal(true).optional(), been: z.string().optional() });
+const needs = z.strictObject({ anyWork: z.string().optional(), stuck: z.string().optional(), lacksKey: z.string().optional(), hasKey: z.string().optional(), seen: z.string().optional(), wall: z.string().optional(), hasItem: z.string().optional(), allKeys: z.literal(true).optional(), been: z.string().optional(), ended: z.literal(true).optional() });
 const choice = z.strictObject({
   zh: str, en: str, go: z.string().optional(), end: z.literal(true).optional(), links: z.literal(true).optional(), map: z.literal(true).optional(), turn: z.literal(true).optional(), bottles: z.literal(true).optional(),
-  enter: z.string().optional(), read: z.literal(true).optional(), gives: z.string().optional(), needs: needs.optional(),
-}).refine((c) => [c.go, c.end, c.links, c.map, c.turn, c.bottles, c.enter, c.read].filter((v) => v !== undefined).length === 1, 'go、end、links、map、turn、bottles、enter、read 必须恰好写一个');
+  enter: z.string().optional(), read: z.literal(true).optional(), page: z.literal(true).optional(), gives: z.string().optional(), needs: needs.optional(),
+}).refine((c) => [c.go, c.end, c.links, c.map, c.turn, c.bottles, c.enter, c.read, c.page].filter((v) => v !== undefined).length === 1, 'go、end、links、map、turn、bottles、enter、read、page 必须恰好写一个');
 const node = z.strictObject({
   lines: z.array(z.strictObject({ who: z.string(), zh: str, en: str })).min(1),
   choices: z.array(choice).min(1),
@@ -26,20 +26,20 @@ const point = z.strictObject({ x: z.number().min(0).max(100), y: z.number().min(
 const value5 = z.number().int().min(1).max(5);
 const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 'body', 'hands']), name: text, cares: text, intro: text, value: value5 }));
 const statTable = z.strictObject({ mind: value5, spirit: value5, body: value5, hands: value5 });
-const meTable = z.strictObject({ name: str });
 const itemTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));
 const shelf = z.record(z.string(), z.array(z.strictObject({ name: text, image: z.string().optional() })).nullable());
 /** Left empty is not written. YAML reads a bare 2026.10 as the number 2026.1, so only whole years may go without quotes. */
 const date = z.union([z.string(), z.number().int().transform(String), z.null().transform(() => undefined)], '日期要加引号，比如 "2026.10"').optional();
+const meTable = z.strictObject({ name: str, from: text.nullish().transform((v) => v ?? undefined), date });
 const letter = {
   id, draft: z.literal(true).optional(), title: text, date,
   body: z.strictObject({ zh: str.optional(), en: str.optional() }).refine((b) => b.zh !== undefined || b.en !== undefined, '至少写一种语言'), image: z.string().optional(),
 };
-const bottle = z.strictObject({ ...letter, needs: needs.optional() }), thought = z.strictObject(letter);
+const bottle = z.strictObject({ ...letter, needs: needs.optional(), soot: z.literal(true).optional() }), thought = z.strictObject(letter);
 const trackTable = z.array(z.strictObject({ id, title: text, file: str, length: z.string('长度要加引号，比如 "1:05"').regex(/^\d+:[0-5]\d$/, '长度写成 分:秒，比如 "1:05"').optional() }));
 const wallTable = z.array(z.strictObject({ id, slots: z.number().int().min(0), browse: z.string() }));
 const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
-const placeTable = z.array(z.strictObject({ id, name: text, open: z.boolean(), level: z.enum(['ground', 'below']).default('ground'), over: z.string().optional(), walls: wallTable, key: z.string().optional(), map: point }));
+const placeTable = z.array(z.strictObject({ id, name: text, open: z.boolean(), level: z.enum(['ground', 'below']).default('ground'), over: z.string().optional(), needs: needs.optional(), before: z.strictObject({ name: text, until: needs }).optional(), walls: wallTable, key: z.string().optional(), map: point }));
 const keyTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));
 const uiTable = z.record(z.string(), text);
 const contactTable = z.array(z.strictObject({ name: text, url: z.string().regex(/^(https?:\/\/|mailto:)/) }));
@@ -56,6 +56,10 @@ function paperTalk(w: Omit<Work, 'wall'>): Talk {
     ...(w.abstract ? { abstract: { lines: [{ who: 'narr', ...w.abstract }], choices: ways } } : {}),
   };
 }
+
+/** Writes the owner's name wherever the text says `{name}`. */
+const named = <T>(v: T, name: string): T => (typeof v === 'string' ? v.replaceAll('{name}', name)
+  : Array.isArray(v) ? v.map((o) => named(o, name)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, o]) => [k, named(o, name)])) : v) as T;
 
 export interface Result { content?: Content; errors: string[]; warnings: string[] }
 
@@ -146,10 +150,12 @@ export function validate(files: Record<string, unknown>): Result {
   for (const p of places) {
     if (!p.open) continue;
     for (const w of p.walls) if (!(`${p.id}:${w.browse}` in talks)) errors.push(`places.yaml: browse 对话不存在 ${p.id}:${w.browse}`);
-    if (!keepers.some((k) => k.place === p.id)) continue;                         // outdoors, and the corridor: nobody there, nothing hidden
+    if (p.needs || !keepers.some((k) => k.place === p.id)) continue;              // outdoors, the corridor, and what lies behind a door of its own: no key is counted there
     if (!p.key) errors.push(`places.yaml: ${p.id} 开放了，但没有写 key`);
     else if (!given.has(p.key)) errors.push(`places.yaml: ${p.id} 开放了，但没有任何对话给出 ${p.key}`);
   }
+
+  for (const k of keys) if (!given.has(k.id) && !places.some((p) => p.key === k.id)) errors.push(`keys.yaml: ${k.id} 没有任何对话给出这把钥匙`);
 
   for (const o of items) if (!(`${o.place}:${o.id}` in talks)) errors.push(`items.yaml: ${o.id} 对话不存在 ${o.place}:${o.id}`);
   for (const p of places) for (const w of p.walls) shelves[`${p.id}:${w.browse}`] = [];
@@ -168,6 +174,11 @@ export function validate(files: Record<string, unknown>): Result {
     if (n.hasItem !== undefined && !has(items, n.hasItem)) errors.push(`${here} 物品不存在 ${n.hasItem}`);
     for (const p of [n.anyWork, n.stuck, n.wall, n.been]) if (p !== undefined && !has(places, p)) errors.push(`${here} 地点不存在 ${p}`);
   };
+  for (const p of places) {
+    checkNeeds(`places.yaml: ${p.id}`, p.needs); checkNeeds(`places.yaml: ${p.id}`, p.before?.until);
+    const key = p.needs?.hasKey, from = Object.entries(talks).filter(([, t]) => Object.values(t).some((n) => n.choices.some((c) => c.gives === key))).map(([name]) => name);
+    if (key !== undefined && from.length && from.every((name) => name.startsWith(`${p.id}:`))) errors.push(`places.yaml: ${p.id} 的钥匙 ${key} 锁在它自己里面`);
+  }
   for (const [name, t] of Object.entries(talks)) {
     const at = `${source[name]}: ${name}`;
     for (const [n, body] of Object.entries(t)) {
@@ -194,5 +205,5 @@ export function validate(files: Record<string, unknown>): Result {
   for (const { file, bottle: b } of found) checkNeeds(`${file}:`, b.needs);
   const bottles = found.map((o) => o.bottle);
   if (errors.length) return { errors, warnings };
-  return { content: { skills, keepers, places, keys, works, talks, ui, contact, me, stats, items, bottles, thoughts, tracks, shelves } as Content, errors, warnings };
+  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves } as Content, errors, warnings };
 }

@@ -38,3 +38,8 @@ test('旧存档没有去过的地点，读成空的；没有了的地点去掉',
   expect(loadProgress(c, mem('{"v":1,"started":true,"seen":["work:a"],"keys":[]}'))).toMatchObject({ seen: ['work:a'], visited: [] });
   expect(loadProgress(c, mem(JSON.stringify({ ...fresh(), visited: ['cellar', 'gone'] }))).visited).toEqual(['cellar']);
 });
+test('没有 ended 的旧存档读成 false，写坏的也是；写了就留着', () => {
+  const read = (ended?: unknown) => loadProgress(c, mem(JSON.stringify({ ...fresh(), ended }))).ended;
+  expect([read(), read('yes'), read(1), read(true)]).toEqual([false, false, false, true]);
+});
+test('重新开始清掉 ended', () => expect(clearProgress({ ...fresh(), ended: true }, null).ended).toBe(false));

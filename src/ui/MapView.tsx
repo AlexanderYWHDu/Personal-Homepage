@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '../content/types.ts';
 import type { Game } from '../game.ts';
-import { canGo, goneBelow, isLit } from '../state/progress.ts';
+import { canGo, goneBelow, isLit, isReady, meets } from '../state/progress.ts';
 import { COAST, doorTo, HALL, pathTo, type Point } from './chart.ts';
 import { takeFocus } from './keys.ts';
 import { Menu } from './Menu.tsx';
-import { say } from './names.ts';
+import { placeName, say } from './names.ts';
 
 const at = (p: Place): Point => [p.map.x, p.map.y];
 
@@ -14,14 +14,18 @@ export function MapView({ game }: { game: Game }) {
   const { content: c } = game;
   const lang = game.lang.value, p = game.progress.value, t = (key: string) => say(c, key, lang);
   const deep = goneBelow(c, p);
-  const [floor, setFloor] = useState(deep ? c.places.find((o) => o.id === game.place.value)!.level : 'ground');
+  const [floor, setFloor] = useState(game.level.value ?? (deep ? c.places.find((o) => o.id === game.place.value)!.level : 'ground'));
+  const asked = game.level.value;
+  useEffect(() => { if (asked) setFloor(asked); }, [asked]);                         // the news about a door may be opened with the map already out
   const shore = c.places.find((o) => o.id === 'shore')!, places = c.places.filter((o) => o.level === floor);
   const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => takeFocus(title.current), []);
   useEffect(() => () => { game.justLit.value = null; }, []);
-  /** The state of a room. The shore and the corridor have none, nor do doors nobody knows anything about. */
+  const shut = (o: Place) => !!o.before && !meets(c, p, o.before.until);
+  /** The state of a room. The shore and the corridor have none, nor do doors nobody knows anything about, until they open. */
   const status = (o: Place) => {
-    if (o === shore || o.id === 'corridor' || `map.${o.id}` in c.ui) return '';
+    if (o === shore || o.id === 'corridor') return '';
+    if (o.before) return isReady(c, p, o.id) && !p.visited.includes(o.id) ? t('ready') : '';
     if (floor === 'below' && !p.visited.includes(o.id)) return t('notBeen');
     return !o.open ? t('locked') : o.key ? t(isLit(c, p, o.id) ? 'lit' : 'unlit') : '';
   };
@@ -49,11 +53,11 @@ export function MapView({ game }: { game: Game }) {
           <g class="north"><path d="M91 17V6M91 5l-2.2 4.6h4.4z" /><text x="91" y="22">N</text></g>
         </svg>
         {places.map((o) => {
-          const lit = isLit(c, p, o.id), state = status(o), name = `map.${o.id}`;
+          const lit = isLit(c, p, o.id) || isReady(c, p, o.id), state = status(o);
           return (
             <button key={o.id} type="button" disabled={!canGo(c, p, o.id)} onClick={() => game.enter(o.id)} style={{ left: `${o.map.x}%`, top: `${o.map.y}%` }}
-              aria-label={name in c.ui ? t(name) : undefined} class={`node${lit ? ' lit' : ''}${game.justLit.value === o.id ? ' new' : ''}`}>
-              {o !== shore && o.id !== 'corridor' && <i aria-hidden="true" />}<b>{o.name[lang]}</b>{state && <small>{` ${state}`}</small>}
+              aria-label={shut(o) ? [t(`map.${o.id}`), state].filter(Boolean).join(' ') : undefined} class={`node${lit ? ' lit' : ''}${game.justLit.value === o.id ? ' new' : ''}`}>
+              {o !== shore && o.id !== 'corridor' && <i aria-hidden="true" />}<b>{placeName(c, p, o.id, lang)}</b>{state && <small>{` ${state}`}</small>}
             </button>
           );
         })}

@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { Work } from '../../src/content/types.ts';
 import { createGame, type Game } from '../../src/game.ts';
-import { files, content } from './fixture.ts';
+import { files, content, ship } from './fixture.ts';
 import { validate } from '../../src/content/validate.ts';
 import { readContentDir } from '../../src/content/plugin.ts';
 import { options } from '../../src/dialogue/engine.ts';
@@ -185,4 +185,29 @@ test('放不出来的记下来，再点一次会清掉重试；走开就忘了',
 test('电脑先说一句，再打开曲目；第二次直接打开', () => {
   g = music(); g.arrive('composition-room'); g.touch('composition-room:computer'); expect(g.session.value?.talk).toBe('composition-room:computer'); expect(g.panel.value).toBe('tracks');
   finish(); g.choose(0); g.panel.value = null; g.touch('composition-room:computer'); expect(g.session.value).toBeNull(); expect(g.panel.value).toBe('tracks');
+});
+
+const sail = (save?: object) => { if (save) storage.setItem('offshore.v1', JSON.stringify({ v: 1, started: true, seen: [], keys: [], ...save })); return createGame(ship(), storage, () => {}, 'zh'); };
+test('最后一把房间钥匙到手，提示门能开了，排在瓶子前面；点开就是 B1 地图', () => {
+  g = sail(); takeTheKey(); expect(g.notices.value).toEqual([{ kind: 'door', id: 'aft' }, { kind: 'bottle', id: 'second' }]);
+  g.openNotice(); expect(g.screen.value).toBe('map'); expect(g.level.value).toBe('below'); expect(g.notices.value).toHaveLength(1);
+  g.openMap(); expect(g.level.value).toBeNull();
+});
+test('钥匙齐全的旧存档，继续时只提示那扇门；进去过以后不再提示', () => {
+  g = sail({ keys: ['shop-key'], visited: ['corridor'] }); g.resume(); expect(g.notices.value).toEqual([{ kind: 'door', id: 'aft' }]);
+  g.enter('aft'); expect(g.notices.value).toEqual([]); g = sail(); g.resume(); expect(g.notices.value).toEqual([]);
+});
+test('拿到前舱的钥匙不另外提示：弹窗已经说了', () => {
+  g = sail({ keys: ['shop-key'], bottles: ['second'], visited: ['aft'] }); g.enter('aft'); g.open('aft:last'); finish(); g.choose(0);
+  expect(g.progress.value.keys).toContain('fore-key'); expect(g.panel.value).toBe('key'); expect(g.notices.value).toEqual([]);
+});
+test('进不去的地点，enter 不动', () => { g = sail({ keys: ['fore-key'] }); g.enter('corridor'); g.enter('aft'); expect(g.place.value).toBe('corridor'); g.enter('fore'); expect(g.place.value).toBe('fore'); });
+test('去过的门再点一次直接进，没去过的先听它说', () => {
+  g = sail({ keys: ['shop-key'] }); g.enter('corridor'); g.touch('corridor:aft'); expect(g.session.value?.talk).toBe('corridor:aft'); expect(g.place.value).toBe('corridor');
+  finish(); g.choose(0); expect(g.place.value).toBe('aft'); g.arrive('corridor'); g.touch('corridor:aft'); expect(g.place.value).toBe('aft');
+  g.arrive('corridor'); g.touch('corridor:fore'); expect(g.session.value?.talk).toBe('corridor:fore'); expect(g.place.value).toBe('corridor');
+});
+test('finish 只算一次', () => {
+  g = sail(); g.finish(); expect(g.progress.value.ended).toBe(true); expect(g.notices.value).toEqual([{ kind: 'bottle', id: 'ninth' }]);
+  g.finish(); expect(g.notices.value).toHaveLength(1); expect(g.progress.value.bottles.filter((b) => b === 'ninth')).toHaveLength(1);
 });

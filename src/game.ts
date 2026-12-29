@@ -2,13 +2,14 @@ import { effect, signal, type Signal } from '@preact/signals';
 import type { Content, Lang, Work } from './content/types.ts';
 import { advance, atEnd, enter, options, type Entry, type Session } from './dialogue/engine.ts';
 import { readBottle, receive } from './state/bottles.ts';
-import { itemsHeld, markSeen, takeKey, type Progress } from './state/progress.ts';
+import { isReady, itemsHeld, letsIn, markSeen, takeKey, type Progress } from './state/progress.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
 export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character' | 'thoughts' | 'paper' | 'tracks';
+type Level = 'ground' | 'below';
 /** Something that has just turned up, told in the corner of the screen. */
-export interface Notice { kind: 'bottle' | 'item'; id: string }
+export interface Notice { kind: 'bottle' | 'item' | /** one that opens now */ 'door'; id: string }
 export interface Game {
   content: Content;
   screen: Signal<Screen>; place: Signal<string>; view: Signal<number>; lang: Signal<Lang>;
@@ -28,8 +29,9 @@ export interface Game {
   track: Signal<{ id: string; on: boolean } | null>; failed: Signal<string | null>;
   /** Puts a track on from the top, or pauses and resumes the one that is on. */
   play(id: string): void; /** Takes it off; `ok` is false when it was the file’s fault. */ silence(ok?: boolean): void;
+  /** The last page has been turned to. */ finish(): void;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
-  enter(place: string): void; /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(): void;
+  enter(place: string): void; /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(level?: Level): void; /** The storey the map was asked to open at. */ level: Signal<Level | null>;
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
   touch(talk: string): void; openBottles(id?: string): void; openNotice(): void; dropNotice(): void;
   open(talk: string): void; next(): void; choose(index: number): void;
@@ -47,18 +49,21 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const newKey = signal<string | null>(null), turns = signal(0);
   const notices = signal<Notice[]>([]), bottle = signal<string | null>(null), chosen = signal<string | null>(null), cabinet = signal<string | null>(null);
   const thought = signal<string | null>(null), paper = signal<string | null>(null);
+  const level = signal<Level | null>(null);
   const track = signal<{ id: string; on: boolean } | null>(null), failed = signal<string | null>(null);
   let run = 0;
 
   effect(() => saveProgress(progress.value, storage));
 
   const log = (e: Entry) => { history.value = [...history.value, e].slice(-HISTORY); };
+  /** The doors that take every key, once they can be opened and until they have been. (A door with one key of its own is told of by the key.) */
+  const doors = (p: Progress) => c.places.filter((o) => o.open && o.needs?.allKeys && isReady(c, p, o.id) && !p.visited.includes(o.id)).map((o) => ({ kind: 'door' as const, id: o.id }));
   /** Every step forward goes through here, so that whatever it brings is noticed. */
   const move = (next: Progress) => {
-    const had = itemsHeld(c, progress.value), got = receive(c, next);
+    const had = itemsHeld(c, progress.value), knew = doors(progress.value).map((o) => o.id), got = receive(c, next);
     const things = itemsHeld(c, next).filter((o) => !had.includes(o));
     progress.value = got.progress;
-    const news: Notice[] = [...things.map((o) => ({ kind: 'item' as const, id: o.id })), ...got.fresh.map((id) => ({ kind: 'bottle' as const, id }))];
+    const news: Notice[] = [...things.map((o) => ({ kind: 'item' as const, id: o.id })), ...doors(next).filter((o) => !knew.includes(o.id)), ...got.fresh.map((id) => ({ kind: 'bottle' as const, id }))];
     if (news.length) notices.value = [...notices.value, ...news];
   };
   /** Shows the newest line of `s`, and counts the talk as seen once a passage has been read through. */
@@ -76,13 +81,13 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
-    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper, track, failed,
+    content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper, track, failed, level,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
-    resume() { reset(); game.openMap(); },
+    resume() { reset(); game.openMap(); notices.value = doors(progress.value); },
     restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
     skipIntro() { if (screen.value === 'intro') leaveIntro(); },
     enter(id) {
-      if (!c.places.find((p) => p.id === id)?.open) return;
+      if (!letsIn(c, progress.value, id)) return;
       game.arrive(id);
       const hello = [`${id}:keeper`, `${id}:arrive`].find((t) => t in c.talks);
       if (hello && !heard(hello)) game.open(hello);
@@ -90,15 +95,19 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     arrive(id) {
       game.silence();
       place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place';
+      notices.value = notices.value.filter((n) => n.kind !== 'door' || n.id !== id);
       const p = progress.value;
       move({ ...p, started: true, visited: p.visited.includes(id) ? p.visited : [...p.visited, id] });
     },
-    openMap() { game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
+    openMap(at) { level.value = at ?? null; game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
+    finish() { if (!progress.value.ended) move({ ...progress.value, ended: true }); },
     touch(talk) {
       const [kind, id] = talk.split(':'), here = c.places.find((p) => p.id === place.value);
+      const door = kind === 'corridor' && isReady(c, progress.value, id!) && progress.value.visited.includes(id!);     // been through it before
       const way = !here || !heard(talk) ? undefined                              // the first time, a hatch or a ladder has something to say
         : talk === `${here.id}:hatch` ? c.places.find((p) => p.over === here.id && p.open)?.id : talk === `${here.id}:ladder` ? here.over : undefined;
       if (kind === 'place') game.enter(id!);
+      else if (door) game.enter(id!);
       else if (way) game.enter(way);
       else if (here?.walls.some((w) => talk === `${here.id}:${w.browse}`)) { hearOnce(talk); cabinet.value = talk; panel.value = 'collection'; }
       else if (talk === SAND) { hearOnce(talk); game.openBottles(); }
@@ -127,6 +136,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (!n) return;
       game.dropNotice();
       if (n.kind === 'bottle') game.openBottles(n.id);
+      else if (n.kind === 'door') game.openMap('below');
       else { chosen.value = n.id; panel.value = 'items'; }
     },
     dropNotice() { notices.value = notices.value.slice(1); },

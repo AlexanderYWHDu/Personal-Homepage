@@ -5,7 +5,7 @@ title:
   en: An introduction, unfinished
 body:
   zh: |
-    我叫 Alexander Du。
+    我叫 {name}。
 
     我做一些会动的东西，也花很多时间听唱片、看书、看电影。要是只能带走一样，我大概会在门口站到船开走。
 
@@ -13,7 +13,7 @@ body:
 
     简单说，我是一个
   en: |
-    My name is Alexander Du.
+    My name is {name}.
 
     I build things that move, and spend a lot of time on records, books and films. If I could only take one of them with me, I’d still be standing in the doorway when the boat left.
 

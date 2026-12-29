@@ -61,6 +61,9 @@ bottleCame:
 itemCame:
   zh: 想起来了：
   en: "You remember this: "
+doorCame:
+  zh: 地下那扇锁着的门，现在能开了。
+  en: That locked door downstairs opens now.
 dropNotice:
   zh: 收起提示
   en: Dismiss
@@ -151,6 +154,9 @@ floor.below:
 floorHint:
   zh: 走进走廊以后，别的门就都认得了。
   en: Once you’ve been in the corridor, you’ll know the other doors.
+ready:
+  zh: 现在能开了
+  en: It opens now
 map.fore:
   zh: 锁着的门，北面
   en: A locked door, north side

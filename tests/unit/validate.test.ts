@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { validate } from '../../src/content/validate.ts';
-import { content, files } from './fixture.ts';
+import { content, files, shipFiles } from './fixture.ts';
 
 const errs = (edit: (f: any) => void) => { const f = files(); edit(f); return validate(f).errors.join('\n'); };
 
@@ -149,3 +149,23 @@ test('项目可以不写作者，别的作品不行', () => {
   expect(errs(f => { delete f['works/a.yaml'].by; f['works/a.yaml'].kind = 'project'; })).toBe('');
 });
 test('选项可以打开漂流瓶', () => expect(errs(f => { f['talks/shore.yaml'].intro.start.choices.push({ zh: '看', en: 'Look', bottles: true }); })).toBe(''));
+
+const shipErrs = (edit: (f: any) => void) => { const f = shipFiles(); edit(f); return validate(f).errors.join('\n'); };
+test('有条件才能进的地点，不用写 key', () => expect(shipErrs(() => {})).toBe(''));
+test('{name} 换成 me.yaml 的名字，对话和瓶子都换', () => {
+  const f = files(); f['me.yaml'].name = 'Ada'; f['talks/shop.yaml'].x.start.lines[0].zh = '写着 {name}。'; f['talks/shop.yaml'].x.start.choices[0].en = 'Bye, {name}'; f['bottles/1.yaml'].body = { zh: '我叫 {name}。', en: 'I’m {name}.' };
+  const c = validate(f).content!; expect(c.talks['shop:x']!.start!.lines[0]!.zh).toBe('写着 Ada。'); expect(c.talks['shop:x']!.start!.choices[0]!.en).toBe('Bye, Ada'); expect(c.bottles[0]!.body).toEqual({ zh: '我叫 Ada。', en: 'I’m Ada.' });
+});
+test('没有对话给出的钥匙、把自己锁在里面的钥匙，都报错', () => {
+  expect(shipErrs((f) => { delete f['talks/aft.yaml'].last; })).toMatch(/keys\.yaml.*fore-key/);
+  expect(shipErrs((f) => { f['talks/fore.yaml'] = { last: f['talks/aft.yaml'].last }; delete f['talks/aft.yaml'].last; })).toMatch(/places\.yaml.*fore.*fore-key/);
+});
+test('地点的条件写错编号要报错', () => {
+  expect(shipErrs((f) => { f['places.yaml'].at(-1).needs = { hasKey: 'nope' }; })).toMatch(/places\.yaml.*aft.*nope/);
+  expect(shipErrs((f) => { f['places.yaml'].at(-1).before.until = { been: 'attic' }; })).toMatch(/places\.yaml.*aft.*attic/);
+});
+test('出发地要两种语言都写，日期要加引号；都不写也可以', () => {
+  expect(errs((f) => { f['me.yaml'].from = { zh: '上海' }; })).toMatch(/me\.yaml.*from\.en/); expect(errs((f) => { f['me.yaml'].date = 2026.1; })).toMatch(/me\.yaml.*date/);
+  expect(errs((f) => { f['me.yaml'].from = { zh: '甲', en: 'A' }; f['me.yaml'].date = '2026.10'; })).toBe(''); expect(errs((f) => { f['me.yaml'].from = null; f['me.yaml'].date = null; })).toBe('');
+});
+test('翻到最后一页也是一种去向', () => expect(errs((f) => { f['talks/shop.yaml'].x.start.choices.push({ zh: '翻', en: 'Turn', page: true }); })).toBe(''));

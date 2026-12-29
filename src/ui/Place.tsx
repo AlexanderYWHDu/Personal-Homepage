@@ -9,7 +9,7 @@ import { Collection } from './Collection.tsx';
 import { takeFocus, useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
 import { Menu } from './Menu.tsx';
-import { say, thingName } from './names.ts';
+import { placeName, say, thingName } from './names.ts';
 
 const EYES_OPEN = 'wake';                                         // the opening's node from which the shore can be seen
 
@@ -17,7 +17,6 @@ const EYES_OPEN = 'wake';                                         // the opening
 export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }) {
   const { content: c } = game;
   const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
-  const here = c.places.find((p) => p.id === place)!;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
@@ -87,7 +86,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
       <main class="stage" data-testid="stage">
         <canvas ref={canvas} aria-hidden="true" />
         <header>
-          <h1 ref={title} tabIndex={-1}>{here.name[lang]}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
+          <h1 ref={title} tabIndex={-1}>{placeName(c, progress, place, lang)}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
           <Menu game={game} />
         </header>
         {!room && !intro && (
@@ -100,10 +99,10 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
           <button type="button" class="turn left" data-testid="turn-left" aria-label={say(c, 'left', lang)} onClick={() => turn(-1)}><svg viewBox="0 0 24 40"><path d="M19 3 5 20l14 17" /></svg></button>
           <button type="button" class="turn right" data-testid="turn-right" aria-label={say(c, 'right', lang)} onClick={() => turn(1)}><svg viewBox="0 0 24 40"><path d="m5 3 14 17L5 37" /></svg></button>
         </>}
-        {hover && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, hover.talk, lang)}</p>}
+        {hover && <p class="tag" aria-hidden="true" style={{ transform: `translate(min(${hover.x + 16}px, calc(100cqw - 100% - 8px)), ${Math.max(hover.y - 30, 6)}px)` }}>{thingName(c, progress, hover.talk, lang)}</p>}
         {!intro && <nav class="near" data-testid="near" aria-label={say(c, 'near', lang)} ref={nearby}>
           {things.map((talk) => (
-            <button key={talk} type="button" data-talk={talk} class={hover?.talk === talk ? 'on' : ''} onClick={() => game.touch(talk)}>{thingName(c, talk, lang)}</button>
+            <button key={talk} type="button" data-talk={talk} class={hover?.talk === talk ? 'on' : ''} onClick={() => game.touch(talk)}>{thingName(c, progress, talk, lang)}</button>
           ))}
         </nav>}
       </main>

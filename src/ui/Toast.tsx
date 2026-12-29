@@ -12,10 +12,10 @@ function Note({ game, note }: { game: Game; note: Notice }) {
     const timer = setTimeout(() => game.dropNotice(), STAYS);
     return () => clearTimeout(timer);
   }, [held]);
-  const what = note.kind === 'bottle' ? c.bottles.find((b) => b.id === note.id)?.title : c.items.find((o) => o.id === note.id)?.name;
+  const what = note.kind === 'door' ? undefined : note.kind === 'bottle' ? c.bottles.find((b) => b.id === note.id)?.title : c.items.find((o) => o.id === note.id)?.name;
   return (
     <div class="note" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} onFocusIn={() => setInside(true)} onFocusOut={() => setInside(false)}>
-      <button type="button" onClick={() => game.openNotice()}>{say(c, note.kind === 'bottle' ? 'bottleCame' : 'itemCame', lang)}<b>{what?.[lang]}</b></button>
+      <button type="button" onClick={() => game.openNotice()}>{say(c, `${note.kind}Came`, lang)}{what && <b>{what[lang]}</b>}</button>
       <button type="button" class="drop" aria-label={say(c, 'dropNotice', lang)} onClick={() => game.dropNotice()}><span aria-hidden="true">×</span></button>
     </div>
   );

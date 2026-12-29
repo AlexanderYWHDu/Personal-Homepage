@@ -6,14 +6,15 @@ export interface Keeper { id: string; place: string; name: Text }
 /** A wall of featured works. `browse` is the talk of the cabinet under it, where the rest are kept, e.g. 'bins'. */
 export interface Wall { id: string; slots: number; browse: string }
 export interface Place { id: string; name: Text; open: boolean; level: 'ground' | 'below'; /** the room right above this one */ over?: string;
+  /** what it takes to get in */ needs?: Needs; /** what it is called until then */ before?: { name: Text; until: Needs };
   walls: Wall[]; key?: string; map: { x: number; y: number } }
 export interface Key { id: string; place: string; name: Text; memory: Text }
 /** who: 'narr' | 'you' | a keeper id | a skill id */
 export interface Line extends Text { who: string }
 export interface Needs { anyWork?: string; stuck?: string; lacksKey?: string; hasKey?: string; /** a talk id */ seen?: string;
   /** a place whose featured works have all been looked at */ wall?: string; hasItem?: string;
-  /** every key of the rooms that are open */ allKeys?: true; /** a place that has been stood in */ been?: string }
-export interface Choice extends Text { go?: string; end?: true; links?: true; map?: true; turn?: true; bottles?: true; /** a place to go to */ enter?: string; /** opens the whole paper */ read?: true; gives?: string; needs?: Needs }
+  /** every key of the rooms that are open */ allKeys?: true; /** a place that has been stood in */ been?: string; /** the last page of the log has been turned to */ ended?: true }
+export interface Choice extends Text { go?: string; end?: true; links?: true; map?: true; turn?: true; bottles?: true; /** a place to go to */ enter?: string; /** opens the whole paper */ read?: true; /** turns to the last page of the log */ page?: true; gives?: string; needs?: Needs }
 export interface Node { lines: Line[]; choices: Choice[];
   /** Passages to hear in place of this one; the first whose needs are met wins. */
   instead?: { needs: Needs; go: string }[] }
@@ -25,12 +26,12 @@ export interface Work {
   abstract?: Text; /** the whole paper, from content/papers/<id>.<lang>.md */ text?: Partial<Text>;
 }
 export interface Track { id: string; title: Text; /** in public/songs/ */ file: string; /** minutes:seconds */ length?: string }
-export interface Bottle { id: string; draft?: true; needs?: Needs; title: Text; date?: string; /** at least one language */ body: Partial<Text>; image?: string }
+export interface Bottle { id: string; draft?: true; needs?: Needs; title: Text; date?: string; /** at least one language */ body: Partial<Text>; image?: string; /** scorched at the neck */ soot?: true }
 /** Something that is remembered, and shows up among the items, once the talk `<place>:<id>` has been heard. */
 export interface Item { id: string; place: string; name: Text; memory: Text }
 export interface ShelfEntry { name: Text; image?: string }
 export interface Content {
-  me: { name: string }; stats: Record<Stat, number>; bottles: Bottle[]; items: Item[]; /** short pieces, always there to read */ thoughts: Bottle[]; tracks: Track[];
+  me: { name: string; /** where and when the voyage began; washed out while nobody has said */ from?: Text; date?: string }; stats: Record<Stat, number>; bottles: Bottle[]; items: Item[]; /** short pieces, always there to read */ thoughts: Bottle[]; tracks: Track[];
   /** What a cabinet holds besides works, by the talk of that cabinet: `<place>:<browse>`. */
   shelves: Record<string, ShelfEntry[]>;
   skills: Skill[]; keepers: Keeper[]; places: Place[]; keys: Key[]; works: Work[];

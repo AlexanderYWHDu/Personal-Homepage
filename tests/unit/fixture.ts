@@ -51,3 +51,25 @@ export const content = (): Content => {
   if (!r.content) throw new Error(r.errors.join('\n'));
   return r.content;
 };
+
+/** The same island with a corridor, and at its ends two doors that need something: `aft` every key, `fore` the key that lies in `aft`. */
+export const shipFiles = (): Record<string, any> => {
+  const f = files(), door = (id: string, name: string, needs: object, until: object, y: number) => ({ id, name: t(name), before: { name: t('锁着的门'), until }, needs, open: true, level: 'below', walls: [], map: { x: 50, y } });
+  f['places.yaml'].push(
+    { id: 'corridor', name: t('走廊'), open: true, level: 'below', walls: [], map: { x: 50, y: 50 } },
+    door('fore', '前舱', { hasKey: 'fore-key' }, { hasKey: 'fore-key' }, 10), door('aft', '后舱', { allKeys: true }, { been: 'aft' }, 90),
+  );
+  f['keys.yaml'].push({ id: 'fore-key', place: 'fore', name: t('前舱的钥匙'), memory: t('记得') });
+  f['keepers.yaml'].push({ id: 'stoker', place: 'aft', name: t('炉工') });
+  f['bottles/2.yaml'].needs = { hasKey: 'shop-key' };
+  f['bottles/9.yaml'] = { id: 'ninth', needs: { ended: true }, title: t('九'), body: t('最后一封') };
+  f['ui.yaml']['corridor:fore'] = f['ui.yaml']['corridor:aft'] = t('锁着的门');
+  f['talks/corridor.yaml'] = { fore: way('前门', 'fore'), aft: way('后门', 'aft') };
+  f['talks/aft.yaml'] = { keeper: { start: { lines: [line('stoker', '一')], choices: [bye] } }, last: { start: { lines: [line('narr', '瓶子')], choices: [{ ...t('拿'), gives: 'fore-key', end: true }, bye] } } };
+  return f;
+};
+export const ship = (): Content => {
+  const r = validate(shipFiles());
+  if (!r.content) throw new Error(r.errors.join('\n'));
+  return r.content;
+};

@@ -75,7 +75,7 @@ export function Collection({ game }: { game: Game }) {
     </button>
   );
   return (
-    <Panel game={game} testid="collection" wide title={thingName(c, cabinet, lang)}>
+    <Panel game={game} testid="collection" wide title={thingName(c, game.progress.value, cabinet, lang)}>
       {all.length === 0 ? <p class="hint">{say(c, 'cabinetEmpty', lang)}</p> : <>
         <ul class="reel" data-testid="reel" tabIndex={0} aria-label={say(c, 'cards', lang)} ref={reel}
           onScroll={onScroll} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClickCapture={onClick}>

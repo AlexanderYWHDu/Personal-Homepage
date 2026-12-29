@@ -9,6 +9,7 @@ import type { Content } from './content/types.ts';
 import { createPlayer, follow } from './audio/player.ts';
 import { createTide } from './audio/tide.ts';
 import { createGame } from './game.ts';
+import { letsIn } from './state/progress.ts';
 import { App } from './ui/App.tsx';
 
 const content: Content = raw;
@@ -24,9 +25,9 @@ const game = createGame(content, storage(), (w) => {
 
 // ?lang=zh|en and ?place=<id> open the page somewhere particular, without the title screen.
 const query = new URLSearchParams(location.search);
-const lang = query.get('lang'), place = content.places.find((p) => p.id === query.get('place') && p.open);
+const lang = query.get('lang'), place = query.get('place');
 if (lang === 'zh' || lang === 'en') game.setLang(lang);
-if (place) game.arrive(place.id);
+if (place && letsIn(content, game.progress.value, place)) game.arrive(place);        // a link may not lead past a door that is still shut
 
 effect(() => {
   document.documentElement.lang = game.lang.value === 'zh' ? 'zh-CN' : 'en';

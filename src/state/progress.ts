@@ -6,10 +6,12 @@ export interface Progress {
   bottles: string[]; read: string[];
   /** Places that have been stood in. */
   visited: string[];
+  /** The last page of the log has been turned to. */
+  ended: boolean;
   lang: Lang | null; sound: boolean; paint: boolean;
 }
 
-export const fresh = (): Progress => ({ v: 1, started: false, seen: [], keys: [], bottles: [], read: [], visited: [], lang: null, sound: false, paint: true });
+export const fresh = (): Progress => ({ v: 1, started: false, seen: [], keys: [], bottles: [], read: [], visited: [], ended: false, lang: null, sound: false, paint: true });
 
 const withItem = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
 export const markSeen = (p: Progress, talkId: string): Progress => ({ ...p, seen: withItem(p.seen, talkId) });
@@ -23,12 +25,16 @@ export function isLit(c: Content, p: Progress, placeId: string): boolean {
 const CORRIDOR = 'corridor';
 /** Has been under the island at least once. */
 export const goneBelow = (c: Content, p: Progress): boolean => c.places.some((o) => o.level === 'below' && p.visited.includes(o.id));
+/** Has a door of its own that can be opened by now. */
+export const isReady = (c: Content, p: Progress, placeId: string): boolean => { const needs = c.places.find((o) => o.id === placeId)?.needs; return !!needs && meets(c, p, needs); };
+/** Can be walked into: open, and nothing missing that it takes. */
+export const letsIn = (c: Content, p: Progress, placeId: string): boolean => { const o = c.places.find((x) => x.id === placeId); return !!o?.open && meets(c, p, o.needs); };
 /** Can be gone to straight from the map: anywhere open above ground; below, what has been found, and from the corridor on, all of it. */
 export function canGo(c: Content, p: Progress, placeId: string): boolean {
   const place = c.places.find((o) => o.id === placeId);
-  return !!place?.open && (place.level === 'ground' || p.visited.includes(placeId) || p.visited.includes(CORRIDOR));
+  return !!place && letsIn(c, p, placeId) && (place.level === 'ground' || p.visited.includes(placeId) || p.visited.includes(CORRIDOR));
 }
-/** Every room that is open and has a key is lit; false while there are none. */
+/** Every room that is open and has a key is lit (the key to a door that only needs one is nobody's lamp); false while there are none. */
 export function allKeys(c: Content, p: Progress): boolean {
   const rooms = c.places.filter((o) => o.open && o.key);
   return rooms.length > 0 && rooms.every((o) => isLit(c, p, o.id));
@@ -68,5 +74,6 @@ export function meets(c: Content, p: Progress, needs?: Needs): boolean {
   if (needs.hasItem !== undefined && !itemsHeld(c, p).some((o) => o.id === needs.hasItem)) return false;
   if (needs.allKeys && !allKeys(c, p)) return false;
   if (needs.been !== undefined && !p.visited.includes(needs.been)) return false;
+  if (needs.ended && !p.ended) return false;
   return true;
 }
