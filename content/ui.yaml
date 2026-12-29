@@ -94,6 +94,18 @@ close:
 noWebgl:
   zh: 这个浏览器画不出这座岛。换一个支持 WebGL 2 的浏览器再来。
   en: This browser can’t draw the island. Try one that supports WebGL 2.
+lostGl:
+  zh: 画面断了，没有自己接上。
+  en: The picture dropped out and hasn’t come back.
+ashore:
+  zh: 靠岸
+  en: Ashore
+ashoreTitle:
+  zh: 靠岸：不玩也能逛
+  en: "Ashore: same rooms, no game"
+ashoreNoGl:
+  zh: 去靠岸看，那边不用 3D
+  en: Go ashore instead. It needs no 3D
 otherLang:
   zh: English
   en: 中文
@@ -426,13 +438,13 @@ arcade.north:
   en: North · arcade machines
 arcade.east:
   zh: 东 · 打的那面
-  en: East · the wall for hitting things
+  en: East · for hitting
 arcade.south:
   zh: 南 · 梯子和门
   en: South · ladder and door
 arcade.west:
   zh: 西 · 读的那面
-  en: West · the wall for reading
+  en: West · for reading
 arcade:cabinets:
   zh: 两台街机
   en: Two arcade machines
@@ -468,7 +480,7 @@ record-shop:hatch:
   en: Hatch in the floor
 anime-room.north:
   zh: 北 · 电视和沙发
-  en: North · television and sofa
+  en: North · TV and sofa
 anime-room.east:
   zh: 东 · 灯箱桌
   en: East · light table

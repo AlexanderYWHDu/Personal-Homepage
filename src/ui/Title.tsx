@@ -1,3 +1,4 @@
+import { pathOf } from '../ashore/routes.ts';
 import type { Game } from '../game.ts';
 import { isLit } from '../state/progress.ts';
 import { say } from './names.ts';
@@ -24,7 +25,10 @@ export function Title({ game }: { game: Game }) {
         {p.started
           ? <><button type="button" onClick={() => game.resume()}>{t('resume')}</button><button type="button" onClick={() => { game.panel.value = 'restart'; }}>{t('restart')}</button></>
           : <button type="button" onClick={() => game.start()}>{t('wake')}</button>}
-        <button type="button" class="quiet" data-testid="lang" onClick={() => game.setLang(lang === 'zh' ? 'en' : 'zh')}>{t('otherLang')}</button>
+        <div class="quiet">
+          <a href={pathOf({ kind: 'home' }, lang)}>{t('ashoreTitle')}</a>
+          <button type="button" data-testid="lang" onClick={() => game.setLang(lang === 'zh' ? 'en' : 'zh')}>{t('otherLang')}</button>
+        </div>
       </nav>
       <div class="about">
         <p>{t('about')}</p>

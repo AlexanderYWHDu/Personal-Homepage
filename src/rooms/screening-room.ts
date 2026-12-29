@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
+import { PAPERS } from './papers.ts';
 import { dressing } from './dressing.ts';
 import { makeKit } from './kit.ts';
 import { buildDoor, buildHatch, buildShell } from './shell.ts';
@@ -19,13 +20,7 @@ const views: View[] = [
   { name: 'west', yaw: -Math.PI * 1.5, eye: [0.9, 1.6, SHIFT] },
 ];
 const FRAMES = 5, GAP = 1.02;
-const papers = [
-  { paper: '#a56e1f', tint: '#83481f', ink: '#fbf0d2' },
-  { paper: '#4c6470', tint: '#33454f', ink: '#ece6d2' },
-  { paper: '#3c706c', tint: '#56805f', ink: '#f2f1da' },
-  { paper: '#a93c30', tint: '#6e2a2c', ink: '#f4e6c8' },
-  { paper: '#6b6350', tint: '#54604f', ink: '#f6ecd2' },
-];
+const papers = PAPERS['screening-room:west']!;
 
 export function buildScreeningRoom(works: Work[]): Room {
   const scene = new THREE.Scene();

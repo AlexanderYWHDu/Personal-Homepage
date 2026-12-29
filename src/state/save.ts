@@ -1,13 +1,13 @@
 import type { Content } from '../content/types.ts';
 import { fresh, type Progress } from './progress.ts';
 
-const KEY = 'offshore.v1';
+export const SAVE_KEY = 'offshore.v1';
 
 /** Reads whatever is there and keeps only what still makes sense. Never throws. */
 export function loadProgress(c: Content, storage: Storage | null): Progress {
   const base = fresh();
   let raw: unknown;
-  try { raw = JSON.parse(storage?.getItem(KEY) ?? 'null'); } catch { return base; }
+  try { raw = JSON.parse(storage?.getItem(SAVE_KEY) ?? 'null'); } catch { return base; }
   if (typeof raw !== 'object' || raw === null || (raw as Progress).v !== 1) return base;
   const r = raw as Record<string, unknown>;
   const known = (v: unknown, ok: (s: string) => boolean) =>
@@ -30,7 +30,7 @@ export function loadProgress(c: Content, storage: Storage | null): Progress {
 }
 
 export function saveProgress(p: Progress, storage: Storage | null): void {
-  try { storage?.setItem(KEY, JSON.stringify(p)); } catch { /* private mode or full: play on without saving */ }
+  try { storage?.setItem(SAVE_KEY, JSON.stringify(p)); } catch { /* private mode or full: play on without saving */ }
 }
 
 /** Forgets the story, keeps language and settings. */

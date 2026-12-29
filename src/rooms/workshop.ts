@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildCar } from './car.ts';
-import { cover, type Paper } from './covers.ts';
+import { cover } from './covers.ts';
+import { PAPERS } from './papers.ts';
 import { buildDraft } from './draft.ts';
 import { dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
@@ -19,11 +20,7 @@ const views: View[] = [
 ];
 const BOARDS = 3, GAP = 1.05;
 /** Blueprint, graph paper, brown paper. */
-const papers: Paper[] = [
-  { paper: '#2f5d8a', tint: '#264d75', ink: '#eef4f4', grid: '#5f8ab0' },
-  { paper: '#e6e4d6', tint: '#d6d9cf', ink: '#25323a', grid: '#a9c0c6' },
-  { paper: '#bd9461', tint: '#a97f4f', ink: '#2b1d12' },
-];
+const papers = PAPERS['workshop:west']!;
 
 /** What is sketched under the title, by the id of the project. The canvas is 512 wide and 655 tall. */
 const sketches: Record<string, Draw | undefined> = {

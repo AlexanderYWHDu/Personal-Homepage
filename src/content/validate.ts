@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { Bottle, Choice, Content, Lang, Needs, ShelfEntry, Talk, Text, Track, Work } from './types.ts';
+import { broken, pictures } from '../ashore/markdown.ts';
+import type { Bottle, Choice, Lang, Needs, Post, ShelfEntry, Site, Talk, Text, Track, Work } from './types.ts';
 
 const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
@@ -36,6 +37,7 @@ const letter = {
   body: z.strictObject({ zh: str.optional(), en: str.optional() }).refine((b) => b.zh !== undefined || b.en !== undefined, '至少写一种语言'), image: z.string().optional(),
 };
 const bottle = z.strictObject({ ...letter, needs: needs.optional(), soot: z.literal(true).optional() }), thought = z.strictObject(letter);
+const postHead = z.strictObject({ title: text, date, image: str.nullish().transform((v) => v ?? undefined) }, { error: (o) => (o.code === 'unrecognized_keys' ? `不认识 ${o.keys.join('、')}，开头只能写 title、date、image` : '开头要有 --- 包起来的几行，写 title 和 date') });
 const trackTable = z.array(z.strictObject({ id, title: text, file: str, length: z.string('长度要加引号，比如 "1:05"').regex(/^\d+:[0-5]\d$/, '长度写成 分:秒，比如 "1:05"').optional() }));
 const wallTable = z.array(z.strictObject({ id, slots: z.number().int().min(0), browse: z.string() }));
 const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
@@ -61,7 +63,7 @@ function paperTalk(w: Omit<Work, 'wall'>): Talk {
 const named = <T>(v: T, name: string): T => (typeof v === 'string' ? v.replaceAll('{name}', name)
   : Array.isArray(v) ? v.map((o) => named(o, name)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, o]) => [k, named(o, name)])) : v) as T;
 
-export interface Result { content?: Content; errors: string[]; warnings: string[] }
+export interface Result { content?: Site; errors: string[]; warnings: string[] }
 
 /** files: path relative to content/ -> parsed YAML, or the text itself for papers/*.md. Every error reads "<file>: <field> <reason>". */
 export function validate(files: Record<string, unknown>): Result {
@@ -78,8 +80,9 @@ export function validate(files: Record<string, unknown>): Result {
   const places = table('places.yaml', placeTable), keys = table('keys.yaml', keyTable);
   const ui = table('ui.yaml', uiTable), contact = table('contact.yaml', contactTable);
   const me = table('me.yaml', meTable), stats = table('stats.yaml', statTable), items = table('items.yaml', itemTable);
+  const copy = files['ashore.yaml'] == null ? {} : table('ashore.yaml', uiTable);
   const found: { file: string; bottle: Bottle }[] = [], shelves: Record<string, ShelfEntry[]> = {}, cabinets: { file: string; place: string; holds: Record<string, ShelfEntry[] | null> }[] = [];
-  const thoughts: Bottle[] = [], papers = new Map<string, Partial<Text>>(), unread = new Set<string>();
+  const written: [string, string][] = [], thoughts: Bottle[] = [], papers = new Map<string, Partial<Text>>(), unread = new Set<string>();
   const works: Work[] = [], talks: Record<string, Talk> = {}, source: Record<string, string> = {};
 
   const inOrder = Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1));   // by file name, whatever order the disk gives
@@ -88,6 +91,24 @@ export function validate(files: Record<string, unknown>): Result {
     if (!of) errors.push(`${file}: 文件名要写成 <论文编号>.zh.md 或 <论文编号>.en.md`);
     else if (typeof data !== 'string' || !data.trim()) errors.push(`${file}: （整个文件） 不能为空`);
     else { papers.set(of, { ...papers.get(of), [lang as Lang]: data }); unread.add(file); }
+  }
+  const posts = new Map<string, Post>();
+  for (const [file, data] of inOrder) if (file.startsWith('posts/')) {
+    const [, of, lang] = /^posts\/([a-z0-9-]+)\.(zh|en)\.md$/.exec(file) ?? [], { meta, body } = data as { meta?: unknown; body: string };
+    if (!of) { errors.push(`${file}: 文件名要写成 <编号>.zh.md 或 <编号>.en.md`); continue; }
+    const head = parse(file, postHead, meta), before = posts.get(of);
+    if (!body.trim()) errors.push(`${file}: （正文） 不能为空`);
+    for (const src of pictures(body)) {
+      if (!/^[^/\\:]+$/.test(src)) errors.push(`${file}: 图片 ${src} 要先放进 public/posts/，正文里只写文件名`);
+      else if (/[#?%]/.test(src)) errors.push(`${file}: 图片 ${src} 的文件名里不能有 # ? %，改个名字`);
+    }
+    for (const o of broken(body)) errors.push(`${file}: 图片没有读出来：${o}。文件名里不能有空格，括号要用半角的，紧挨着写：![说明](文件名.jpg)`);
+    if (!head) continue;
+    const { title, image, date } = head;
+    if (!date) { errors.push(`${file}: date 要写日期，比如 "2027-01-15"`); continue; }
+    if (!before) written.push([of, file]);
+    if (before) for (const [k, same] of Object.entries({ title: before.title.zh === title.zh && before.title.en === title.en, date: before.date === date, image: before.image === image })) if (!same) errors.push(`${file}: ${k} 和另一种语言那一份不一样`);
+    posts.set(of, { id: of, title, date, ...(image ? { image } : {}), body: { ...before?.body, [lang as Lang]: body } });
   }
   for (const [file, data] of inOrder) {
     if (file.startsWith('works/')) {
@@ -114,7 +135,7 @@ export function validate(files: Record<string, unknown>): Result {
       const b = parse(file, thought, data);
       if (!b) continue;
       if (thoughts.some((o) => o.id === b.id)) { errors.push(`${file}: id 短文编号重复 ${b.id}`); continue; }
-      thoughts.push(b as Bottle);
+      thoughts.push(b as Bottle); written.push([b.id, file]);
       if (b.draft) warnings.push(`${file}: 还是草稿，改完删掉 draft`);
     } else if (file.startsWith('shelves/')) {
       const holds = parse(file, shelf, data);
@@ -123,7 +144,7 @@ export function validate(files: Record<string, unknown>): Result {
   }
   for (const file of unread) errors.push(`${file}: 没有这篇论文，works/ 里找不到对应的编号`);
   const tracks: Track[] | undefined = files['tracks.yaml'] == null ? [] : table('tracks.yaml', trackTable) as Track[] | undefined;
-  if (!skills || !keepers || !places || !keys || !ui || !contact || !me || !stats || !items || !tracks) return { errors, warnings };
+  if (!skills || !keepers || !places || !keys || !ui || !contact || !me || !stats || !items || !tracks || !copy) return { errors, warnings };
 
   const has = (list: { id: string }[], v: string) => list.some((o) => o.id === v);
   for (const [name, list] of Object.entries({ skills, keepers, places, keys, items, tracks })) {
@@ -146,6 +167,11 @@ export function validate(files: Record<string, unknown>): Result {
     if (n > wall.slots) errors.push(`places.yaml: ${p.id} 的 ${wall.id} 墙有 ${n} 件重点藏品，但只有 ${wall.slots} 个位置`);
   }
 
+  // The four kinds of writing share one set of addresses
+  const ids = [...found.map((o) => [o.bottle.id, o.file]), ...written, ...works.filter((w) => w.kind === 'paper').map((w) => [w.id, source[`work:${w.id}`]!])] as [string, string][];
+  const taken = new Map<string, string>();
+  for (const [name, file] of ids) { const first = taken.get(name); if (first) errors.push(`${file}: id ${name} 和 ${first} 重复，它们共用网址`); else taken.set(name, file); }
+
   const given = new Set(Object.values(talks).flatMap((t) => Object.values(t).flatMap((n) => n.choices.map((c) => c.gives))));
   for (const p of places) {
     if (!p.open) continue;
@@ -153,6 +179,12 @@ export function validate(files: Record<string, unknown>): Result {
     if (p.needs || !keepers.some((k) => k.place === p.id)) continue;              // outdoors, the corridor, and what lies behind a door of its own: no key is counted there
     if (!p.key) errors.push(`places.yaml: ${p.id} 开放了，但没有写 key`);
     else if (!given.has(p.key)) errors.push(`places.yaml: ${p.id} 开放了，但没有任何对话给出 ${p.key}`);
+  }
+
+  // The first thing a keeper says is also what the room's page under ashore/ opens with
+  for (const k of keepers) {
+    const start = talks[`${k.place}:keeper`]?.start;
+    if (start && places.some((p) => p.id === k.place && p.open && p.key) && !start.lines.some((l) => l.who === k.id)) errors.push(`${source[`${k.place}:keeper`]}: keeper 的 start 里要有一句${k.name.zh}（${k.id}）自己说的话`);
   }
 
   for (const k of keys) if (!given.has(k.id) && !places.some((p) => p.key === k.id)) errors.push(`keys.yaml: ${k.id} 没有任何对话给出这把钥匙`);
@@ -205,5 +237,5 @@ export function validate(files: Record<string, unknown>): Result {
   for (const { file, bottle: b } of found) checkNeeds(`${file}:`, b.needs);
   const bottles = found.map((o) => o.bottle);
   if (errors.length) return { errors, warnings };
-  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves } as Content, errors, warnings };
+  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves, copy, posts: [...posts.values()] } as Site, errors, warnings };
 }

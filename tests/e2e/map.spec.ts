@@ -107,13 +107,15 @@ test('竖屏手机上菜单收起来，点开能去地图', async ({ page }) => 
 for (const [width, height] of [[390, 664], [360, 640], [375, 553]] as const) {
   test(`手机 ${width}×${height}：菜单每一项都点得到`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto('/?place=record-shop&lang=zh');
-    await btn(page, /^菜单/).click();
-    const covered = await page.locator('.items button').evaluateAll((all) => all.filter((b) => {
-      const r = b.getBoundingClientRect();
-      return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    }).map((b) => b.textContent));
-    expect(covered).toEqual([]);
+    for (const lang of ['zh', 'en']) {
+      await page.goto(`/?place=record-shop&lang=${lang}`);
+      await btn(page, /^(菜单|Menu)/).click(); await expect(page.locator('.items > *')).toHaveCount(9);
+      const covered = await page.locator('.items > *').evaluateAll((all) => all.filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.left < 0 || r.right > innerWidth || !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }).map((b) => b.textContent));
+      expect(covered, lang).toEqual([]);
+    }
   });
 }
 

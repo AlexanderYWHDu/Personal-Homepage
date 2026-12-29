@@ -14,7 +14,7 @@ import { placeName, say, thingName } from './names.ts';
 const EYES_OPEN = 'wake';                                         // the opening's node from which the shore can be seen
 
 /** A room: the painting, the things in front of you, and the conversation beside it. */
-export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }) {
+export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boolean) => void }) {
   const { content: c } = game;
   const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
@@ -61,9 +61,10 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
         mobile: matchMedia('(pointer: coarse)').matches,
       });
       const st = stage.current;
-      if (!st) { next.dispose(); onNoWebgl(); return; }
+      if (!st) { next.dispose(); onNoWebgl(false); return; }
       st.setPaint(game.progress.value.paint);
       st.setRoom(next, game.view.peek());
+      st.onLost(() => onNoWebgl(true));
       st.onHover((h) => setHover(game.screen.value === 'place' ? h : null));
       st.onPick((talk) => { if (game.going.value) st.hurry(); else if (talk && game.screen.value === 'place') game.touch(talk); else game.next(); });
       for (; waiting.current; waiting.current -= Math.sign(waiting.current)) st.turn(waiting.current > 0 ? 1 : -1);

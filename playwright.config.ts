@@ -18,6 +18,7 @@ export default defineConfig({
   },
   webServer: [
     { command: 'npx vite build && npm run preview', url: 'http://localhost:5191', reuseExistingServer: false, timeout: 60_000 },
+    { command: 'npx vite build -c tests/e2e/stress.config.ts && npx vite preview -c tests/e2e/stress.config.ts --port 5194 --strictPort', url: 'http://localhost:5194/ashore/', reuseExistingServer: false, timeout: 60_000 },
     { command: 'npx vite build -c tests/e2e/shelf.config.ts && npx vite preview -c tests/e2e/shelf.config.ts --port 5193 --strictPort', url: 'http://localhost:5193/shelf.html', reuseExistingServer: false, timeout: 60_000 },
   ],
 });

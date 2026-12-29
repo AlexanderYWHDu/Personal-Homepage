@@ -1,0 +1,82 @@
+# “靠岸”（ashore/ 下面那些网页）自己的界面文字。作品、对话、瓶子都从别的文件来，不写在这里。
+title: { zh: 靠岸, en: Ashore }
+tagline: { zh: 唱片、书、电影，和没写完的话, en: "Records, books, films, and a few things left unfinished" }
+writing: { zh: 文章, en: Writing }
+about: { zh: 关于我, en: About me }
+island: { zh: 去岛上, en: To the island }
+menu: { zh: 菜单, en: Menu }
+skip: { zh: 跳到正文, en: Skip to content }
+other: { zh: English, en: 中文 }        # 换语言的按钮，写的是另一种语言
+rooms: { zh: 房间, en: Rooms }                      # 下面这几个只有读屏念
+pages: { zh: 别的页, en: Other pages }
+neighbours: { zh: 旁边的房间, en: The rooms next door }
+pick: { zh: 挑一件, en: Pick one }
+# 首页
+drifted: { zh: 刚漂来的, en: Just washed up }
+leaf: { zh: 随手翻到, en: Opened at random }
+computer: { zh: 编曲间的电脑, en: On the old computer }
+allWriting: { zh: 全部文章, en: All writing }
+lit: { zh: （你点亮过）, en: (you’ve lit this one) }
+# 房间页
+onWall: { zh: 墙上的, en: On the wall }
+others: { zh: 没上墙的, en: Not on the wall }
+also: { zh: 还有这些, en: Also here }
+crate: { zh: 唱片箱里, en: In the crates }
+card: { zh: 借书卡, en: Library card }
+borrower: { zh: 借书人, en: Borrower }
+remark: { zh: 留言, en: Remarks }
+part-start: { zh: 是什么, en: What it is }
+part-how: { zh: 怎么做, en: How it works }
+part-state: { zh: 做到哪一步, en: How far it’s got }
+toRead: { zh: 读的, en: For reading }
+toPlay: { zh: 打的, en: For hitting }
+keysPick: { zh: 选一个, en: Choose }                # 前面画着 ↑↓
+keysOpen: { zh: 打开, en: Open }                    # 前面写着 ENTER
+backToList: { zh: 选别的, en: Pick another }
+everything: { zh: 全部, en: Show it all }
+answeredEmpty: { zh: 空的。, en: Empty. }
+stuck: { zh: 这只要到岛上才打得开。, en: This one only opens on the island. }
+drawers: { zh: 抽屉, en: Drawers }                  # 只有读屏念
+nextTime: { zh: 下集预告, en: Next time }
+now: { zh: 正在放, en: Now showing }
+next: { zh: 下一场, en: Up next }
+tba: { zh: 还没定, en: To be announced }
+tbaNote: { zh: 空着的票根, en: A blank stub }
+script: { zh: 字幕本, en: Full script }
+nextLine: { zh: 下一句, en: Next line }
+again: { zh: 从头放, en: From the top }
+empty: { zh: 还空着, en: Nothing here yet }
+related: { zh: 说到这间房的, en: Writing that belongs here }
+readAll: { zh: 读全文, en: Read the whole thing }
+abstract: { zh: 摘要, en: Abstract }
+prev-room: { zh: 上一间, en: Previous room }
+next-room: { zh: 下一间, en: Next room }
+# 首页上每间房的件数。英文用 | 分开单数和复数
+count-album: { zh: "{n} 张", en: "{n} record|{n} records" }
+count-book: { zh: "{n} 本", en: "{n} book|{n} books" }
+count-film: { zh: "{n} 部", en: "{n} film|{n} films" }
+count-project: { zh: "{n} 个", en: "{n} project|{n} projects" }
+count-game: { zh: "{n} 个", en: "{n} game|{n} games" }
+count-paper: { zh: "{n} 篇论文", en: "{n} paper|{n} papers" }
+count-anime: { zh: "{n} 部", en: "{n} title|{n} titles" }
+count-track: { zh: "{n} 首", en: "{n} track|{n} tracks" }
+# 文章和关于我
+all: { zh: 全部, en: All }
+which: { zh: 只看一类, en: Show only }              # 只有读屏念
+kind-bottle: { zh: 漂流瓶, en: Bottles }
+kind-thought: { zh: 短文, en: Short pieces }
+kind-paper: { zh: 论文, en: Papers }
+kind-post: { zh: 文章, en: Articles }
+one-bottle: { zh: 漂流瓶, en: Bottle }
+one-thought: { zh: 短文, en: Short piece }
+one-paper: { zh: 论文, en: Paper }
+one-post: { zh: 文章, en: Article }
+newer: { zh: 上一篇, en: Previous }
+older: { zh: 下一篇, en: Next }
+around: { zh: 前后两篇, en: Before and after }      # 只有读屏念
+belongs: { zh: 和这间房有关, en: Goes with }
+voices: { zh: 脑子里的声音, en: The voices }
+site: { zh: 这个网站, en: This site }
+siteText:
+  zh: 这个网站有两种逛法，你现在看的是其中一种。另一种是一座可以走进去的岛，房间是同样的房间，多几个陪你说话的机器人。这样的结构，还有脑子里的那些声音，灵感来自《极乐迪斯科》。
+  en: "There are two ways round this site, and this is one of them. The other is an island you can walk into: the same rooms, plus a few robots to talk to. The shape of it, and the voices in the head, were inspired by Disco Elysium."

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { buildCase } from './cases.ts';
 import { buildCoin, cabinet, pixels } from './coin.ts';
-import { cover, type Paper } from './covers.ts';
+import { cover } from './covers.ts';
+import { PAPERS, type Colours } from './papers.ts';
 import { dressing } from './dressing.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildLadder, buildShell } from './shell.ts';
@@ -16,8 +17,8 @@ const views: View[] = [
   { name: 'west', yaw: -Math.PI * 1.5, eye: [-0.3, 1.6, 0] },
 ];
 const SLOTS = 3, GAP = 1.06;
-const READ: Paper[] = [{ paper: '#a9c4cc', tint: '#d7e2df', ink: '#16303c' }, { paper: '#7fa06a', tint: '#a9bf80', ink: '#16281a' }, { paper: '#5c6b86', tint: '#7f8ea5', ink: '#f0eadb' }];
-const PLAY: Paper[] = [{ paper: '#b8623a', tint: '#d79554', ink: '#23130f' }, { paper: '#23272d', tint: '#454c55', ink: '#f1efe6' }, { paper: '#d86a96', tint: '#f0a0b8', ink: '#2c1024' }];
+const READ = PAPERS['arcade:novels']!;
+const PLAY = PAPERS['arcade:games']!;
 
 export function buildArcade(works: Work[]): Room {
   const scene = new THREE.Scene();
@@ -94,7 +95,7 @@ export function buildArcade(works: Work[]): Room {
   for (let i = 0; i < 6; i++) rod(scene, [-3.2 + i * 0.32, i % 2 ? 1.62 : 1.94, -Z + 0.07], [-2.88 + i * 0.32, i % 2 ? 1.94 : 1.62, -Z + 0.07], 0.016, cyan).castShadow = false;
 
   // WEST and EAST: three pictures each in a frame of light, and a cabinet underneath
-  const hang = (wallName: string, side: number, papers: Paper[], light: THREE.Material) => works.filter((w) => w.featured && w.wall === wallName).slice(0, SLOTS).forEach((w, i) => {
+  const hang = (wallName: string, side: number, papers: Colours[], light: THREE.Material) => works.filter((w) => w.featured && w.wall === wallName).slice(0, SLOTS).forEach((w, i) => {
     const g = hotspot(`work:${w.id}`, side < 0 ? 3 : 1, [side * (X - 0.12), 1.58, side * GAP * (i - 1)], -side * Math.PI / 2);
     cover(kit, g, w, { w: 0.8, h: 1.2 }, papers[i]!, black); box(g, 0.94, 1.34, 0.05, black, 0, 0, -0.04);
     for (const s of [-1, 1]) { box(g, 0.9, 0.02, 0.02, light, 0, s * 0.635, 0).castShadow = false; box(g, 0.02, 1.29, 0.02, light, s * 0.44, 0, 0).castShadow = false; }

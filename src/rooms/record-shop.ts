@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
+import { PAPERS } from './papers.ts';
 import { abstract, dressing, seascape } from './dressing.ts';
 import { buildJazzy } from './jazzy.ts';
 import { makeKit } from './kit.ts';
@@ -17,11 +18,7 @@ const views: View[] = [
   { name: 'west', yaw: -Math.PI * 1.5, eye: [-0.6, 1.6, 0] },
 ];
 const SHELVES = 3;
-const papers = [
-  { paper: '#c9b896', tint: '#b0704c', ink: '#2b2320' },
-  { paper: '#8fb0b8', tint: '#dfe6dc', ink: '#17272d' },
-  { paper: '#39424a', tint: '#6f8f8a', ink: '#e4ddc6' },
-];
+const papers = PAPERS['record-shop:west']!;
 
 export function buildRecordShop(works: Work[]): Room {
   const scene = new THREE.Scene();

@@ -1,9 +1,10 @@
 // The built site as it will be served: under a folder of its own, by a server that knows nothing else.
-import { createReadStream, readFileSync, statSync } from 'node:fs';
+import { createReadStream, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { readContentDir } from '../../src/content/plugin.ts';
 import { btn } from './steps.ts';
 
 const BASE = '/Personal-Homepage/', DIST = join(import.meta.dirname, '../../dist');
@@ -11,7 +12,7 @@ const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.j
 let server: Server, origin: string;
 test.beforeAll(async () => {
   server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url!, 'http://x').pathname), file = join(DIST, path.slice(BASE.length) || 'index.html');
+    const path = decodeURIComponent(new URL(req.url!, 'http://x').pathname), file = join(DIST, path.slice(BASE.length) + (path.endsWith('/') ? 'index.html' : ''));
     if (!path.startsWith(BASE) || !statSync(file, { throwIfNoEntry: false })?.isFile()) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-length': statSync(file).size }); createReadStream(file).pipe(res);
   });
@@ -39,5 +40,57 @@ test('分享预览齐全，图片存在，尺寸 1200×630，不剧透；地址�
 });
 test.describe('没有 JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('有一句说明和 GitHub 链接', async ({ page }) => { await page.goto(`${origin}${BASE}`); const note = page.locator('noscript p'); await expect(note).toBeVisible(); expect(await note.evaluate((e) => (e as HTMLElement).innerText)).toMatch(/打开 JavaScript[\s\S]*need JavaScript/); await expect(note.locator('a')).toHaveAttribute('href', /^https:\/\/github\.com\//); });
+  test('有一句说明、去靠岸的两条路和 GitHub 链接', async ({ page }) => { await page.goto(`${origin}${BASE}`); const note = page.locator('noscript p'); await expect(note).toBeVisible(); expect(await note.evaluate((e) => (e as HTMLElement).innerText)).toMatch(/打开 JavaScript[\s\S]*need JavaScript/); 
+    expect(await note.locator('a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['./ashore/', './ashore/en/', expect.stringMatching(/^https:\/\/github\.com\//)]);
+    for (const [i, lang] of ['zh', 'en'].entries()) { await page.goto(`${origin}${BASE}`); await note.locator('a').nth(i).click(); await expect(page).toHaveURL(`${origin}${BASE}ashore/${lang === 'en' ? 'en/' : ''}`); await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${lang}`)); }
+  });
+});
+
+const PAGES = () => readdirSync(join(DIST, 'ashore'), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('index.html')).map((f) => `ashore/${f.replaceAll('\\', '/').replace(/index\.html$/, '')}`);
+const source = (path: string) => readFileSync(join(DIST, path, 'index.html'), 'utf8');
+test('靠岸：顺着链接走得到每一页，每个站内链接都打得开，编号都存在', async ({ request }) => {
+  const seen = new Map<string, string>(), todo = [`${origin}${BASE}ashore/`], links: [string, string][] = [], files = new Set<string>();
+  while (todo.length) {
+    const url = todo.pop()!; if (seen.has(url)) continue;
+    const r = await request.get(url); expect(r.status(), url).toBe(200); const html = await r.text(); seen.set(url, html);
+    for (const [, tag, at] of html.matchAll(/<(\w+)\b[^>]*?\s(?:href|src|data-src)="([^"]*)"/g)) {
+      const to = new URL(at!.replaceAll('&amp;', '&'), url); if (to.origin !== origin) continue;
+      expect(to.pathname.startsWith(BASE), `${url} → ${at}`).toBe(true); const hash = to.hash; to.hash = ''; to.search = '';
+      if (tag === 'a' && to.pathname.startsWith(`${BASE}ashore/`)) { links.push([to.href, hash]); todo.push(to.href); } else files.add(to.href);
+    }
+  }
+  expect([...seen.keys()].map((u) => u.slice(origin.length + BASE.length)).sort()).toEqual(PAGES().sort()); expect(seen.size).toBeGreaterThan(50);
+  for (const f of files) expect((await request.head(f)).status(), f).toBe(200);
+  const kinds = /^#(bottle|thought|paper|post)$/; for (const [url, hash] of links) if (hash && !(kinds.test(hash) && url.endsWith('/writing/'))) expect(seen.get(url), url + hash).toContain(`id="${hash.slice(1)}"`);
+});
+for (const lang of ['中文', '英文']) test(`靠岸：${lang}每一页打开都没有报错，不请求别人的域名`, async ({ page }) => {
+  test.setTimeout(60_000); const bad: string[] = [];
+  page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); }); page.on('request', (r) => { if (!r.url().startsWith(origin) && !/^(data|blob):/.test(r.url())) bad.push(r.url()); }); page.on('pageerror', (e) => bad.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); });
+  for (const p of PAGES().filter((o) => o.startsWith('ashore/en/') === (lang === '英文'))) await page.goto(`${origin}${BASE}${p}`);
+  expect(bad).toEqual([]);
+});
+test('靠岸：4 Mbps 下 2 秒内看得见字', async ({ browser }) => {
+  test.setTimeout(40_000);
+  for (const p of ['ashore/', 'ashore/record-shop/', 'ashore/writing/self-control/']) {
+    const context = await browser.newContext(), page = await context.newPage(), cdp = await context.newCDPSession(page);
+    await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 500_000, uploadThroughput: 500_000 });
+    await page.goto(`${origin}${BASE}${p}`, { waitUntil: 'commit' });
+    const at = await page.evaluate(() => new Promise<number>((ok) => { new PerformanceObserver((l) => { const e = l.getEntriesByName('first-contentful-paint')[0]; if (e) ok(e.startTime); }).observe({ type: 'paint', buffered: true }); }));
+    console.log(p, Math.round(at)); expect(at, p).toBeLessThan(2000); await context.close();
+  }
+});
+test('靠岸：首页图片不超过 900 KB，房间页首屏不超过 500 KB；都不加载 3D', async ({ page }) => {
+  let sum = 0; const scripts: string[] = [];
+  page.on('response', async (r) => { const u = new URL(r.url()).pathname; if (/\.(webp|jpg|png|svg)$/.test(u)) sum += statSync(join(DIST, u.slice(BASE.length))).size; if (u.endsWith('.js')) scripts.push(u); });
+  for (const p of PAGES().filter((o) => /^ashore\/([a-z-]+\/)?$/.test(o) && o !== 'ashore/en/')) { sum = 0; await page.goto(`${origin}${BASE}${p}`, { waitUntil: 'networkidle' }); expect(sum, p).toBeGreaterThan(50_000); expect(sum, p).toBeLessThan((p === 'ashore/' ? 900 : 500) * 1024); }
+  for (const f of new Set(scripts)) expect(readFileSync(join(DIST, f.slice(BASE.length)), 'utf8'), f).not.toMatch(/WebGLRenderer/);
+});
+test('靠岸：不提那几个要自己找到的地方', () => {
+  const files = readContentDir('content'), hidden = (files['places.yaml'] as { id: string; name: { zh: string; en: string } }[]).filter((p) => ['corridor', 'aft', 'fore'].includes(p.id)); expect(hidden).toHaveLength(3);
+  for (const p of PAGES()) for (const o of hidden) for (const name of [o.name.zh, o.name.en]) expect(source(p).toLowerCase().includes(name.toLowerCase()), `${p}: ${name}`).toBe(false);
+  expect(JSON.stringify(files['ashore.yaml'])).not.toMatch(/船|航行|动力室|钥匙|\bship\b|\bsail|voyage|captain|engine|\bkeys?\b/i);
+});
+test('靠岸：预览图都在，1200×630', async ({ page }) => {
+  await page.goto(`${origin}${BASE}ashore/`); const home = source('ashore/').match(/rel="canonical" href="([^"]+)ashore\/"/)![1]!, shots = new Set(PAGES().map((p) => source(p).match(/og:image" content="([^"]+)"/)![1]!)); expect(shots.size).toBe(9);
+  for (const s of shots) { expect(s.startsWith(home), s).toBe(true); expect(await page.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, `${origin}${BASE}${s.slice(home.length)}`), s).toEqual([1200, 630]); }
 });
