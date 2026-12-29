@@ -168,4 +168,7 @@ test('出发地要两种语言都写，日期要加引号；都不写也可以',
   expect(errs((f) => { f['me.yaml'].from = { zh: '上海' }; })).toMatch(/me\.yaml.*from\.en/); expect(errs((f) => { f['me.yaml'].date = 2026.1; })).toMatch(/me\.yaml.*date/);
   expect(errs((f) => { f['me.yaml'].from = { zh: '甲', en: 'A' }; f['me.yaml'].date = '2026.10'; })).toBe(''); expect(errs((f) => { f['me.yaml'].from = null; f['me.yaml'].date = null; })).toBe('');
 });
+test('出发日期只写了空引号，等于没写', () => {
+  for (const blank of ['', '  ']) { const f = files(); f['me.yaml'].date = blank; expect(validate(f).content!.me.date).toBeUndefined(); }
+});
 test('翻到最后一页也是一种去向', () => expect(errs((f) => { f['talks/shop.yaml'].x.start.choices.push({ zh: '翻', en: 'Turn', page: true }); })).toBe(''));

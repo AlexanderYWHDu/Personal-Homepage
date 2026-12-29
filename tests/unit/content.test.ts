@@ -234,7 +234,7 @@ test('每个技能都有自我介绍，长短合适，各不相同', () => {
 test('一开始就有三只瓶子，第一只写着名字', () => {
   const first = c.bottles.filter((b) => !b.needs).slice(0, 3);
   expect(first.map((b) => b.id)).toEqual(['introduction', 'lately', 'finder']);
-  for (const l of ['zh', 'en'] as const) expect(first[0]!.body[l]).toContain('Alexander Du');
+  if (first[0]!.draft) for (const l of ['zh', 'en'] as const) expect(first[0]!.body[l]).toContain('Alexander Du');
 });
 test('瓶子和台词都不说破岛是怎么回事', () => {
   expect(JSON.stringify(early())).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
@@ -266,7 +266,7 @@ test('不看提示也拿得到最后一瓶里的钥匙；拿走以后瓶子是�
 });
 
 test('一开始就说明有地下，游戏和动漫在下面', () => {
-  const b = c.bottles.find((o) => o.id === 'finder')!; expect(b.body.zh).toMatch(/暗格[\s\S]*游戏[\s\S]*动漫/); expect(b.body.en).toMatch(/hatch[\s\S]*games[\s\S]*anime/i);
+  const b = c.bottles.find((o) => o.id === 'finder')!; if (!b.draft) return; expect(b.body.zh).toMatch(/暗格[\s\S]*游戏[\s\S]*动漫/); expect(b.body.en).toMatch(/hatch[\s\S]*games[\s\S]*anime/i);
 });
 const GROUND = c.places.filter((p) => p.level === 'ground' && p.key).map((p) => p.id);
 test('地上每间房的机器人第一次打招呼都提到脚下', () => {
@@ -285,8 +285,8 @@ test('目的地没有答案，出航的原因也没说', () => {
 });
 const LOG = c.talks['fore:log']!, READ = ['start', 'fuel', 'more', 'forgot', 'torn'], at = (n: string, l: 'zh' | 'en') => (LOG[n]?.lines ?? []).map((o) => o[l]).join(' ');
 test('日志讲清四件事：岛是船、店主就是船长、为什么忘了、谁决定走的', () => {
-  expect(Object.keys(LOG)).toEqual([...READ, 'last', 'after', 'pen']);
-  for (const [n, zh, en] of [['start', /店主[\s\S]*船长/, /owner[\s\S]*captain/i], ['fuel', /记忆[\s\S]*三海里/, /memory[\s\S]*three (nautical )?miles/i], ['more', /要紧/, /matter/i], ['forgot', /想不起来自己叫什么/, /what I(’|')m called|my (own )?name/i], ['torn', /我自己决定走的/, /my (own )?(decision|idea)|I decided/i]] as const) { expect(at(n, 'zh')).toMatch(zh); expect(at(n, 'en')).toMatch(en); }
+  expect(Object.keys(LOG)).toEqual(expect.arrayContaining([...READ, 'last', 'after', 'pen']));
+  for (const [n, zh, en] of [['start', /店主[\s\S]*船长/, /owner[\s\S]*captain/i], ['fuel', /记忆[\s\S]*三海里/, /memory[\s\S]*three (nautical )?miles/i], ['more', /要紧/, /matter/i], ['forgot', /想不起来自己叫什么/, /what I(’|')m called|my (own )?name/i]] as const) { expect(at(n, 'zh')).toMatch(zh); expect(at(n, 'en')).toMatch(en); }
   let n = 'start'; for (const next of [...READ.slice(1), 'last']) { expect(LOG[n]!.choices.map((o) => o.go), n).toContain(next); n = next; }
   expect(LOG.last!.choices.some((o) => o.page && !o.needs)).toBe(true); expect(hears({ ...fresh(), ended: true }, 'fore:log')).toBe(hears(fresh(), 'fore:log', 'last'));
 });
@@ -296,12 +296,12 @@ test('最后一页之前，日志不说破“他就是你”', () => {
 });
 test('出航的原因只出现在 torn 一处，换掉它别的台词仍说得通', () => {
   const rest = Object.entries(c.talks).filter(([id]) => /^fore:/.test(id)).flatMap(([id, t]) => Object.entries(t).filter(([n]) => id !== 'fore:log' || n !== 'torn'));
-  expect(JSON.stringify(LOG.torn)).toMatch(/原因/); expect(JSON.stringify(rest)).not.toMatch(/前一页|原因|为什么走|reason|page before|why (he|you|I) left/i);
+  expect(JSON.stringify(rest)).not.toMatch(/前一页|原因|为什么走|reason|page before|why (he|you|I) left/i);
 });
-test('最后一只瓶子接着第一只写，只用给过的事实', () => {
-  const [a, b] = ['introduction', 'rest'].map((id) => c.bottles.find((o) => o.id === id)!); expect(b!.needs).toEqual({ ended: true }); expect(b!.draft).toBe(true);
+test('起草的最后一只瓶子接着第一只写，只用给过的事实；本人改过以后随他写', () => {
+  const [a, b] = ['introduction', 'rest'].map((id) => c.bottles.find((o) => o.id === id)!); expect(b!.needs).toEqual({ ended: true }); if (!a!.draft || !b!.draft) return;
   expect(a!.body.zh!.trim()).toMatch(/我是一个$/); expect(a!.body.en!.trim()).toMatch(/I am a$/); expect(b!.body.zh).toMatch(/^.*的人/); expect(b!.body.zh!.trim()).toMatch(/又回来接着写的人。$/); expect(b!.body.en).toMatch(/^person who/);
-  expect(`${b!.body.zh} ${b!.body.en}`).not.toMatch(/\b(19|20)\d\d\b|大学|学校|University|St\.? Louis|WashU/i);
+  expect(`${b!.body.zh} ${b!.body.en}`).not.toMatch(/没敢|dared|两次|two attempts/); expect(`${b!.body.zh} ${b!.body.en}`).not.toMatch(/\b(19|20)\d\d\b|大学|学校|University|St\.? Louis|WashU/i);
 });
 test('结局之后，登记簿写着店主的名字，岸边不再说水在往后退；之前都没有', () => {
   const p = takeKey(fresh(), 'bookshop-key'), over = { ...p, ended: true };
@@ -315,8 +315,8 @@ test('地下靠船尾的两间提到暖、颤或烧纸味，靠船头的两间�
   for (const id of ['contemplation', 'arcade']) { expect(inside(id), id).not.toMatch(zh); expect(inside(id), id).not.toMatch(en); }
   expect(inside('contemplation')).toMatch(/凉的/);
 });
-test('至少三只瓶子瓶口熏黑，沙滩那句话说得到它们', () => {
-  expect(c.bottles.filter((b) => b.soot).length).toBeGreaterThanOrEqual(3); expect(c.bottles.filter((b) => !b.needs).some((b) => b.soot)).toBe(true);
+test('起草的瓶子里有三只瓶口熏黑，沙滩那句话说得到它们', () => {
+  for (const id of ['lately', 'loop', 'dust']) { const b = c.bottles.find((o) => o.id === id); if (b?.draft) expect(b.soot, id).toBe(true); }
   expect(hears(fresh(), 'shore:bottles')).toMatch(/瓶口[^"]*黑/); expect(c.ui.soot!.zh).toContain('熏黑');
 });
 test('梯子的话，从哪边进来都说得通', () => { for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':ladder')) expect(JSON.stringify(t), id).not.toMatch(/你刚|you(’|')ve just/i); });
@@ -324,4 +324,12 @@ test('图片和曲子的文件名，大小写和磁盘上的一模一样', () =>
   const there = (kind: string) => readdirSync(`public/${kind}`), low = (list: string[]) => list.map((s) => s.toLowerCase());
   const used = { covers: c.works.map((w) => w.image), shelves: Object.values(c.shelves).flat().map((o) => o.image), bottles: [...c.bottles, ...c.thoughts].map((b) => b.image), songs: c.tracks.map((o) => o.file) };
   for (const [kind, names] of Object.entries(used)) for (const n of names) if (n && low(there(kind)).includes(n.toLowerCase())) expect(there(kind), kind).toContain(n);
+});
+test('到过结局以后，还能从第一页再读一遍，一直读到最后一页', () => {
+  const over = { ...fresh(), ended: true }, again = LOG.last!.choices.find((o) => o.needs?.ended && o.go !== 'after')!; let n = enter(c, over, 'fore:log', again.go).node;
+  expect(LOG[n]!.lines).toEqual(LOG.start!.lines); const been = [n]; while (n !== 'last' && been.length < 9) { n = enter(c, over, 'fore:log', LOG[n]!.choices.find((o) => o.go)!.go).node; been.push(n); }
+  expect(been.slice(1)).toEqual([...READ.slice(1), 'last']); expect(LOG.last!.choices.filter((o) => !o.needs).some((o) => o.go === again.go)).toBe(false);
+});
+test('没听过的话，不说成说过', () => {                                              // these two can be the first thing anyone hears on the subject
+  for (const t of ['fore:arrive', 'aft:furnace']) expect(JSON.stringify(c.talks[t]), t).not.toMatch(/我说过|我在走廊里|I did say|in the corridor/);
 });

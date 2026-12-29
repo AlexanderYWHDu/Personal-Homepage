@@ -73,3 +73,7 @@ test('第九把钥匙不影响“集齐”：少一把房间钥匙，拿着它�
   const odd = takeKey(fresh(), 'fore-key'); expect(allKeys(s, odd)).toBe(false); expect(allKeys(s, all)).toBe(true); expect(isLit(s, odd, 'fore')).toBe(false); expect(isReady(s, odd, 'fore')).toBe(true);
 });
 test('ended 条件只在到过结局后满足', () => { expect(meets(s, fresh(), { ended: true })).toBe(false); expect(meets(s, { ...fresh(), ended: true }, { ended: true })).toBe(true); });
+test('没走过走廊，能开的门也能从地图上直接进；别的门不行', () => {
+  const s = ship(), p = { ...fresh(), keys: ['shop-key'], visited: ['shop'] }; expect(isReady(s, p, 'aft')).toBe(true); expect(canGo(s, p, 'aft')).toBe(true);
+  expect(canGo(s, p, 'corridor')).toBe(false); expect(canGo(s, p, 'fore')).toBe(false); expect(canGo(s, { ...p, keys: [] }, 'aft')).toBe(false);
+});

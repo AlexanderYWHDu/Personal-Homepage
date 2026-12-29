@@ -5,8 +5,8 @@ arrive:
         zh: 里面没有人。三面都是窗，灯还开着，光在桌上慢慢地晃。
         en: There’s nobody in here. Windows on three sides. The lamp’s been left on, and its light slides slowly back and forth across the table.
       - who: logic
-        zh: 门是从外面锁的。我说过，里面没有人。
-        en: The door was locked from outside. Nobody’s in. I did say.
+        zh: 门是从外面锁的，里面当然没有人。
+        en: The door was locked from the outside. Of course there’s nobody in.
       - who: whatif
         zh: 出来的那个人锁上门，把钥匙塞进一只瓶子，再写上“最后烧”。他舍不得。
         en: Whoever came out locked it, put the key in a bottle, and wrote “burn this one last”. They couldn’t quite let it go.
@@ -60,7 +60,7 @@ log:
       - needs:
           ended: true
         go: last
-    lines:
+    lines: &page1
       - who: narr
         zh: 一本航海日志，摊开着。字迹你认得，“口”都没有封上。你翻回第一页。
         en: A ship’s log, lying open. You know the handwriting. The o’s don’t quite close. You turn back to page one.
@@ -70,7 +70,7 @@ log:
       - who: trial
         zh: 登记簿上的“店主”，和这一页，是同一只手写的。
         en: The same hand signed “the owner” in the register.
-    choices:
+    choices: &on1
       - zh: 往下翻。
         en: Turn the page.
         go: fuel
@@ -78,6 +78,10 @@ log:
         zh: 先放着。
         en: Leave it for now.
         end: true
+  # 到过结局的人点“从头再看一遍”时用，内容和 start 一样
+  again:
+    lines: *page1
+    choices: *on1
   fuel:
     lines:
       - who: narr
@@ -157,6 +161,11 @@ log:
         needs:
           ended: true
         go: after
+      - zh: 从头再看一遍。
+        en: Read it again from the start.
+        needs:
+          ended: true
+        go: again
       - *shut
   after:
     lines:

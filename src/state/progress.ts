@@ -29,10 +29,10 @@ export const goneBelow = (c: Content, p: Progress): boolean => c.places.some((o)
 export const isReady = (c: Content, p: Progress, placeId: string): boolean => { const needs = c.places.find((o) => o.id === placeId)?.needs; return !!needs && meets(c, p, needs); };
 /** Can be walked into: open, and nothing missing that it takes. */
 export const letsIn = (c: Content, p: Progress, placeId: string): boolean => { const o = c.places.find((x) => x.id === placeId); return !!o?.open && meets(c, p, o.needs); };
-/** Can be gone to straight from the map: anywhere open above ground; below, what has been found, and from the corridor on, all of it. */
+/** Can be gone to straight from the map: anywhere open above ground; below, what has been found, a door that opens now, and from the corridor on, all of it. */
 export function canGo(c: Content, p: Progress, placeId: string): boolean {
   const place = c.places.find((o) => o.id === placeId);
-  return !!place && letsIn(c, p, placeId) && (place.level === 'ground' || p.visited.includes(placeId) || p.visited.includes(CORRIDOR));
+  return !!place && letsIn(c, p, placeId) && (place.level === 'ground' || p.visited.includes(placeId) || p.visited.includes(CORRIDOR) || isReady(c, p, placeId));
 }
 /** Every room that is open and has a key is lit (the key to a door that only needs one is nobody's lamp); false while there are none. */
 export function allKeys(c: Content, p: Progress): boolean {

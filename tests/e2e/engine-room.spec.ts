@@ -12,6 +12,10 @@ test('八把钥匙的旧存档：继续，看到提示，点开是 B1，门亮�
   await door.click(); await expect(page.getByRole('heading', { level: 1 })).toContainText('动力室'); await expect(page.getByTestId('log')).toContainText('压力表');
   await btn(page, '地图').click(); await expect(btn(page, '动力室')).toHaveClass(/lit/); await expect(page.getByTestId('toast')).not.toContainText('现在能开了');
 });
+test('八间房都从暗格下去、没进过走廊：提示点开，那扇门照样点得进去', async ({ page }) => {
+  await preload(page, KEYS, [], ['shore', ...ROOMS]); await page.goto('/?lang=zh'); await btn(page, '继续').click(); await page.getByTestId('toast').getByRole('button').first().click();
+  await expect(btn(page, '走廊')).toBeDisabled(); await btn(page, /锁着的门，南面.*现在能开了/).click(); await expect(page.getByRole('heading', { level: 1 })).toContainText('动力室');
+});
 test('没集齐就打开 ?place=aft，停在标题页，页面上没有“动力室”', async ({ page }) => {
   await preload(page, KEYS.slice(1), [], ['corridor']); await page.goto('/?place=aft&lang=zh'); await expect(btn(page, '继续')).toBeVisible(); await expect(page.locator('body')).not.toContainText('动力室');
 });

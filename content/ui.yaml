@@ -63,7 +63,7 @@ itemCame:
   en: "You remember this: "
 doorCame:
   zh: 地下那扇锁着的门，现在能开了。
-  en: That locked door downstairs opens now.
+  en: The locked door downstairs will open now.
 dropNotice:
   zh: 收起提示
   en: Dismiss
@@ -156,7 +156,7 @@ floorHint:
   en: Once you’ve been in the corridor, you’ll know the other doors.
 ready:
   zh: 现在能开了
-  en: It opens now
+  en: Opens now
 map.fore:
   zh: 锁着的门，北面
   en: A locked door, north side
@@ -720,7 +720,7 @@ voyage.from:
   en: Sailed from
 voyage.date:
   zh: 出发日期
-  en: On
+  en: Date of sailing
 voyage.fuel:
   zh: 燃料
   en: Fuel
