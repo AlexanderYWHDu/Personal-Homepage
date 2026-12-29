@@ -228,6 +228,48 @@ test('工作室：夹子上换一张，蓝图跟着换；三段并排，链接�
 });
 crowded('workshop', 'project');
 
+const games = [...site.works.filter((w) => w.room === 'arcade' && w.wall === 'novels'), ...site.works.filter((w) => w.room === 'arcade' && w.wall !== 'novels')], heard = (i: number) => site.talks[`work:${games[i]!.id}`]!.start!.lines;
+const hash = (page: Page) => new URL(page.url()).hash, line = (page: Page) => shown(page).locator('[data-now] .first');
+test('游戏厅：上下键只移光标，网址不变；回车打开，刷新还在；Esc 回来，焦点还在那一行', async ({ page }) => {
+  await page.goto('/ashore/arcade/'); await expect(picks(page).first()).toBeVisible(); await expect(shown(page)).toHaveCount(0);
+  await page.keyboard.press('ArrowDown'); await expect(picks(page).nth(1)).toBeFocused(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowUp'); await expect(picks(page).nth(1)).toBeFocused(); await expect(nowPicked(page)).toHaveAttribute('data-pick', games[1]!.id); expect(hash(page)).toBe(''); await expect(shown(page)).toHaveCount(0);
+  await page.keyboard.press('Enter'); await expect(title(page)).toHaveText(games[1]!.title.zh); await expect(title(page)).toBeFocused(); await expect(picks(page).first()).toBeHidden(); expect(hash(page)).toBe(`#${games[1]!.id}`); await expect(line(page)).toHaveText(heard(1)[0]!.zh);
+  await page.reload(); await expect(title(page)).toHaveText(games[1]!.title.zh);
+  await page.keyboard.press('Escape'); await expect(shown(page)).toHaveCount(0); await expect(picks(page).nth(1)).toBeFocused(); expect(hash(page)).toBe(''); await page.keyboard.press('Escape'); await expect(picks(page).nth(1)).toBeFocused();
+});
+test('游戏厅：点一下就打开；“选别的”回去；换语言跟着开着的那个走', async ({ page }) => {
+  await page.goto('/ashore/arcade/'); await picks(page).nth(3).click(); await expect(title(page)).toHaveText(games[3]!.title.zh); await expect(page.locator('[data-other]').first()).toHaveJSProperty('hash', `#${games[3]!.id}`);
+  await page.getByRole('button', { name: '选别的' }).click(); await expect(picks(page).nth(3)).toBeFocused(); expect(hash(page)).toBe(''); await expect(page.locator('[data-other]').first()).toHaveJSProperty('hash', '');
+});
+test('游戏厅：带编号的链接直接看到那个游戏；编号写错停在选关，没有报错', async ({ page }) => {
+  const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message));
+  await page.goto('/ashore/arcade/#rewrite'); await expect(shown(page)).toHaveAttribute('data-work', 'rewrite'); await expect(picks(page).first()).toBeHidden();
+  for (const h of ['no-such', '%E0%A4%A']) { await page.goto('/ashore/'); await page.goto(`/ashore/arcade/#${h}`); await expect(picks(page).first()).toBeVisible(); await expect(shown(page)).toHaveCount(0); }
+  expect(bad).toEqual([]);
+});
+test('游戏厅：对话一句一句出，点框、空格、回车都行；“全部”点开是全文；再打开从第一句开始', async ({ page }) => {
+  await page.goto('/ashore/arcade/'); await page.keyboard.press('Enter'); const said_ = heard(0); await expect(line(page)).toHaveText(said_[0]!.zh); await expect(shown(page).locator('[data-now] .second')).toHaveCount(0);
+  const go = [() => page.keyboard.press('Enter'), () => page.keyboard.press('Space'), () => shown(page).locator('[data-screen]').click({ position: { x: 60, y: 60 } })];
+  for (let i = 1; i < said_.length; i++) { await go[(i - 1) % 3]!(); await expect(line(page)).toHaveText(said_[i]!.zh); }
+  const all = shown(page).locator('.script li'); await expect(all.first()).toBeHidden(); await shown(page).getByText('全部', { exact: true }).click(); await expect(all).toHaveCount(said_.length); await expect(all.first()).toBeVisible();
+  await page.keyboard.press('Escape'); await page.keyboard.press('Enter'); await expect(line(page)).toHaveText(said_[0]!.zh);
+});
+for (const how of [{ javaScriptEnabled: false }, { contextOptions: { reducedMotion: 'reduce' as const } }]) test.describe(`游戏厅，${Object.keys(how)[0]}`, () => {
+  test.use(how);
+  test('对话都摊开，没有按了没用的按钮', async ({ page }) => { await page.goto('/ashore/arcade/#rewrite'); await expect(page.locator('#rewrite .script li').last()).toBeVisible(); await expect(page.locator('[data-next]:visible')).toHaveCount(0); if ('javaScriptEnabled' in how) { await expect(page.locator('[data-back]:visible')).toHaveCount(0); await expect(picks(page).first()).toBeVisible(); await expect(shown(page)).toHaveCount(games.length); } });
+});
+for (const width of [390, 1280]) test(`游戏厅：二十个、长名字、扁的高的封面、最长的一句都放得下，${width} 宽`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  for (const lang of ['', 'en/']) {
+    await page.goto(`${STRESS}/ashore/${lang}arcade/`); await expect(picks(page)).toHaveCount(20); expect(await wide(page)).toBeLessThanOrEqual(0);
+    for (const i of [19, 8, 0]) { const p = picks(page).nth(i), id = (await p.getAttribute('data-pick'))!; await p.click(); await expect(shown(page), id).toHaveAttribute('data-work', id); expect(await wide(page), id).toBeLessThanOrEqual(0); await page.keyboard.press('Escape'); }
+    for (const id of ['novel-1', 'novel-2', 'novel-3', 'play-4', ...games.map((w) => w.id)]) {
+      await page.goto('about:blank'); await page.goto(`${STRESS}/ashore/${lang}arcade/#${id}`); await expect(shown(page)).toHaveAttribute('data-work', id); expect(await wide(page), id).toBeLessThanOrEqual(0); const n = await shown(page).locator('.script li').count(), tall = async () => (await shown(page).locator('[data-screen]').boundingBox())!.height, h = await tall();
+      for (let i = 1; i < n; i++) { await nextLine(page).click(); expect(await tall(), `${lang}${id} ${i}`).toBe(h); }      // the frame keeps still
+    }
+  }
+});
+
 test('按“跳到正文”不会换掉正在看的那一件', async ({ page }) => {
   await page.goto('/ashore/record-shop/#the-unattended'); await page.locator('.skip').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/#main$/); await expect(shown(page)).toHaveAttribute('data-work', 'the-unattended');
 });
@@ -288,7 +330,7 @@ for (const lang of ['', 'en/']) test(`390、768、1280、1920 都不横向溢出
   test.setTimeout(40_000);
   for (const p of ['', ...ROOMS.map((r) => `${r}/`), 'writing/', 'writing/self-control/', 'writing/loop/', 'about/']) { await page.goto(`/ashore/${lang}${p}`); for (const width of [390, 768, 1280, 1920]) { await page.setViewportSize({ width, height: 900 }); expect(await wide(page), `${p} ${width}`).toBeLessThanOrEqual(0); } }
 });
-for (const [room, n] of Object.entries(COUNTS)) if (['record-shop', 'bookshop', 'screening-room'].includes(room)) test(`脚本没下载下来：${room} 的作品照样一件不少`, async ({ page }) => {
+for (const [room, n] of Object.entries(COUNTS)) if (n) test(`脚本没下载下来：${room} 的作品照样一件不少`, async ({ page }) => {
   await page.route('**/*.js', (r) => r.abort()); await page.goto(`/ashore/${room}/`); await expect(page.locator('html')).not.toHaveClass(/js/); await expect(shown(page)).toHaveCount(n);
 });
 test('放映室：连着快点也一句一句往下；别处选中了字，按钮照样管用', async ({ page }) => {

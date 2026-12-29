@@ -2,6 +2,7 @@
 // All the things are in the page from the start, one under the other; the script then shows one at a time.
 import type { VNode } from 'preact';
 import type { Track, Work } from '../content/types.ts';
+import { arcade } from './Arcade.tsx';
 import { bookshop } from './Bookshop.tsx';
 import { link, word, type View } from './Document.tsx';
 import { About, Cover, Pick, Tracks } from './parts.tsx';
@@ -33,7 +34,7 @@ const plain: Look = {
 };
 
 /** Room id → its own way of showing things; the others share the plain one. */
-export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop };
+export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop, arcade };
 
 export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo; all: RoomInfo[] }) {
   const { id } = r.place, look = LOOKS[id] ?? plain, at = all.findIndex((o) => o.place.id === id), next = (by: number) => all[(at + by + all.length) % all.length]!;

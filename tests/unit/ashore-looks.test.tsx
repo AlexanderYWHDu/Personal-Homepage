@@ -44,3 +44,10 @@ test('工作室：小车的画只跟着 ROS2 那张；没有这个项目，或�
   expect(times(html, /item-ros-car\.webp/)).toBe(1); expect(html.split('id="learning-ros2"')[1]).toContain('item-ros-car.webp'); expect(html).toContain(`alt="${site.items.find((o) => o.id === 'ros-car')!.name.zh}"`);
   expect(page('workshop', [other])).not.toContain('item-ros-car'); expect(page('workshop', [car], { items: [] })).not.toContain('item-ros-car');
 });
+
+test('游戏厅：先读的后打的，各自先墙上后其余，编号连着排；空的一组没有标题', () => {
+  const g = (id: string, wall: string, featured = true) => thing('game', 'arcade', id, { wall, featured }), html = page('arcade', [g('a', 'games'), g('b', 'novels', false), g('c', 'novels'), g('d', 'games', false)]);
+  expect([...html.matchAll(/data-pick="(.)"/g)].map((m) => m[1])).toEqual(['c', 'b', 'a', 'd']); expect([...html.matchAll(/data-work="(.)"/g)].map((m) => m[1])).toEqual(['c', 'b', 'a', 'd']);
+  expect([...html.matchAll(/class="no"[^>]*>(\d+)</g)].map((m) => m[1])).toEqual(['1', '2', '3', '4']); expect(html.indexOf('读的</h2>')).toBeLessThan(html.indexOf('打的</h2>')); expect(html).toContain('读的</h2>');
+  const one = page('arcade', [g('a', 'games')]); expect(one).not.toContain('读的</h2>'); expect(one).toContain('打的</h2>');
+});

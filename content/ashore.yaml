@@ -28,6 +28,12 @@ remark: { zh: 留言, en: Remarks }
 part-start: { zh: 是什么, en: What it is }
 part-how: { zh: 怎么做, en: How it works }
 part-state: { zh: 做到哪一步, en: How far it’s got }
+toRead: { zh: 读的, en: For reading }
+toPlay: { zh: 打的, en: For hitting }
+keysPick: { zh: 选一个, en: Choose }                # 前面画着 ↑↓
+keysOpen: { zh: 打开, en: Open }                    # 前面写着 ENTER
+backToList: { zh: 选别的, en: Pick another }
+everything: { zh: 全部, en: Show it all }
 now: { zh: 正在放, en: Now showing }
 next: { zh: 下一场, en: Up next }
 tba: { zh: 还没定, en: To be announced }
