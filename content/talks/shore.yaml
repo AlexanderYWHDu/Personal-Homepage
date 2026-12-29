@@ -72,6 +72,23 @@ sea:
         zh: 先看看别的。
         en: I’ll look around.
         end: true
+    instead:
+      - needs:
+          ended: true
+        go: moving
+  moving:
+    lines:
+      - who: narr
+        zh: 没有船，也没有别的岸。
+        en: No ship. No other shore.
+      - who: balance
+        zh: 岛在往前走。
+        en: The island’s going forwards.
+      - who: occam
+        zh: 不是潮水。
+        en: It isn’t the tide.
+    choices:
+      - *a2
 bottles:
   start:
     lines:

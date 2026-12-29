@@ -30,7 +30,16 @@ export const COAST = {
   land: `${line(coast)}Z`, south: line(coast.slice(EAST, EAST + SOUTH + 1)),
   starboard: line(coast.slice(0, EAST + 1)), port: line([...coast.slice(EAST + SOUTH), coast[0]!]),
   depths: [3.4, 7.4, 12.4, 18.6].map((d, i) => `${line(ring(d, 2.6 + i * 0.7, 2 + i * 0.5))}Z`).reverse(),
+  /** What the island leaves behind it: pairs of lines opening out from the south edge, the outermost first. */
+  wake: [21, 13.5, 6].map((x, i) => [-1, 1].map((s) => `M${50 + s * x} ${94 - i * 0.4}C${50 + s * (x + 4 - i)} 98 ${50 + s * (x + 11 - i * 3.4)} 105 ${50 + s * (x + 25 - i * 7)} 113`).join('')),
 };
+/** Where the island is just now: due north at four knots, up a stretch of the South Pacific with no land in it (55° to 5° S, between 115° and 122° W),
+ *  and at the top round to the bottom again on another meridian. Four knots is 4′ of latitude an hour. */
+export function fixAt(ms: number): { lat: string; lon: string } {
+  const RUN = 50 * 60, gone = ms / 3_600_000 * 4, lap = Math.floor(gone / RUN);
+  const write = (minutes: number) => { const k = Math.round(minutes * 1000), m = k % 60_000; return `${(k - m) / 60_000}°${(m / 1000).toFixed(3).padStart(6, '0')}′`; };
+  return { lat: write(55 * 60 - (gone - lap * RUN)), lon: write((115 + lap * 0.618034 % 1 * 7) * 60) };
+}
 /** The footpath from the shore to a house. */
 export const pathTo = ([sx, sy]: Point, [x, y]: Point): string => `M${sx} ${sy - 3.5}C${50 + (x - 50) * 0.1} ${(sy + y) / 2 + 9} ${x} ${y + 17} ${x} ${y + 9.5}`;
 

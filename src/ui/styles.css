@@ -93,6 +93,7 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
 @media (max-height: 480px) and (orientation: landscape) { .below .north { display: none; } .chart.below { aspect-ratio: auto; width: min(100%, 800px); } .below .node { padding: 4px 2px 2px; } .below .node b { font-size: 14px; } }
 @container (max-aspect-ratio: 1) { .chart.below { aspect-ratio: .8; width: min(100%, calc((100cqh - 122px) * .8)); } }
 .lost { margin: 0; padding: 0 16px 12px; text-align: center; font-size: 15px; color: var(--ink); }
+.wake { stroke: url(#wake); stroke-width: .5; } .fix { position: absolute; left: 22px; bottom: 16px; font-size: 14px; line-height: 1.6; font-variant-numeric: tabular-nums; white-space: pre-line; color: var(--soft); }
 .path { stroke: #6e6247; stroke-width: .35; stroke-dasharray: 1 1.4; }
 .north { stroke: var(--ink); stroke-width: .4; fill: var(--ink); } .north text { stroke: none; font-size: 4px; font-weight: 700; text-anchor: middle; }
 .node { position: absolute; translate: -50% -22px; min-width: 76px; min-height: 44px; padding: 6px 6px 4px; display: grid; justify-items: center; line-height: 1.3; border-radius: 4px; color: var(--ink); }

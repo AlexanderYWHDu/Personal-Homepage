@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { canGo, goneBelow, isLit, isReady, meets } from '../state/progress.ts';
-import { COAST, doorTo, HALL, pathTo, type Point } from './chart.ts';
+import { COAST, doorTo, fixAt, HALL, pathTo, type Point } from './chart.ts';
 import { takeFocus } from './keys.ts';
 import { Menu } from './Menu.tsx';
 import { placeName, say } from './names.ts';
@@ -15,6 +15,7 @@ export function MapView({ game }: { game: Game }) {
   const lang = game.lang.value, p = game.progress.value, t = (key: string) => say(c, key, lang);
   const deep = goneBelow(c, p);
   const [floor, setFloor] = useState(game.level.value ?? (deep ? c.places.find((o) => o.id === game.place.value)!.level : 'ground'));
+  const [fix] = useState(() => fixAt(Date.now()));                                      // read off once, each time the map is opened
   const asked = game.level.value;
   useEffect(() => { if (asked) setFloor(asked); }, [asked]);                         // the news about a door may be opened with the map already out
   const shore = c.places.find((o) => o.id === 'shore')!, places = c.places.filter((o) => o.level === floor);
@@ -42,6 +43,8 @@ export function MapView({ game }: { game: Game }) {
         <svg viewBox="0 0 100 100" preserveAspectRatio={floor === 'below' ? 'none' : undefined} aria-hidden="true">
           {floor === 'ground' ? <>
             {COAST.depths.map((d, i) => <path key={i} class="depth" d={d} style={{ opacity: 0.4 + i * 0.2 }} />)}
+            {p.ended && <><defs><linearGradient id="wake" gradientUnits="userSpaceOnUse" x1="0" y1="93" x2="0" y2="112"><stop stop-color="#22616b" /><stop offset="1" stop-color="#22616b" stop-opacity="0" /></linearGradient></defs>
+              {COAST.wake.map((d, i) => <path key={d} class="wake" d={d} style={{ opacity: 1 - i * 0.25 }} />)}</>}
             <path class="land" d={COAST.land} /><path class="south" d={COAST.south} />
             <path class="starboard" d={COAST.starboard} /><path class="port" d={COAST.port} />
             {places.filter((o) => o !== shore).map((o) => <path key={o.id} class="path" d={pathTo(at(shore), at(o))} />)}
@@ -62,6 +65,7 @@ export function MapView({ game }: { game: Game }) {
           );
         })}
       </div>
+      {p.ended && <p class="fix">{t('voyage.fix').replace('{lat}', fix.lat).replace('{lon}', fix.lon)}</p>}
       {floor === 'below' && !p.visited.includes('corridor') && <p class="lost">{t('floorHint')}</p>}
     </main>
   );

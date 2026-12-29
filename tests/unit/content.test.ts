@@ -303,3 +303,8 @@ test('最后一只瓶子接着第一只写，只用给过的事实', () => {
   expect(a!.body.zh!.trim()).toMatch(/我是一个$/); expect(a!.body.en!.trim()).toMatch(/I am a$/); expect(b!.body.zh).toMatch(/^.*的人/); expect(b!.body.zh!.trim()).toMatch(/又回来接着写的人。$/); expect(b!.body.en).toMatch(/^person who/);
   expect(`${b!.body.zh} ${b!.body.en}`).not.toMatch(/\b(19|20)\d\d\b|大学|学校|University|St\.? Louis|WashU/i);
 });
+test('结局之后，登记簿写着店主的名字，岸边不再说水在往后退；之前都没有', () => {
+  const p = takeKey(fresh(), 'bookshop-key'), over = { ...p, ended: true };
+  expect(hears(p, 'bookshop:ledger')).not.toContain(c.me.name); expect(hears(over, 'bookshop:ledger')).toContain(c.me.name); expect(hears(over, 'bookshop:ledger')).toContain('不是很多人');
+  expect(hears(p, 'shore:sea')).toContain('水在往后退'); expect(hears(over, 'shore:sea')).not.toContain('水在往后退'); expect(hears(over, 'shore:sea')).toMatch(/岛在往前走[\s\S]*不是潮水/);
+});

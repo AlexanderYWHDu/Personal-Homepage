@@ -35,3 +35,24 @@ test.describe('手机竖屏', () => {
     await expect(sheet.locator('.washed')).toHaveCount(kind === 'none' ? 2 : 1); await sheet.locator('header button').click(); await expect(sheet).toHaveCount(0);
   });
 });
+const ended = (page: Page) => page.addInitScript((keys) => { if (!localStorage.getItem('offshore.v1')) localStorage.setItem('offshore.v1', JSON.stringify({ v: 1, started: true, seen: [], keys, visited: ['corridor', 'aft', 'fore'], ended: true, lang: 'zh', sound: false, paint: true })); }, KEYS);
+test('到过结局：地图有尾流和坐标，关掉再开坐标不同；重新开始后都没有了', async ({ page }) => {
+  await ended(page); await page.goto('/?place=shore&lang=zh'); await btn(page, '地图').click(); const fix = page.locator('.fix');
+  await expect(fix).toHaveText(/^南纬 \d+°\d\d\.\d{3}′\s西经 1\d\d°\d\d\.\d{3}′$/); await expect(page.locator('.wake')).toHaveCount(3); const was = await fix.textContent();
+  await page.waitForTimeout(1500); expect(await fix.textContent()).toBe(was);
+  await btn(page, 'B1').click(); await expect(fix).toHaveText(was!); await expect(page.locator('.wake')).toHaveCount(0); await btn(page, '地上').click();
+  await btn(page, '岸边').click(); await btn(page, '地图').click(); await expect(fix).not.toHaveText(was!);
+  await page.goto('/?lang=zh'); await btn(page, '重新开始').click(); await page.getByTestId('restart').locator('.answers button').last().click(); await btn(page, '醒来').click(); await btn(page, '跳过').click(); await btn(page, '地图').click();
+  await expect(page.getByTestId('map')).toBeVisible(); await expect(fix).toHaveCount(0); await expect(page.locator('.wake')).toHaveCount(0);
+});
+for (const [width, height] of [[1280, 720], [768, 1024], [375, 667], [812, 375]] as const) test(`${width}×${height}：坐标不压住地图上的名字，也不出屏`, async ({ page }) => {
+  await page.setViewportSize({ width, height }); await ended(page);
+  for (const lang of ['zh', 'en']) {
+    await page.goto(`/?place=shore&lang=${lang}`); if (await page.locator('.fold').isVisible()) await page.locator('.fold').click(); await btn(page, lang === 'zh' ? '地图' : 'Map').click();
+    for (const floor of [1, 0]) {
+      await page.locator('.floors button').nth(floor).click();
+      const hit = await page.evaluate(() => { const box = (e: Element) => e.getBoundingClientRect(), f = box(document.querySelector('.fix')!); return { off: f.left < 0 || f.right > innerWidth || f.bottom > innerHeight, over: [...document.querySelectorAll('.node, header button')].filter((e) => { const b = box(e); return b.width && b.left < f.right && b.right > f.left && b.top < f.bottom && b.bottom > f.top; }).map((e) => e.textContent) }; });
+      expect(hit, `${lang} ${floor}`).toEqual({ off: false, over: [] });
+    }
+  }
+});

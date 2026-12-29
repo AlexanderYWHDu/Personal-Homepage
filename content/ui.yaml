@@ -739,3 +739,6 @@ voyage.washed:
 voyage.blank:
   zh: 空着
   en: Left blank
+voyage.fix:
+  zh: "南纬 {lat}\n西经 {lon}"
+  en: "{lat} S\n{lon} W"

@@ -198,6 +198,9 @@ ledger:
         end: true
     instead:
       - needs:
+          ended: true
+        go: signed
+      - needs:
           hasKey: bookshop-key
         go: stamped
   stamped:
@@ -208,6 +211,18 @@ ledger:
         en: On the Tractatus line, after the title, there is a round dent with no ink in it.
       - *owner
       - *plenty
+    choices:
+      - *go
+  signed:
+    lines:
+      - *register
+      - who: trial
+        zh: 翻回第一页。“店主”两个字后面，多了一行：{name}。墨还没干。
+        en: "Turn back to page one. After “The owner” there’s one more line now: {name}. The ink’s still wet."
+      - *plenty
+      - who: trial
+        zh: 这一次，不是很多人。
+        en: Not this time. This time it’s one.
     choices:
       - *go
 shelf:
