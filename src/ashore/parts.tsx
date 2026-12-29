@@ -49,12 +49,16 @@ export function Facts({ view: v, work: w }: { view: View; work: Work }) {
   );
 }
 
+export function Abstract({ view: v, work: w }: { view: View; work: Work }) {
+  return w.abstract ? <p class="abstract"><b>{word(v, 'abstract')}</b> {w.abstract[v.lang]}</p> : null;
+}
+
 /** The facts, and what is said about it. */
 export function About({ view: v, work: w }: { view: View; work: Work }) {
   return (
     <>
       <Facts view={v} work={w} />
-      {w.abstract && <p class="abstract"><b>{word(v, 'abstract')}</b> {w.abstract[v.lang]}</p>}
+      <Abstract view={v} work={w} />
       {passages(v.site, w).map((lines, i) => <div key={i} class="passage"><Passage view={v} lines={lines} /></div>)}
     </>
   );

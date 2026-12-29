@@ -228,6 +228,21 @@ test('工作室：夹子上换一张，蓝图跟着换；三段并排，链接�
 });
 crowded('workshop', 'project');
 
+crowded('contemplation', 'paper');
+test('沉思阁：点墙上的论文看摘要，“读全文”到那篇文章', async ({ page }) => {
+  const hung = site.works.filter((w) => w.room === 'contemplation'); await page.goto('/ashore/contemplation/'); await picks(page).nth(1).click(); await expect(title(page)).toHaveText(hung[1]!.title.zh); await expect(shown(page).locator('.abstract')).toContainText(hung[1]!.abstract!.zh.slice(0, 20));
+  await shown(page).getByRole('link', { name: '读全文' }).click(); await expect(page).toHaveURL(new RegExp(`/writing/${hung[1]!.id}/$`));
+});
+for (const js of [true, false]) test.describe(`沉思阁的抽屉，JavaScript ${js}`, () => {
+  test.use({ javaScriptEnabled: js });
+  test('鼠标和键盘都拉得开，短文点得进去；页面里没有提到钥匙', async ({ page }) => {
+    await page.goto('/ashore/contemplation/'); const drawer = page.locator('.drawer'), notes = drawer.nth(1).getByRole('link'); await expect(drawer).toHaveCount(3); await expect(notes.first()).toBeHidden();
+    for (const i of [0, 2]) { await drawer.nth(i).locator('summary').click(); await expect(drawer.nth(i).locator('p')).toBeVisible(); }
+    await drawer.nth(1).locator('summary').focus(); await page.keyboard.press('Enter'); await expect(notes).toHaveCount(site.thoughts.length); await expect(notes.first()).toBeVisible(); await expect(page.locator('body')).not.toContainText(/钥匙|\bkey\b/);
+    await notes.first().click(); await expect(page.locator('h1')).toHaveText(written.find((o) => o.kind === 'thought')!.title.zh);
+  });
+});
+
 const games = [...site.works.filter((w) => w.room === 'arcade' && w.wall === 'novels'), ...site.works.filter((w) => w.room === 'arcade' && w.wall !== 'novels')], heard = (i: number) => site.talks[`work:${games[i]!.id}`]!.start!.lines;
 const hash = (page: Page) => new URL(page.url()).hash, line = (page: Page) => shown(page).locator('[data-now] .first');
 test('游戏厅：上下键只移光标，网址不变；回车打开，刷新还在；Esc 回来，焦点还在那一行', async ({ page }) => {

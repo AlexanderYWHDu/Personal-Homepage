@@ -51,3 +51,16 @@ test('游戏厅：先读的后打的，各自先墙上后其余，编号连着�
   expect([...html.matchAll(/class="no"[^>]*>(\d+)</g)].map((m) => m[1])).toEqual(['1', '2', '3', '4']); expect(html.indexOf('读的</h2>')).toBeLessThan(html.indexOf('打的</h2>')); expect(html).toContain('读的</h2>');
   const one = page('arcade', [g('a', 'games')]); expect(one).not.toContain('读的</h2>'); expect(one).toContain('打的</h2>');
 });
+
+test('沉思阁：三只抽屉，“未回答”里是全部短文，“已回答”是空的，“不该问”只有一句话；没有短文就写还空着', () => {
+  const piece = (id: string) => ({ id, title: { zh: `短文${id}`, en: id }, body: { zh: '正文', en: 'words' } });
+  for (const n of [0, 1, 20]) {
+    const html = page('contemplation', [thing('paper', 'contemplation', 'a')], { thoughts: Array.from({ length: n }, (_, i) => piece(`t${i}`)) }), drawers = html.split('<details').slice(1).map((d) => d.split('</details>')[0]!);
+    expect(drawers.map((d) => /<summary[^>]*>(?:<[^>]+>)*([^<]+)/.exec(d)![1])).toEqual(['已回答', '未回答', '不该问']); expect(drawers[0]).toContain('空的。'); expect(times(drawers[1]!, /<a href="[^"]*writing\/t\d+\/"/)).toBe(n);
+    if (!n) expect(drawers[1]).toContain('还空着'); expect(drawers[2]).toContain('这只要到岛上才打得开。'); expect(times(html, /writing\/t0\//)).toBe(n ? 1 : 0);
+  }
+});
+test('沉思阁：论文装在画框里，细看有摘要和对话；没写摘要就没有那一段', () => {
+  const html = page('contemplation', [thing('paper', 'contemplation', 'a', { abstract: { zh: '摘要的话', en: 'x' }, text: { en: 'whole' } }), thing('paper', 'contemplation', 'b')]), [a, b] = html.split('<article').slice(1) as [string, string];
+  expect(times(html, /class="frame"/)).toBe(2); expect(a).toContain('摘要的话'); expect(a).toMatch(/href="[^"]*writing\/a\/"/); expect(a).toContain('脑子里的话·start'); expect(b.split('</article>')[0]).not.toContain('class="abstract"');
+});

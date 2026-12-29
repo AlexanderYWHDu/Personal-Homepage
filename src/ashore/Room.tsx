@@ -6,6 +6,7 @@ import { arcade } from './Arcade.tsx';
 import { bookshop } from './Bookshop.tsx';
 import { link, word, type View } from './Document.tsx';
 import { About, Cover, Pick, Tracks } from './parts.tsx';
+import { contemplation } from './Contemplation.tsx';
 import { recordShop } from './RecordShop.tsx';
 import { byline, type RoomInfo } from './rooms.ts';
 import { screeningRoom } from './ScreeningRoom.tsx';
@@ -34,7 +35,7 @@ const plain: Look = {
 };
 
 /** Room id → its own way of showing things; the others share the plain one. */
-export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop, arcade };
+export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop, arcade, contemplation };
 
 export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo; all: RoomInfo[] }) {
   const { id } = r.place, look = LOOKS[id] ?? plain, at = all.findIndex((o) => o.place.id === id), next = (by: number) => all[(at + by + all.length) % all.length]!;

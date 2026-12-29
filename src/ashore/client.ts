@@ -9,6 +9,7 @@ import './styles/screening-room.css';
 import './styles/arcade.css';
 import './styles/bookshop.css';
 import './styles/workshop.css';
+import './styles/contemplation.css';
 import './styles/writing.css';
 import { startArcade } from './client/arcade.ts';
 import { startFilter } from './client/filter.ts';
