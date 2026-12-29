@@ -409,3 +409,48 @@ corridor:greenlamp:
 corridor:redlamp:
   zh: 红灯
   en: Red lamp
+arcade.north:
+  zh: 北 · 街机
+  en: North · arcade machines
+arcade.east:
+  zh: 东 · 打的那面
+  en: East · the wall for hitting things
+arcade.south:
+  zh: 南 · 梯子和门
+  en: South · ladder and door
+arcade.west:
+  zh: 西 · 读的那面
+  en: West · the wall for reading
+arcade:cabinets:
+  zh: 两台街机
+  en: Two arcade machines
+arcade:cushions:
+  zh: 地上的坐垫
+  en: Floor cushions
+arcade:cables:
+  zh: 线
+  en: Cables
+arcade:scores:
+  zh: 排行榜
+  en: High scores
+arcade:novel-case:
+  zh: 盒子柜
+  en: Box case
+arcade:game-case:
+  zh: 卡带柜
+  en: Cartridge case
+arcade:ladder:
+  zh: 梯子
+  en: Ladder
+arcade:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+arcade:redlamp:
+  zh: 红灯
+  en: Red lamp
+arcade:door:
+  zh: 门
+  en: Door
+record-shop:hatch:
+  zh: 地板上的暗格
+  en: Hatch in the floor

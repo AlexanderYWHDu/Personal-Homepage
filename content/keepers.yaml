@@ -18,3 +18,8 @@
   name:
     zh: 草稿
     en: Draft
+- id: coin
+  place: arcade
+  name:
+    zh: 投币
+    en: Coin

@@ -1,0 +1,43 @@
+id: muse-dash
+kind: game
+room: arcade
+wall: games
+featured: true
+title:
+  zh: Muse Dash
+  en: Muse Dash
+by:
+  zh: PeroPeroGames
+  en: PeroPeroGames
+year: 2018
+image: muse-dash.jpg
+links:
+  - { name: Steam, url: "https://store.steampowered.com/app/774171/" }
+note:
+  zh: 歌停了，手还没停。
+  en: The song has stopped. The hands haven’t.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 天上一路，地上一路，跟着歌打过去。
+        en: One lane in the air, one on the ground, and you hit your way along with the song.
+      - who: pulse
+        zh: 上，下，下，上上。别停。
+        en: Up, down, down, up-up. Don’t stop.
+      - who: itchy
+        zh: 停不下来。手现在不归我管。
+        en: Can’t. The hands aren’t taking my calls.
+      - who: snooze
+        zh: 能躺着玩吗？
+        en: Can we do this lying down?
+      - who: pulse
+        zh: 能。腿照样得抖。
+        en: Yes. The leg still has to go.
+    choices:
+      - zh: 去看看这个游戏。
+        en: Go and see the game.
+        links: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

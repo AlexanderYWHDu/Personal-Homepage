@@ -1,0 +1,43 @@
+id: disco-elysium
+kind: game
+room: arcade
+wall: games
+featured: true
+title:
+  zh: 极乐迪斯科
+  en: Disco Elysium
+by:
+  zh: ZA/UM
+  en: ZA/UM
+year: 2019
+image: disco-elysium.jpg
+links:
+  - { name: Steam, url: "https://store.steampowered.com/app/632470/" }
+note:
+  zh: 本岛如有雷同，不是巧合。
+  en: Any resemblance to this island is not a coincidence.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一个人醒过来，什么都不记得，脑子里有很多声音。
+        en: A man wakes up remembering nothing, with a great many voices in his head.
+      - who: inland
+        zh: 这个地方，我好像住过。
+        en: I believe I used to live there.
+      - who: logic
+        zh: 巧合。我不认识他。
+        en: Coincidence. I don’t know the man.
+      - who: coin
+        zh: 里面也是二十四个！我数过！
+        en: There are twenty-four of them in there too! I counted!
+      - who: heckler
+        zh: 没有人承认。也没有人敢往墙上看。
+        en: Nobody’s admitting anything. Nobody’s looking at the wall, either.
+    choices:
+      - zh: 去看看这个游戏。
+        en: Go and see the game.
+        links: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

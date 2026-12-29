@@ -83,6 +83,23 @@ const gear: Shape = (kit, model, { brass, bright }) => {
   for (let i = 0; i < 4; i++) box(model, 0.17, 0.082, 0.08, bright, 0.25, -0.85 - i * 0.16, 0);
 };
 
+/** A direction pad, its left arm worn brightest; the teeth are two round buttons. */
+const pad: Shape = (kit, model, { brass, bright }) => {
+  const { mat, add, box, cyl } = kit, { ring, disc } = rounds(kit, model), BOW = 0.86, ARM = 0.4, WIDE = 0.34;
+  const dark = mat('#2b2937', { roughness: 0.45 }), worn = mat('#ffe9b8', { roughness: 0.12, metalness: 0.5 }), dent = mat('#8d6a33', { roughness: 0.5 });
+  box(model, ARM * 2 + 0.36, WIDE + 0.1, 0.1, dark, 0, BOW, 0); box(model, WIDE + 0.1, ARM * 2 + 0.36, 0.1, dark, 0, BOW, 0);
+  box(model, WIDE, ARM * 2 + 0.26, 0.17, brass, 0, BOW, 0); box(model, ARM + 0.13, WIDE, 0.17, brass, (ARM + 0.13) / 2, BOW, 0); box(model, ARM + 0.13, WIDE, 0.176, worn, -(ARM + 0.13) / 2, BOW, 0);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, g = add(model, new THREE.ConeGeometry(0.075, 0.1, 3), dent, Math.sin(a) * 0.38, BOW + Math.cos(a) * 0.38, s * 0.082); g.rotation.z = -a; g.scale.z = 0.12; }
+    ring(0.1, 0.012, bright, 0, BOW, s * 0.088);
+  }
+  disc(0.085, 0.185, dent, BOW);
+  box(model, 0.2, 0.1, 0.07, brass, 0.14, -0.94, 0); box(model, 0.2, 0.1, 0.07, brass, 0.14, -1.24, 0);
+  for (const [y, color] of [[-0.94, '#c23a32'], [-1.24, '#3a6fb0']] as const) {
+    cyl(model, 0.13, 0.13, 0.12, bright, 0.31, y, 0, 36).rotation.x = Math.PI / 2; cyl(model, 0.09, 0.09, 0.17, mat(color, { roughness: 0.3 }), 0.31, y, 0, 32).rotation.x = Math.PI / 2;
+  }
+};
+
 const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
   const { mat, add, cyl } = kit;
   const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
@@ -94,4 +111,5 @@ const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
 };
 
 /** By the id of the key. */
-export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel), 'workshop-key': whole(gear) };
+export const KEY_SHAPES: Record<string, (kit: Kit, model: THREE.Group) => void> = { 'record-shop-key': whole(record), 'bookshop-key': whole(book), 'screening-room-key': whole(reel), 'workshop-key': whole(gear),
+  'arcade-key': whole(pad) };

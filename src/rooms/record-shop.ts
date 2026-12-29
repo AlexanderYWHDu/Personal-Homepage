@@ -4,7 +4,7 @@ import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
 import { buildJazzy } from './jazzy.ts';
 import { makeKit } from './kit.ts';
-import { buildClock, buildDoor, buildShell } from './shell.ts';
+import { buildClock, buildDoor, buildHatch, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
 
 const views: View[] = [
@@ -83,6 +83,8 @@ export function buildRecordShop(works: Work[]): Room {
   const jazzySpot = hotspot('record-shop:keeper', 0, [-0.78, 0, -1.05], 0.2);
   jazzySpot.scale.setScalar(0.92);
   const jazzy = buildJazzy(kit, jazzySpot);
+
+  buildHatch(kit, hotspot('record-shop:hatch', 0, [0.42, 0, -1.1]), mat('#66503e'), '#b06cff');
 
   // WEST: the featured sleeves above browsing bins
   works.filter((w) => w.featured).slice(0, SHELVES).forEach((w, i) => {

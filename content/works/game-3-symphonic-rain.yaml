@@ -1,0 +1,43 @@
+id: symphonic-rain
+kind: game
+room: arcade
+wall: novels
+featured: true
+title:
+  zh: 交响乐之雨
+  en: Symphonic Rain
+by:
+  zh: 工画堂工作室
+  en: Kogado Studio
+year: 2004
+image: symphonic-rain.jpg
+links:
+  - { name: Steam, url: "https://store.steampowered.com/app/629650/" }
+note:
+  zh: 带伞没有用，雨在歌里。
+  en: An umbrella won’t help. The rain’s in the songs.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一座雨不停的城，学音乐的人在里面弹琴。
+        en: A city where the rain doesn’t stop, and music students play in it.
+      - who: pulse
+        zh: 雨也有拍子。它不等人。
+        en: Rain keeps time too. It doesn’t wait for you.
+      - who: coin
+        zh: 这个要按键！按错了，歌还是往下走！
+        en: This one has buttons! If you miss, the song just keeps going!
+      - who: nostalgia
+        zh: 歌是冈崎律子写的。
+        en: Ritsuko Okazaki wrote the songs.
+      - who: unsaid
+        zh: 放完以后，先别急着说话。
+        en: When it’s over, don’t say anything just yet.
+    choices:
+      - zh: 去看看这个游戏。
+        en: Go and see the game.
+        links: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

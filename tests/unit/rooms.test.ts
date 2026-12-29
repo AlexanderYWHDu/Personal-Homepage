@@ -4,7 +4,7 @@ import { readContentDir } from '../../src/content/plugin.ts';
 import type { Work } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
 import type { Room } from '../../src/rooms/types.ts';
-import { hidden, stubDocument, trackDisposals } from './scene.ts';
+import { hidden, onScreen, stubDocument, trackDisposals } from './scene.ts';
 
 const content = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
@@ -12,21 +12,28 @@ const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
   bookshop: async () => (await import('../../src/rooms/bookshop.ts')).buildBookshop,
   'screening-room': async () => (await import('../../src/rooms/screening-room.ts')).buildScreeningRoom,
   workshop: async () => (await import('../../src/rooms/workshop.ts')).buildWorkshop,
+  arcade: async () => (await import('../../src/rooms/arcade.ts')).buildArcade,
 };
-const WALL = 3;
+/** Which way you face to see each wall. */
+const WALLS: Record<string, Record<string, number>> = {
+  'record-shop': { west: 3 }, bookshop: { west: 3 }, 'screening-room': { west: 3 }, workshop: { west: 3 },
+  arcade: { novels: 3, games: 1 },
+};
 
-/** Where the corners of every featured cover land on screen (−1…1) when facing the wall. */
-function coverCorners(room: Room, aspect: number, fov: number): THREE.Vector3[] {
-  const v = room.views[WALL]!, cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 60);
+/** The side of a thing on the west or east wall that faces into the room. */
+const front = (box: THREE.Box3, view: number) => (view === 3 ? box.max.x : box.min.x);
+/** Where the corners of every featured cover on that side land on screen (−1…1) when facing the wall. */
+function coverCorners(room: Room, view: number, aspect: number, fov: number): THREE.Vector3[] {
+  const v = room.views[view]!, cam = new THREE.PerspectiveCamera(fov, aspect, 0.1, 60);
   cam.position.set(...v.eye); cam.rotation.y = v.yaw; cam.updateMatrixWorld(true); room.scene.updateMatrixWorld(true);
-  return room.hotspots.filter((h) => h.userData.talk.startsWith('work:')).flatMap((h) => {
+  return room.hotspots.filter((h) => h.userData.talk.startsWith('work:') && h.userData.view === view).flatMap((h) => {
     const box = new THREE.Box3().setFromObject(h, true);
-    return [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new THREE.Vector3(box.max.x, y, z).project(cam)));
+    return [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new THREE.Vector3(front(box, view), y, z).project(cam)));
   });
 }
 
 describe.each(Object.keys(builders))('%s', (id) => {
-  const works = content.works.filter((w) => w.room === id && w.featured);
+  const works = content.works.filter((w) => w.room === id && w.featured), place = content.places.find((p) => p.id === id)!, walls = WALLS[id]!, below = place.level === 'below';
   let build: (works: Work[]) => Room, room: Room;
   beforeAll(async () => { stubDocument(); build = await builders[id]!(); room = build(works); });
 
@@ -48,30 +55,34 @@ describe.each(Object.keys(builders))('%s', (id) => {
     for (let v = 0; v < 4; v++) expect(room.hotspots.filter((h) => h.userData.view === v).length).toBeGreaterThanOrEqual(2);
   });
 
-  test('展柜就在西墙的藏品下面', () => {
-    const place = content.places.find((p) => p.id === id)!, h = room.hotspots.find((x) => x.userData.talk === `${id}:${place.walls[0]!.browse}`)!;
-    expect(h.userData.view).toBe(WALL); room.scene.updateMatrixWorld(true);
-    const lowest = Math.min(...room.hotspots.filter((x) => x.userData.talk.startsWith('work:')).map((x) => new THREE.Box3().setFromObject(x, true).min.y));
-    expect(new THREE.Box3().setFromObject(h, true).max.y).toBeLessThan(lowest);
+  test('每面重点墙下面都有自己的展柜', () => {
+    expect(place.walls.map((w) => w.id).sort()).toEqual(Object.keys(walls).sort()); room.scene.updateMatrixWorld(true);
+    for (const wall of place.walls) {
+      const h = room.hotspots.find((x) => x.userData.talk === `${id}:${wall.browse}`)!, view = walls[wall.id]!;
+      expect(h.userData.view, wall.id).toBe(view);
+      const lowest = Math.min(...room.hotspots.filter((x) => x.userData.talk.startsWith('work:') && x.userData.view === view).map((x) => new THREE.Box3().setFromObject(x, true).min.y));
+      expect(new THREE.Box3().setFromObject(h, true).max.y, wall.id).toBeLessThan(lowest);
+    }
   });
 
-  test('只有重点藏品上西墙', () => {
+  test('只有重点藏品上墙，各在自己那面', () => {
+    if (!works.length) return;
     const r = build([...works, { ...works[0]!, id: 'extra', featured: false }]);
-    expect(r.hotspots.filter((h) => h.userData.talk.startsWith('work:')).map((h) => h.userData.view)).toEqual(works.map(() => WALL));
+    expect(Object.fromEntries(r.hotspots.filter((h) => h.userData.talk.startsWith('work:')).map((h) => [h.userData.talk, h.userData.view]))).toEqual(Object.fromEntries(works.map((w) => [`work:${w.id}`, walls[w.wall]])));
   });
 
-  test('西墙的藏品在手机和电脑上都完整入镜', () => {
-    for (const [aspect, fov] of [[0.95, 68], [1.1, 58], [1.6, 58]] as const) for (const p of coverCorners(room, aspect, fov)) {
+  test('墙上的藏品在手机和电脑上都完整入镜', () => {
+    for (const view of Object.values(walls)) for (const [aspect, fov] of [[0.95, 68], [1.1, 58], [1.6, 58]] as const) for (const p of coverCorners(room, view, aspect, fov)) {
       expect(Math.abs(p.x)).toBeLessThan(0.98); expect(Math.abs(p.y)).toBeLessThan(0.98);
     }
   });
 
-  test('没有东西挡在西墙的藏品前面', () => {
+  test('没有东西挡在墙上的藏品前面', () => {
     room.scene.updateMatrixWorld(true);
     for (const h of room.hotspots.filter((x) => x.userData.talk.startsWith('work:'))) {
-      const b = new THREE.Box3().setFromObject(h, true), at = [0.05, 0.27, 0.5, 0.73, 0.95];
-      const grid = at.flatMap((y) => at.map((z) => new THREE.Vector3(b.max.x + 0.01, b.min.y + (b.max.y - b.min.y) * y, b.min.z + (b.max.z - b.min.z) * z)));
-      expect(hidden(room, WALL, h, grid), h.userData.talk).toBe(0);
+      const b = new THREE.Box3().setFromObject(h, true), view = h.userData.view as number, x = front(b, view) + (view === 3 ? 0.01 : -0.01), at = [0.05, 0.27, 0.5, 0.73, 0.95];
+      const grid = at.flatMap((y) => at.map((z) => new THREE.Vector3(x, b.min.y + (b.max.y - b.min.y) * y, b.min.z + (b.max.z - b.min.z) * z)));
+      expect(hidden(room, view, h, grid), h.userData.talk).toBe(0);
     }
   });
 
@@ -85,6 +96,22 @@ describe.each(Object.keys(builders))('%s', (id) => {
   test('红灯在西，绿灯在东', () => {
     const at = (thing: string) => room.hotspots.find((h) => h.userData.talk === `${id}:${thing}`)!.position.x;
     expect(at('redlamp')).toBeLessThan(-3); expect(at('greenlamp')).toBeGreaterThan(3);
+  });
+
+  test('下面那间开着，暗格就在一进门看得见的地方', () => {
+    if (!content.places.some((p) => p.over === id && p.open)) return;
+    room.scene.updateMatrixWorld(true);
+    const h = room.hotspots.find((x) => x.userData.talk === `${id}:hatch`)!, b = new THREE.Box3().setFromObject(h, true); expect(h.userData.view).toBe(0);
+    for (const aspect of [0.95, 1.1, 1.6]) for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) { const p = onScreen(room, 0, new THREE.Vector3(x, b.max.y, z), aspect); expect(Math.abs(p.x)).toBeLessThan(0.98); expect(p.y).toBeGreaterThan(-0.98); }
+    const at = [0.15, 0.5, 0.85], grid = at.flatMap((u) => at.map((v) => new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * u, b.max.y + 0.01, b.min.z + (b.max.z - b.min.z) * v)));
+    expect(hidden(room, 0, h, grid)).toBeLessThan(0.2);
+  });
+
+  test('地下的房间有梯子和通走廊的门，没有窗', () => {
+    const at = (thing: string) => room.hotspots.find((h) => h.userData.talk === `${id}:${thing}`)?.userData.view, leads = JSON.stringify(content.talks[`${id}:door`]);
+    if (!below) { expect(leads).toContain('"map":true'); return; }
+    expect(at('ladder')).toBe(2); expect(at('door')).toBe(2); expect(at('window')).toBeUndefined();
+    expect(leads).toContain('"enter":"corridor"'); expect(JSON.stringify(content.talks[`${id}:ladder`])).toContain(`"enter":"${place.over}"`);
   });
 
   test('开了减弱动态效果，时间过去画面不动', () => {

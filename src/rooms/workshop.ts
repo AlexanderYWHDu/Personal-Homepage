@@ -218,14 +218,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const work = new THREE.SpotLight('#fff4e0', 22, 6, 0.42, 0.7, 1.2);     // and one on the car, which has the window behind it
   work.position.set(1.1, 2.95, -0.5); work.target.position.set(X - 0.5, TOP + 0.1, 0.1); scene.add(work, work.target);
 
-  // Small parts throw no shadow anyone could see, and drawing them again for the lamp costs more than they do
-  const scale = new THREE.Vector3();
-  scene.updateMatrixWorld(true);
-  scene.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
-    o.geometry.computeBoundingSphere();
-    if (o.geometry.boundingSphere!.radius * o.getWorldScale(scale).x < 0.12) o.castShadow = false;
-  });
+  kit.dropSmallShadows();
 
   return {
     scene, views, hotspots: kit.hotspots, sync,

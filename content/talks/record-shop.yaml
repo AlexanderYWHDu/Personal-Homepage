@@ -10,6 +10,9 @@ keeper:
       - who: jazzy
         zh: 客人！真的客人！等等，先别说话，第三首正到安静的地方……好，过去了。你好！
         en: A visitor! An actual visitor! Wait, don’t talk yet, track three’s at the quiet part… and we’re through. Hello!
+      - who: jazzy
+        zh: 脚下那块板会响，别怕，下面是游戏厅！
+        en: That board under you creaks. Don’t worry, it’s only the arcade!
       - who: picky
         zh: 它没有问你想听什么。好店都这样。
         en: It didn’t ask what you’d like to hear. Good shops don’t.
@@ -272,6 +275,22 @@ door:
         map: true
       - zh: 再待一会儿。
         en: Stay a while.
+        end: true
+hatch:
+  start:
+    lines:
+      - who: narr
+        zh: 有一块地板的木纹跟旁边对不上。四条边上露着一线紫光。
+        en: The grain on one piece of the floor doesn’t match the rest. A thread of violet light runs round its edges.
+      - who: heckler
+        zh: 下面有人在喊“再来一局”。没人理它。
+        en: Somebody down there is shouting “Another round?” Nobody’s answering.
+    choices:
+      - zh: 掀开，下去。
+        en: Lift it and climb down.
+        enter: arcade
+      - zh: 先不下去。
+        en: Not yet.
         end: true
 bins:
   start:

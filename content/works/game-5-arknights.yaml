@@ -1,0 +1,43 @@
+id: arknights
+kind: game
+room: arcade
+wall: games
+featured: true
+title:
+  zh: 明日方舟
+  en: Arknights
+by:
+  zh: 鹰角网络
+  en: Hypergryph
+year: 2019
+image: arknights.jpg
+links:
+  - { name: Arknights, url: "https://www.arknights.global/" }
+note:
+  zh: 每个人站对格子，就守得住。
+  en: Put everyone on the right square and it holds.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 敌人沿着格子走过来，你把人一个一个放上去挡。
+        en: They come along the squares, and you set people down one by one to stop them.
+      - who: tidy
+        zh: 每个人都有该站的格子。我可以看一整天。
+        en: Everyone has a square they belong on. I could watch this all day.
+      - who: balance
+        zh: 左边漏了一个。
+        en: One got through on the left.
+      - who: tidy
+        zh: ……重来。
+        en: …Start again.
+      - who: coin
+        zh: 我就等这句！
+        en: I was waiting for that!
+    choices:
+      - zh: 去看看这个游戏。
+        en: Go and see the game.
+        links: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

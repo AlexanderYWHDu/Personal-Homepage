@@ -115,13 +115,13 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     light.position.z = 0.5; parent.add(light);
   };
   /** A shaded lamp on a cord that swings with the floor. */
-  const pendant = ([x, y, z]: P3, shade = '#24443f', power = 13) => {
+  const pendant = ([x, y, z]: P3, shade = '#24443f', power = 13, cord = 0.75) => {
     const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
-    cyl(swing, 0.008, 0.008, 0.75, mat('#2d2a2b'), 0, -0.37, 0, 6);
-    add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat(shade, { side: THREE.DoubleSide }), 0, -0.8, 0).castShadow = false;
-    ball(swing, 0.07, new THREE.MeshStandardMaterial({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -0.87, 0).castShadow = false;
+    cyl(swing, 0.008, 0.008, cord, mat('#2d2a2b'), 0, -cord / 2, 0, 6);
+    add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat(shade, { side: THREE.DoubleSide }), 0, -cord - 0.05, 0).castShadow = false;
+    ball(swing, 0.07, new THREE.MeshStandardMaterial({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -cord - 0.12, 0).castShadow = false;
     const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7);
-    lamp.position.y = -0.95; lamp.castShadow = true;
+    lamp.position.y = -cord - 0.2; lamp.castShadow = true;
     lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.003; lamp.shadow.radius = 5;
     // It lights the whole room, so its shadows mean drawing everything six more times: every other frame is enough
     lamp.shadow.autoUpdate = false;
@@ -201,6 +201,17 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     return (t: number) => { m.uniforms.t!.value = t; };
   };
 
+  /** Small parts throw no shadow anyone could see, and drawing them again for the lamp costs more than they do. Call it last. */
+  const dropSmallShadows = () => {
+    const scale = new THREE.Vector3();
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.geometry.computeBoundingSphere();
+      if (o.geometry.boundingSphere!.radius * o.getWorldScale(scale).x < 0.12) o.castShadow = false;
+    });
+  };
+
   const dispose = () => {
     gone = true;
     scene.traverse((o) => {
@@ -212,5 +223,5 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     });
   };
 
-  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant, sea, openSea, dispose };
+  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, pendant, sea, openSea, dropSmallShadows, dispose };
 }

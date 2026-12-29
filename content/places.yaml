@@ -56,12 +56,13 @@
   name:
     zh: 游戏厅
     en: Arcade
-  open: false
+  open: true
   level: below
   over: record-shop
   walls:
     - { id: novels, slots: 3, browse: novel-case }
     - { id: games, slots: 3, browse: game-case }
+  key: arcade-key
   map:
     x: 33
     y: 31

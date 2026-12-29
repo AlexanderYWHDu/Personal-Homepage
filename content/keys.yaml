@@ -30,3 +30,11 @@
   memory:
     zh: 匙柄是一只小齿轮。单独一只齿轮什么也带不动，有人还是把它磨得很圆。
     en: The bow is a small gear. One gear on its own drives nothing, and still somebody filed it perfectly round.
+- id: arcade-key
+  place: arcade
+  name:
+    zh: 游戏厅的钥匙
+    en: The arcade key
+  memory:
+    zh: 匙柄是一只方向键，左边那一侧磨得最亮。有人总想往回走。
+    en: The bow is a direction pad, worn brightest on the left. Somebody kept wanting to go back.

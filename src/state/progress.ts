@@ -46,13 +46,14 @@ export function wallSeen(c: Content, p: Progress, placeId: string): boolean {
 /** The things remembered so far, in the order of items.yaml. */
 export const itemsHeld = (c: Content, p: Progress): Item[] => c.items.filter((o) => p.seen.includes(`${o.place}:${o.id}`));
 
-/** Not things to look at: people, doors, and scripted moments. */
-const NOT_THINGS = ['keeper', 'door', 'lit', 'intro', 'hatch', 'ladder', 'arrive'];
+/** Not things to look at: people, ways out, and scripted moments. A ladder is a way out only where there is somewhere above. */
+const NOT_THINGS = ['keeper', 'door', 'lit', 'intro', 'hatch', 'arrive'];
 const STUCK_AFTER = 3;
 
 export function isStuck(c: Content, p: Progress, placeId: string): boolean {
   if (isLit(c, p, placeId)) return false;
-  const things = p.seen.filter((s) => s.startsWith(`${placeId}:`) && !NOT_THINGS.includes(s.slice(placeId.length + 1))).length;
+  const not = c.places.find((o) => o.id === placeId)?.over ? [...NOT_THINGS, 'ladder'] : NOT_THINGS;
+  const things = p.seen.filter((s) => s.startsWith(`${placeId}:`) && !not.includes(s.slice(placeId.length + 1))).length;
   return things + worksSeen(c, p, placeId) >= STUCK_AFTER;
 }
 

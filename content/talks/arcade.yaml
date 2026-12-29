@@ -1,0 +1,354 @@
+keeper:
+  start:
+    lines:
+      - who: narr
+        zh: 一台半人高的小街机转过来，屏幕上两只方方的眼睛眨了一下。
+        en: A waist-high arcade machine swings round. Two square eyes blink on its screen.
+      - who: coin
+        zh: 玩家一号！请准备！……再来一局？
+        en: Player one! Get ready! …Another round?
+      - who: you
+        zh: 我还没玩过。
+        en: I haven’t had the first one yet.
+      - who: coin
+        zh: 太好了！第一局也算再来一局！
+        en: Even better! The first one counts as another one!
+      - who: heckler
+        zh: 不会数数。心态倒是真好。
+        en: Can’t count. Terrific attitude, though.
+    choices: &asks
+      - zh: “退币口空了？”
+        en: “Nothing in the coin return?”
+        go: after
+        needs:
+          hasKey: arcade-key
+      - zh: “你总在晃，是不是有东西卡着？”
+        en: “You keep wobbling. Is something stuck in there?”
+        go: stuck
+        needs:
+          anyWork: arcade
+          lacksKey: arcade-key
+      - zh: “你有没有见过一把钥匙？”
+        en: “Have you seen a key anywhere?”
+        go: hint
+        needs:
+          stuck: arcade
+      - &round
+        zh: “那就来一局。”
+        en: “All right. One round.”
+        go: round
+      - &whose
+        zh: “这里谁玩得最多？”
+        en: “Who plays here the most?”
+        go: whose
+      - &walls
+        zh: “为什么分两面墙？”
+        en: “Why two walls?”
+        go: walls
+      - &look
+        zh: （打量它。）
+        en: (Look it over.)
+        go: look
+      - &bye
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+    instead:
+      - needs:
+          seen: arcade:keeper
+        go: back
+  back:
+    lines:
+      - who: coin
+        zh: 你回来了！没有存档！没关系！从头开始最好玩了！
+        en: You’re back! There’s no saved game! Never mind! Starting over’s the best part!
+    choices: *asks
+  round:
+    lines:
+      - who: narr
+        zh: 屏幕亮起来，三、二、一。你输了，用了四秒。
+        en: The screen lights up. Three, two, one. You lose. It takes four seconds.
+      - who: trial
+        zh: 四秒。记下了。
+        en: Four seconds. Noted.
+      - who: coin
+        zh: 太好了！还能再来！
+        en: Wonderful! You can go again!
+    choices:
+      - zh: “再来一局。”
+        en: “Another round.”
+        go: rounds
+      - *bye
+  rounds:
+    lines:
+      - who: narr
+        zh: 三秒。
+        en: Three seconds.
+      - who: coin
+        zh: 进步了！输得更快了！
+        en: You’re improving! You’re losing faster!
+      - who: pulse
+        zh: 第二下按早了。早了半拍。
+        en: You were early on the second press. Half a beat.
+    choices:
+      - *whose
+      - *walls
+      - *bye
+  look:
+    lines:
+      - who: narr
+        zh: 一台小街机架在三条腿上。两只胳膊是摇杆，末端各一颗圆球，一颗红，一颗蓝。
+        en: A small cabinet on three legs. Its arms are joysticks with a ball at the end of each, one red, one blue.
+      - who: narr
+        zh: 胸口上面是投币口，下面是退币口。退币口的小铁门总差一点关上。
+        en: There’s a coin slot in its chest and a coin return below. The little flap over the return never quite shuts.
+      - who: coin
+        zh: 我从来没输过！因为我还没结束！
+        en: I’ve never lost! That’s because I haven’t finished!
+    choices:
+      - *whose
+      - *walls
+      - *bye
+  whose:
+    lines:
+      - who: coin
+        zh: 店主！从来不投币！
+        en: The owner! Never puts a coin in!
+      - who: coin
+        zh: 每次都说“最后一局”！我最喜欢最后一局了！一个晚上有好多个！
+        en: And always says “last round”! I love last rounds! You get so many in one night!
+      - who: later
+        zh: 我作证。每一个都是真心的。
+        en: I’ll vouch for that. Every one of them was sincere.
+    choices:
+      - *walls
+      - *look
+      - *bye
+  walls:
+    lines:
+      - who: coin
+        zh: 那面是读的！这面是打的！
+        en: That wall’s for reading! This wall’s for hitting things!
+      - who: narr
+        zh: 左手边那面，一下午只按一个键。右手边那面，一分钟按三百下。
+        en: On the left, one button all afternoon. On the right, three hundred presses a minute.
+      - who: coin
+        zh: 都叫玩！
+        en: It’s all playing!
+      - who: unsaid
+        zh: 左边那些没有输赢。只是看完以后，得在椅子上再坐一会儿。
+        en: There’s no losing on the left. You just have to stay in your chair for a while when it’s over.
+    choices:
+      - *whose
+      - *look
+      - *bye
+  stuck:
+    lines:
+      - who: coin
+        zh: 有！硌得慌！一直硌！
+        en: Yes! It digs in! It always has!
+      - who: coin
+        zh: 可是没人投过币呀。一枚也没有。
+        en: But nobody’s ever put a coin in. Not one.
+      - who: logic
+        zh: 没有人投过，却有东西卡着。那卡着的就不是硬币。
+        en: Nobody has put a coin in, and something is stuck. So what’s stuck isn’t a coin.
+      - who: itchy
+        zh: 退币键就在那儿。红的，圆的。
+        en: The return button’s right there. Red. Round.
+    choices:
+      - &press
+        zh: 按一下退币。
+        en: Press “return”.
+        go: press
+      - *bye
+  hint:
+    lines:
+      - who: coin
+        zh: 钥匙？没见过！不过有个东西硌了我好久！
+        en: A key? Never! But something’s been digging into me for ages!
+      - who: coin
+        zh: 我一高兴，它就往下掉一点！我总是很高兴！
+        en: It slips a bit further down whenever I’m happy! I’m always happy!
+      - who: balance
+        zh: 它往左边歪。里面那东西有点分量。
+        en: It’s leaning left. Whatever that is, there’s some weight to it.
+    choices:
+      - *press
+      - *bye
+  press:
+    lines:
+      - who: narr
+        zh: 你按下去。里面有东西滚了两圈，咔哒一声，小铁门弹开了。
+        en: You press it. Something rolls round twice inside, there’s a clack, and the flap springs open.
+      - who: narr
+        zh: 掉出来的不是硬币，是一把铜钥匙，匙柄是一只十字方向键。
+        en: What drops out isn’t a coin. It’s a brass key, with a direction pad for a bow.
+      - who: coin
+        zh: ……中奖了！！
+        en: …JACKPOT!!
+      - who: narr
+        zh: 它的屏幕放了五秒钟烟花。然后它停下来，试着晃了晃自己。
+        en: Its screen is fireworks for five seconds. Then it stops, and gives itself a trial shake.
+      - who: coin
+        zh: 不硌了。
+        en: It doesn’t dig in any more.
+    choices:
+      - zh: 收好钥匙。
+        en: Keep the key.
+        gives: arcade-key
+        end: true
+  after:
+    lines:
+      - who: coin
+        zh: 空了！你听！
+        en: Empty! Listen!
+      - who: narr
+        zh: 它使劲晃了一阵。什么声音也没有。
+        en: It shakes itself as hard as it can. There’s no sound at all.
+      - who: coin
+        zh: 没声音！对吧！……再来一局？
+        en: Nothing! Right? …Another round?
+    choices:
+      - *round
+      - *whose
+      - *walls
+      - *bye
+cabinets:
+  start:
+    lines:
+      - who: narr
+        zh: 两台街机，一台在掉方块，一台在推波纹。没有人管，它们自己玩着。
+        en: Two arcade machines. One is dropping blocks, the other is pushing ripples about. Nobody’s at either of them. They’re playing by themselves.
+      - who: pulse
+        zh: 方块每次落地都刚好在拍子上。它们自己不知道。
+        en: The blocks land exactly on the beat every time. They have no idea.
+    choices:
+      - *bye
+cushions:
+  start:
+    lines:
+      - who: narr
+        zh: 电视前面两只坐垫。一只坐扁了，另一只还是圆的。
+        en: Two cushions in front of the television. One has been sat flat. The other is still round.
+      - who: solitude
+        zh: 另一只也有用。放零食。
+        en: The other one has a job too. It holds the snacks.
+    choices:
+      - *bye
+cables:
+  start:
+    lines:
+      - who: narr
+        zh: 每根线都扎好，贴了标签。每一扎又扣在地板的铁环上。
+        en: Every cable is bundled and labelled, and every bundle is clipped to a ring in the floor.
+      - who: tidy
+        zh: 我想在这儿住下。
+        en: I could live here.
+      - who: teardown
+        zh: 线为什么要扣在地上？它又不会自己走。
+        en: Why clip a cable to the floor? It isn’t going anywhere.
+      - who: narr
+        zh: 你把手按在旁边的木板上。过了一会儿，手心有点发麻。
+        en: You lay your hand on the boards beside it. After a while your palm begins to tingle.
+    choices:
+      - *bye
+scores:
+  start:
+    lines:
+      - who: narr
+        zh: 排行榜，一共十行，十个名字全是 AAA。
+        en: The high scores. Ten lines, and every name is AAA.
+      - who: trial
+        zh: 同一个人，十次，都不敢写自己的名字。
+        en: The same person, ten times over, and wouldn’t sign for any of it.
+      - who: occam
+        zh: 或者只是懒得往下翻字母。
+        en: Or couldn’t be bothered to scroll past A.
+    choices:
+      - *bye
+novel-case:
+  start:
+    lines:
+      - who: narr
+        zh: 一柜子大盒子，每一只都比里面的东西大得多。
+        en: A cabinet of big boxes, every one of them far larger than what’s inside.
+      - who: picky
+        zh: 说明书都在，塑料膜是沿着边裁开的。这个人可以放心。
+        en: The manuals are all there, and the wrap was slit along the edge. This is a person you can trust.
+    choices:
+      - *bye
+game-case:
+  start:
+    lines:
+      - who: narr
+        zh: 卡带一格一格竖着放，标签朝外，前面有一道挡条。
+        en: Cartridges, upright, one to a slot, labels out, with a strip across the front to keep them in.
+      - who: nostalgia
+        zh: 插进去之前要先吹一口气。没有用，但是要吹。
+        en: You blow on it before you put it in. It does nothing. You blow on it anyway.
+    choices:
+      - *bye
+ladder:
+  start:
+    lines:
+      - who: narr
+        zh: 一架直梯，通到天花板上的方口。上面漏下来一点暖光，还有半首歌。
+        en: A straight ladder, up to a square hole in the ceiling. A little warm light comes down through it, and half a song.
+    choices:
+      - zh: 爬上去。
+        en: Climb up.
+        enter: record-shop
+      - &stay
+        zh: 再待一会儿。
+        en: Stay a while.
+        end: true
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 东墙，绿灯。满屋的灯都在闪，就它不闪。
+        en: East wall, green lamp. Everything else in the room is flashing. It isn’t.
+      - who: coin
+        zh: 那个不是游戏！我按过！
+        en: That one isn’t a game! I’ve tried pressing it!
+    choices:
+      - *bye
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 西墙，红灯。很像一颗写着“别按”的按钮。
+        en: West wall, red lamp. It looks very like a button marked “do not press”.
+      - who: itchy
+        zh: 哪里写了别按？
+        en: Where does it say that?
+    choices:
+      - *bye
+door:
+  start:
+    lines:
+      - who: narr
+        zh: 圆窗外面是铁灰色的走廊。门槛还是那么高。
+        en: Through the round pane there’s an iron-grey corridor. The sill is as high as ever.
+      - who: coin
+        zh: 别走！外面没有存档点！
+        en: Don’t go! There’s no save point out there!
+    choices:
+      - zh: 去走廊。
+        en: Out into the corridor.
+        enter: corridor
+      - *stay
+lit:
+  start:
+    lines:
+      - who: narr
+        zh: 游戏厅的灯亮了。两台街机忽然都黑了一下，又接着玩。
+        en: The arcade’s lamp comes on. Both machines go dark for a moment, then carry on playing.
+      - who: inland
+        zh: 屏幕黑下去的时候，里面有一张脸。那才是玩家。
+        en: When the screen went dark there was a face in it. That was the player.
+    choices:
+      - zh: 继续。
+        en: Go on.
+        end: true

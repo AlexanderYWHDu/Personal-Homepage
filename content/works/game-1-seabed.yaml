@@ -1,0 +1,46 @@
+id: seabed
+kind: game
+room: arcade
+wall: novels
+featured: true
+title:
+  zh: SeaBed
+  en: SeaBed
+by:
+  zh: Paleontology
+  en: Paleontology
+year: 2016
+image: seabed.jpg
+links:
+  - { name: Steam, url: "https://store.steampowered.com/app/583090/" }
+note:
+  zh: 有人不见了，海还在。
+  en: Somebody’s gone. The sea’s still there.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 三个人轮流讲，讲的是一个不见了的恋人。
+        en: Three people take turns telling it. It’s about a lover who isn’t there any more.
+      - who: unsaid
+        zh: 谁也没有大声哭。大家接着吃早饭，接着上班。
+        en: Nobody cries out loud. They go on having breakfast and going to work.
+      - who: insomnia
+        zh: 很长，很安静。适合还没睡着的人。
+        en: It’s very long and very quiet. Good for people who aren’t asleep yet.
+      - who: coin
+        zh: 没有敌人！没有分数！我等了好久！
+        en: No enemies! No score! I waited and waited!
+      - who: solitude
+        zh: 等到什么了？
+        en: And what came?
+      - who: coin
+        zh: ……海！
+        en: …The sea!
+    choices:
+      - zh: 去看看这个游戏。
+        en: Go and see the game.
+        links: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

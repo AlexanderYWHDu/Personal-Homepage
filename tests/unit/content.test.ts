@@ -68,9 +68,10 @@ const reachable = (p: Progress): Choice[] => Object.values(c.talks).flatMap((t) 
   };
   walk('start'); return out;
 });
-const NOT_THINGS = /:(keeper|door|lit|greenlamp|redlamp)$/;
+const NOT_THINGS = /^(?!bookshop:ladder).*:(keeper|door|lit|greenlamp|redlamp|hatch|ladder)$/;
 
-describe.each(['record-shop', 'bookshop', 'screening-room', 'workshop'])('%s 的文案', (room) => {
+const ROOMS = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade'];
+describe.each(ROOMS)('%s 的文案', (room) => {
   const place = c.places.find((p) => p.id === room)!, key = place.key!, keeper = () => c.talks[`${room}:keeper`]!;
   test('机器人的每段话都走得到', () => expect(Object.keys(keeper()).filter((n) => !paths(keeper()).has(n))).toEqual([]));
   test('卡住时能问钥匙', () => expect(keeper().start!.choices.find((o) => o.needs?.stuck === room)).toMatchObject({ zh: '“你有没有见过一把钥匙？”' }));
@@ -90,6 +91,12 @@ describe.each(['record-shop', 'bookshop', 'screening-room', 'workshop'])('%s 的
       expect(new Set(lines.map((l) => l.who).filter((who) => who !== 'narr')).size, w.id).toBeGreaterThanOrEqual(2);
     }
   });
+});
+test('书店的木梯算一样东西；通往楼上的梯子和暗格不算', () => {
+  const asks = (room: string, things: string[]) => c.talks[`${room}:keeper`]!.start!.choices.some((o) => o.needs?.stuck === room && meets(c, things.map((t) => `${room}:${t}`).reduce(markSeen, fresh()), o.needs));
+  expect(asks('bookshop', ['window', 'ladder', 'greenlamp'])).toBe(true);
+  expect(asks('arcade', ['cushions', 'ladder', 'cables'])).toBe(false); expect(asks('arcade', ['cushions', 'scores', 'cables'])).toBe(true);
+  expect(asks('record-shop', ['turntable', 'hatch', 'chair'])).toBe(false);
 });
 test('索引的提示说得明白', () => {
   const said = JSON.stringify(c.talks['bookshop:keeper']!.hint);
@@ -122,7 +129,7 @@ test('书店的钥匙拿走以后，索引、登记簿和那本书说法一致',
   expect(hears(p, 'bookshop:ledger')).toContain('凹痕'); expect(hears(p, 'bookshop:ledger')).not.toContain('全空着');
   expect(hears(p, 'work:tractatus')).not.toContain('谁也没有落下来');
 });
-test.each(['record-shop', 'bookshop', 'screening-room', 'workshop'])('%s：再找机器人说话，不重演进门，能问的一样多', (room) => {
+test.each(ROOMS)('%s：再找机器人说话，不重演进门，能问的一样多', (room) => {
   const talk = `${room}:keeper`, first = enter(c, fresh(), talk), again = enter(c, markSeen(fresh(), talk), talk);
   expect(first.node).toBe('start'); expect(again.node).not.toBe('start');
   expect(c.talks[talk]![again.node]!.choices).toEqual(c.talks[talk]!.start!.choices);
@@ -148,10 +155,19 @@ test('项目都有外链，不写作者和年份，中文标题不加书名号',
     for (const n of ['start', 'how', 'state']) { expect(paths(t).has(n), `${w.id} ${n}`).toBe(true); expect(t[n]!.choices.some((o) => o.links), `${w.id} ${n}`).toBe(true); }
   }
 });
+test('游戏都有作者、年份和外链', () => {
+  const all = c.works.filter((w) => w.kind === 'game'); expect(all).toHaveLength(6);
+  for (const w of all) { expect(w.by && w.year, w.id).toBeTruthy(); expect(w.links, w.id).toHaveLength(1); expect(c.talks[`work:${w.id}`]!.start!.choices.some((o) => o.links), w.id).toBe(true); }
+});
+test('问投币钥匙，不必先看过藏品也能拿到；看过才会说它在晃', () => {
+  const t = c.talks['arcade:keeper']!, asks = (p: Progress) => t.start!.choices.some((o) => o.go === 'stuck' && meets(c, p, o.needs)), seen = markSeen(fresh(), 'work:seabed');
+  expect([...paths(t, 'hint')].some((n) => t[n]!.choices.some((o) => o.gives === 'arcade-key'))).toBe(true);
+  expect([asks(fresh()), asks(seen), asks(takeKey(seen, 'arcade-key'))]).toEqual([false, true, false]);
+});
 test('BSI 只写公开的内容', () => expect(JSON.stringify([c.works.find((w) => w.id === 'bsi') ?? '%', c.talks['work:bsi']])).not.toMatch(/我负责|我的数据|受试者|\bparticipants?\b|\bsubjects?\b|%/i));
-test('十只瓶子都等得到', () => {
+test('瓶子都等得到', () => {
   const p = c.keys.reduce((q, k) => takeKey(q, k.id), seenAll);
-  expect(receive(c, p).fresh).toHaveLength(10); expect(c.bottles).toHaveLength(10);
+  expect(receive(c, p).fresh).toHaveLength(c.bottles.length);
 });
 test('先进哪间房都行：门口的话不提别的房间', () => {
   for (const [id, t] of Object.entries(c.talks)) if (id.endsWith(':door')) expect(JSON.stringify(t)).not.toMatch(/别处|已经很熟练|the others|already good/);

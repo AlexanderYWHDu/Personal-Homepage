@@ -1,0 +1,46 @@
+id: rewrite
+kind: game
+room: arcade
+wall: novels
+featured: true
+title:
+  zh: Rewrite
+  en: Rewrite
+by:
+  zh: Key
+  en: Key
+year: 2011
+image: rewrite.jpg
+links:
+  - { name: Steam, url: "https://store.steampowered.com/app/1680000/" }
+note:
+  zh: 改过的地方，摸得出来。
+  en: You can always feel where it’s been changed.
+talk:
+  start:
+    lines:
+      - who: narr
+        zh: 一座叫风祭的城，绿得过分。
+        en: A city called Kazamatsuri, and far too green.
+      - who: detour
+        zh: 城边上就是森林。知道该回家，脚已经拐进去了。
+        en: The forest starts where the streets stop. You know you should go home. Your feet have already turned off.
+      - who: whatif
+        zh: 标题的意思是重写。我不发表意见。
+        en: The title means exactly what it says. I have no comment.
+      - who: coin
+        zh: 就是读档！再来一局！
+        en: That’s just loading a save! Another round!
+      - who: whatif
+        zh: ……差不多是这个意思。
+        en: …Yes, that’s about it.
+      - who: narr
+        zh: 小鸟也在里面。她的娃娃在隔壁。
+        en: Kotori’s in it too. There’s a plush of her next door.
+    choices:
+      - zh: 去看看这个游戏。
+        en: Go and see the game.
+        links: true
+      - zh: 放回墙上。
+        en: Leave it on the wall.
+        end: true

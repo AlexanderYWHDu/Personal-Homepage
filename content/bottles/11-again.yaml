@@ -1,0 +1,27 @@
+id: again
+draft: true
+needs: { hasKey: arcade-key }
+title:
+  zh: 再来一局
+  en: One more round
+body:
+  zh: |
+    最后一局。
+
+    说完这句话，通常还有三局。
+
+    到底哪一局才算最后一局？是赢了的那局，还是输得没话说的那局，还是天亮的那局？
+
+    也可能最后一局从来不是当时知道的。有些游戏，关掉的时候只是想去喝口水。
+
+    要是当时知道，大概会多玩一会儿。
+  en: |
+    Last round.
+
+    There are usually three more after that.
+
+    Which one counts as the last? The one you win? The one you lose so badly there’s nothing left to say? The one where it gets light outside?
+
+    Or maybe you never know it at the time. Some games you only closed to go and get a glass of water.
+
+    If you’d known, you’d probably have stayed a little longer.
