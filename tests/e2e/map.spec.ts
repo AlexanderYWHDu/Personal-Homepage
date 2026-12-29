@@ -171,3 +171,38 @@ test('面板盖着房间时，房间隔一帧才画一次', async ({ page }) => 
   const covered = await share();
   expect(covered).toBeGreaterThan(0.4); expect(covered).toBeLessThan(0.6);
 });
+
+const ALL = ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key'];
+const resume = async (page: Page) => { await page.goto('/'); await btn(page, '继续').click(); await page.getByTestId('map').waitFor(); };
+
+test('没下去过，地图只有一层，道具栏四格', async ({ page }) => {
+  await preload(page, ALL); await resume(page);
+  await expect(btn(page, 'B1')).toHaveCount(0); await expect(page.locator('.node')).toHaveCount(5);
+  await btn(page, '道具栏').click(); await expect(page.getByTestId('key-slot')).toHaveCount(4);
+});
+test('下去过一间：别的门还不认得，进过走廊以后都认得', async ({ page }) => {
+  await preload(page, ALL, [], ['arcade']); await resume(page);
+  await expect(btn(page, '地上')).toHaveAttribute('aria-pressed', 'true');
+  await btn(page, 'B1').click(); await expect(btn(page, 'B1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.node')).toHaveCount(7);
+  await expect(btn(page, /^沉思阁/)).toBeDisabled(); await expect(btn(page, /^沉思阁/)).toContainText('没去过');
+  await expect(page.getByTestId('map')).toContainText('走进走廊以后，别的门就都认得了。');
+  await expect(btn(page, '锁着的门，北面')).toBeDisabled(); await expect(btn(page, '锁着的门，南面')).toBeDisabled();
+});
+test.fixme('在地下打开地图，停在 B1；八格钥匙', async ({ page }) => {
+  await preload(page, ALL, [], ['arcade', 'corridor']); await page.goto('/?place=corridor&lang=zh'); await btn(page, '地图').click();
+  await expect(btn(page, 'B1')).toHaveAttribute('aria-pressed', 'true');
+  for (const name of [/^游戏厅/, /^沉思阁/, /^动漫房/, /^编曲间/, /^走廊/]) await expect(btn(page, name)).toBeEnabled();
+  await expect(btn(page, /^游戏厅/)).toContainText('灯没亮'); await expect(page.getByTestId('map')).not.toContainText('走进走廊以后');
+  await btn(page, '道具栏').click(); await expect(page.getByTestId('key-slot')).toHaveCount(8);
+});
+for (const [width, height] of [[375, 667], [390, 844], [812, 375]] as const) for (const lang of ['zh', 'en']) {
+  test(`${width}×${height} ${lang}：B1 的七个地点不重叠，都在屏幕里`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await preload(page, ALL, [], ['arcade']); await page.goto(`/?lang=${lang}`); await btn(page, lang === 'zh' ? '继续' : 'Continue').click(); await btn(page, 'B1').click();
+    const all = await page.locator('.node').evaluateAll((list) => list.map((n) => { const r = n.getBoundingClientRect(); return { name: n.textContent, x: r.x, y: r.y, r: r.right, b: r.bottom }; }));
+    expect(all).toHaveLength(7);
+    for (const a of all) { expect(a.x, a.name!).toBeGreaterThanOrEqual(0); expect(a.r, a.name!).toBeLessThanOrEqual(width); expect(a.y, a.name!).toBeGreaterThanOrEqual(0); expect(a.b, a.name!).toBeLessThanOrEqual(height); }
+    for (const [i, a] of all.entries()) for (const b of all.slice(i + 1)) expect(a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b, `${a.name} / ${b.name}`).toBe(false);
+  });
+}

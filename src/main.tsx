@@ -24,7 +24,7 @@ const game = createGame(content, storage(), (w) => {
 const query = new URLSearchParams(location.search);
 const lang = query.get('lang'), place = content.places.find((p) => p.id === query.get('place') && p.open);
 if (lang === 'zh' || lang === 'en') game.setLang(lang);
-if (place) { game.place.value = place.id; game.screen.value = 'place'; }
+if (place) game.arrive(place.id);
 
 effect(() => {
   document.documentElement.lang = game.lang.value === 'zh' ? 'zh-CN' : 'en';

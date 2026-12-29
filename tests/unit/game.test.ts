@@ -126,3 +126,28 @@ test('开场选了去看瓶子：到岸边，并打开漂流瓶', () => {
   const h = createGame(validate(f).content!, storage, () => {}, 'zh'); h.start(); h.choose(1);
   expect(h.screen.value).toBe('place'); expect(h.place.value).toBe('shore'); expect(h.panel.value).toBe('bottles'); expect(h.session.value).toBeNull();
 });
+
+test('第一次掀开先听，选了才下去；以后点了就下去', () => {
+  g.enter('shop'); finish(); g.choose(0); g.touch('shop:hatch'); expect(g.place.value).toBe('shop'); expect(g.session.value?.talk).toBe('shop:hatch');
+  g.choose(0); expect(g.place.value).toBe('cellar'); expect(g.session.value).toBeNull(); expect(g.progress.value.visited).toEqual(['shop', 'cellar']);
+  g.touch('cellar:ladder'); expect(g.place.value).toBe('cellar'); g.choose(0); expect(g.place.value).toBe('shop');
+  g.touch('shop:hatch'); expect(g.place.value).toBe('cellar'); g.touch('cellar:ladder'); expect(g.place.value).toBe('shop');
+});
+test('下面那间还没开放时，暗格只是说话', () => {
+  const f = files(); f['places.yaml'].at(-1).open = false; f['talks/shop.yaml'].hatch.start.choices.shift(); f['talks/cellar.yaml'].ladder.start.choices.shift();
+  const h = createGame(validate(f).content!, storage, () => {}, 'zh'); h.enter('shop'); h.open('shop:hatch'); h.choose(0); h.touch('shop:hatch');
+  expect(h.place.value).toBe('shop'); expect(h.session.value?.talk).toBe('shop:hatch');
+});
+test('别的房间里叫 ladder 的东西只是说话', () => {
+  const f = files(); f['talks/shop.yaml'].ladder = f['talks/shop.yaml'].y;
+  const h = createGame(validate(f).content!, storage, () => {}, 'zh'); h.enter('shop'); h.touch('shop:ladder'); h.choose(0); h.touch('shop:ladder');
+  expect(h.place.value).toBe('shop'); expect(h.session.value?.talk).toBe('shop:ladder');
+});
+test('没有机器人的地方，第一次进去也可以有一段话', () => {
+  const f = files(); f['talks/cellar.yaml'].arrive = f['talks/shop.yaml'].y;
+  const h = createGame(validate(f).content!, storage, () => {}, 'zh'); h.enter('cellar'); expect(h.session.value?.talk).toBe('cellar:arrive');
+  h.choose(0); h.enter('shop'); h.enter('cellar'); expect(h.session.value).toBeNull();
+});
+test('从网址直接进来也算去过、算开始过，但不打招呼', () => {
+  g.arrive('shop'); expect(g.progress.value).toMatchObject({ started: true, visited: ['shop'] }); expect(g.screen.value).toBe('place'); expect(g.session.value).toBeNull();
+});

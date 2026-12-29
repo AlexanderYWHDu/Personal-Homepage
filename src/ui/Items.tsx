@@ -2,21 +2,22 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Text } from '../content/types.ts';
 import type { Game } from '../game.ts';
-import { isLit, itemsHeld } from '../state/progress.ts';
+import { goneBelow, itemsHeld } from '../state/progress.ts';
 import { KeyShape, Model, ThingShape } from './Model.tsx';
 import { say } from './names.ts';
 import { Panel } from './Panel.tsx';
 
-/** One slot for every room with a door, the empty ones showing how many keys are still out there; then the things remembered. */
+/** One slot for every room with a key, those below only once there has been a below, the empty ones showing how many keys are still out there; then the things remembered. */
 export function Items({ game }: { game: Game }) {
   const { content: c } = game, progress = game.progress.value;
   const lang = game.lang.value, t = (key: string) => say(c, key, lang);
-  const slots = c.places.filter((p) => p.id !== 'shore').map((p) => c.keys.find((k) => k.place === p.id && progress.keys.includes(k.id)));
+  const deep = goneBelow(c, progress);
+  const slots = c.places.filter((p) => p.key && (p.level === 'ground' || deep)).map((p) => c.keys.find((k) => k.place === p.id && progress.keys.includes(k.id)));
   const things = itemsHeld(c, progress), latest = progress.keys.at(-1);
   const all = [...slots.filter((k) => k !== undefined), ...things];
   const [asked, pick] = useState<string | null>(game.chosen.value);
   const picked = all.find((o) => o.id === asked) ?? all.find((o) => o.id === latest) ?? all[0];
-  const more = c.places.some((p) => p.open && p.key && !isLit(c, progress, p.id));   // still one to be found
+  const more = slots.includes(undefined);                                             // still one to be found
   const held = (o: { id: string; name: Text }, outline: JSX.Element) => (
     <button type="button" aria-pressed={picked?.id === o.id} onClick={() => pick(o.id)}><Model id={o.id} painted={progress.paint} live={picked?.id === o.id} outline={outline} /><span>{o.name[lang]}</span></button>
   );

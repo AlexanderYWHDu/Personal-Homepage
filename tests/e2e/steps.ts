@@ -50,6 +50,6 @@ export async function takeKey(page: Page, dismiss = true): Promise<void> {
 }
 
 /** Starts from a save that already holds these keys. Call before the first goto. */
-export const preload = (page: Page, keys: string[], seen: string[] = []) => page.addInitScript((save) => {
+export const preload = (page: Page, keys: string[], seen: string[] = [], visited?: string[]) => page.addInitScript((save) => {
   if (!localStorage.getItem('offshore.v1')) localStorage.setItem('offshore.v1', save);
-}, JSON.stringify({ v: 1, started: true, seen, keys, lang: 'zh', sound: false, paint: true }));
+}, JSON.stringify({ v: 1, started: true, seen, keys, visited, lang: 'zh', sound: false, paint: true }));

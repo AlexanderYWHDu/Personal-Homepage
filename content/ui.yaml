@@ -136,6 +136,27 @@ lit:
 unlit:
   zh: 灯没亮
   en: Lamp out
+notBeen:
+  zh: 没去过
+  en: Not been there
+floors:
+  zh: 楼层
+  en: Floors
+floor.ground:
+  zh: 地上
+  en: Ground
+floor.below:
+  zh: B1
+  en: B1
+floorHint:
+  zh: 走进走廊以后，别的门就都认得了。
+  en: Once you’ve been in the corridor, you’ll know the other doors.
+map.fore:
+  zh: 锁着的门，北面
+  en: A locked door, north side
+map.aft:
+  zh: 锁着的门，南面
+  en: A locked door, south side
 keySlot:
   zh: 空的钥匙格
   en: Empty key slot

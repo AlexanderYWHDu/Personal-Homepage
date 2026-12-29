@@ -47,7 +47,7 @@ export function wallSeen(c: Content, p: Progress, placeId: string): boolean {
 export const itemsHeld = (c: Content, p: Progress): Item[] => c.items.filter((o) => p.seen.includes(`${o.place}:${o.id}`));
 
 /** Not things to look at: people, doors, and scripted moments. */
-const NOT_THINGS = ['keeper', 'door', 'lit', 'intro'];
+const NOT_THINGS = ['keeper', 'door', 'lit', 'intro', 'hatch', 'ladder', 'arrive'];
 const STUCK_AFTER = 3;
 
 export function isStuck(c: Content, p: Progress, placeId: string): boolean {

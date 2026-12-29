@@ -88,7 +88,7 @@ test('房子的左右远近和地图一致', () => {
 });
 
 test('四盏灯对应四间房，只有点亮的发光', () => {
-  expect(shore.LAMPS).toEqual(content.places.filter((p) => p.id !== 'shore').map((p) => p.id));
+  expect(shore.LAMPS).toEqual(content.places.filter((p) => p.level === 'ground' && p.id !== 'shore').map((p) => p.id));
   const glowing = (lit: string[]) => { const out: string[] = []; shore.buildShore({ lit, bottles: [] }).scene.traverse((o) => { if (o.userData.glow) out.push(o.userData.glow); }); return out; };
   expect(glowing([])).toEqual([]);
   expect(glowing(['record-shop'])).toEqual(['record-shop']);

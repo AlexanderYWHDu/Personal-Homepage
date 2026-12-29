@@ -13,7 +13,7 @@ export function Title({ game }: { game: Game }) {
         <defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="#1b434b" /><stop offset=".4" stop-color="#0c1a20" /></linearGradient></defs>
         <rect x="-70" width="140" height="60" fill="url(#deep)" />
         <path d="M2 0C8-.9 13-1.3 19-1.2S31-1 36 0z" fill="#0c1a20" />
-        {c.places.filter((o) => o.id !== 'shore').map((o, i) => {
+        {c.places.filter((o) => o.level === 'ground' && o.id !== 'shore').map((o, i) => {
           const x = 9 + i * 6, foot = -1 + Math.abs(i - 1.5) * 0.2;
           return <g key={o.id}><path class="post" d={`M${x} ${foot}v-1.2`} /><circle cx={x} cy={foot - 1.4} r=".3" class={isLit(c, p, o.id) ? 'lamp on' : 'lamp'} /></g>;
         })}

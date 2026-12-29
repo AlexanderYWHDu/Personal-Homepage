@@ -19,6 +19,7 @@ test('看过 3 件且没有钥匙才算卡住，机器人和门不算', () => {
   expect(isStuck(c, see('shop:x', 'shop:y', 'work:a'), 'shop')).toBe(true);
   expect(isStuck(c, takeKey(see('shop:x', 'shop:y', 'work:a'), 'shop-key'), 'shop')).toBe(false);
 });
+test('梯子、暗格和进门的话都不算看过的东西', () => expect(isStuck(c, see('cellar:ladder', 'shop:hatch', 'shop:arrive', 'shop:x'), 'shop')).toBe(false));
 test('别处看过的东西不算进这间房', () => expect(isStuck(c, see('shop:x', 'shop:y', 'shore:sea'), 'shop')).toBe(false));
 test('anyWork 只认这间房的作品', () => {
   expect(meets(c, see('shop:x'), { anyWork: 'shop' })).toBe(false);

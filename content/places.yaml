@@ -52,3 +52,81 @@
   map:
     x: 50
     y: 82
+- id: arcade
+  name:
+    zh: 游戏厅
+    en: Arcade
+  open: false
+  level: below
+  over: record-shop
+  walls:
+    - { id: novels, slots: 3, browse: novel-case }
+    - { id: games, slots: 3, browse: game-case }
+  map:
+    x: 33
+    y: 31
+- id: contemplation
+  name:
+    zh: 沉思阁
+    en: Contemplation room
+  open: false
+  level: below
+  over: bookshop
+  walls:
+    - { id: west, slots: 4, browse: folders }
+  map:
+    x: 67
+    y: 31
+- id: anime-room
+  name:
+    zh: 动漫房
+    en: Anime room
+  open: false
+  level: below
+  over: screening-room
+  walls:
+    - { id: west, slots: 3, browse: tapes-chest }
+  map:
+    x: 33
+    y: 66
+- id: composition-room
+  name:
+    zh: 编曲间
+    en: Composition room
+  open: false
+  level: below
+  over: workshop
+  walls: []
+  map:
+    x: 67
+    y: 66
+- id: corridor
+  name:
+    zh: 走廊
+    en: Corridor
+  open: false
+  level: below
+  walls: []
+  map:
+    x: 50
+    y: 53.6
+- id: fore
+  name:
+    zh: 锁着的门
+    en: A locked door
+  open: false
+  level: below
+  walls: []
+  map:
+    x: 50
+    y: 14
+- id: aft
+  name:
+    zh: 锁着的门
+    en: A locked door
+  open: false
+  level: below
+  walls: []
+  map:
+    x: 50
+    y: 88

@@ -23,7 +23,7 @@ export interface Game {
   /** The cabinet that is open, `<place>:<browse>`. */
   cabinet: Signal<string | null>;
   start(): void; resume(): void; restart(): void; skipIntro(): void;
-  enter(place: string): void; openMap(): void;
+  enter(place: string): void; /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(): void;
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
   touch(talk: string): void; openBottles(id?: string): void; openNotice(): void; dropNotice(): void;
   open(talk: string): void; next(): void; choose(index: number): void;
@@ -60,11 +60,11 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     if (atEnd(c, s) && !progress.value.seen.includes(s.talk)) move(markSeen(progress.value, s.talk));
   };
   const reset = () => { session.value = null; history.value = []; justLit.value = null; panel.value = null; notices.value = []; };
-  const arrive = (id: string) => { place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place'; };
-  const leaveIntro = () => { progress.value = { ...progress.value, started: true }; arrive('shore'); };
+  const leaveIntro = () => game.arrive('shore');
+  const heard = (talk: string) => progress.value.seen.includes(talk);
 
   /** The first time a piece of furniture is opened it also has something to say, for when the panel closes. */
-  const hearOnce = (talk: string) => { if (!progress.value.seen.includes(talk) && session.value?.talk !== talk) game.open(talk); };
+  const hearOnce = (talk: string) => { if (!heard(talk) && session.value?.talk !== talk) game.open(talk); };
   const announce = (key: string) => { newKey.value = key; panel.value = 'key'; };
 
   const game: Game = {
@@ -75,14 +75,22 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     skipIntro() { if (screen.value === 'intro') leaveIntro(); },
     enter(id) {
       if (!c.places.find((p) => p.id === id)?.open) return;
-      arrive(id);
-      const keeper = `${id}:keeper`;
-      if (keeper in c.talks && !progress.value.seen.includes(keeper)) game.open(keeper);
+      game.arrive(id);
+      const hello = [`${id}:keeper`, `${id}:arrive`].find((t) => t in c.talks);
+      if (hello && !heard(hello)) game.open(hello);
+    },
+    arrive(id) {
+      place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place';
+      const p = progress.value;
+      move({ ...p, started: true, visited: p.visited.includes(id) ? p.visited : [...p.visited, id] });
     },
     openMap() { session.value = null; panel.value = null; screen.value = 'map'; },
     touch(talk) {
       const [kind, id] = talk.split(':'), here = c.places.find((p) => p.id === place.value);
+      const way = !here || !heard(talk) ? undefined                              // the first time, a hatch or a ladder has something to say
+        : talk === `${here.id}:hatch` ? c.places.find((p) => p.over === here.id && p.open)?.id : talk === `${here.id}:ladder` ? here.over : undefined;
       if (kind === 'place') game.enter(id!);
+      else if (way) game.enter(way);
       else if (here?.walls.some((w) => talk === `${here.id}:${w.browse}`)) { hearOnce(talk); cabinet.value = talk; panel.value = 'collection'; }
       else if (talk === SAND) { hearOnce(talk); game.openBottles(); }
       else if (session.value?.talk === talk) game.next();
@@ -121,6 +129,8 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
         if (`${key.place}:lit` in c.talks) { game.open(`${key.place}:lit`); announce(key.id); return; }
       }
       if (choice.go !== undefined) show(enter(c, progress.value, s.talk, choice.go));
+      else if (choice.enter !== undefined) game.enter(choice.enter);
+      else if (choice.read) return;
       else if (choice.map) game.openMap();
       else if (s.talk === INTRO && screen.value === 'intro') leaveIntro();
       else session.value = null;
