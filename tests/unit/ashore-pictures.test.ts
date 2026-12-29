@@ -9,6 +9,6 @@ const size = (name: string) => statSync(`public/ashore/img/${name}`, { throwIfNo
 
 test('每间房三张画面都在，大小合适；改了房间就重跑 scripts/ashore-pictures.mjs', () => {
   for (const { place: { id } } of rooms(site)) { expect(size(`${id}.webp`), id).toBeLessThan(400 * KB); expect(size(`${id}.jpg`), id).toBeLessThan(300 * KB); }
-  const home = ['sky', 'sea', ...rooms(site).map((r) => `${r.place.id}-small`)].reduce((sum, name) => sum + size(`${name}.webp`), 0); expect(home).toBeLessThan(900 * KB);
+  const home = ['sky', 'sea', ...rooms(site).map((r) => `${r.place.id}-small`)].reduce((sum, name) => sum + size(`${name}.webp`), 0); expect(home).toBeLessThan(900 * KB); expect(size('home.jpg')).toBeLessThan(300 * KB);
 });
 test('四件东西都有画', () => { for (const o of site.items) expect(size(`item-${o.id}.webp`), o.id).toBeLessThan(80 * KB); });

@@ -1,6 +1,6 @@
 // Takes the pictures for the pages under ashore/ from the built game, into public/ashore/img/.
-//   npm run build && node scripts/ashore-pictures.mjs [rooms] [items]        (nothing named: all of them)
-// Run it again whenever a room has changed. PW_CHANNEL picks the browser, as for the tests.
+//   npm run build && node scripts/ashore-pictures.mjs [rooms] [items] [home]        (nothing named: all of them)
+// Run it again whenever a room has changed. `home` shoots the front page as built, so build again first if the rooms are new. PW_CHANNEL picks the browser, as for the tests.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
@@ -13,7 +13,7 @@ const places = read('places').filter((p) => p.open && p.key), items = read('item
 const TURNS = { 'record-shop': 3 };
 
 if (!existsSync('dist/index.html')) { console.error('没有 dist/，先运行 npm run build'); process.exit(1); }
-const known = ['rooms', 'items'], asked = process.argv.slice(2), wrong = asked.filter((o) => !known.includes(o));
+const known = ['rooms', 'items', 'home'], asked = process.argv.slice(2), wrong = asked.filter((o) => !known.includes(o));
 if (wrong.length) { console.error(`不认识 ${wrong.join(' ')}，可以写：${known.join(' ')}`); process.exit(1); }
 const wants = (what) => !asked.length || asked.includes(what);
 
@@ -67,7 +67,14 @@ async function things() {
   await page.context().close();
 }
 
-const jobs = [...(wants('rooms') ? ['shore', ...places.map((p) => p.id)].map((id) => () => room(id)) : []), ...(wants('items') ? [things] : [])];
+/** The front page with every lamp on, and nothing but its name and its rooms. */
+async function home() {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, hasTouch: true, isMobile: true }), page = await context.newPage();
+  await page.goto(`${HOME}/ashore/en/`, { waitUntil: 'networkidle' }); await page.addStyleTag({ content: '.bar, .skip, .sign small { display: none !important } .sign { padding-top: 14px !important }' }); await page.waitForTimeout(400);
+  await write(page, await page.screenshot(), 'home.jpg', 1200, 630, 0.84); await context.close();
+}
+
+const jobs = [...(wants('rooms') ? ['shore', ...places.map((p) => p.id)].map((id) => () => room(id)) : []), ...(wants('items') ? [things] : []), ...(wants('home') ? [home] : [])];
 let failed = null;
 try { await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let job; (job = jobs.shift());) await job(); })); } catch (e) { failed = e; console.error(e); }
 await browser.close(); await server.close();

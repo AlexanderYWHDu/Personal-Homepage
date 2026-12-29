@@ -87,3 +87,48 @@ for (const width of [390, 1280]) test(`二十件、很长的名字、没有作�
   }
   await page.goto(`${STRESS}/ashore/anime-room/`); await expect(page.locator('main')).toContainText('还空着'); expect(await wide(page)).toBeLessThanOrEqual(0);
 });
+
+const cell = (page: Page, id: string) => page.locator(`.cell[data-room=${id}]`);
+const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
+test('首页：八间房都点得到，上下对齐，名字和件数一直看得见', async ({ page }) => {
+  for (const lang of ['', 'en/']) {
+    await page.goto(`/ashore/${lang}`); await expect(page.locator('.cell')).toHaveCount(8); await expect(page.locator('.plate:visible')).toHaveCount(8); await expect(page.locator('h1')).toBeVisible();
+    for (let i = 0; i < 4; i++) { const [up, down] = [(await cell(page, ROOMS[i]!).boundingBox())!, (await cell(page, ROOMS[i + 4]!).boundingBox())!]; expect(Math.abs(up.x - down.x)).toBeLessThanOrEqual(1); expect(down.y).toBeGreaterThan(up.y + up.height); }
+    expect(await wide(page)).toBeLessThanOrEqual(0);
+  }
+  await cell(page, 'anime-room').click(); await expect(page).toHaveURL(/\/ashore\/en\/anime-room\/$/);
+});
+test('首页：键盘走到一间，灯亮，说出那句话，整句放得下，不挡名牌', async ({ page }) => {
+  for (const [lang, width] of [['', 1280], ['en/', 1280], ['en/', 900]] as const) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(`/ashore/${lang}`);
+    for (const id of ROOMS) {
+      const c = cell(page, id), says = c.locator('.says'); await expect(says).toBeHidden(); const dark = await c.locator('img').evaluate((e) => getComputedStyle(e).filter); await c.focus(); await expect(says).toBeVisible();
+      await expect.poll(() => c.locator('img').evaluate((e) => getComputedStyle(e).filter)).not.toBe(dark);
+      const [a, b] = [(await says.boundingBox())!, (await c.locator('.plate').boundingBox())!]; expect(a.y + a.height, `${lang}${id}`).toBeLessThanOrEqual(b.y); expect(a.y).toBeGreaterThanOrEqual(0); expect(a.x).toBeGreaterThanOrEqual(0); expect(a.x + a.width).toBeLessThanOrEqual(width);
+    }
+  }
+});
+test.describe('触屏', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('首页：灯都亮着，没有那句话；一行两间，地上四间都在水面上', async ({ page }) => {
+    await page.goto('/ashore/'); await expect(page.locator('.says:visible')).toHaveCount(0); for (const f of await page.locator('.cell img').evaluateAll((l) => l.map((e) => getComputedStyle(e).filter))) expect(f).toBe('none');
+    const at = await Promise.all(ROOMS.map(async (id) => (await cell(page, id).boundingBox())!)); expect(at[0]!.y).toBe(at[1]!.y); expect(at[2]!.y).toBeGreaterThan(at[0]!.y); const water = (await box(page, '.below')).y; expect(at[3]!.y + at[3]!.height).toBeLessThanOrEqual(water); expect(at[4]!.y).toBeGreaterThan(water); expect(await wide(page)).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('link', { name: '关于我' })).toBeVisible();
+  });
+});
+test('随手翻到每次不同，点了去那一件；编曲间的电脑能放', async ({ page }) => {
+  await page.goto('/ashore/'); let last = '';
+  for (let i = 0; i < 5; i++) { await expect(page.locator('[data-leaf]:visible')).toHaveCount(1); const now = (await page.locator('[data-leaf]:visible a').getAttribute('href'))!; expect(now).not.toBe(last); last = now; await page.reload(); }
+  await expect(page.locator('[data-track]:visible')).toHaveCount(1); await page.locator('[data-track]:visible button').click(); await expect(page.locator('[data-track]:visible').getByRole('slider')).toBeVisible();
+  const leaf = page.locator('[data-leaf]:visible a'), id = new URL(await leaf.evaluate((e: HTMLAnchorElement) => e.href)).hash.slice(1); await leaf.click(); await expect(shown(page)).toHaveAttribute('data-work', id);
+});
+test('点亮过的房间有一盏小灯；没玩过、存档坏了都没有；存档原样不动', async ({ page }) => {
+  const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message)); await page.goto('/ashore/'); await expect(page.locator('.lamp:visible')).toHaveCount(0);
+  const put = (s: string) => page.evaluate((v) => localStorage.setItem('offshore.v1', v), s), good = JSON.stringify({ v: 1, started: true, keys: ['arcade-key', 'fore-key', 'record-shop-key'] });
+  await put(good); await page.reload(); await expect(page.locator('.lamp:visible')).toHaveCount(2); await expect(cell(page, 'arcade').locator('.lamp')).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('offshore.v1'))).toBe(good);
+  await put('{oops'); await page.reload(); await expect(page.locator('.lamp:visible')).toHaveCount(0); expect(bad).toEqual([]);
+});
+test.describe('首页，没有 JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('随手翻到有一件，曲子有原生播放器', async ({ page }) => { await page.goto('/ashore/'); await expect(page.locator('[data-leaf]:visible')).toHaveCount(1); await expect(page.locator('audio:visible')).toHaveCount(1); await expect(page.locator('.cell')).toHaveCount(8); });
+});

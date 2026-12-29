@@ -11,6 +11,12 @@ rooms: { zh: 房间, en: Rooms }                      # 下面这几个只有读
 pages: { zh: 别的页, en: Other pages }
 neighbours: { zh: 旁边的房间, en: The rooms next door }
 pick: { zh: 挑一件, en: Pick one }
+# 首页
+drifted: { zh: 刚漂来的, en: Just washed up }
+leaf: { zh: 随手翻到, en: Opened at random }
+computer: { zh: 编曲间的电脑, en: On the old computer }
+allWriting: { zh: 全部文章, en: All writing }
+lit: { zh: （你点亮过）, en: (you’ve lit this one) }
 # 房间页
 onWall: { zh: 墙上的, en: On the wall }
 others: { zh: 没上墙的, en: Not on the wall }

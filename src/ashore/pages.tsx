@@ -2,6 +2,8 @@ import { renderToString } from 'preact-render-to-string';
 import type { ComponentChildren } from 'preact';
 import type { Lang, Site } from '../content/types.ts';
 import { Document, word, type Assets, type Head, type View } from './Document.tsx';
+import { articles } from './articles.ts';
+import { HomePage } from './Home.tsx';
 import { RoomPage } from './Room.tsx';
 import { rooms } from './rooms.ts';
 import { pathOf, rootOf, type Route } from './routes.ts';
@@ -18,12 +20,12 @@ export function pages(site: Site, address: string): Page[] {
       return `<!doctype html>${renderToString(<Document view={view} head={head} assets={assets} address={address}>{body}</Document>)}\n`;
     } });
   };
+  const all = rooms(site), written = articles(site);
   for (const lang of ['zh', 'en'] as const) {
     page(lang, { kind: 'home' }, (v) => ({
       head: { title: word(v, 'title'), description: `${site.me.name}: ${word(v, 'tagline')}`, picture: 'ashore/img/home.jpg' },
-      body: <main id="main"><h1>{word(v, 'title')}</h1><p>{site.me.name}</p><p>{word(v, 'tagline')}</p></main>,
+      body: <HomePage view={v} rooms={all} articles={written} />,
     }));
-    const all = rooms(site);
     for (const room of all) page(lang, { kind: 'room', id: room.place.id }, (v) => {
       const inside = [...room.works.map((w) => w.title[lang]), ...room.tracks.map((o) => o.title[lang])].slice(0, 6).join(lang === 'zh' ? '、' : ', ');
       return { head: { title: room.place.name[lang], description: inside || word(v, 'empty'), picture: `ashore/img/${room.place.id}.jpg` }, body: <RoomPage view={v} room={room} all={all} /> };

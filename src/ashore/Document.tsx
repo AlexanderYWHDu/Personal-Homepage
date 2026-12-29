@@ -26,7 +26,7 @@ const EARLY = "document.documentElement.classList.add('js')", LATE = "document.d
 
 export function Document({ view: v, head, assets, address, children }: { view: View; head: Head; assets: Assets; address: string; children: ComponentChildren }) {
   const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), title = word(v, 'title');
-  const full = v.route.kind === 'home' ? `${title} · ${v.site.me.name}` : `${head.title} · ${title}`;
+  const front = v.route.kind === 'home', full = front ? `${title} · ${v.site.me.name}` : `${head.title} · ${title}`;
   const go = (r: Route, name: string) => <a href={link(v, r)} {...(pathOf(r, v.lang) === pathOf(v.route, v.lang) ? { 'aria-current': 'page' as const } : {})}>{name}</a>;
   const inside = rooms(v.site).map((r) => go({ kind: 'room', id: r.place.id }, r.place.name[v.lang]));
   // Written out twice, once in a row and once folded up; only one of the two is ever on show
@@ -67,10 +67,10 @@ export function Document({ view: v, head, assets, address, children }: { view: V
       <body class={v.route.kind} {...(v.route.kind === 'room' ? { 'data-room': v.route.id } : {})}>
         <a class="skip" href="#main">{word(v, 'skip')}</a>
         <header class="bar">
-          <a class="home" href={link(v, { kind: 'home' })}>{title}</a>
-          <nav class="wide" aria-label={word(v, 'rooms')}>{inside}</nav>
+          {/* The front page is all rooms, and says its name in large letters */}
+          {!front && <><a class="home" href={link(v, { kind: 'home' })}>{title}</a><nav class="wide" aria-label={word(v, 'rooms')}>{inside}</nav></>}
           <nav class="wide more" aria-label={word(v, 'pages')}>{more}</nav>
-          <details class="menu"><summary>{word(v, 'menu')}</summary><nav aria-label={word(v, 'menu')}>{inside}{more}</nav></details>
+          {!front && <details class="menu"><summary>{word(v, 'menu')}</summary><nav aria-label={word(v, 'menu')}>{inside}{more}</nav></details>}
         </header>
         {children}
       </body>

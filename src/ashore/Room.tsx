@@ -66,14 +66,14 @@ export function Pick({ work: w, first, children }: { work: Work; first: boolean;
 export const LOOKS: Partial<Record<string, Look>> = {};
 
 /** Everything the script has to say is written here, so that it needs no wording of its own. */
-export function Tracks({ view: v, tracks }: { view: View; tracks: Track[] }) {
+export function Tracks({ view: v, tracks, one = false }: { view: View; tracks: Track[]; /** only the first is showing */ one?: boolean }) {
   const t = (key: string) => say(v.site, key, v.lang);
   return (
     <ul class="tracks" data-tracks data-play={t('trackPlay')} data-pause={t('trackPause')} data-loading={t('trackLoading')} data-failed={t('trackFailed')} data-span={t('trackSpan')}>
-      {tracks.map((o) => {
+      {tracks.map((o, i) => {
         const src = `${v.root}songs/${o.file}`;
         return (
-          <li key={o.id} data-track={o.id} data-src={src}>
+          <li key={o.id} data-track={o.id} data-src={src} hidden={one && i > 0}>
             <button type="button" aria-label={`${t('trackPlay')} ${o.title[v.lang]}`}><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M5 2.5v15L17 10z" /><path class="halt" d="M4 3h4v14H4zM12 3h4v14h-4z" /></svg></button>
             <b>{o.title[v.lang]}</b>{o.length && <small>{o.length}</small>}
             <div class="far" hidden><input type="range" min="0" max="1" step="1" value="0" aria-label={`${o.title[v.lang]} ${t('trackAt')}`} /><span aria-hidden="true">0:00</span></div>
