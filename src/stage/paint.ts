@@ -1,6 +1,7 @@
-// Oil filter. scene -> structure tensor -> blur -> anisotropic Kuwahara
-// -> bristle relief along the brush direction -> lit, full-resolution output.
-// Relief can be switched off for slow devices, leaving flat dabs of colour.
+// The picture is painted, not filtered: scene -> structure tensor -> blur -> anisotropic Kuwahara for the underpainting,
+// then three sizes of brushstroke laid over it, big ones first and small ones only where there is something to describe.
+// Every stroke takes its colour and its direction from the picture beneath it and stops at the edges it meets.
+// Strokes hang at fixed directions round the viewer, so they turn with the room instead of sticking to the glass.
 // The scene writes a "keep sharp" mask into alpha so record sleeves stay legible.
 import * as THREE from 'three';
 import type { Quality } from './quality.ts';
@@ -16,6 +17,14 @@ const HEAD = `
     return n > 1e-7 ? t/n : vec2(0.,1.);
   }`;
 
+/** The brushes, as shares of the picture's height: half the length and half the width of a stroke, how far apart they are laid,
+ *  how much has to be going on in a place before one is needed there, and how many are put down regardless. */
+const BRUSHES = [
+  { long: 0.115, wide: 0.038, cell: 0.046, need: 0, spare: 1 },
+  { long: 0.052, wide: 0.018, cell: 0.02, need: 0.05, spare: 0.16 },
+  { long: 0.024, wide: 0.0065, cell: 0.0095, need: 0.11, spare: 0.03 },
+];
+
 export interface Paint {
   setSize(w: number, h: number): void;
   set(q: Quality, on: boolean): void;
@@ -26,7 +35,7 @@ type Uniforms = Record<string, THREE.Texture | THREE.IUniform>;
 
 export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   const rt = (o: THREE.RenderTargetOptions = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...o });
-  const raw = rt({ samples: 4, depthBuffer: true }), toned = rt(), t1 = rt(), t2 = rt(), oil = rt(), relief = rt();
+  const raw = rt({ samples: 4, depthBuffer: true }), toned = rt(), t1 = rt(), t2 = rt(), oil = rt();
 
   const N = 256, px = new Uint8Array(N * N * 4);
   for (let i = 0; i < px.length; i++) px[i] = Math.random() * 256;
@@ -45,15 +54,12 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
       x = clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
       gl_FragColor = vec4(pow(x, vec3(1./2.2)), 1.-smoothstep(.55,.95,c.a)); }`);
 
-  const mTensor = pass({ tex: toned.texture, noise }, `uniform sampler2D tex, noise;
+  const mTensor = pass({ tex: toned.texture }, `uniform sampler2D tex;
     void main(){ vec2 p = 1./res;
       #define T(x,y) texture2D(tex, vUv+vec2(x,y)*p).rgb
       vec3 gx = (T(1.,-1.)+2.*T(1.,0.)+T(1.,1.)-T(-1.,-1.)-2.*T(-1.,0.)-T(-1.,1.))/4.;
       vec3 gy = (T(-1.,1.)+2.*T(0.,1.)+T(1.,1.)-T(-1.,-1.)-2.*T(0.,-1.)-T(1.,-1.))/4.;
-      // flat areas follow a slow, wandering hand instead of pixel noise
-      float th = (texture2D(noise, vUv*res/36000.).r - .5)*5. + .35;
-      vec2 n = vec2(-sin(th), cos(th));
-      gl_FragColor = vec4(dot(gx,gx), dot(gy,gy), dot(gx,gy), 1.) + vec4(n.x*n.x, n.y*n.y, n.x*n.y, 0.)*.0012; }`);
+      gl_FragColor = vec4(dot(gx,gx), dot(gy,gy), dot(gx,gy), 1.); }`);
 
   const blur = (src: THREE.WebGLRenderTarget, dir: string) => pass({ tex: src.texture }, `uniform sampler2D tex;
     void main(){ vec3 s = vec3(0.); float w = 0.;
@@ -93,39 +99,89 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
       }
       gl_FragColor = vec4(o.rgb/o.w, c0.a); }`);
 
-  mOil.defines = { SAMPLES: 4 };
+  mOil.defines = { SAMPLES: 3 };
 
-  // bristle marks: noise smeared along the stroke
-  const mRelief = pass({ ten: t1.texture, noise }, `uniform sampler2D ten, noise;
-    vec2 dir(vec2 u){ float A; return flow(texture2D(ten,u).rgb, A); }
-    void main(){
-      float h = 0., w = 0.; vec2 k = res/(256.*4.6);
-      for (int sgn=0; sgn<2; sgn++){
-        vec2 u = vUv, last = dir(vUv)*(sgn==0?1.:-1.);
-        for (int i=0;i<13;i++){
-          vec2 d = dir(u); if (dot(d,last)<0.) d=-d; last=d;
-          u += d*1.7/res; float g = exp(-float(i*i)/60.);
-          h += texture2D(noise, u*k).g*g; w += g;
-        }
-      }
-      gl_FragColor = vec4(vec3(h/w),1.); }`);
+  // The strokes. One quad per cell of a grid laid round the viewer (u = compass direction, v = slope), four interleaved sets
+  // drawn one after another so that neighbours overlap in no particular order, and always the same one.
+  const turn = { value: new THREE.Matrix3() }, lens = { value: new THREE.Vector2() };
+  const canvas = new THREE.WebGLRenderTarget(4, 4, { count: 2, depthBuffer: false });
+  const easel = new THREE.Scene(), plane = new THREE.PlaneGeometry(2, 2);
+  const mGround = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { tex: { value: oil.texture } },
+    vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `in vec2 vUv; uniform sampler2D tex; layout(location=0) out vec4 paint; layout(location=1) out vec4 body;
+      void main(){ paint = vec4(texture(tex, vUv).rgb, 1.); body = vec4(.3,.3,.3,1.); }` });
+  const ground = new THREE.Mesh(plane, mGround); ground.frustumCulled = false; ground.renderOrder = -1; easel.add(ground);
+  const layers = BRUSHES.map((brush, k) => {
+    const geo = new THREE.InstancedBufferGeometry(); geo.index = plane.index; geo.setAttribute('position', plane.attributes.position!); geo.setAttribute('uv', plane.attributes.uv!);
+    const grid = { value: new THREE.Vector4() };                  // columns, rows, cell width, first column
+    const m = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide,
+      uniforms: { base: { value: oil.texture }, ten: { value: t1.texture }, noise: { value: noise }, res, turn, lens, grid,
+        size: { value: new THREE.Vector2(brush.long, brush.wide) }, need: { value: brush.need }, spare: { value: brush.spare }, k: { value: k } },
+      vertexShader: `uniform sampler2D base, ten; uniform vec2 res, lens, size; uniform mat3 turn; uniform vec4 grid; uniform float need, spare, k;
+        out vec2 st; out vec2 at; flat out vec3 tone; flat out vec3 mean; flat out vec4 luck;
+        uvec4 pcg(uvec4 v){ v = v*1664525u+1013904223u; v.x+=v.y*v.w; v.y+=v.z*v.x; v.z+=v.x*v.y; v.w+=v.y*v.z; v ^= v>>16u; v.x+=v.y*v.w; v.y+=v.z*v.x; v.z+=v.x*v.y; v.w+=v.y*v.z; return v; }
+        void main(){
+          int cols = int(grid.x), rows = int(grid.y), n = gl_InstanceID, set = n/(cols*rows); n -= set*cols*rows;
+          float c = grid.w + float(n%cols)*2. + float(set&1), r = (float(n/cols) - floor(grid.y/2.))*2. + float(set>>1);
+          vec4 h = vec4(pcg(uvec4(uint(int(c)+100000), uint(int(r)+100000), uint(k), 7u)) >> 8u)/16777216., h2 = fract(h*vec4(97.,113.,131.,151.)+h.yzwx*31.);
+          float a = (c + h.x)*grid.z, v = (r + h.y)*grid.z*.9;
+          vec3 d = turn*vec3(sin(a), v, -cos(a));
+          gl_Position = vec4(2.,2.,2.,1.); st = at = vec2(0.); tone = mean = vec3(0.); luck = h2;
+          if (d.z > -.2) return;
+          vec2 mid = d.xy/-d.z*lens, uv0 = mid*.5+.5;
+          if (max(abs(mid.x),abs(mid.y)) > 1.12) return;
+          uv0 = clamp(uv0, .002, .998);
+          vec4 col = texture(base, uv0); vec3 g = texture(ten, uv0).rgb; float busy = sqrt(g.x+g.y);
+          float grown = h.z < spare ? 1. : smoothstep(need*.8, need*1.3, busy);     // small strokes grow in as they are needed, so nothing pops
+          if (col.a > .5 || grown < .05) return;
+          // along an edge where there is one; otherwise the way a right hand falls, never twice quite the same
+          float D = sqrt((g.x-g.y)*(g.x-g.y)+4.*g.z*g.z), l1 = .5*(g.x+g.y+D), A = D/(g.x+g.y+1e-5);
+          vec2 e = vec2(l1-g.x, -g.z); float en = length(e); e = en > 1e-7 ? e/en : vec2(0.,1.); if (e.x < 0.) e = -e;
+          float free = .5 + sin(a*2.9+v*1.7)*.55 + sin(v*4.3-a*1.3)*.4 + (h.w-.5)*1.5; vec2 f = vec2(cos(free), sin(free)); if (dot(e,f) < 0.) e = -e;
+          float held = smoothstep(.25,.7,A)*smoothstep(.012,.05,busy);
+          vec2 t = normalize(mix(f, e, held)), q = vec2(-t.y, t.x);
+          float edge = 1.+dot(mid/lens,mid/lens)*.5, big = (.72+h2.x*.6)*edge*grown;
+          vec2 s = size*big*vec2(mix(1., 1.25, held), mix(1., .7, held));
+          st = position.xy; vec2 off = (t*st.x*s.x + q*(st.y + (h2.y-.5)*.7*(st.x*st.x-.4))*s.y)*res.y;
+          gl_Position = vec4(mid + off/res, 0., 1.); at = gl_Position.xy*.5+.5;
+          mean = col.rgb;
+          float lum = dot(mean, vec3(.3,.59,.11)), warm = (h2.z-.5)*mix(.13,.05,held);
+          tone = mix(vec3(lum), mean, 1.12+(h2.w-.5)*.3)*(1.+(h.z-.5)*mix(.3,.14,held)) + vec3(warm, 0., -warm)*(.35+lum);
+        }`,
+      fragmentShader: `in vec2 st; in vec2 at; flat in vec3 tone; flat in vec3 mean; flat in vec4 luck; uniform sampler2D base, noise;
+        layout(location=0) out vec4 paint; layout(location=1) out vec4 body;
+        void main(){
+          vec4 under = texture(base, at);
+          float hair = texture(noise, vec2(st.x*.008+luck.x, st.y*.026+luck.y)).r*.7 + texture(noise, vec2(st.x*.014+luck.z, st.y*.062+luck.w)).g*.3;
+          float along = st.x*.5+.5, side = abs(st.y);
+          float a = smoothstep(1., .72, side + (hair-.5)*.5);                               // ragged down the sides
+          a *= smoothstep(0., .1, along - (hair-.5)*.12 - side*side*.07);                    // put down round
+          a *= smoothstep(-.06, .16, (1.-along)*1.35 - hair*.75 + .12);                     // and lifted off dry
+          a *= 1.-smoothstep(.09, .2, distance(under.rgb, mean) + (hair-.5)*.05);           // not over the line
+          a *= 1.-under.a;
+          if (a < .02) discard;
+          float ridge = smoothstep(.45,.8,side)*(1.-smoothstep(.8,1.,side));
+          paint = vec4(tone*(1.+(hair-.5)*.3), a*.94);
+          body = vec4(vec3(.34 + hair*.34 + ridge*.2 - along*.1), a);
+        }`,
+    });
+    const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = k; easel.add(mesh);
+    return { geo, m, grid, mesh, cell: brush.cell };
+  });
 
-  const mOut = pass({ tex: oil.texture, plain: toned.texture, rel: relief.texture, noise, on, bristle }, `
+  const mOut = pass({ tex: canvas.textures[0]!, plain: toned.texture, rel: canvas.textures[1]!, noise, on, bristle }, `
     uniform sampler2D tex, plain, rel, noise; uniform float on, bristle;
     void main(){
-      vec4 c = on > .5 ? texture2D(tex, vUv) : texture2D(plain, vUv); vec3 col = c.rgb;
+      vec4 p0 = texture2D(plain, vUv); vec3 col = p0.rgb;
       if (on > .5) {
-        vec2 p = 1.2/res; float keep = 1.-c.a*.9, thick = keep*bristle;
-        #define H(x,y) (texture2D(rel, vUv+vec2(x,y)*p).r*2.2 + dot(texture2D(tex, vUv+vec2(x,y)*p).rgb, vec3(.33))*.55)
-        vec2 g = vec2(H(1.,0.)-H(-1.,0.), H(0.,1.)-H(0.,-1.));
-        vec3 n = normalize(vec3(-g*2.1, 1.)), l = normalize(vec3(-.45,.65,.8));
-        float load = smoothstep(.3,.75, texture2D(noise, vUv*res/17000.).g*.7 + texture2D(noise, vUv*res/5200.).r*.3);  // thick here, thin there
-        float lit = dot(n,l)/l.z, spec = pow(max(dot(n, normalize(l+vec3(0.,0.,1.))),0.), 40.);
-        col *= mix(1., clamp(lit, .76, 1.26), mix(.14,.5,load)*thick);
-        col += (spec-.35)*.05*load*thick*smoothstep(.05,.5,dot(col,vec3(.33)));
-        float pig = texture2D(noise, vUv*res/9000.).b-.5;       // uneven pigment load
-        col *= 1.+pig*.12*keep;
-        float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, 1.+.16*keep);
+        float keep = p0.a; col = mix(texture2D(tex, vUv).rgb, col, keep);
+        vec2 p = 1./res;
+        #define H(x,y) texture2D(rel, vUv+vec2(x,y)*p).r
+        vec2 g = vec2(H(1.,0.)-H(-1.,0.), H(0.,1.)-H(0.,-1.))*(1.-keep)*bristle;
+        float lit = dot(g, vec2(.55,-.75));                      // the light on the easel comes from the upper left
+        col *= 1. + clamp(lit, -.3, .3)*.5;
+        col += max(lit-.06, 0.)*.16*smoothstep(.08,.6,dot(col,vec3(.33)));
       }
       vec2 v = vUv-.5; col *= 1.-dot(v,v)*.42;
       col += (texture2D(noise, gl_FragCoord.xy/256.).r-.5)/255.;
@@ -134,11 +190,22 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false;
   const scene = new THREE.Scene().add(quad), cam = new THREE.Camera();
   const blit = (m: THREE.Material, to: THREE.WebGLRenderTarget | null) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(scene, cam); };
-  const targets = [raw, toned, t1, t2, oil, relief];
+  const targets = [raw, toned, t1, t2, oil, canvas];
+  /** Lays the strokes that are in sight. */
+  const lay = (camera: THREE.PerspectiveCamera) => {
+    const e = camera.projectionMatrix.elements, up = 1 / e[5]!, across = 1 / e[0]!;
+    lens.value.set(e[0]!, e[5]!); turn.value.setFromMatrix4(camera.matrixWorldInverse);
+    for (const { geo, grid, cell, mesh } of layers) {
+      const step = cell * 2 * up, cols = Math.ceil(Math.atan(across * 1.12) / step) + 2, rows = Math.ceil((up * 1.12 + 0.1) / (step * 0.9)) + 1;
+      grid.value.set(cols, rows, step, (Math.floor(-camera.rotation.y / step / 2) - Math.floor(cols / 2)) * 2);
+      geo.instanceCount = cols * rows * 4; mesh.visible = bristle.value > 0 || mesh.renderOrder < 2;
+    }
+    renderer.setRenderTarget(canvas); renderer.render(easel, camera);
+  };
   return {
     setSize(w, h) {
       for (const t of targets) t.setSize(w, h);
-      res.value.set(w, h); radius.value = Math.max(4, h / 125);
+      res.value.set(w, h); radius.value = Math.max(3, h / 190);
     },
     set(q, painted) {
       on.value = painted ? 1 : 0; bristle.value = q.relief ? 1 : 0;
@@ -149,14 +216,15 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
       blit(mTone, toned);
       if (on.value) {
         blit(mTensor, t1); blit(mBlurX, t2); blit(mBlurY, t1); blit(mOil, oil);
-        if (bristle.value) blit(mRelief, relief);
+        lay(camera as THREE.PerspectiveCamera);
       }
       blit(mOut, null);
     },
     dispose() {
       for (const t of targets) t.dispose();
-      for (const m of [mTone, mTensor, mBlurX, mBlurY, mOil, mRelief, mOut]) m.dispose();
-      noise.dispose(); quad.geometry.dispose();
+      for (const m of [mTone, mTensor, mBlurX, mBlurY, mOil, mGround, mOut]) m.dispose();
+      for (const { geo, m } of layers) { geo.dispose(); m.dispose(); }
+      noise.dispose(); plane.dispose(); quad.geometry.dispose();
     },
   };
 }

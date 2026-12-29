@@ -1,10 +1,10 @@
-export interface Quality { scale: number; samples: 4 | 3; relief: boolean }
+export interface Quality { scale: number; samples: 3 | 2; relief: boolean }
 
 export const LEVELS: Quality[] = [
-  { scale: 1, samples: 4, relief: true },
-  { scale: 0.8, samples: 4, relief: true },
+  { scale: 1, samples: 3, relief: true },
   { scale: 0.8, samples: 3, relief: true },
-  { scale: 0.65, samples: 3, relief: false },
+  { scale: 0.8, samples: 2, relief: true },
+  { scale: 0.65, samples: 2, relief: false },
 ];
 
 const BUDGET = 1_000_000;   // pixels the oil filter paints at most; the canvas itself stays sharp-sized
