@@ -43,3 +43,8 @@ test('没有封面时，颜色和游戏里那一件相同；没上墙的接着�
   expect(works.map((w) => p.indexOf(paperOf(more, w)))).toEqual([0, 3 % p.length, 1, 2]);
   for (const o of site.places) for (const wall of o.walls) expect(PAPERS[`${o.id}:${wall.id}`], `${o.id}:${wall.id}`).toBeTruthy();
 });
+test('看店的开场没有自己说的话：说出是哪个文件，不是生成网页时才报错', () => {
+  const files = readContentDir('content') as Record<string, Record<string, Talk>>, talks = files['talks/bookshop.yaml']!, start = talks.keeper!.start!;
+  talks.keeper = { ...talks.keeper!, start: { ...start, lines: [{ who: 'narr', zh: '没有人说话。', en: 'Nobody speaks.' }] } };
+  expect(validate(files).errors.join('\n')).toMatch(/talks\/bookshop\.yaml.*keeper.*start.*索引/);
+});

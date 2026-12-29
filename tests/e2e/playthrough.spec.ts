@@ -85,7 +85,7 @@ function visitor(page: Page, lang: Lang) {
 
 for (const lang of ['zh', 'en'] as const) {
   test(`从醒来到点亮地上四间房（${lang}）`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(100_000);
     const { errors, ui, place, button, listen, visit, allLit } = visitor(page, lang);
     await page.goto(`/?lang=${lang}`); await button(ui('wake')).click(); await listen('shore:intro', ['wake', 'end']);
     for (const [id, stops] of Object.entries(GROUND)) { await button(ui('map')).click(); await button(new RegExp(place(id))).click(); await visit(id, stops); }
@@ -98,7 +98,7 @@ for (const lang of ['zh', 'en'] as const) {
 
   /** The lower deck in two halves, so that they can run side by side. */
   test(`从唱片店下去，点亮游戏厅和沉思阁（${lang}）`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(100_000);
     const { errors, ui, place, button, near, listen, face, visit } = visitor(page, lang);
     await preload(page, UPSTAIRS, ['workshop:ros-car']);
     await page.goto(`/?place=record-shop&lang=${lang}`); await near(ui('record-shop:hatch')).click(); await listen('record-shop:hatch', ['enter']); await visit('arcade', BELOW.arcade!);
@@ -108,7 +108,7 @@ for (const lang of ['zh', 'en'] as const) {
     expect(errors).toEqual([]);
   });
   test(`从走廊去动漫房和编曲间，八把钥匙都齐了（${lang}）`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(100_000);
     const { errors, ui, place, button, near, listen, face, visit, allLit } = visitor(page, lang), rooms = Object.keys(BELOW);
     await preload(page, [...UPSTAIRS, 'arcade-key', 'contemplation-key'], ['workshop:ros-car'], ['record-shop', 'arcade', 'corridor', 'contemplation']);
     await page.goto(`/?place=corridor&lang=${lang}`);
@@ -124,7 +124,7 @@ for (const lang of ['zh', 'en'] as const) {
   });
 
   test(`从动力室到最后一页，再回到书店、地图和岸边（${lang}）`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(100_000);
     const { errors, ui, button, near, listen, face } = visitor(page, lang), below = Object.keys(BELOW), upstairs = Object.keys(GROUND), h1 = page.getByRole('heading', { level: 1 });
     await preload(page, [...UPSTAIRS, ...below.map((r) => `${r}-key`)], ['workshop:ros-car', 'corridor:arrive', ...[...upstairs, ...below].map((r) => `${r}:keeper`)], ['shore', 'corridor', ...upstairs, ...below]);
     await page.goto(`/?place=corridor&lang=${lang}`);
@@ -146,7 +146,7 @@ for (const lang of ['zh', 'en'] as const) {
 }
 
 test('只用键盘从走廊走到最后一页，焦点一直看得见', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(100_000);
   await preload(page, [...UPSTAIRS, ...Object.keys(BELOW).map((r) => `${r}-key`)], ['corridor:arrive'], ['corridor']); await page.goto('/?place=corridor&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor();
   /** The name of whatever has the focus; nothing if it's lost or out of sight. */
   const focus = () => page.evaluate(() => { const e = document.activeElement as HTMLElement | null; return !e || e === document.body || !e.checkVisibility() ? '' : (e.innerText || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').trim(); });

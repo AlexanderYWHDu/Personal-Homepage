@@ -14,12 +14,19 @@ function prose(name: string, text: string): unknown {
   return m ? { meta: parse(m[1]!), body: m[2] ?? '' } : { body: text };
 }
 
+/** The note on how to write one, and what an operating system leaves lying about. */
+const NOT_POSTS = /^(README\.txt|\..*|Thumbs\.db|desktop\.ini)$/i;
+
 export function readContentDir(dir: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!e.isFile() || !/\.(ya?ml|md)$/.test(e.name)) continue;
-    const full = join(e.parentPath, e.name), text = readFileSync(full, 'utf8').replace(/^\uFEFF/, '');
-    const name = relative(dir, full).split(sep).join('/');
+    if (!e.isFile()) continue;
+    const full = join(e.parentPath, e.name), name = relative(dir, full).split(sep).join('/');
+    if (!/\.(ya?ml|md)$/.test(e.name)) {
+      if (name.startsWith('posts/') && !NOT_POSTS.test(e.name)) throw new Error(`${name}: 这里只放文章，文件名要以小写的 .md 结尾（<编号>.zh.md 或 <编号>.en.md）；图片放进 public/posts/`);
+      continue;
+    }
+    const text = readFileSync(full, 'utf8').replace(/^\uFEFF/, '');
     try { out[name] = e.name.endsWith('.md') ? prose(name, text.replace(/\r\n/g, '\n')) : parse(text); } catch (cause) { throw new Error(`${name} 写错了格式：${(cause as Error).message}`, { cause }); }
   }
   return out;

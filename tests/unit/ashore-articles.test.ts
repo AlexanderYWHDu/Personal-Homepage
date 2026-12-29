@@ -59,6 +59,11 @@ test('文章：图片没读出来、文件名里有网址不认的字、多写�
   expect(body('真好！[链接](https://a.test) `![图](x y.png)` ![图](a%20b.png)')).toBe('');
   const more = errors({ 'posts/a.zh.md': post('2027', { draft: true }) }); expect(more).toMatch(/posts\/a\.zh\.md.*不认识 draft/); expect(more).not.toContain('开头要有');
 });
+test('文章的扩展名不对时说出来，不是悄悄不见；说明文件和系统自己的文件不管', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'posts-')); mkdirSync(join(dir, 'posts')); for (const f of ['README.txt', '.DS_Store', 'Thumbs.db']) writeFileSync(join(dir, 'posts', f), 'x'); expect(readContentDir(dir)).toEqual({});
+  for (const f of ['a.zh.markdown', 'a.zh.MD', 'a.zh.md.txt', 'a.png']) { writeFileSync(join(dir, 'posts', f), 'x'); expect(() => readContentDir(dir), f).toThrow(new RegExp(`posts/${f.replaceAll('.', '\\.')}.*\\.md`)); rmSync(join(dir, 'posts', f)); }
+  rmSync(dir, { recursive: true });
+});
 test('文章开头：前面有空行、看不见的 BOM、--- 后面多了空格，都读得出来', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ashore-')); mkdirSync(join(dir, 'posts'));
   for (const text of ['\uFEFF---\ndate: "2027"\n---\n正文', '\n\n--- \r\ndate: "2027"\r\n---\t\r\n正文']) { writeFileSync(join(dir, 'posts/a.zh.md'), text); expect(readContentDir(dir)).toEqual({ 'posts/a.zh.md': { meta: { date: '2027' }, body: '正文' } }); }
