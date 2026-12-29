@@ -18,6 +18,9 @@ const builders: Record<string, () => Promise<(works: Work[], now: Outside) => Ro
 
 const FONT_WAIT = 2000;   // a plain font on the sleeves beats a room that never opens
 
+/** Starts fetching a room somebody is already on the way to, so that it is there when they arrive. If that fails, `loadRoom` will say so. */
+export function expectRoom(place: string): void { builders[place]?.().catch(() => {}); }
+
 /** Rooms are fetched the first time someone walks in. */
 export async function loadRoom(place: string, works: Work[], now: Outside): Promise<Room> {
   const build = builders[place];

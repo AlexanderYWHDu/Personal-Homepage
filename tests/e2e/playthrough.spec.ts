@@ -161,7 +161,7 @@ test('只用键盘从走廊走到最后一页，焦点一直看得见', async ({
   };
   await page.keyboard.press('Tab'); await face('南 ·'); await press(/锁着的门|动力室/); await answer('进去'); await expect(title).toContainText('动力室'); await kept(); await answer('先看看别的');
   await face('南 ·'); await press('最后一瓶'); await answer('能打开吗'); await answer('收好钥匙'); await press('收好'); await kept(); await answer('先看看别的');
-  await face('北 ·'); await press('门'); await answer('走廊'); await expect(title).toContainText('走廊'); await face('北 ·'); await press('船长室'); await answer('进去'); await expect(title).toContainText('船长室'); await answer('先看看别的');
+  await face('北 ·'); await press('门'); await answer('走廊'); await expect(title).toContainText('走廊'); await face('北 ·'); await press('船长室'); await answer('上去'); await expect(title).toContainText('船长室'); await answer('先看看别的');
   await face('东 ·'); await press('航海日志'); for (const w of ['往下翻', '再翻一页', '继续翻', '没有字的地方', '后面还有吗', '翻到最后一页']) await answer(w);
   await expect(page.getByTestId('voyage')).toBeVisible(); await kept(); await page.keyboard.press('Escape'); await expect(page.getByTestId('voyage')).toHaveCount(0); await kept(); await answer('合上日志'); await answer('写上目的地'); await answer('先空着'); await kept();
   await press(/接着写/); await expect(page.getByTestId('bottle')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('dialog')).toHaveCount(0); await kept();

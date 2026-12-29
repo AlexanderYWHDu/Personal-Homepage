@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Game } from '../game.ts';
 import { isLit, isReady } from '../state/progress.ts';
-import { loadRoom } from '../rooms/index.ts';
+import { expectRoom, loadRoom } from '../rooms/index.ts';
 import type { Outside, Room } from '../rooms/types.ts';
 import { onSand } from '../state/bottles.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
@@ -38,6 +38,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const going = game.going.value;
   useEffect(() => {
     game.way = (to, done) => {
+      expectRoom(to);
       const here = game.place.value, from = c.places.find((o) => o.id === here), next = c.places.find((o) => o.id === to);
       return [next?.over === here && `${here}:hatch`, from?.over === to && `${here}:ladder`, `place:${to}`, `corridor:${to}`, `${here}:door`].some((talk) => talk && stage.current?.leave(talk, done));
     };
