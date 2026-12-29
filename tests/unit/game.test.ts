@@ -211,3 +211,11 @@ test('finish 只算一次', () => {
   g = sail(); g.finish(); expect(g.progress.value.ended).toBe(true); expect(g.notices.value).toEqual([{ kind: 'bottle', id: 'ninth' }]);
   g.finish(); expect(g.notices.value).toHaveLength(1); expect(g.progress.value.bottles.filter((b) => b === 'ninth')).toHaveLength(1);
 });
+test('翻开最后一页：对话停在原处，finish 之后来一只瓶子，合上面板才提示', () => {
+  g = sail({ keys: ['fore-key'] }); g.enter('fore'); g.open('fore:log'); const s = g.session.value; g.choose(0);
+  expect(g.panel.value).toBe('voyage'); expect(g.session.value).toEqual(s); g.finish(); expect(g.progress.value.bottles).toContain('ninth'); expect(g.panel.value).toBe('voyage');
+  g.panel.value = null; expect(g.session.value).toEqual(s); expect(options(g.content, g.progress.value, g.session.value!).map((o) => o.choice.zh)).toEqual(['翻', '合上', '走']);
+});
+test('日志没翻到最后一页就走开，不算结局', () => {
+  g = sail({ keys: ['fore-key'] }); g.enter('fore'); g.open('fore:log'); g.choose(2); expect(g.progress.value.ended).toBeFalsy(); expect(g.progress.value.bottles).not.toContain('ninth');
+});

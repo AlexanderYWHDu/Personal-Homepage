@@ -712,3 +712,30 @@ fore:greenlamp:
 fore:door:
   zh: 门
   en: Door
+voyage.title:
+  zh: 这次航行
+  en: This voyage
+voyage.from:
+  zh: 出发地
+  en: Sailed from
+voyage.date:
+  zh: 出发日期
+  en: On
+voyage.fuel:
+  zh: 燃料
+  en: Fuel
+voyage.burned:
+  zh: 想法和记忆
+  en: Thoughts and memories
+voyage.captain:
+  zh: 船长
+  en: Captain
+voyage.to:
+  zh: 目的地
+  en: Bound for
+voyage.washed:
+  zh: 被水泡开了
+  en: Washed out
+voyage.blank:
+  zh: 空着
+  en: Left blank

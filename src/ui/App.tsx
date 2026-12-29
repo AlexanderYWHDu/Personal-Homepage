@@ -14,6 +14,7 @@ import { Thoughts } from './Thoughts.tsx';
 import { Title } from './Title.tsx';
 import { Toast } from './Toast.tsx';
 import { Tracks } from './Tracks.tsx';
+import { Voyage } from './Voyage.tsx';
 
 export function App({ game, player, webgl }: { game: Game; player: Player; webgl: boolean }) {
   const [canDraw, setCanDraw] = useState(webgl);
@@ -31,6 +32,7 @@ export function App({ game, player, webgl }: { game: Game; player: Player; webgl
     {panel === 'thoughts' && <Thoughts game={game} />}
     {panel === 'paper' && <Paper game={game} />}
     {panel === 'tracks' && <Tracks game={game} player={player} />}
+    {panel === 'voyage' && <Voyage game={game} />}
     {panel === 'character' && <Character game={game} />}
     {panel === 'contact' && <Contact game={game} />}
   </>;

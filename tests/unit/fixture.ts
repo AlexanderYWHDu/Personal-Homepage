@@ -65,6 +65,8 @@ export const shipFiles = (): Record<string, any> => {
   f['bottles/9.yaml'] = { id: 'ninth', needs: { ended: true }, title: t('九'), body: t('最后一封') };
   f['ui.yaml']['corridor:fore'] = f['ui.yaml']['corridor:aft'] = t('锁着的门');
   f['talks/corridor.yaml'] = { fore: way('前门', 'fore'), aft: way('后门', 'aft') };
+  f['ui.yaml']['fore:log'] = t('日志');
+  f['talks/fore.yaml'] = { log: { start: { lines: [line('narr', '还剩一页')], choices: [{ ...t('翻'), page: true }, { ...t('合上'), needs: { ended: true }, end: true }, bye] } } };
   f['talks/aft.yaml'] = { keeper: { start: { lines: [line('stoker', '一')], choices: [bye] } }, last: { start: { lines: [line('narr', '瓶子')], choices: [{ ...t('拿'), gives: 'fore-key', end: true }, bye] } } };
   return f;
 };

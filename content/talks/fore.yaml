@@ -56,12 +56,135 @@ chart:
       - *go
 log:
   start:
+    instead:
+      - needs:
+          ended: true
+        go: last
     lines:
       - who: narr
-        zh: 一本航海日志，摊开着。
-        en: A ship’s log, lying open.
+        zh: 一本航海日志，摊开着。字迹你认得，“口”都没有封上。你翻回第一页。
+        en: A ship’s log, lying open. You know the handwriting. The o’s don’t quite close. You turn back to page one.
+      - who: narr
+        zh: “给每间房留了一个看店的。没告诉它们我是谁，只说我是店主。‘船长’听着太认真了。”
+        en: “Left somebody to mind each of the rooms. Didn’t tell them who I am. Just said I was the owner. ‘Captain’ sounds much too serious.”
+      - who: trial
+        zh: 登记簿上的“店主”，和这一页，是同一只手写的。
+        en: The same hand signed “the owner” in the register.
     choices:
-      - *go
+      - zh: 往下翻。
+        en: Turn the page.
+        go: fuel
+      - &shut
+        zh: 先放着。
+        en: Leave it for now.
+        end: true
+  fuel:
+    lines:
+      - who: narr
+        zh: “石头不会自己走。试过木头，试过油。最后烧了一段不要紧的记忆，走了三海里。”
+        en: “A rock won’t go anywhere by itself. Tried wood. Tried oil. In the end I burned a memory that didn’t matter much, and we did three miles.”
+      - who: appetite
+        zh: 我就说不是饭。
+        en: Knew it wasn’t dinner.
+    choices:
+      - zh: 再翻一页。
+        en: And the next.
+        go: more
+      - *shut
+  more:
+    lines:
+      - who: narr
+        zh: “不要紧的烧完了。今天开始烧要紧的。”
+        en: “Out of the ones that don’t matter. Starting today on the ones that do.”
+      - who: narr
+        zh: 下一行：“有几只送到炉口，又抢回来了。舍不得的，从船头扔下去。反正它们会漂到后面。”
+        en: "The next line: “Got a few as far as the furnace door and grabbed them back out. The ones I can’t part with go over the bow. They’ll only drift round to the back.”"
+      - who: inland
+        zh: 后面有人在等它们。
+        en: And at the back, somebody was waiting for them.
+    choices:
+      - zh: 继续翻。
+        en: Go on.
+        go: forgot
+      - *shut
+  forgot:
+    lines:
+      - who: narr
+        zh: “今天想不起来自己叫什么。先不写，明天就想起来了。”
+        en: “Can’t think what I’m called today. I’ll leave it blank. It’ll come back to me tomorrow.”
+      - who: narr
+        zh: 往后每一页，开头那一行都空着。
+        en: On every page after that, the first line is blank.
+      - who: snooze
+        zh: 后来他就在岸边睡着了。我看着他睡的。
+        en: After that he went down to the shore and fell asleep. I was there. I saw to it.
+    choices:
+      - zh: 翻到没有字的地方。
+        en: Turn to where the writing stops.
+        go: torn
+      - *shut
+  # 出航的原因只写在这一段。想好以后改这里就行，别处不用动
+  torn:
+    lines:
+      - who: narr
+        zh: “是我自己决定走的。没有人赶我。原因写在前一页。”
+        en: “It was my own decision to go. Nobody made me. The reason’s on the page before.”
+      - who: narr
+        zh: 前一页撕掉了，只剩装订线里一条毛边，边上是焦的。
+        en: The page before has been torn out. There’s only a ragged strip left in the binding, and its edge is scorched.
+      - who: logic
+        zh: 他把原因也烧了。
+        en: He burned the reason too.
+      - who: whatif
+        zh: 或者，烧得最久的就是这一张。
+        en: Or maybe that was the one that burned longest.
+    choices:
+      - zh: 后面还有吗？
+        en: Is there any more?
+        go: last
+      - *shut
+  last:
+    lines:
+      - who: narr
+        zh: 还剩一页。
+        en: There’s one page left.
+    choices:
+      - zh: 翻到最后一页。
+        en: Turn to the last page.
+        page: true
+      - zh: 合上日志。
+        en: Close the log.
+        needs:
+          ended: true
+        go: after
+      - *shut
+  after:
+    lines:
+      - who: narr
+        zh: 合上以后，你的手还记得刚才那支笔。
+        en: You’ve closed it, and your hand still remembers the pen.
+      - who: balance
+        zh: 站稳了。
+        en: There. Steady now.
+    choices:
+      - zh: 试着写上目的地。
+        en: Try writing in where we’re headed.
+        go: pen
+      - zh: 把日志放回去。
+        en: Put the log back.
+        end: true
+  pen:
+    lines:
+      - who: narr
+        zh: 笔尖划过去，纸是湿的，什么也没留下。
+        en: The nib goes across. The paper’s damp, and nothing stays on it.
+      - who: occam
+        zh: 不知道，就是不知道。
+        en: You don’t know. So you don’t know.
+    choices:
+      - zh: 先空着。
+        en: Leave it blank.
+        end: true
 chair:
   start:
     lines:

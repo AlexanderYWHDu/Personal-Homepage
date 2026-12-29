@@ -6,7 +6,7 @@ import { isReady, itemsHeld, letsIn, markSeen, takeKey, type Progress } from './
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
-export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character' | 'thoughts' | 'paper' | 'tracks';
+export type Panel = 'items' | 'contact' | 'collection' | 'restart' | 'key' | 'bottles' | 'character' | 'thoughts' | 'paper' | 'tracks' | 'voyage';
 type Level = 'ground' | 'below';
 /** Something that has just turned up, told in the corner of the screen. */
 export interface Notice { kind: 'bottle' | 'item' | /** one that opens now */ 'door'; id: string }
@@ -148,6 +148,7 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (!s || !choice) return;
       if (choice.links) { const w = c.works.find((o) => `work:${o.id}` === s.talk); if (w) openLinks(w); return; }
       if (choice.read) { paper.value = s.talk.slice('work:'.length); panel.value = 'paper'; return; }
+      if (choice.page) { panel.value = 'voyage'; return; }
       log({ run, talk: s.talk, node: s.node, choice: index });
       const key = choice.gives !== undefined ? c.keys.find((k) => k.id === choice.gives) : undefined;
       const found = key !== undefined && !progress.value.keys.includes(key.id);

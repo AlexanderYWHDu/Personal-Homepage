@@ -179,6 +179,12 @@ html:lang(en) .stage h1 { line-height: 1.25; } html:lang(en) .stage h1 small { d
 .letter h4 { margin-top: 1.7em; font-size: 18px; line-height: 1.45; text-wrap: balance; } .letter h4 + p { margin-top: .5em; }
 .panel.page { width: min(548px, calc(100vw - 32px)); } .page header { position: sticky; top: 0; z-index: 1; margin: -20px -24px 16px; padding: 14px 24px 10px; background: var(--sheet); } .page h3 { font-size: 25px; line-height: 1.4; text-wrap: balance; } .page .letter div { margin-top: 22px; }
 
+.voyage { display: grid; padding: 4px 0 10px; } .voyage > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: baseline; gap: 2px 14px; min-height: 58px; padding: 16px 2px 10px; border-bottom: 1px solid var(--rule); }
+.voyage dt { font-size: 15px; color: var(--soft); } .voyage dd { margin: 0; font-size: 19px; line-height: 1.5; letter-spacing: .02em; overflow-wrap: anywhere; }
+.washed { position: relative; display: inline-block; padding: 2px 16px; color: var(--ink); } .washed svg { position: absolute; inset: -5px -8px; width: calc(100% + 16px); height: calc(100% + 10px); fill: #3d6a7a24; } .washed path + path { fill: #3d6a7a26; }
+.rising { animation: rise 2s 1.2s ease-in both; } @keyframes rise { from { opacity: 0; } }
+@media (max-width: 480px) { .voyage > div { grid-template-columns: minmax(0, 1fr); } .voyage > div:last-child { min-height: 80px; } }
+
 @container (max-width: 860px) {
   .folds { position: relative; } .fold { display: block; }
   .folds .items { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 4; gap: 2px; padding: 6px; background: var(--deep); border-radius: 4px; }
