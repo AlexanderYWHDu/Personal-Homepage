@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { btn, openAlbumToEnd, openMap, readToEnd, settle, takeKey } from './steps.ts';
+import { btn, choose, openAlbumToEnd, openMap, readToEnd, settle, takeKey } from './steps.ts';
 
 async function violations(page: Page): Promise<string[]> {
   const { violations: found } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
@@ -72,4 +72,13 @@ test('地图和道具栏', async ({ page }) => {
   expect(await violations(page)).toEqual([]);
   await btn(page, '道具栏').click();
   expect(await violations(page)).toEqual([]);
+});
+const NINE = ['record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room', 'fore'].map((r) => `${r}-key`);
+for (const lang of ['zh', 'en']) test(`动力室、船长室、最后一页和结局后的地图（${lang}）`, async ({ page }) => {
+  test.setTimeout(40_000);
+  await page.addInitScript((keys) => { localStorage.setItem('offshore.v1', JSON.stringify({ v: 1, started: true, seen: [], keys, visited: ['corridor', 'aft', 'fore'], ended: true, lang: 'zh', sound: false, paint: true })); }, NINE);
+  await page.goto(`/?place=aft&lang=${lang}`); await page.getByTestId('turn-right').click(); await page.getByTestId('turn-right').click(); await page.getByTestId('near').getByRole('button').first().click(); await readToEnd(page, lang); expect(await violations(page)).toEqual([]);
+  await page.goto(`/?place=fore&lang=${lang}`); await page.getByTestId('turn-right').click(); await page.getByTestId('near').locator('[data-talk="fore:log"]').click(); await readToEnd(page, lang); expect(await violations(page)).toEqual([]);
+  await choose(page, lang === 'zh' ? '翻到最后一页。' : 'Turn to the last page.'); await expect(page.getByTestId('voyage')).toBeVisible(); expect(await violations(page)).toEqual([]); await page.keyboard.press('Escape');
+  await btn(page, lang === 'zh' ? '地图' : 'Map').click(); for (const i of [0, 1]) { await page.locator('.floors button').nth(i).click(); expect(await violations(page)).toEqual([]); }
 });

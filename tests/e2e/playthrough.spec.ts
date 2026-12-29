@@ -7,7 +7,7 @@ import { preload, settle } from './steps.ts';
 type Lang = 'zh' | 'en';
 type Side = 'north' | 'east' | 'south' | 'west';
 const c = validate(readContentDir('content')).content!;
-/** A thing to look at: which way to face, what it is called, and the way through its talk as the nodes it goes to, then 'key', 'enter' or 'end'. */
+/** A thing to look at: which way to face, what it is called, and the way through its talk as the nodes it goes to, then 'key', 'enter', 'page' or 'end'. */
 type Stop = [Side, string, string[]];
 /** Everything hanging on a wall. A work with no way of its own here is looked at and put back. */
 const all = (room: string, side: Side, ways: Record<string, string[]>, wall = 'west'): Stop[] => c.works.filter((w) => w.room === room && w.wall === wall && w.featured).map((w) => [side, `work:${w.id}`, ways[w.id] ?? ['end']]);
@@ -47,7 +47,7 @@ function visitor(page: Page, lang: Lang) {
     for (const step of route) {
       const nodes = c.talks[talk]!, here = nodes[node]!;                                // or whatever stands in for it by now
       const pick = [here, ...(here.instead ?? []).map((o) => nodes[o.go]!)].flatMap((n) => n.choices)
-        .find((x) => (step === 'key' ? x.gives : step === 'enter' ? x.enter : step === 'end' ? x.end && !x.gives : x.go === step))!;
+        .find((x) => (step === 'key' ? x.gives : step === 'enter' ? x.enter : step === 'page' ? x.page : step === 'end' ? x.end && !x.gives : x.go === step))!;
       await choices.first().waitFor();
       while (await next.isVisible()) await next.click();
       await settle(page);
@@ -122,4 +122,47 @@ for (const lang of ['zh', 'en'] as const) {
     await page.goto(`/?lang=${lang}`); await button(ui('resume')).click(); await button(ui('floor.below')).click(); await allLit(rooms, 8, 4);
     expect(errors).toEqual([]);
   });
+
+  test(`从动力室到最后一页，再回到书店、地图和岸边（${lang}）`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const { errors, ui, button, near, listen, face } = visitor(page, lang), below = Object.keys(BELOW), upstairs = Object.keys(GROUND), h1 = page.getByRole('heading', { level: 1 });
+    await preload(page, [...UPSTAIRS, ...below.map((r) => `${r}-key`)], ['workshop:ros-car', 'corridor:arrive', ...[...upstairs, ...below].map((r) => `${r}:keeper`)], ['shore', 'corridor', ...upstairs, ...below]);
+    await page.goto(`/?place=corridor&lang=${lang}`);
+    await face('corridor', 'south'); await near(ui('corridor:aft')).click(); await listen('corridor:aft', ['enter']); await expect(h1).toContainText(c.places.find((p) => p.id === 'aft')!.name[lang]);
+    await listen('aft:keeper', ['end']); await face('aft', 'south'); await near(ui('aft:last')).click(); await listen('aft:last', ['shake', 'open', 'key']); await button(ui('putAway')).click();
+    await page.getByTestId('choices').getByRole('button').first().waitFor(); while (await button(ui('next')).isVisible()) await button(ui('next')).click(); await settle(page); await page.getByTestId('choices').getByRole('button').first().click();
+    await face('aft', 'north'); await near(ui('aft:door')).click(); await listen('aft:door', ['enter']);
+    await face('corridor', 'north'); await page.getByTestId('near').locator('[data-talk="corridor:fore"]').click(); await listen('corridor:fore', ['enter']); await listen('fore:arrive', ['end']);
+    for (const [side, thing] of [['north', 'helm'], ['north', 'ahead'], ['east', 'chart'], ['south', 'chair'], ['west', 'tube']] as const) { await face('fore', side); await near(ui(`fore:${thing}`)).click(); await listen(`fore:${thing}`, ['end']); }
+    await face('fore', 'east'); await near(ui('fore:log')).click(); await listen('fore:log', ['fuel', 'more', 'forgot', 'torn', 'last', 'page']);
+    const sheet = page.getByTestId('voyage'); await expect(sheet.getByText(c.me.name)).toHaveCSS('opacity', '1'); await button(ui('close')).click(); await page.getByTestId('choices').getByRole('button', { name: c.talks['fore:log']!.last!.choices.find((o) => o.go === 'after')![lang] }).click();
+    await settle(page); while (await button(ui('next')).isVisible()) await button(ui('next')).click(); await settle(page); await page.getByTestId('choices').getByRole('button', { name: c.talks['fore:log']!.after!.choices.find((o) => o.end)![lang] }).click();
+    const rest = c.bottles.find((b) => b.needs?.ended)!; await expect(page.getByTestId('toast')).toContainText(rest.title[lang]); await page.getByTestId('toast').getByRole('button').first().click(); await expect(page.getByTestId('bottle')).toContainText(rest.body[lang]!.split('\n')[0]!); await button(ui('close')).click();
+    await button(ui('map')).click(); await expect(page.locator('.fix')).toBeVisible(); await button(ui('floor.ground')).click(); await expect(page.locator('.wake')).toHaveCount(3);
+    await button(new RegExp(c.places.find((p) => p.id === 'bookshop')!.name[lang])).click(); await face('bookshop', 'north'); await near(ui('bookshop:ledger')).click(); await expect.poll(async () => { if (await button(ui('next')).isVisible()) await button(ui('next')).click(); return page.getByTestId('lines').textContent(); }).toContain(c.me.name); await listen('bookshop:ledger', ['end']);
+    await button(ui('map')).click(); await button(c.places.find((p) => p.id === 'shore')!.name[lang]).click(); await near(ui('shore:sea')).click(); while (await button(ui('next')).isVisible()) await button(ui('next')).click(); await expect(page.getByTestId('lines')).toContainText(c.talks['shore:sea']!.moving!.lines[2]![lang]);
+    expect(errors).toEqual([]);
+  });
 }
+
+test('只用键盘从走廊走到最后一页，焦点一直看得见', async ({ page }) => {
+  test.setTimeout(60_000);
+  await preload(page, [...UPSTAIRS, ...Object.keys(BELOW).map((r) => `${r}-key`)], ['corridor:arrive'], ['corridor']); await page.goto('/?place=corridor&lang=zh'); await page.getByTestId('near').getByRole('button').first().waitFor();
+  /** The name of whatever has the focus; nothing if it's lost or out of sight. */
+  const focus = () => page.evaluate(() => { const e = document.activeElement as HTMLElement | null; return !e || e === document.body || !e.checkVisibility() ? '' : (e.innerText || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').trim(); });
+  const press = async (name: string | RegExp) => { for (let i = 0; i < 50; i++) { const now = await focus(); if (typeof name === 'string' ? now === name : name.test(now)) { await page.keyboard.press('Enter'); return; } await page.keyboard.press('Tab'); } throw new Error(`按 Tab 走不到 ${name}`); };
+  const title = page.getByRole('heading', { level: 1 }), kept = async () => { await expect.poll(focus).not.toBe(''); };
+  const face = async (side: string) => { await page.waitForTimeout(200); await page.getByTestId('near').getByRole('button').first().waitFor(); await expect(title.locator('small')).not.toBeEmpty(); for (let i = 0; i < 4 && !(await title.textContent())!.includes(side); i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); } expect(await title.textContent()).toContain(side); };
+  /** Hears the talk out with the space bar, then takes the choice whose words these are. */
+  const answer = async (words: string) => {
+    const choices = page.getByTestId('choices').getByRole('button'); await choices.first().waitFor();
+    for (let i = 0; i < 9 && await page.getByRole('button', { name: '往下听' }).isVisible(); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(60); }
+    await settle(page); const at = (await choices.allInnerTexts()).findIndex((o) => o.includes(words)); expect(at, words).toBeGreaterThanOrEqual(0); await page.keyboard.press(String(at + 1)); await kept();
+  };
+  await page.keyboard.press('Tab'); await face('南 ·'); await press(/锁着的门|动力室/); await answer('进去'); await expect(title).toContainText('动力室'); await kept(); await answer('先看看别的');
+  await face('南 ·'); await press('最后一瓶'); await answer('能打开吗'); await answer('收好钥匙'); await press('收好'); await kept(); await answer('先看看别的');
+  await face('北 ·'); await press('门'); await answer('走廊'); await expect(title).toContainText('走廊'); await face('北 ·'); await press('船长室'); await answer('进去'); await expect(title).toContainText('船长室'); await answer('先看看别的');
+  await face('东 ·'); await press('航海日志'); for (const w of ['往下翻', '再翻一页', '继续翻', '没有字的地方', '后面还有吗', '翻到最后一页']) await answer(w);
+  await expect(page.getByTestId('voyage')).toBeVisible(); await kept(); await page.keyboard.press('Escape'); await expect(page.getByTestId('voyage')).toHaveCount(0); await kept(); await answer('合上日志'); await answer('写上目的地'); await answer('先空着'); await kept();
+  await press(/接着写/); await expect(page.getByTestId('bottle')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('dialog')).toHaveCount(0); await kept();
+});

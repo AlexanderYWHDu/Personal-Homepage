@@ -32,10 +32,10 @@ test('标题页写着名字，网页标题也是', async ({ page }) => {
   }
 });
 
-const FLOORS = { 地上: ['shore', 'record-shop', 'bookshop', 'screening-room', 'workshop'], 地下: ['corridor', 'arcade', 'contemplation', 'anime-room', 'composition-room'] };
+const FLOORS = { 地上: ['shore', 'record-shop', 'bookshop', 'screening-room', 'workshop'], 地下: ['corridor', 'arcade', 'contemplation', 'anime-room', 'composition-room'], 两头: ['aft', 'fore'] };
 for (const lang of ['zh', 'en']) for (const [floor, places] of Object.entries(FLOORS)) test(`电脑上菜单排成一行，不压住标题，哪间房哪一面都是（${floor}，${lang}）`, async ({ page }) => {
   test.setTimeout(60_000);
-  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key', 'arcade-key', 'contemplation-key', 'anime-room-key', 'composition-room-key'], ['work:induction-heads']);
+  await preload(page, ['record-shop-key', 'bookshop-key', 'screening-room-key', 'workshop-key', 'arcade-key', 'contemplation-key', 'anime-room-key', 'composition-room-key', 'fore-key'], ['work:induction-heads']);
   const bad: string[] = [];
   for (const place of places) {
     await page.goto(`/?place=${place}&lang=${lang}`);

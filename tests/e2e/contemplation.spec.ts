@@ -16,6 +16,7 @@ test('点画框，看摘要，读全文，关掉以后回到对话', async ({ pa
   await expect(paper).toContainText('只有英文'); await expect(paper).toContainText('2025'); await expect(paper.locator('[lang=en] h4').first()).toHaveText('The Function of Harmlessness');
   await expect(paper.locator('[lang=en] em').first()).toHaveText('The Genealogy of Morals');
   expect(await paper.evaluate((e) => [e.scrollTop, e.scrollWidth - e.clientWidth])).toEqual([0, 0]); expect(await paper.evaluate((e) => e.scrollHeight > e.clientHeight * 3)).toBe(true);
+  await page.evaluate(() => document.fonts.load('17px "Source Serif 4 Variable"'));                                       // measured in its own type, not the stand-in
   const wide = await paper.locator('[lang=en] p').first().evaluate((p) => { const one = p.cloneNode() as HTMLElement; one.style.cssText = 'position:absolute;white-space:nowrap'; one.textContent = p.textContent!; p.after(one); const per = one.getBoundingClientRect().width / one.textContent!.length; one.remove(); return p.getBoundingClientRect().width / per; });
   expect(wide).toBeLessThanOrEqual(68);
   const foot = paper.getByText('extinguished it.'); await foot.scrollIntoViewIfNeeded(); await expect(foot).toBeInViewport(); await expect(paper.getByRole('button', { name: '关上' })).toBeInViewport();

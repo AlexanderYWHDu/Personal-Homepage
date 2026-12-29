@@ -14,8 +14,8 @@ export async function openAlbumToEnd(page: Page): Promise<void> {
 export const settle = (page: Page) => page.waitForTimeout(450);
 
 /** Goes on until the choices are showing. */
-export async function readToEnd(page: Page): Promise<void> {
-  const on = btn(page, '往下听');
+export async function readToEnd(page: Page, lang = 'zh'): Promise<void> {
+  const on = btn(page, lang === 'zh' ? '往下听' : 'Go on');
   await page.getByTestId('choices').getByRole('button').first().waitFor();
   while (await on.isVisible()) await on.click();
   await settle(page);
