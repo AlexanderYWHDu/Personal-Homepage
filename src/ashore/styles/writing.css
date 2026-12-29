@@ -13,10 +13,10 @@ html:not(.js) .kinds { display: none; }
 .heap a:hover { background: var(--paper); } .heap a:hover svg { rotate: 0deg; } .heap a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 
 /* As wide as a line may be: 38 Chinese characters, or 75 letters */
-main { --page: 774px; } main:has(.text:lang(en)) { --page: 702px; }
+main { --page: 774px; } main:has(.text:lang(en)) { --page: 683px; }
 .letter { position: relative; width: min(var(--page), 100% - 80px); margin: -110px auto 0; padding: 46px 64px 54px; background: var(--paper); box-shadow: 0 14px 34px #3a270e66; }
 .letter h1 { font-size: 36px; line-height: 1.35; text-wrap: balance; } .letter .by { color: var(--faded); font-size: 15.5px; } .letter > img { display: block; margin-top: 24px; max-width: min(100%, 646px); }
-.text { width: 38em; max-width: 100%; margin-top: 26px; } .text:lang(en) { width: 31em; font-size: 18.5px; } .text + .text { margin-top: 0; } .text > * + * { margin-top: 1em; } .text + .text > :first-child { margin-top: 1em; }
+.text { width: 38em; max-width: 100%; margin-top: 26px; } .text:lang(en) { width: 30em; font-size: 18.5px; } .text + .text { margin-top: 0; } .text > * + * { margin-top: 1em; } .text + .text > :first-child { margin-top: 1em; }
 .text h2, .text h3, .text h4 { line-height: 1.4; margin-top: 1.7em; } .text h2 { font-size: 23px; } .text h3 { font-size: 19px; }
 .text p { text-wrap: pretty; } .text img { display: block; height: auto; } .text blockquote { padding-left: 18px; border-left: 3px solid var(--port); } .text li + li { margin-top: .4em; }
 .text code { font: .9em Consolas, Menlo, monospace; background: #14292f17; padding: 1px 5px; } .text pre { overflow-x: auto; padding: 14px 18px; background: var(--ink); color: var(--bone); line-height: 1.55; } .text pre code { background: none; padding: 0; }

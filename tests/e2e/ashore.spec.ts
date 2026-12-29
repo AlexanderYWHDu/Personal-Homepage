@@ -252,3 +252,7 @@ test.describe('文章和关于我，没有 JavaScript', () => {
     await page.goto('/ashore/about/'); await page.locator('[data-skill] summary').first().click(); await expect(page.getByText(site.skills[0]!.intro.zh)).toBeVisible();
   });
 });
+for (const lang of ['', 'en/']) test(`390、768、1280、1920 都不横向溢出（${lang || '中文'}）`, async ({ page }) => {
+  test.setTimeout(40_000);
+  for (const p of ['', ...ROOMS.map((r) => `${r}/`), 'writing/', 'writing/self-control/', 'writing/loop/', 'about/']) { await page.goto(`/ashore/${lang}${p}`); for (const width of [390, 768, 1280, 1920]) { await page.setViewportSize({ width, height: 900 }); expect(await wide(page), `${p} ${width}`).toBeLessThanOrEqual(0); } }
+});

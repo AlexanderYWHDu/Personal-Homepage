@@ -2,7 +2,7 @@
 
 Alexander Du 的个人主页，一座可以逛的岛。你在岛上醒来，不记得自己是谁，靠房间里的唱片、书和电影把自己想起来。中英文双语。
 
-目前是第 5 期，从醒来到结局都能走完。还差一份不用玩也能看的简览版。
+游戏从醒来到结局都能走完。另有“靠岸”（`/ashore/`，英文在 `/ashore/en/`）：同样的房间，一间一页，不用玩也能看，文章也在那里。目前是第 6 期：首页、唱片店、放映室、文章、关于我有自己的样子，其余六间先用统一的版式，游戏里也还没有通往靠岸的入口。
 
 **下面和 `content/` 里写着结局，还没玩过的话先别看。**
 
@@ -11,13 +11,13 @@ Alexander Du 的个人主页，一座可以逛的岛。你在岛上醒来，不�
 - 走廊两头：钥匙集齐以后，南面的门通动力室（压舱）；在那里找到第九把钥匙，打开北面的铁门，上一段楼梯就是船长室，读完日志，翻到最后一页，就是结局。之后登记簿、地图和岸边会有一点变化，还会多漂来一只瓶子。
 - 随时能打开：地图、人物、道具栏、漂流瓶。
 
-设计见 [docs/superpowers/specs](docs/superpowers/specs/2026-12-28-offshore-design.md)。
+设计见 [游戏](docs/superpowers/specs/2026-12-28-offshore-design.md)和[靠岸](docs/superpowers/specs/2026-12-29-ashore-design.md)。
 
 ## 运行
 
 ```
 npm install
-npm run dev        # http://localhost:5190
+npm run dev        # http://localhost:5190，靠岸在 http://localhost:5190/ashore/
 npm run build      # 检查类型和内容，输出到 dist/
 npm run preview    # 看构建结果，http://localhost:5191
 ```
@@ -43,7 +43,10 @@ npm run preview    # 看构建结果，http://localhost:5191
 | `places.yaml`、`keepers.yaml` | 地点和机器人 |
 | `contact.yaml` | 联系方式，现在只有 GitHub |
 | `ui.yaml` | 按钮和提示；标题页那段简介是 `about` |
+| `posts/<编号>.zh.md`、`.en.md` | 长文章，只在靠岸里 |
+| `ashore.yaml` | 靠岸自己的按钮和提示；“关于我”最后那段是 `siteText` |
 
+游戏和靠岸读的是同一份内容，改一处两边都变。瓶子、短文、论文和文章的编号就是网址（`/ashore/writing/<编号>/`），四种合在一起不能重复，发出去以后别改。
 **出发地和出发日期**：日志最后一页有这两栏，现在写着“被水泡开了”。想填的时候在 `me.yaml` 里加上，可以只填一个。都要加引号：地名里的逗号、日期里的点，不加引号会读错：
 
 ```yaml
@@ -91,6 +94,30 @@ date: "2026.10"
   title: { zh: 雨, en: Rain }
   file: rain.mp3
   length: "1:05"           # 可以不写；要加引号
+```
+
+**写一篇文章**：放一个 `content/posts/<编号>.zh.md` 或 `.en.md`，有哪种语言写哪种，另一种语言的页面会注明。用 Markdown：小标题、列表、链接、图片、代码、引用、表格都可以，HTML 会按字面显示。图片放进 `public/posts/`，正文里只写文件名。写错时构建会报出文件名。
+
+```markdown
+---
+title: { zh: 标题, en: Title }   # 两种语言都写了的话，这几行要一样
+date: "2027-01-15"
+image: cover.jpg                # 可以不写
+---
+正文。
+
+![说明](photo.jpg)
+```
+
+文章列表里有日期的在前，新的在上；没写日期的瓶子和短文排在后面。`introduction` 和 `rest` 两只瓶子不进列表，合起来放在“关于我”。标着 `draft` 的页面看得到，但会告诉搜索引擎不要收录。
+
+**重拍靠岸的房间画面**：靠岸用的房间、物品和首页预览图是从游戏里截的，放在 `public/ashore/img/`。房间改了样子，或加了房间、物品以后重拍：
+
+```
+npm run build
+node scripts/ashore-pictures.mjs         # 也可以只拍一类：rooms、items 或 home
+npm run build
+node scripts/ashore-pictures.mjs home    # 首页预览图里有房间画面，所以最后再拍一次
 ```
 
 **放封面**：把图片放进 `public/covers/`，文件名和作品里的 `image` 一致。唱片正方形，书和游戏 2:3，海报 27:40，长边 1200 像素左右。比例不同会居中裁切，不会变形。没有图片时显示写着标题的占位封面。全部文件名见 [public/covers/README.txt](public/covers/README.txt)。
@@ -171,7 +198,7 @@ before:
 ```
 npm test                          # 规则、内容、场景
 npm run e2e                       # 在浏览器里走一遍，默认用本机的 Edge
-node scripts/check-size.mjs       # 首屏体积，先 build
+node scripts/check-size.mjs       # 首屏体积，游戏和靠岸，先 build
 node scripts/measure.mjs bookshop # 帧时间，先 build，会打开一个窗口；也可以写别的房间、shore、aft、fore 或 items，后面加数字是每个朝向录几秒
 ```
 
