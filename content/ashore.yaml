@@ -22,6 +22,13 @@ onWall: { zh: 墙上的, en: On the wall }
 others: { zh: 没上墙的, en: Not on the wall }
 also: { zh: 还有这些, en: Also here }
 crate: { zh: 唱片箱里, en: In the crates }
+now: { zh: 正在放, en: Now showing }
+next: { zh: 下一场, en: Up next }
+tba: { zh: 还没定, en: To be announced }
+tbaNote: { zh: 空着的票根, en: A blank stub }
+script: { zh: 字幕本, en: Full script }
+nextLine: { zh: 下一句, en: Next line }
+again: { zh: 从头放, en: From the top }
 empty: { zh: 还空着, en: Nothing here yet }
 related: { zh: 说到这间房的, en: Writing that belongs here }
 readAll: { zh: 读全文, en: Read the whole thing }

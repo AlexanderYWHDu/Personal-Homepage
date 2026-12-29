@@ -6,9 +6,10 @@ import { link, word, type View } from './Document.tsx';
 import { About, Cover, Pick, Tracks } from './parts.tsx';
 import { recordShop } from './RecordShop.tsx';
 import { byline, type RoomInfo } from './rooms.ts';
+import { screeningRoom } from './ScreeningRoom.tsx';
 
 /** How a room shows its things. The picker has to hold one `data-pick` link for each of them. */
-export interface Look { picker(p: { view: View; works: Work[] }): VNode; detail(p: { view: View; work: Work }): VNode }
+export interface Look { picker(p: { view: View; works: Work[] }): VNode; detail(p: { view: View; work: Work }): VNode; /** the picker comes below what was picked */ after?: true }
 
 const plain: Look = {
   picker: ({ view: v, works }) => {
@@ -20,19 +21,21 @@ const plain: Look = {
 };
 
 /** Room id → its own way of showing things; the others share the plain one. */
-export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop };
+export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, 'screening-room': screeningRoom };
 
 export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo; all: RoomInfo[] }) {
   const { id } = r.place, look = LOOKS[id] ?? plain, at = all.findIndex((o) => o.place.id === id), next = (by: number) => all[(at + by + all.length) % all.length]!;
   const Picker = look.picker, Detail = look.detail;
+  const picker = <nav class="picker" data-picker aria-label={word(v, 'pick')}><Picker view={v} works={r.works} /></nav>;
   return (
     <main id="main">
       <img class="back" src={`${v.root}ashore/img/${id}.webp`} alt="" />
       <header class="hello"><h1>{r.place.name[v.lang]}</h1><p><b>{r.keeper.name[v.lang]}</b> {r.hello[v.lang]}</p></header>
       {r.works.length > 0 && (
         <div class="desk">
-          <nav class="picker" data-picker aria-label={word(v, 'pick')}><Picker view={v} works={r.works} /></nav>
+          {!look.after && picker}
           <div class="details">{r.works.map((w, i) => <article key={w.id} id={w.id} data-work={w.id} class={i ? 'work' : 'work on'}><Detail view={v} work={w} /></article>)}</div>
+          {look.after && picker}
         </div>
       )}
       {r.tracks.length > 0 && <div class="sheet alone"><Tracks view={v} tracks={r.tracks} /></div>}

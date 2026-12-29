@@ -1,0 +1,28 @@
+/* A lit screen in the dark, and the tickets below it. */
+[data-room=screening-room] .back { object-position: 50% 30%; filter: brightness(.6); }
+[data-room=screening-room] .desk { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+[data-room=screening-room] .work { display: block; width: min(820px, 100%); margin: 0 auto; }
+html.js [data-room=screening-room] .work:not(.on) { display: none; } html:not(.js) [data-room=screening-room] .work { margin-bottom: 40px; }
+.screen { position: relative; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 10px; min-height: 440px; padding: 30px 40px 16px; background: #0b0d10; color: #f4efe2; text-align: center; box-shadow: 0 0 110px #cfe0ff30; cursor: default; }
+html.js .screen:has(.now:not([hidden])) { cursor: pointer; }
+.film { align-self: center; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 34px; } .film img { max-height: 230px; max-width: 60%; }
+.film h2 { font-size: clamp(30px, 5vw, 62px); font-weight: 500; line-height: 1.25; letter-spacing: .1em; margin-right: -.1em; } html:lang(en) .film h2 { letter-spacing: .03em; margin: 0; } .film h2:focus { outline: 0; }
+.film .by { font-size: 18px; letter-spacing: .1em; opacity: .85; margin-top: 6px; }
+.screen .now { min-height: 118px; padding: 0; border: 0; font-size: 21px; line-height: 1.45; text-wrap: balance; } .now .first { color: #ffe27a; } .now .second { display: block; margin-top: 4px; font-size: 16.5px; color: #fff; } .now b { font-size: 17px; }
+.screen button { align-self: end; justify-self: end; padding: 7px 16px; border: 1px solid #f4efe280; border-radius: 3px; font-size: 15px; } .screen button:hover { background: #f4efe2; color: #0b0d10; }
+.screen, .script { --port: #ff9f85; } .screen .mind, .script .mind { --c: #7fc9a4; } .screen .spirit, .script .spirit { --c: #92bfea; } .screen .body, .script .body { --c: #e0ae72; } .screen .hands, .script .hands { --c: #dba3cd; }
+.under, .script { background: var(--tone); padding: 12px 20px; } .under .links { margin: 0; } .under { display: flex; flex-wrap: wrap; gap: 2px 24px; justify-content: space-between; }
+.script { border-top: 1px solid #ffffff26; } .script summary { cursor: pointer; padding: 2px 0; color: var(--lamp); } .script ol { list-style: none; padding: 6px 0; } .script li { margin-top: 12px; font-size: 16px; line-height: 1.6; } .script .second { display: block; font-size: 15px; opacity: .85; }
+
+[data-room=screening-room] .picker { position: static; background: none; padding: 0; overflow: visible; max-height: none; }
+.tickets { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; }
+.ticket { width: 240px; filter: drop-shadow(0 8px 14px #0009); }
+.ticket > * { display: block; height: 100%; min-height: 104px; padding: 12px 24px !important; border: 0 !important; background: #e2b45c !important; color: #2a1408; line-height: 1.5;
+  mask: radial-gradient(circle at 0 50%, #0000 11px, #000 12px) 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 11px, #000 12px) 100% / 51% 100% no-repeat; }
+.ticket b { display: block; font-size: 20px; } .ticket small { display: block; font-size: 14px !important; opacity: 1 !important; min-height: 1.5em; }
+.ticket a { transition: translate .2s; } .ticket a:hover { translate: 0 -4px; } .ticket a[aria-current] { background: #f4efe2 !important; translate: 0 -8px; } .ticket.blank > * { background: #4a2a24 !important; color: #ecd2bd; }
+.ticket a:focus-visible { outline: 0; } .ticket:has(a:focus-visible) { outline: 2px solid var(--lamp); outline-offset: 6px; }
+@media (max-width: 600px) {
+  .screen { min-height: 400px; padding: 20px 18px 14px; } .screen .now { font-size: 18.5px; min-height: 168px; } .now .second { font-size: 15.5px; }
+  .ticket { width: calc(50% - 9px); } .ticket > * { padding: 10px 18px !important; } .ticket b { font-size: 17px; }
+}

@@ -7,9 +7,9 @@ const site = validate(readContentDir('content')).content!;
 test.describe('没有 JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('打得开，换语言停在同一页，去岛上是游戏的标题页', async ({ page }) => {
-    await page.goto('/ashore/'); await expect(page.locator('h1')).toHaveText('靠岸'); await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await page.goto('/ashore/'); await expect(page.locator('h1')).toHaveText(/^靠岸/); await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     await expect(page.getByRole('link', { name: '去岛上' })).toHaveJSProperty('href', 'http://localhost:5191/?lang=zh');
-    await page.getByRole('link', { name: 'English' }).click(); await expect(page).toHaveURL(/\/ashore\/en\/$/); await expect(page.locator('h1')).toHaveText('Ashore');
+    await page.getByRole('link', { name: 'English' }).click(); await expect(page).toHaveURL(/\/ashore\/en\/$/); await expect(page.locator('h1')).toHaveText(/^Ashore/);
     await page.getByRole('link', { name: '中文' }).click(); await expect(page).toHaveURL(/5191\/ashore\/$/);
   });
 });
@@ -162,4 +162,35 @@ for (const [width, height] of [[1280, 720], [390, 844]] as const) test(`唱片�
 test.describe('减少动态效果', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
   test('唱片店：黑胶直接在外面', async ({ page }) => { await page.goto('/ashore/record-shop/'); await picks(page).nth(1).click(); await expect(shown(page).locator('.disc')).toHaveCSS('animation-name', 'none'); });
+});
+
+const sub = (page: Page, which: 'first' | 'second') => shown(page).locator(`[data-now] .${which}`), nextLine = (page: Page) => shown(page).locator('[data-next]');
+const film = site.works.filter((w) => w.room === 'screening-room'), said = film.map((w) => site.talks[`work:${w.id}`]!.start!.lines);
+test('放映室：字幕一次一句，中英两行，页面的语言在上；点银幕、空格、回车都放下一句，放完从头放', async ({ page }) => {
+  const [a] = said; await page.goto('/ashore/en/screening-room/'); await expect(sub(page, 'first')).toHaveText(a![0]!.en); await expect(sub(page, 'second')).toHaveText(a![0]!.zh);
+  await page.goto('/ashore/screening-room/'); await expect(sub(page, 'first')).toHaveText(a![0]!.zh); await expect(sub(page, 'second')).toHaveText(a![0]!.en); await expect(sub(page, 'second')).toHaveAttribute('lang', 'en');
+  const go = [() => shown(page).locator('h2').click(), async () => { await nextLine(page).focus(); await page.keyboard.press('Space'); }, () => page.keyboard.press('Enter')];
+  for (let i = 1; i < a!.length; i++) { await go[(i - 1) % 3]!(); await expect(sub(page, 'first')).toHaveText(a![i]!.zh); }
+  await expect(nextLine(page)).toHaveText('从头放'); await nextLine(page).click(); await expect(sub(page, 'first')).toHaveText(a![0]!.zh); await expect(nextLine(page)).toHaveText('下一句');
+});
+test('放映室：放到一半换一部，从第一句开始；票根跟着改', async ({ page }) => {
+  await page.goto('/ashore/screening-room/'); const ticket = page.locator('.ticket'); await expect(ticket).toHaveCount(3); await expect(ticket.nth(0)).toContainText('正在放'); await expect(ticket.nth(1)).toContainText('下一场'); await expect(ticket.nth(2)).toContainText('还没定'); await expect(ticket.nth(2).locator('a')).toHaveCount(0);
+  await nextLine(page).click(); await picks(page).nth(1).click(); await expect(sub(page, 'first')).toHaveText(said[1]![0]!.zh); await expect(ticket.nth(1)).toContainText('正在放'); await expect(ticket.nth(0)).not.toContainText(/正在放|下一场/);
+  await picks(page).nth(0).click(); await expect(sub(page, 'first')).toHaveText(said[0]![0]!.zh);
+  await page.goto(`${STRESS}/ashore/screening-room/`); await expect(ticket).toHaveCount(6); await expect(page.getByText('下一场')).toHaveCount(1);
+});
+test('放映室：字幕本是全部对话，写明谁说的', async ({ page }) => {
+  await page.goto('/ashore/screening-room/'); const lines = shown(page).locator('.script li'); await expect(lines.first()).toBeHidden(); await shown(page).getByText('字幕本').click(); await expect(lines).toHaveCount(said[0]!.length); await expect(lines.first()).toBeVisible();
+  const names = said[0]!.filter((l) => l.who !== 'narr').length; expect(names).toBeGreaterThan(0); await expect(shown(page).locator('.script li b')).toHaveCount(names);
+});
+for (const how of [{ javaScriptEnabled: false }, { contextOptions: { reducedMotion: 'reduce' as const } }]) test.describe(`放映室，${Object.keys(how)[0]}`, () => {
+  test.use(how);
+  test('字幕本直接摊开，没有“下一句”', async ({ page }) => { await page.goto('/ashore/screening-room/'); await expect(shown(page).first().locator('.script li').last()).toBeVisible(); await expect(page.locator('[data-next]:visible')).toHaveCount(0); });
+});
+test('放映室：最长的片名和每一句字幕在 390 宽都放得下', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const lang of ['', 'en/']) for (const [at, id, n] of [['/ashore', film[0]!.id, said[0]!.length], ['/ashore', film[1]!.id, said[1]!.length], [`${STRESS}/ashore`, 'film-1', 1]] as const) {
+    await page.goto('about:blank'); await page.goto(`${at}/${lang}screening-room/#${id}`); await expect(shown(page)).toHaveAttribute('data-work', id);
+    for (let i = 0; i < n; i++) { expect(await wide(page), id).toBeLessThanOrEqual(0); expect(await shown(page).locator('[data-screen]').evaluate((e) => e.scrollHeight - e.clientHeight), `${id} ${i}`).toBeLessThanOrEqual(1); if (i < n - 1) await nextLine(page).click(); }
+  }
 });
