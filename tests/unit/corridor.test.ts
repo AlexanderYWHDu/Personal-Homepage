@@ -1,0 +1,63 @@
+import * as THREE from 'three';
+import { expect, test } from 'vitest';
+import { readContentDir } from '../../src/content/plugin.ts';
+import { validate } from '../../src/content/validate.ts';
+import type { Outside, Room } from '../../src/rooms/types.ts';
+import { enter } from '../../src/dialogue/engine.ts';
+import { fresh, takeKey } from '../../src/state/progress.ts';
+import { onScreen, stubDocument, trackDisposals } from './scene.ts';
+
+const c = validate(readContentDir('content')).content!;
+stubDocument();
+const { buildCorridor } = await import('../../src/rooms/corridor.ts'), { buildHatch, buildLadder } = await import('../../src/rooms/shell.ts'), { makeKit } = await import('../../src/rooms/kit.ts');
+const now = (n: number, lit: string[] = []): Outside => ({ lit, bottles: [], holes: Array.from({ length: 8 }, (_, i) => i < n) });
+const spot = (r: Room, talk: string) => r.hotspots.find((h) => h.userData.talk === talk)!;
+const at = (r: Room, view: number) => r.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk);
+const parts = (o: THREE.Object3D, name: string) => { const out: THREE.Object3D[] = []; o.traverse((x) => { if (x.userData.part === name) out.push(x); }); return out; };
+
+test('前后各一扇锁着的门，左右各两扇房门，方位和地图一致', () => {
+  const r = buildCorridor(now(0)), z = (id: string) => spot(r, `place:${id}`).position.z;
+  expect(at(r, 0)).toContain('corridor:fore'); expect(at(r, 2)).toContain('corridor:aft');
+  expect(at(r, 3)).toEqual(expect.arrayContaining(['place:arcade', 'place:anime-room'])); expect(z('arcade')).toBeLessThan(z('anime-room'));
+  expect(at(r, 1)).toEqual(expect.arrayContaining(['place:contemplation', 'place:composition-room'])); expect(z('contemplation')).toBeLessThan(z('composition-room'));
+  expect(spot(r, 'corridor:redlamp').position.x).toBeLessThan(0); expect(spot(r, 'corridor:greenlamp').position.x).toBeGreaterThan(0);
+});
+test('锁孔跟着钥匙填上', () => {
+  const r = buildCorridor(now(3)), shown = () => parts(r.scene, 'key').filter((o) => o.visible).length;
+  expect(parts(r.scene, 'keyhole')).toHaveLength(8); expect(shown()).toBe(3); r.sync!(now(8)); expect(shown()).toBe(8);
+});
+test('房间点亮，门上的灯跟着亮', () => {
+  const r = buildCorridor(now(0)), glowing = () => r.hotspots.filter((h) => parts(h, 'lamp').some((l) => ((l as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity > 0.5)).map((h) => h.userData.talk);
+  expect(glowing()).toEqual([]); r.sync!(now(1, ['arcade'])); expect(glowing()).toEqual(['place:arcade']);
+});
+test('四扇房门在手机和电脑上都完整入镜', () => {
+  const r = buildCorridor(now(0)); r.scene.updateMatrixWorld(true);
+  for (const h of r.hotspots.filter((o) => o.userData.talk.startsWith('place:'))) {
+    const b = new THREE.Box3().setFromObject(h, true);
+    for (const aspect of [0.95, 1.1, 1.6]) for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) expect(Math.abs(onScreen(r, h.userData.view, new THREE.Vector3(x, 1, z), aspect).x), `${h.userData.talk} ${aspect}`).toBeLessThan(0.98);
+  }
+});
+test('点得到的都有话说、有名字；写了的都摆出来了', () => {
+  const r = buildCorridor(now(0)), placed = r.hotspots.map((h) => h.userData.talk as string);
+  for (const t of placed) if (t.startsWith('place:')) expect(c.places.some((p) => `place:${p.id}` === t)).toBe(true); else { expect(c.talks).toHaveProperty([t]); expect(c.ui).toHaveProperty([t]); }
+  expect(Object.keys(c.talks).filter((k) => k.startsWith('corridor:') && k !== 'corridor:arrive' && !placed.includes(k))).toEqual([]);
+  for (const v of ['north', 'east', 'south', 'west']) expect(c.ui).toHaveProperty([`corridor.${v}`]);
+});
+test('减弱动态时画面不动；dispose 全部释放', () => {
+  const r = buildCorridor(now(8)), pose = () => { const out: number[] = []; r.scene.updateMatrixWorld(true); r.scene.traverse((o) => out.push(...o.matrixWorld.elements)); return out; };
+  r.update(1.3, { calm: true, talking: false }); const a = pose(); r.update(9.1, { calm: true, talking: false }); expect(pose()).toEqual(a);
+  const left = trackDisposals(r.scene); r.dispose(); expect(left()).toEqual([]);
+});
+test('暗格和梯子：各自一整块，全部释放', () => {
+  const scene = new THREE.Scene(), kit = makeKit(scene, 3), board = new THREE.MeshStandardMaterial(), g = new THREE.Group(), l = new THREE.Group(); scene.add(g, l);
+  buildHatch(kit, g, board, '#b06cff'); buildLadder(kit, l, 2.7); scene.updateMatrixWorld(true);
+  expect(parts(g, 'hatch')).toHaveLength(1);
+  const h = new THREE.Box3().setFromObject(g, true), size = h.getSize(new THREE.Vector3()); expect(size.x).toBeGreaterThan(0.9); expect(size.x).toBeLessThan(1.1); expect(size.y).toBeLessThan(0.1);
+  expect(new THREE.Box3().setFromObject(l, true).max.y).toBeGreaterThan(2.65);
+  const left = trackDisposals(scene); kit.dispose(); expect(left()).toEqual([]);
+});
+test('集齐以后，南面的门换一种说法，但还是不开', () => {
+  const said = (keys: string[]) => { const p = keys.reduce(takeKey, fresh()), s = enter(c, p, 'corridor:aft'); return JSON.stringify(c.talks['corridor:aft']![s.node]); };
+  const all = c.places.filter((p) => p.open && p.key).map((p) => p.key!);
+  expect(said(all.slice(1))).not.toContain('还没到换班的时候'); expect(said(all)).toContain('还没到换班的时候');
+});

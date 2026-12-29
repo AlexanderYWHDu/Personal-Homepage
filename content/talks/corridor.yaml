@@ -1,0 +1,106 @@
+arrive:
+  start:
+    lines:
+      - who: narr
+        zh: 一条铁灰色的走廊，绿地毯从中间磨秃了。它比上面几间房加起来还要长一点。
+        en: An iron-grey corridor with a green runner worn bald down the middle. It’s a little longer than all the rooms upstairs put together.
+      - who: balance
+        zh: 地板在很轻地抖，像有人在远处一直踩着缝纫机。
+        en: The floor has a very slight tremble in it, as if somebody far off were working a sewing machine and never stopping.
+    choices:
+      - &go
+        zh: 先看看别的。
+        en: I’ll look around.
+        end: true
+fore:
+  start:
+    lines:
+      - who: narr
+        zh: 一扇很厚的铁门，六只门闩，中间一只大手轮。你推了推，它连响都不响。
+        en: A very thick iron door with six bolts and a big handwheel in the middle. You push. It doesn’t even creak.
+      - who: logic
+        zh: 门是从外面锁的。从外面锁，说明里面没有人。
+        en: It’s been locked from this side. Locked from outside means nobody’s in.
+      - who: whatif
+        zh: 或者说明，出来的人不打算回去。
+        en: Or that whoever came out wasn’t planning to go back.
+    choices:
+      - *go
+aft:
+  start:
+    lines:
+      - who: narr
+        zh: 门上有八个锁孔，排成两排，像一张还没填完的表。
+        en: Eight keyholes in the door, in two rows, like a form somebody hasn’t finished filling in.
+      - who: narr
+        zh: 你把手掌贴上去。门是暖的。
+        en: You put your palm against it. The door is warm.
+      - who: tidy
+        zh: 空着的那些，我每一个都看见了。
+        en: The empty ones. I can see every single one of them.
+    choices:
+      - *go
+    instead:
+      - needs:
+          allKeys: true
+        go: full
+  full:
+    lines:
+      - who: narr
+        zh: 八把钥匙都插在孔里，每一把都转得动。你一把一把转过去，最后一把也响了。
+        en: Eight keys in eight holes, and every one of them turns. You go along the rows. The last one clicks too.
+      - who: narr
+        zh: 门没有开。里面有个很闷的声音说：“还没到换班的时候。”
+        en: "The door stays shut. From behind it a muffled voice says: “It isn’t time to change over yet.”"
+      - who: heckler
+        zh: 至少里面有人上班。
+        en: Well, somebody’s got a job, anyway.
+    choices:
+      - *go
+pipes:
+  start:
+    lines:
+      - who: narr
+        zh: 管子越往这头越粗，裹着一层白布。手还没碰到，已经觉得烫了。
+        en: The pipes get thicker towards this end, wrapped in white cloth. You can feel the heat before you touch them.
+      - who: narr
+        zh: 空气里有一点纸烧过的味道。
+        en: There’s a faint smell of burnt paper.
+      - who: appetite
+        zh: 不是饭。我闻过了，真的不是。
+        en: It isn’t dinner. I’ve checked. It really isn’t.
+    choices:
+      - *go
+clock:
+  start:
+    lines:
+      - who: narr
+        zh: 又是一只只有八个数字的钟，和唱片店那只一样大，指着另外一个时间。
+        en: Another clock with only eight numbers, the same size as the one in the record shop, telling a different time.
+      - who: insomnia
+        zh: 两只都在走。我听了一夜，也没听出谁是对的。
+        en: They’re both going. I’ve listened all night and still can’t say which one’s right.
+    choices:
+      - *go
+greenlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 绿灯，夹在两扇门中间。整条走廊的右手边都归它管。
+        en: A green lamp between two doors. It has the whole right-hand side of the corridor to look after.
+      - who: walk
+        zh: 要是往北走的话。
+        en: Provided you’re walking north.
+    choices:
+      - *go
+redlamp:
+  start:
+    lines:
+      - who: narr
+        zh: 红灯。照在绿地毯上，那一段看着是黑的。
+        en: A red lamp. Where it falls on the green runner, the carpet looks black.
+      - who: grain
+        zh: 换个地方站，地毯就换个颜色。地毯没有意见。
+        en: Stand somewhere else and the carpet’s another colour. The carpet has no opinion on this.
+    choices:
+      - *go

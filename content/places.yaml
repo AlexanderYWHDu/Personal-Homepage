@@ -104,7 +104,7 @@
   name:
     zh: 走廊
     en: Corridor
-  open: false
+  open: true
   level: below
   walls: []
   map:

@@ -379,3 +379,33 @@ workshop:redlamp:
 workshop:door:
   zh: 门
   en: Door
+corridor.north:
+  zh: 北 · 铁门
+  en: North · iron door
+corridor.east:
+  zh: 东 · 两扇门
+  en: East · two doors
+corridor.south:
+  zh: 南 · 锁孔
+  en: South · keyholes
+corridor.west:
+  zh: 西 · 两扇门
+  en: West · two doors
+corridor:fore:
+  zh: 锁着的门
+  en: A locked door
+corridor:aft:
+  zh: 锁着的门
+  en: A locked door
+corridor:pipes:
+  zh: 管子
+  en: Pipes
+corridor:clock:
+  zh: 钟
+  en: Clock
+corridor:greenlamp:
+  zh: 绿灯
+  en: Green lamp
+corridor:redlamp:
+  zh: 红灯
+  en: Red lamp

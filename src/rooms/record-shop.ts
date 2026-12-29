@@ -4,7 +4,7 @@ import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
 import { buildJazzy } from './jazzy.ts';
 import { makeKit } from './kit.ts';
-import { buildDoor, buildShell } from './shell.ts';
+import { buildClock, buildDoor, buildShell } from './shell.ts';
 import type { Room, View } from './types.ts';
 
 const views: View[] = [
@@ -113,17 +113,7 @@ export function buildRecordShop(works: Work[]): Room {
   const door = hotspot('record-shop:door', 2, [0.5, 0, Z - 0.06], Math.PI);
   buildDoor(kit, door, '#7c3f2f', wood);
   const clock = hotspot('record-shop:clock', 2, [-1.35, 1.75, Z - 0.08], Math.PI);
-  const faceTex = texture(256, 256, (g, w) => {
-    g.fillStyle = '#dcd6bf'; g.fillRect(0, 0, w, w);
-    g.translate(128, 128); g.fillStyle = g.strokeStyle = '#20292c'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '700 38px serif';
-    for (let i = 1; i <= 8; i++) { const a = i / 8 * 6.283 - 1.571; g.fillText(String(i), Math.cos(a) * 92, Math.sin(a) * 92); }
-    g.lineWidth = 9; g.beginPath(); g.moveTo(0, 0); g.lineTo(42, 46); g.stroke();
-    g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(-20, -76); g.stroke();
-  });
-  const cf = add(clock, new THREE.CircleGeometry(0.29, 40), mat('#ffffff', { map: faceTex, transparent: true, opacity: 0.6, blending: THREE.NoBlending }), 0, 0, 0.06);
-  cf.castShadow = false;
-  add(clock, new THREE.TorusGeometry(0.3, 0.045, 12, 40), brass, 0, 0, 0.05);
+  buildClock(kit, clock);
 
   // light
   scene.add(new THREE.HemisphereLight('#8fb3bd', '#3a2a22', 0.85));

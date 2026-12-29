@@ -23,7 +23,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: () => void }
   const [room, setRoom] = useState<Room | null>(null), [hover, setHover] = useState<Hover | null>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
 
-  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p) }; };
+  const outside = (): Outside => { const p = game.progress.value; return { lit: c.places.filter((o) => isLit(c, p, o.id)).map((o) => o.id), bottles: onSand(p), holes: c.places.filter((o) => o.open && o.key).map((o) => isLit(c, p, o.id)) }; };
   const turn = (dir: -1 | 1) => {
     if (!stage.current || !room) { waiting.current += dir; return; }
     stage.current.turn(dir);

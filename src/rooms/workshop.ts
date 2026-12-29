@@ -6,7 +6,7 @@ import { cover, type Paper } from './covers.ts';
 import { buildDraft } from './draft.ts';
 import { makeKit, type Draw } from './kit.ts';
 import { buildDoor, buildShell } from './shell.ts';
-import type { Outside, Room, View } from './types.ts';
+import { UNTOUCHED, type Outside, type Room, type View } from './types.ts';
 
 const views: View[] = [
   { name: 'north', yaw: 0, eye: [0, 1.6, 2] },
@@ -62,7 +62,7 @@ const sketches: Record<string, Draw | undefined> = {
   },
 };
 
-export function buildWorkshop(works: Work[], now: Outside = { lit: [], bottles: [] }): Room {
+export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1b2226');
   const kit = makeKit(scene, 31);

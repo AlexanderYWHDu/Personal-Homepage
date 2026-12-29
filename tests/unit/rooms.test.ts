@@ -125,8 +125,8 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
     sheet.traverse((o) => { if (o instanceof THREE.Mesh && o.visible && o.geometry instanceof THREE.PlaneGeometry) { const at = o.geometry.attributes.position!; for (let i = 0; i < at.count; i++) heights.push(at.getZ(i)); } });
     return Math.max(...heights) - Math.min(...heights);
   };
-  const r = buildWorkshop(works, { lit: [], bottles: [] });
+  const r = buildWorkshop(works, { lit: [], bottles: [], holes: [] });
   expect(bump(r)).toBeGreaterThan(0.015);
-  r.sync!({ lit: ['workshop'], bottles: [] }); expect(bump(r)).toBe(0);
-  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [] }))).toBe(0);
+  r.sync!({ lit: ['workshop'], bottles: [], holes: [] }); expect(bump(r)).toBe(0);
+  expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [] }))).toBe(0);
 });

@@ -34,7 +34,7 @@ test('数值是本人给的', () => {
 });
 test('名字从一开始就写', () => expect(c.me.name).toBe('Alexander Du'));
 test('每个可点的东西都有名字', () => {
-  const things = Object.keys(c.talks).filter((k) => !k.startsWith('work:') && !/:(keeper|intro|lit)$/.test(k));
+  const things = Object.keys(c.talks).filter((k) => !k.startsWith('work:') && !/:(keeper|intro|lit|arrive)$/.test(k));
   expect(things.filter((k) => !(k in c.ui))).toEqual([]);
 });
 
@@ -167,5 +167,5 @@ test('一开始就有三只瓶子，第一只写着名字', () => {
   for (const l of ['zh', 'en'] as const) expect(first[0]!.body[l]).toContain('Alexander Du');
 });
 test('瓶子和台词都不说破岛是怎么回事', () => {
-  expect(JSON.stringify([c.bottles, c.talks, c.items, c.keys, c.ui, c.skills])).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
+  expect(JSON.stringify([c.bottles, c.talks, c.items, c.keys, c.ui, c.skills, c.places, c.thoughts, c.tracks, c.works.map(({ text, ...w }) => w)])).not.toMatch(/航行|船长|动力室|燃料|\bsail|captain|engine room|\bfuel/i);
 });

@@ -4,7 +4,8 @@ import type { Object3D, Scene } from 'three';
 export interface View { name: string; yaw: number; eye: [number, number, number] }
 export interface Mood { calm: boolean; talking: boolean }
 /** What the visitor has done that can be seen from outdoors: lamps lit, and bottles on the sand (true = unopened). */
-export interface Outside { lit: string[]; bottles: boolean[] }
+export interface Outside { lit: string[]; bottles: boolean[]; /** one for every key there is, true once it has been found */ holes: boolean[] }
+export const UNTOUCHED: Outside = { lit: [], bottles: [], holes: [] };
 export interface Room {
   scene: Scene; views: View[];
   /** Clickable groups; userData is { talk: string; view: number } */
