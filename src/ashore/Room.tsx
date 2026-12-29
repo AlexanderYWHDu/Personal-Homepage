@@ -6,10 +6,12 @@ import { animeRoom } from './AnimeRoom.tsx';
 import { arcade } from './Arcade.tsx';
 import { bookshop } from './Bookshop.tsx';
 import { link, word, type View } from './Document.tsx';
-import { About, Cover, Pick, Tracks } from './parts.tsx';
+import { Tracks } from './parts.tsx';
+import { plain } from './plain.tsx';
+import { compositionRoom } from './CompositionRoom.tsx';
 import { contemplation } from './Contemplation.tsx';
 import { recordShop } from './RecordShop.tsx';
-import { byline, type RoomInfo } from './rooms.ts';
+import type { RoomInfo } from './rooms.ts';
 import { screeningRoom } from './ScreeningRoom.tsx';
 import { workshop } from './Workshop.tsx';
 
@@ -26,17 +28,8 @@ export interface Look {
   tracks?(p: { view: View; tracks: Track[] }): VNode;
 }
 
-const plain: Look = {
-  picker: ({ view: v, works }) => {
-    const hung = works.filter((w) => w.featured), rest = works.filter((w) => !w.featured);
-    const list = (some: Work[]) => <ul>{some.map((w) => <li key={w.id}><Pick work={w} first={w === works[0]}><b>{w.title[v.lang]}</b><small>{byline(w, v.lang)}</small></Pick></li>)}</ul>;
-    return <>{hung.length > 0 && rest.length > 0 && <h2>{word(v, 'onWall')}</h2>}{hung.length > 0 && list(hung)}{rest.length > 0 && <><h2>{word(v, 'others')}</h2>{list(rest)}</>}</>;
-  },
-  detail: ({ view: v, work: w }) => <><Cover view={v} work={w} /><div class="sheet"><About view={v} work={w} /></div></>,
-};
-
 /** Room id → its own way of showing things; the others share the plain one. */
-export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop, arcade, contemplation, 'anime-room': animeRoom };
+export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop, arcade, contemplation, 'anime-room': animeRoom, 'composition-room': compositionRoom };
 
 export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo; all: RoomInfo[] }) {
   const { id } = r.place, look = LOOKS[id] ?? plain, at = all.findIndex((o) => o.place.id === id), next = (by: number) => all[(at + by + all.length) % all.length]!;

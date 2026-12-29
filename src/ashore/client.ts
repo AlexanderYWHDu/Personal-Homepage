@@ -10,6 +10,7 @@ import './styles/anime-room.css';
 import './styles/arcade.css';
 import './styles/bookshop.css';
 import './styles/workshop.css';
+import './styles/composition-room.css';
 import './styles/contemplation.css';
 import './styles/writing.css';
 import { startArcade } from './client/arcade.ts';

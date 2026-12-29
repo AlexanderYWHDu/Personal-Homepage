@@ -64,6 +64,16 @@ test('曲子拿不到时说一句，再按还能再试', async ({ page }) => {
   let block = true; await page.route('**/*.mp3', (r) => (block ? r.abort() : r.continue())); await page.goto('/ashore/composition-room/'); const row = page.locator('[data-track]').first();
   await row.getByRole('button').click(); await expect(row.getByRole('status')).toHaveText('放不出来'); block = false; await row.getByRole('button').click(); await expect(row.getByRole('slider')).toBeVisible(); await expect(row.getByRole('status')).toHaveText('');
 });
+const beat = (page: Page) => page.locator('.rest').evaluate((e) => getComputedStyle(e).animationName);
+test('放曲子时休止打拍子，换一首接着打；暂停、放完、断了都停下', async ({ page }) => {
+  let block = false; await page.route('**/*.mp3', (r) => (block ? r.abort() : r.continue())); await page.goto('/ashore/composition-room/'); const row = (i: number) => page.locator('[data-track]').nth(i), button = (i: number) => row(i).getByRole('button'), bar = (i: number) => row(i).getByRole('slider');
+  await expect(page.getByRole('img', { name: '休止' })).toBeVisible(); expect(await beat(page)).toBe('none');
+  await button(0).click(); await expect(bar(0)).toBeVisible(); expect(await beat(page)).not.toBe('none'); await button(1).click(); await expect(bar(1)).toBeVisible(); expect(await beat(page)).not.toBe('none');
+  await button(1).click(); expect(await beat(page)).toBe('none'); await button(1).click(); expect(await beat(page)).not.toBe('none');
+  await bar(1).fill((await bar(1).getAttribute('max'))!); await expect.poll(() => beat(page)).toBe('none');
+  block = true; await button(2).click(); await expect(row(2).getByRole('status')).toHaveText('放不出来'); expect(await beat(page)).toBe('none');
+});
+test('一首曲子都没有，休止还在', async ({ page }) => { await page.goto(`${STRESS}/ashore/composition-room/`); await expect(page.getByText('还空着')).toBeVisible(); await expect(page.getByRole('img', { name: '休止' })).toBeVisible(); });
 test.describe('手机', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('点了一件，细看滚进屏幕；带编号的链接也一样', async ({ page }) => {
@@ -162,6 +172,7 @@ for (const [width, height] of [[1280, 720], [390, 844]] as const) test(`唱片�
 });
 test.describe('减少动态效果', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test('放曲子时休止不动', async ({ page }) => { await page.goto('/ashore/composition-room/'); const row = page.locator('[data-track]').first(); await row.getByRole('button').click(); await expect(row.getByRole('slider')).toBeVisible(); expect(await beat(page)).toBe('none'); });
   test('唱片店：黑胶直接在外面', async ({ page }) => { await page.goto('/ashore/record-shop/'); await picks(page).nth(1).click(); await expect(shown(page).locator('.disc')).toHaveCSS('animation-name', 'none'); });
 });
 
