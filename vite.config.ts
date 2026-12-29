@@ -9,5 +9,5 @@ export default defineConfig({
   base: './',
   plugins: [contentPlugin(), { name: 'site-address', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', SITE) } }, ashorePlugin(SITE)],
   build: { target: 'es2022', rolldownOptions: { input: { main: 'index.html' } } },
-  test: { include: ['tests/unit/**/*.test.ts'] },
+  test: { include: ['tests/unit/**/*.test.{ts,tsx}'] },
 });

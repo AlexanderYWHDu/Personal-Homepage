@@ -7,6 +7,20 @@ island: { zh: 去岛上, en: To the island }
 menu: { zh: 菜单, en: Menu }
 skip: { zh: 跳到正文, en: Skip to content }
 other: { zh: English, en: 中文 }        # 换语言的按钮，写的是另一种语言
+rooms: { zh: 房间, en: Rooms }                      # 下面这几个只有读屏念
+pages: { zh: 别的页, en: Other pages }
+neighbours: { zh: 旁边的房间, en: The rooms next door }
+pick: { zh: 挑一件, en: Pick one }
+# 房间页
+onWall: { zh: 墙上的, en: On the wall }
+others: { zh: 没上墙的, en: Not on the wall }
+also: { zh: 还有这些, en: Also here }
+empty: { zh: 还空着, en: Nothing here yet }
+related: { zh: 说到这间房的, en: Writing that belongs here }
+readAll: { zh: 读全文, en: Read the whole thing }
+abstract: { zh: 摘要, en: Abstract }
+prev-room: { zh: 上一间, en: Previous room }
+next-room: { zh: 下一间, en: Next room }
 # 首页上每间房的件数。英文用 | 分开单数和复数
 count-album: { zh: "{n} 张", en: "{n} record|{n} records" }
 count-book: { zh: "{n} 本", en: "{n} book|{n} books" }

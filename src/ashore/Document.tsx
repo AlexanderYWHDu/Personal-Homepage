@@ -1,6 +1,7 @@
 // What every page is wrapped in. All of it runs while the site is being built, none of it in the browser.
 import type { ComponentChildren } from 'preact';
 import type { Lang, Site } from '../content/types.ts';
+import { rooms } from './rooms.ts';
 import { pathOf, type Route } from './routes.ts';
 
 export interface View { site: Site; lang: Lang; route: Route; /** the way back to the root of the site */ root: string }
@@ -26,6 +27,16 @@ const EARLY = "document.documentElement.classList.add('js')", LATE = "document.d
 export function Document({ view: v, head, assets, address, children }: { view: View; head: Head; assets: Assets; address: string; children: ComponentChildren }) {
   const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), title = word(v, 'title');
   const full = v.route.kind === 'home' ? `${title} · ${v.site.me.name}` : `${head.title} · ${title}`;
+  const go = (r: Route, name: string) => <a href={link(v, r)} {...(pathOf(r, v.lang) === pathOf(v.route, v.lang) ? { 'aria-current': 'page' as const } : {})}>{name}</a>;
+  const inside = rooms(v.site).map((r) => go({ kind: 'room', id: r.place.id }, r.place.name[v.lang]));
+  // Written out twice, once in a row and once folded up; only one of the two is ever on show
+  const more = (
+    <>
+      {go({ kind: 'writing' }, word(v, 'writing'))}{go({ kind: 'about' }, word(v, 'about'))}
+      <a data-other href={`${v.root}${pathOf(v.route, other)}`} lang={HTML_LANG[other]} hreflang={HTML_LANG[other]}>{word(v, 'other')}</a>
+      <a href={`${v.root}?lang=${v.lang}`}>{word(v, 'island')}</a>
+    </>
+  );
   return (
     <html lang={HTML_LANG[v.lang]}>
       <head>
@@ -53,14 +64,13 @@ export function Document({ view: v, head, assets, address, children }: { view: V
         {assets.preload.map((f) => <link key={f} rel="modulepreload" href={v.root + f} />)}
         <script type="module" src={v.root + assets.js} {...{ onerror: LATE }} />
       </head>
-      <body class={v.route.kind}>
+      <body class={v.route.kind} {...(v.route.kind === 'room' ? { 'data-room': v.route.id } : {})}>
         <a class="skip" href="#main">{word(v, 'skip')}</a>
         <header class="bar">
           <a class="home" href={link(v, { kind: 'home' })}>{title}</a>
-          <nav class="more">
-            <a data-other href={`${v.root}${pathOf(v.route, other)}`} lang={HTML_LANG[other]} hreflang={HTML_LANG[other]}>{word(v, 'other')}</a>
-            <a href={`${v.root}?lang=${v.lang}`}>{word(v, 'island')}</a>
-          </nav>
+          <nav class="wide" aria-label={word(v, 'rooms')}>{inside}</nav>
+          <nav class="wide more" aria-label={word(v, 'pages')}>{more}</nav>
+          <details class="menu"><summary>{word(v, 'menu')}</summary><nav aria-label={word(v, 'menu')}>{inside}{more}</nav></details>
         </header>
         {children}
       </body>

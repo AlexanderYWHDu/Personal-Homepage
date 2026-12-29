@@ -6,6 +6,8 @@ export interface Player {
   load(url: string): void; run(yes: boolean): void; seek(at: number): void; stop(): void;
 }
 
+export const clockTime = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
 /** One track at a time. The audio element, and with it the first download, waits for the first track to be asked for. `done` is told once when a track ends by itself (true) or won't play (false). */
 export function createPlayer(done: (ok: boolean) => void, make: () => HTMLAudioElement = () => new Audio()): Player {
   const clock = signal({ at: 0, length: 0 });

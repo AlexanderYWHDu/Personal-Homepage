@@ -1,10 +1,8 @@
-import type { Player } from '../audio/player.ts';
+import { clockTime, type Player } from '../audio/player.ts';
 import type { Track } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { say } from './names.ts';
 import { Panel } from './Panel.tsx';
-
-const clockTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** How far the track has got; the only part that is drawn again as it plays. */
 function Progress({ game, player }: { game: Game; player: Player }) {

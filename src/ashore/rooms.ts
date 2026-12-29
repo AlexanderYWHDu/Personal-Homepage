@@ -31,10 +31,12 @@ export function count(r: RoomInfo, lang: Lang, site: Site): string {
   return (n > 1 && more ? more : one!).replace('{n}', String(n));
 }
 
-/** Who made it and when. A name without a single letter in it, such as “……”, is nobody's. */
+/** Who made it. A name without a single letter in it, such as “……”, is nobody's. */
+export const maker = (w: Work, lang: Lang): string => (w.by && /[\p{L}\p{N}]/u.test(w.by[lang]) ? w.by[lang] : '');
+
+/** Who made it and when. */
 export function byline(w: Work, lang: Lang): string {
-  const by = w.by && /[\p{L}\p{N}]/u.test(w.by[lang]) ? w.by[lang] : '';
-  return [by, w.year ? String(w.year) : ''].filter(Boolean).join(lang === 'zh' ? '　' : ', ');
+  return [maker(w, lang), w.year ? String(w.year) : ''].filter(Boolean).join(lang === 'zh' ? '　' : ', ');
 }
 
 /** What is said about a thing here: the first passage of its talk; of a project, how it works and how far it has got as well. */

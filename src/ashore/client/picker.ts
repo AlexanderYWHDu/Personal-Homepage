@@ -1,0 +1,55 @@
+/** Which one an address ends in; the first if it names none of them. */
+export function pick(ids: string[], hash: string): string | undefined {
+  let id = '';
+  try { id = decodeURIComponent(hash.replace(/^#/, '')); } catch { /* not an address anybody meant */ }
+  return ids.includes(id) ? id : ids[0];
+}
+
+const STEPS: Record<string, (i: number, n: number) => number> = {
+  ArrowRight: (i) => i + 1, ArrowDown: (i) => i + 1, ArrowLeft: (i) => i - 1, ArrowUp: (i) => i - 1, Home: () => 0, End: (_, n) => n - 1,
+};
+export const step = (ids: string[], now: string, key: string): string => {
+  const to = STEPS[key]?.(ids.indexOf(now), ids.length);
+  return to === undefined ? now : ids[Math.min(Math.max(to, 0), ids.length - 1)] ?? now;
+};
+
+export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Shows one thing at a time, and keeps the address on it. `onChange` hears about every change, the first one included. */
+export function startPicker(root: HTMLElement, onChange: (id: string) => void = () => {}): void {
+  const picker = root.querySelector<HTMLElement>('[data-picker]');
+  if (!picker) return;
+  const works = [...root.querySelectorAll<HTMLElement>('[data-work]')], ids = works.map((w) => w.dataset.work!), links = [...picker.querySelectorAll<HTMLAnchorElement>('[data-pick]')];
+  const others = [...document.querySelectorAll<HTMLAnchorElement>('[data-other]')], work = (id: string) => works.find((w) => w.dataset.work === id)!;
+  let now = '';
+
+  const show = (id: string) => {
+    if (id === now) return;
+    now = id;
+    for (const w of works) w.classList.toggle('on', w.dataset.work === id);
+    for (const a of links) { if (a.dataset.pick === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+    onChange(id);
+  };
+  const address = (id: string) => { history.replaceState(history.state, '', `#${id}`); others.forEach((a) => { a.hash = id; }); };
+  /** On a narrow screen what was picked lies below what it was picked from. */
+  const reveal = () => {
+    const box = work(now).getBoundingClientRect(), head = work(now).querySelector('h2')!.getBoundingClientRect();
+    if (head.top < 0 || head.bottom > innerHeight) scrollTo({ top: scrollY + Math.min(box.top, head.top) - 12, behavior: calm() ? 'auto' : 'smooth' });
+  };
+
+  picker.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-pick]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); show(a.dataset.pick!); address(now); reveal();
+    if (e.detail === 0) work(now).querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });        // by keyboard: go where the link leads
+  });
+  addEventListener('keydown', (e) => {
+    const inside = picker.contains(document.activeElement), idle = document.activeElement === document.body && /^Arrow(Left|Right)$/.test(e.key);
+    if (!(e.key in STEPS) || e.ctrlKey || e.metaKey || e.altKey || !(idle || (inside && document.activeElement!.matches('[data-pick]')))) return;
+    e.preventDefault(); show(step(ids, now, e.key)); address(now);
+    if (inside) links.find((a) => a.dataset.pick === now)?.focus();
+  });
+  const follow = () => { show(pick(ids, location.hash)!); others.forEach((a) => { a.hash = location.hash ? now : ''; }); if (location.hash === `#${now}`) reveal(); };
+  addEventListener('hashchange', follow);
+  follow();
+}
