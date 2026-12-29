@@ -39,11 +39,13 @@ export function byline(w: Work, lang: Lang): string {
   return [maker(w, lang), w.year ? String(w.year) : ''].filter(Boolean).join(lang === 'zh' ? '　' : ', ');
 }
 
+export interface Part { name: 'start' | 'how' | 'state'; lines: Line[] }
 /** What is said about a thing here: the first passage of its talk; of a project, how it works and how far it has got as well. */
-export function passages(site: Site, w: Work): Line[][] {
-  const talk = site.talks[`work:${w.id}`]!;
-  return (w.kind === 'project' ? ['start', 'how', 'state'] : ['start']).flatMap((n) => (talk[n] ? [talk[n].lines] : []));
+export function parts(site: Site, w: Work): Part[] {
+  const talk = site.talks[`work:${w.id}`]!, names: Part['name'][] = w.kind === 'project' ? ['start', 'how', 'state'] : ['start'];
+  return names.flatMap((name) => (talk[name] ? [{ name, lines: talk[name].lines }] : []));
 }
+export const passages = (site: Site, w: Work): Line[][] => parts(site, w).map((p) => p.lines);
 
 /** The colours of its paper cover: on the wall the same as in the game, and round again for the rest. */
 export function paperOf(site: Site, w: Work): Colours {

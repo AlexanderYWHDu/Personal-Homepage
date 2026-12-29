@@ -1,0 +1,28 @@
+/* A rail of plans on clips, one more rail for every row, and the one taken down unrolled below. */
+[data-room=workshop] .desk { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+[data-room=workshop] .picker { position: static; max-height: none; overflow: visible; padding: 0; background: none; }
+.picker .clips { --row: 138px; display: flex; flex-wrap: wrap; gap: 0 20px; padding: 0 18px; background: repeating-linear-gradient(#0000 0 8px, #8fa3ad 8px 9px, #55666f 9px 14px, #26333a 14px 15px, #0000 15px var(--row)); }
+.clips li { height: var(--row); width: 172px; }
+.clips a { position: relative; display: block; padding: 22px 0 0; border: 0; background: none !important; transform-origin: 50% 11px; transition: rotate .25s; }
+.clips a::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 13px); top: 5px; width: 26px; height: 24px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #15191c, #59636a 45%, #20262a); box-shadow: 0 2px 4px #0008; }
+.clips li:nth-child(3n+1) a { rotate: -1.6deg; } .clips li:nth-child(3n) a { rotate: 1.2deg; } .clips a:hover { rotate: 0deg; }
+.plan { display: grid; align-items: end; height: 98px; padding: 10px 12px; box-shadow: 0 8px 16px #0009; background-image: linear-gradient(var(--grid) 1px, #0000 1px), linear-gradient(90deg, var(--grid) 1px, #0000 1px) !important; background-size: 16px 16px !important; }
+.plan b { font-size: 19px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.clips a[aria-current] .plan { outline: 3px solid var(--lamp); outline-offset: 0; } .clips a:focus-visible { outline: 0; } .clips a:focus-visible .plan { outline: 3px solid #fff; outline-offset: 3px; }
+
+[data-room=workshop] .work { display: block; } html.js [data-room=workshop] .work:not(.on) { display: none; } html.js [data-room=workshop] .work { scroll-margin-top: 170px; }
+.blueprint { --port: #ff9f85; --mind: #7fc9a4; --spirit: #92bfea; --body: #e0ae72; --hands: #dba3cd;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 32px; padding: 34px 38px 38px; color: #eef4f4; box-shadow: 0 16px 40px #000a, inset 0 0 0 9px #1b4468, inset 0 0 0 10px #eef4f470;
+  background: #1b4468 linear-gradient(#ffffff0b 1px, #0000 1px) 0 0 / 100% 22px; background-image: linear-gradient(#ffffff0b 1px, #0000 1px), linear-gradient(90deg, #ffffff0b 1px, #0000 1px); background-size: 22px 22px; }
+.blueprint h2 { font-size: 36px; line-height: 1.25; align-self: end; } .blueprint h2:focus { outline: 0; }
+.blueprint .views { grid-column: 1 / -1; order: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px 34px; }
+.blueprint h3 { font-size: 18px; line-height: 1.5; padding-bottom: 5px; border-bottom: 1px solid #eef4f480; }
+/* The title block, where a drawing has it */
+.blueprint .block { order: 2; grid-column: 1 / -1; justify-self: end; display: flex; align-items: stretch; max-width: 560px; border: 2px solid #eef4f4b0; background: #1b4468; }
+.block > div { padding: 12px 20px 14px; align-self: end; } .block .by { font-size: 15px; } .block .links { margin-top: 4px; } .block .belonging { width: 180px; height: 132px; object-fit: cover; object-position: 50% 62%; border-right: 2px solid #eef4f4b0; }
+.blueprint .cover { grid-column: 1 / -1; order: 1; aspect-ratio: auto; width: auto; max-width: 100%; max-height: 340px; margin-right: auto; }
+
+@media (max-width: 860px) {
+  .picker .clips { --row: 128px; gap: 0 12px; padding: 0 6px; } .clips li { width: calc(50% - 6px); } .plan { height: 88px; padding: 8px 10px; }
+  html.js [data-room=workshop] .work { scroll-margin-top: 12px; } .blueprint { padding: 26px 22px 24px; gap: 18px; } .blueprint h2 { font-size: 28px; } .block .belonging { width: 118px; height: auto; } .block > div { padding: 10px 14px; }
+}

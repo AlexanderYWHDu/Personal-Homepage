@@ -32,3 +32,15 @@ test('借书卡：借书人是说话的人，旁白占满一行；没有编出�
   expect(html).toMatch(/<td colspan="2"[^>]*>旁白的话·start<\/td>/); expect(html).toMatch(/<th scope="row"[^>]*>挑剔<\/th><td>脑子里的话·start<\/td>/);
   expect(html.replace(/<footer.*/s, '').match(/(?<![#\d\w])\d{4}(?!\d)/g)).toEqual(['1925']); expect(html).not.toContain('·how');
 });
+
+test('工作室：蓝图分三段，没写的那段连标题都没有；没有链接就没有链接那一格', () => {
+  const works = [thing('project', 'workshop', 'a', { links: [{ name: 'GitHub', url: 'https://example.test/' }] }), thing('project', 'workshop', 'b')], heads = (html: string) => [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1]);
+  const html = page('workshop', works, { talks: { ...site.talks, 'work:a': talk('start', 'how', 'state'), 'work:b': talk('start', 'state', 'more') } }), [a, b] = html.split('<article').slice(1) as [string, string];
+  expect(heads(a)).toEqual(['是什么', '怎么做', '做到哪一步']); expect(heads(b.split('</article>')[0]!)).toEqual(['是什么', '做到哪一步']); expect(b).not.toContain('·more');
+  expect(a).toContain('https://example.test/'); expect(b).not.toContain('class="links"');
+});
+test('工作室：小车的画只跟着 ROS2 那张；没有这个项目，或者没有这件东西，就没有画', () => {
+  const car = thing('project', 'workshop', 'learning-ros2'), other = thing('project', 'workshop', 'b'), html = page('workshop', [other, car]);
+  expect(times(html, /item-ros-car\.webp/)).toBe(1); expect(html.split('id="learning-ros2"')[1]).toContain('item-ros-car.webp'); expect(html).toContain(`alt="${site.items.find((o) => o.id === 'ros-car')!.name.zh}"`);
+  expect(page('workshop', [other])).not.toContain('item-ros-car'); expect(page('workshop', [car], { items: [] })).not.toContain('item-ros-car');
+});

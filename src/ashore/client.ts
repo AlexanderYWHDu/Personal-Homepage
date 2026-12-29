@@ -7,6 +7,7 @@ import './styles/home.css';
 import './styles/record-shop.css';
 import './styles/screening-room.css';
 import './styles/bookshop.css';
+import './styles/workshop.css';
 import './styles/writing.css';
 import { startFilter } from './client/filter.ts';
 import { startHome } from './client/home.ts';

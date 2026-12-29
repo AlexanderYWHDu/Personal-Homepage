@@ -19,6 +19,12 @@ export function Cover({ view: v, work: w }: { view: View; work: Work }) {
   return <span class={`cover plain ${w.kind}`} style={{ background: paper, color: ink }} aria-hidden="true"><b lang="en">{w.title.en}</b><small>{maker(w, 'en')}</small></span>;
 }
 
+/** The picture of one of the owner's own things, if it is (still) among them. */
+export function Belonging({ view: v, id }: { view: View; id: string }) {
+  const item = v.site.items.find((o) => o.id === id);
+  return item ? <img class="belonging" src={`${v.root}ashore/img/item-${id}.webp`} width="480" height="600" alt={item.name[v.lang]} loading="lazy" /> : null;
+}
+
 /** Where else it can be found, and the whole of it if it is here to read. */
 export function Links({ view: v, work: w }: { view: View; work: Work }) {
   if (!w.links.length && !w.text) return null;

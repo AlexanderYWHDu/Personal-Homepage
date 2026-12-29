@@ -219,6 +219,14 @@ const crowded = (room: string, prefix: string) => { for (const width of [390, 12
   }
 }); };
 crowded('bookshop', 'book');
+test('工作室：夹子上换一张，蓝图跟着换；三段并排，链接在图名栏里', async ({ page }) => {
+  const plans = site.works.filter((w) => w.room === 'workshop'); await page.goto('/ashore/workshop/');
+  for (const [i, w] of plans.entries()) {
+    await picks(page).nth(i).click(); await expect(title(page)).toHaveText(w.title.zh); await expect(shown(page).locator('.block').getByRole('link')).toHaveCount(w.links.length);
+    const ys = await shown(page).locator('h3').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top))); expect(ys.length).toBeGreaterThan(0); expect(new Set(ys).size).toBe(1);
+  }
+});
+crowded('workshop', 'project');
 
 test('按“跳到正文”不会换掉正在看的那一件', async ({ page }) => {
   await page.goto('/ashore/record-shop/#the-unattended'); await page.locator('.skip').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/#main$/); await expect(shown(page)).toHaveAttribute('data-work', 'the-unattended');

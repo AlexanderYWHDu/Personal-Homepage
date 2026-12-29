@@ -25,6 +25,9 @@ crate: { zh: 唱片箱里, en: In the crates }
 card: { zh: 借书卡, en: Library card }
 borrower: { zh: 借书人, en: Borrower }
 remark: { zh: 留言, en: Remarks }
+part-start: { zh: 是什么, en: What it is }
+part-how: { zh: 怎么做, en: How it works }
+part-state: { zh: 做到哪一步, en: How far it’s got }
 now: { zh: 正在放, en: Now showing }
 next: { zh: 下一场, en: Up next }
 tba: { zh: 还没定, en: To be announced }

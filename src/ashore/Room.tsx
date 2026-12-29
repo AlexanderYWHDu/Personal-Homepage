@@ -8,6 +8,7 @@ import { About, Cover, Pick, Tracks } from './parts.tsx';
 import { recordShop } from './RecordShop.tsx';
 import { byline, type RoomInfo } from './rooms.ts';
 import { screeningRoom } from './ScreeningRoom.tsx';
+import { workshop } from './Workshop.tsx';
 
 /** How a room shows its things. The picker has to hold one `data-pick` link for each of them. */
 export interface Look {
@@ -32,7 +33,7 @@ const plain: Look = {
 };
 
 /** Room id → its own way of showing things; the others share the plain one. */
-export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom };
+export const LOOKS: Partial<Record<string, Look>> = { 'record-shop': recordShop, bookshop, 'screening-room': screeningRoom, workshop };
 
 export function RoomPage({ view: v, room: r, all }: { view: View; room: RoomInfo; all: RoomInfo[] }) {
   const { id } = r.place, look = LOOKS[id] ?? plain, at = all.findIndex((o) => o.place.id === id), next = (by: number) => all[(at + by + all.length) % all.length]!;
