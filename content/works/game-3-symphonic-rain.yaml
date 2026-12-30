@@ -16,6 +16,17 @@ links:
 note:
   zh: 带伞没有用，雨在歌里。
   en: An umbrella won’t help. The rain’s in the songs.
+added: "2026-12-29"
+about:
+  - { zh: 一部日本视觉小说，也就是主要靠读的游戏。故事发生在琵欧伯，一座每天都下雨的音乐之城。, en: "A Japanese visual novel, a game you mostly read. It is set in Piova, a city of music where it rains every day." }
+  - { zh: 主角克里斯在那里的音乐学院读书，再过几个月就要毕业考试，要和一个唱歌的搭档合作表演一首原创曲子，可他连搭档都还没开始找。, en: "Chris is a student at the city’s music school. In a few months he has to perform an original song with a singer for his final exam, and he hasn’t even started looking for one." }
+  - { zh: 读到有演奏的地方，它会变成音乐游戏：跟着歌的节拍按键盘，弹得好不好会影响后面的故事。, en: "When there is music to play, it turns into a rhythm game: you press keys in time with the song, and how well you play affects what happens next." }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: シンフォニック＝レイン, en: シンフォニック＝レイン (Shinfonikku Rein) } }
+  - { label: { zh: 制作, en: Made by }, text: { zh: 日本工画堂工作室的“黑猫组”，剧本西川真音，人物设计 Siro, en: "The Kuroneko-san Team at Kogado Studio, Japan; written by Maoto Nishikawa, with characters designed by Siro" } }
+  - { label: { zh: 音乐, en: Music }, text: { zh: 游戏里的十首歌，词和曲都是冈崎律子写的，片头和片尾曲也由她自己唱, en: "Ritsuko Okazaki wrote the words and music for all ten songs, and sings the opening and ending themes herself" } }
+  - { label: { zh: 发售, en: Released }, text: { zh: 2004 年 3 月 26 日，日本；冈崎律子在同年 5 月去世，这是她参与的最后一个项目, en: "26 March 2004 in Japan; Okazaki died that May, and this was the last project she worked on" } }
+  - { label: { zh: 重制版, en: Remaster }, text: { zh: 2017 年 6 月上架 Steam，插画全部重画，有简体和繁体中文, en: "A remaster with redrawn art came to Steam in June 2017, with English and Chinese text" } }
 talk:
   start:
     lines:

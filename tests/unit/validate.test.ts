@@ -126,7 +126,11 @@ test('论文什么都没有，也还有话说', () => {
   f['works/p.yaml'] = { ...rest, id: 'p', kind: 'paper', featured: false, links: [] };
   expect(validate(f).content!.talks['work:p']!.start!.choices).toHaveLength(1);
 });
-test('别的作品必须写对话', () => expect(errs((f) => { delete f['works/a.yaml'].talk; })).toMatch(/works\/a\.yaml.*talk/));
+test('作品可以不写对话，游戏里就用一句话的说明', () => {
+  const f = files(); delete f['works/a.yaml'].talk; const got = validate(f);
+  expect(got.errors).toEqual([]);
+  expect(got.content!.talks[`work:${f['works/a.yaml'].id}`]!.start!.lines.map((l) => l.zh)).toEqual([f['works/a.yaml'].note.zh]);
+});
 test('没有全文就不能有“读全文”', () => expect(errs((f) => { f['works/a.yaml'].talk.start.choices.push({ zh: '读', en: 'Read', read: true }); })).toMatch(/works\/a\.yaml.*read/));
 test('短文按文件名排，不能写条件', () => {
   const f = files(); f['thoughts/1.yaml'] = { id: 'why', title: { zh: '问', en: 'Q' }, body: { zh: '？' } };

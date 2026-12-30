@@ -11,6 +11,7 @@ const way = (s: string, enter: string) => ({ start: { lines: [line('narr', s)], 
 export const files = (): Record<string, any> => structuredClone({
   'skills.yaml': [{ id: 'picky', stat: 'mind', name: t('挑剔'), cares: t('好不好'), intro: t('我很挑'), value: 4 }],
   'me.yaml': { name: 'N' },
+  'about.yaml': { text: t('这个人') },
   'stats.yaml': { mind: 5, spirit: 4, body: 3, hands: 3 },
   'keepers.yaml': [{ id: 'bot', place: 'shop', name: t('机器') }],
   'places.yaml': [

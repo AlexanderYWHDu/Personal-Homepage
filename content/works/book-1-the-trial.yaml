@@ -14,6 +14,16 @@ links: []
 note:
   zh: 一早醒来成了被告，没有人肯说为什么。
   en: You wake up a defendant, and nobody will say what for.
+added: "2026-12-29"
+about:
+  - { zh: 卡夫卡的一部长篇小说：银行高级职员约瑟夫·K 三十岁生日那天早上突然被捕，却没人告诉他犯了什么罪。, en: "A novel by Franz Kafka about Josef K., a bank official who is arrested on the morning of his thirtieth birthday and never told what he is supposed to have done." }
+  - { zh: 他没有被关起来，照样上班、过日子，只是从此要应付一个谁也说不清的法庭。, en: "He isn’t locked up. He keeps going to work and living his life, but now he also has to deal with a court that nobody can explain to him." }
+  - { zh: 卡夫卡没有写完这本书，它是在他去世后由朋友整理出版的。, en: Kafka never finished the book; a friend edited it and had it published after his death. }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: Der Process，德语；1925 年初版拼作 Der Prozess, en: "Der Process, in German; the first edition spells it Der Prozess" } }
+  - { label: { zh: 写作时间, en: Written }, text: { zh: 1914 年 8 月动笔，写到 1915 年 1 月, en: Begun in August 1914 and worked on until January 1915 } }
+  - { label: { zh: 初版, en: First published }, text: { zh: 1925 年 4 月 26 日，柏林，Die Schmiede 出版社；这时卡夫卡已经去世将近一年, en: "26 April 1925, by Die Schmiede in Berlin, nearly a year after Kafka died" } }
+  - { label: { zh: 整理者, en: Edited by }, text: { zh: 马克斯·布罗德。卡夫卡生前请他把大部分手稿销毁，他没有照办, en: "Max Brod. Kafka had asked him to destroy most of his manuscripts, and Brod didn’t do it" } }
 talk:
   start:
     lines:

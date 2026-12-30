@@ -1,3 +1,4 @@
+# memory 是游戏里想起它时的话；plain 是直接看那一版用的说明，可以不写
 - id: ros-car
   place: workshop
   name:
@@ -6,6 +7,7 @@
   memory:
     zh: 四只轮子，一只一直在转的眼睛。它还没有自己出过门，但已经知道墙在哪里。
     en: Four wheels and an eye that never stops turning. It hasn’t been out on its own yet, but it knows where the walls are.
+  plain: { zh: 我在教它自己认路的那辆小车。, en: "The small car I’m teaching to find its own way." }
 - id: kotori
   place: anime-room
   name:
@@ -14,6 +16,7 @@
   memory:
     zh: 头很大，所以总要靠着什么才坐得住。绿眼睛一直看着门那边。
     en: Her head’s so big she always needs something to lean on. The green eyes keep watching the door.
+  plain: { zh: 《Rewrite》里的神户小鸟，一只布娃娃。, en: "Kotori, from the game Rewrite, as a plush doll." }
 - id: midi
   place: composition-room
   name:
@@ -22,6 +25,7 @@
   memory:
     zh: 它自己不会响。要有人先想好要说什么，再按下去。
     en: It makes no sound by itself. Somebody has to know what they mean first, and then press.
+  plain: { zh: 以前编曲时用的键盘。, en: "The keyboard from when I used to write music." }
 - id: headphones
   place: composition-room
   name:
@@ -30,3 +34,4 @@
   memory:
     zh: 戴上它，世界就只剩里面那一点声音。现在里面也很安静。
     en: Put them on and the world shrinks to whatever’s inside. Just now that’s quiet too.
+  plain: { zh: 和键盘放在一起的耳机。, en: "The headphones that go with the keyboard." }

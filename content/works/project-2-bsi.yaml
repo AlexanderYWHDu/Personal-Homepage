@@ -11,6 +11,21 @@ links:
 note:
   zh: 在“想动”和“动”之间搭一座桥。
   en: A bridge between wanting to move and moving.
+added: "2026-12-29"
+about:
+  - { zh: 华盛顿大学（圣路易斯）Seáñez 实验室的一项研究：从脑电波里认出“想动腿”的念头，再用皮肤外的电刺激把它传给脊髓。, en: "Research from the Seáñez Lab at Washington University in St. Louis: spot the intention to move a leg in someone’s brain waves, then pass it to the spinal cord with electrical pulses from outside the body." }
+  - { zh: 脊髓受伤以后，大脑和受伤处以下的脊髓断了联系，人会因此瘫痪，虽然这两头本身都还正常。这项研究想把它们重新接上。, en: "After a spinal cord injury the brain and the cord below it lose touch with each other and the person is paralysed, even though both still work normally. The research is about reconnecting them." }
+how:
+  - { zh: 不用开刀：参加的人戴一顶带电极的帽子，隔着头皮记录脑电波。, en: "There’s no surgery: volunteers wear a cap of electrodes that records brain waves from the scalp." }
+  - { zh: 他们坐着，先真的把小腿伸直，再只在脑子里想这个动作，腿不动。, en: "Sitting down, they first straighten a leg at the knee, then only imagine doing it while keeping the leg still." }
+  - { zh: 一个算法用这两种情况下的脑电波来学习，判断一个人什么时候想动、什么时候不想动。, en: An algorithm learns from the brain waves in both cases to tell when someone means to move and when they don’t. }
+  - { zh: 对脊髓的刺激也在体外，电脉冲隔着皮肤送进去，能引起小腿的动作。, en: "The spinal cord is stimulated from outside too, with electrical pulses through the skin that can set off movement in the lower leg." }
+state:
+  - { zh: 实验说明，就算腿没有动，只是在想，算法也能认出来。, en: The experiments showed that the algorithm can pick up the thought of moving a leg even when the leg stays still. }
+  - { zh: 研究者说这是概念验证，是第一步，目标是做出能实时工作的接口，帮脊髓受伤的人做康复训练。, en: The researchers call it a proof of concept and a first step towards an interface that works in real time and helps people with spinal cord injuries in rehabilitation. }
+facts:
+  - { label: { zh: 论文, en: Paper }, text: { zh: 2025 年 4 月 25 日在线发表于 Journal of NeuroEngineering and Rehabilitation, en: "Published online in the Journal of NeuroEngineering and Rehabilitation, 25 April 2025" } }
+  - { label: { zh: 参加实验的人, en: Who took part }, text: { zh: 17 个人，都没有脊髓损伤, en: "17 people, none of them with a spinal cord injury" } }
 talk:
   start:
     lines:

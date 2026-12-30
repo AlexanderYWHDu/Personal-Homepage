@@ -14,6 +14,17 @@ links: []
 note:
   zh: 罪在第一部就犯完了，剩下的全是罚。
   en: The crime is over by the end of part one. Everything after that is the punishment.
+added: "2026-12-29"
+about:
+  - { zh: 陀思妥耶夫斯基的长篇小说，讲圣彼得堡一个穷得叮当响、已经退学的大学生拉斯柯尔尼科夫。, en: "Dostoevsky’s novel about Raskolnikov, a desperately poor former student in St Petersburg." }
+  - { zh: 他说服自己，不平凡的人为了大事可以越过法律，于是打算杀掉一个放贷的当铺老太太。, en: "He talks himself into believing that extraordinary people may break the law for the sake of great things, and plans to kill an old pawnbroker." }
+  - { zh: 后面写的是他事后怎么被恐惧和内疚折磨。, en: The rest of the book is about the fear and guilt that follow. }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: Преступление и наказание，俄语。第一个词的字面意思是“跨过去”, en: "Преступление и наказание, in Russian. The word for “crime” literally means “a stepping across”" } }
+  - { label: { zh: 初次发表, en: First published }, text: { zh: 1866 年在杂志《俄罗斯信使》上连载，第二年出单行本, en: "Serialised in the magazine The Russian Messenger in 1866, and published as a book the following year" } }
+  - { label: { zh: 篇幅, en: Length }, text: { zh: 六部，加一个尾声, en: Six parts and an epilogue } }
+  - { label: { zh: 作者的经历, en: The author }, text: { zh: 陀思妥耶夫斯基自己在西伯利亚服过四年苦役, en: Dostoevsky had himself served four years of hard labour in Siberia } }
+  - { label: { zh: 同一年, en: The same year }, text: { zh: 他还要赶着交另一部小说《赌徒》，请了速记员安娜来帮忙，后来两人结了婚, en: "He also had another novel, The Gambler, due on a tight deadline. He hired a stenographer, Anna Snitkina, to help, and later married her" } }
 talk:
   start:
     lines:

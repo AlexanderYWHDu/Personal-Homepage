@@ -14,6 +14,17 @@ links: []
 note:
   zh: 一通恶作剧电话，接起了几个不认识的人。
   en: A prank call connects a handful of strangers.
+added: "2026-12-29"
+about:
+  - { zh: 杨德昌的电影，讲八十年代的台北，一对夫妻和几个陌生人因为一通恶作剧电话扯上了关系。, en: "A film by Edward Yang set in 1980s Taipei, where a prank call ties together a married couple and some strangers." }
+  - { zh: 妻子是个写不下去的小说家，丈夫在医院上班；另外有一个到处拍照的年轻人，和一个从警察手里逃掉、伤了腿在家闲着的女孩，电话就是她打的。, en: "The wife is a novelist who is stuck on her book, and the husband works at a hospital. Then there is a young man who goes around taking photographs, and a girl who got away from the police, hurt her leg, and is stuck at home. She is the one making the calls." }
+  - { zh: 几条线分开讲，慢慢碰到一起。, en: Their stories are told separately and gradually run into each other. }
+facts:
+  - { label: { zh: 导演的第几部, en: Where it falls }, text: { zh: 杨德昌的第三部长片, en: Edward Yang’s third feature } }
+  - { label: { zh: 编剧, en: Written by }, text: { zh: 小野、杨德昌, en: Hsiao Yeh and Edward Yang } }
+  - { label: { zh: 主演, en: Cast }, text: { zh: 缪骞人、李立群、金士杰、顾宝明, en: "Cora Miao, Lee Li-chun, Chin Shih-chieh, Ku Pao-ming" } }
+  - { label: { zh: 片长, en: Length }, text: { zh: 109 分钟, en: 109 minutes } }
+  - { label: { zh: 得奖, en: Awards }, text: { zh: 1986 年金马奖最佳剧情片，1987 年洛迦诺电影节银豹奖, en: "Best Feature Film at the 1986 Golden Horse Awards, and the Silver Leopard at Locarno in 1987" } }
 talk:
   start:
     lines:

@@ -3,6 +3,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import { parse } from 'yaml';
 import { pictures as shown } from '../ashore/markdown.ts';
+import type { Content, Item, Site, SiteItem, SiteWork, Work } from './types.ts';
 import { validate } from './validate.ts';
 
 const ID = 'virtual:content', SITE = 'virtual:site', IDS = [ID, SITE];
@@ -32,6 +33,13 @@ export function readContentDir(dir: string): Record<string, unknown> {
   return out;
 }
 
+/** Leaves out what only the pages under ashore/ use. For works and items the types see to it that nothing is forgotten. */
+function forGame({ copy, posts, about, now, works, items, ...rest }: Site): Content {
+  const work = ({ added, plain, about, facts, mine, how, state, ...w }: SiteWork): Work & { [K in Exclude<keyof SiteWork, keyof Work>]?: never } => w;
+  const item = ({ plain, ...o }: SiteItem): Item & { plain?: never } => o;
+  return { ...rest, works: works.map(work), items: items.map(item) };
+}
+
 /** Validates content/ at build time and serves it: `virtual:content` is what the game needs, `virtual:site` is all of it. `quiet` keeps the warnings to itself. */
 export function contentPlugin(root = process.cwd(), quiet = false): Plugin {
   const dir = resolve(root, 'content'), pictures = (kind: string) => resolve(root, 'public', kind);
@@ -58,8 +66,7 @@ export function contentPlugin(root = process.cwd(), quiet = false): Plugin {
         return there;
       });
       if (!quiet) warnings.forEach((w) => this.warn(w));
-      const { copy, posts, ...game } = content;
-      return `export default ${JSON.stringify(id === `\0${SITE}` ? content : game)}`;
+      return `export default ${JSON.stringify(id === `\0${SITE}` ? content : forGame(content))}`;
     },
     configureServer(server) {
       server.watcher.add(watched);

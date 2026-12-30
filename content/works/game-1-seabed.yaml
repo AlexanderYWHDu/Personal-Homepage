@@ -16,6 +16,17 @@ links:
 note:
   zh: 有人不见了，海还在。
   en: Somebody’s gone. The sea’s still there.
+added: "2026-12-29"
+about:
+  - { zh: 一部靠读的游戏，也就是视觉小说：画面上铺满整页的文字，配着图和音乐，从头读到尾，中间没有选项。, en: "A visual novel, a game you mostly read: full pages of prose over pictures and music, with no choices to make along the way." }
+  - { zh: 设计师佐知子的恋人贵呼不在身边了，她却总能看见贵呼的幻影，于是去找做精神科医生的老朋友楢崎帮忙。, en: "Sachiko, a designer, keeps seeing visions of Takako, the lover who is no longer with her, and turns to Narasaki, an old friend who is now a psychiatrist." }
+  - { zh: 故事由这三个人轮流讲，悬疑之外，也写了很多她们平常的日子。, en: "The three women take turns telling the story, which is a mystery but also spends a lot of its time on their everyday lives." }
+facts:
+  - { label: { zh: 制作, en: Made by }, text: { zh: 日本同人社团 Paleontology；hide38 写剧本、画画，AKIRA 导演、写程序, en: "Paleontology, a small independent group in Japan: hide38 wrote and drew it, AKIRA directed and programmed it" } }
+  - { label: { zh: 由来, en: Where it came from }, text: { zh: 最早是 hide38 上班空闲时画的四格漫画，主角就是佐知子和贵呼, en: It began as four-panel comics about Sachiko and Takako that hide38 drew in spare moments at work } }
+  - { label: { zh: 发售, en: Released }, text: { zh: 2016 年 1 月 25 日，日本，下载版, en: "25 January 2016 in Japan, as a download" } }
+  - { label: { zh: 篇幅, en: Length }, text: { zh: 日文原文约 47 万字, en: "About 470,000 characters in the original Japanese" } }
+  - { label: { zh: 英文版, en: English version }, text: { zh: Fruitbat Factory 发行，2017 年 12 月上架 Steam；Steam 版现在也有简体和繁体中文, en: Published by Fruitbat Factory on Steam in December 2017; the Steam version now has Chinese too } }
 talk:
   start:
     lines:

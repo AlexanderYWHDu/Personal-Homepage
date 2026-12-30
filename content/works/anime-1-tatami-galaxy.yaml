@@ -14,6 +14,17 @@ links: []
 note:
   zh: 同一段大学生活，换一个选择，再来一遍。
   en: The same years at university, over and over, with one choice changed.
+added: "2026-12-29"
+about:
+  - { zh: 这是汤浅政明导演的电视动画，一共十一集，改编自森见登美彦的小说。, en: "An eleven-episode TV anime directed by Masaaki Yuasa, based on a novel by Tomihiko Morimi." }
+  - { zh: 主角是京都的一个大三学生，住在四叠半的小房间里，总觉得自己刚入学时选错了社团。, en: The hero is a third-year student in Kyoto who lives in a tiny room of four and a half tatami mats and is sure he joined the wrong club when he started university. }
+  - { zh: 于是故事一次次回到大一，让他换一个社团，再过一遍大学生活。, en: "So the story keeps going back to his first year, puts him in a different club, and lets him live it all again." }
+  - { zh: 他的旁白又多又快，几乎停不下来。, en: "He narrates the whole thing himself, very fast and almost without a pause." }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: 四畳半神話大系, en: 四畳半神話大系 (Yojōhan Shinwa Taikei) } }
+  - { label: { zh: 播出, en: Aired }, text: { zh: 2010 年 4 月到 7 月，富士电视台深夜的 noitaminA 时段，共 11 集, en: "April to July 2010, in Fuji TV’s late-night noitaminA slot, 11 episodes" } }
+  - { label: { zh: 原作, en: Based on }, text: { zh: 森见登美彦的同名小说，2004 年出版, en: The 2004 novel of the same name by Tomihiko Morimi } }
+  - { label: { zh: 获奖, en: Award }, text: { zh: 第 14 届日本文化厅媒体艺术节动画部门大奖，第一次颁给电视动画, en: "Grand Prize for animation at the 14th Japan Media Arts Festival, the first time it went to a TV series" } }
 talk:
   start:
     lines:

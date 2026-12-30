@@ -39,5 +39,17 @@ export interface Content {
 }
 /** A longer article, in Markdown; pictures in public/posts/. */
 export interface Post { id: string; title: Text; date: string; image?: string; /** at least one language */ body: Partial<Text> }
+/** One line of a list, such as “Original title: Der Process”. */
+export interface Row { label: Text; text: Text }
+/** What the pages under ashore/ say about a thing in place of its talk. All of it may be left out. */
+export interface SiteWork extends Work {
+  /** the day it was put up */ added?: string; /** says it instead of `note` where that only makes sense on the island */ plain?: Text;
+  /** what it is, a sentence each */ about?: Text[]; facts?: Row[]; /** why the owner likes it, in their own words */ mine?: Text;
+  /** a project only: how it works, and how far it has got */ how?: Text[]; state?: Text[];
+}
+export interface SiteItem extends Item { /** says it instead of `memory` */ plain?: Text }
 /** Everything, with what only the pages under ashore/ use. */
-export interface Site extends Content { posts: Post[]; copy: Record<string, Text> }
+export interface Site extends Omit<Content, 'works' | 'items'> {
+  works: SiteWork[]; items: SiteItem[]; posts: Post[]; copy: Record<string, Text>;
+  about: { draft?: true; /** what the owner does, in one line */ who?: Text; text: Text }; now?: { /** YYYY-MM-DD */ updated: string; items: Row[] };
+}

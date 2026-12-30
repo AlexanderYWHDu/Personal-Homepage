@@ -14,6 +14,18 @@ links: []
 note:
   zh: 一个班的学生漂到了别的世界，没有人急着解释。
   en: A whole class drifts into another world, and nobody is in a hurry to explain.
+added: "2026-12-29"
+about:
+  - { zh: 这是一部原创电视动画，共十二集，由夏目真悟担任导演和编剧。, en: "An original twelve-episode TV anime, written and directed by Shingo Natsume." }
+  - { zh: 暑假里的一天，三十多个初三学生连同学校一起漂到了另一个空间，有些人还突然有了超能力。, en: "One day in the summer holidays, about three dozen students in their last year of middle school drift into another dimension, school building and all, and some of them find they have strange powers." }
+  - { zh: 他们要弄清那里的规则，学着一起生活，也想办法回家。, en: "They have to work out the rules of the place, learn to live with one another, and look for a way home." }
+  - { zh: 它不太解释发生了什么，有时会直接跳过大事，只拍大家事后的反应。, en: "It explains very little, and sometimes skips a big event altogether and shows only how people react to it." }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: Sonny Boy -サニーボーイ-, en: Sonny Boy -サニーボーイ- } }
+  - { label: { zh: 播出, en: Aired }, text: { zh: 2021 年 7 月到 10 月，日本，共 12 集, en: "July to October 2021, Japan, 12 episodes" } }
+  - { label: { zh: 制作, en: Made by }, text: { zh: 动画公司 MADHOUSE，角色原案是漫画家江口寿史, en: "Animated at Madhouse, with original character designs by the manga artist Hisashi Eguchi" } }
+  - { label: { zh: 音乐, en: Music }, text: { zh: 主题歌是银杏BOYZ 的《少年少女》，配乐来自落日飞车、toe、ミツメ等多组音乐人, en: "Theme song “Shōnen Shōjo” by Ging Nang Boyz, and a score shared among many acts, including Sunset Rollercoaster, toe and Mitsume" } }
+  - { label: { zh: 获奖, en: Award }, text: { zh: 第 25 届日本文化厅媒体艺术节动画部门优秀奖, en: Excellence Award for animation at the 25th Japan Media Arts Festival } }
 talk:
   start:
     lines:

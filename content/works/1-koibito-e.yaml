@@ -14,6 +14,16 @@ links:
 note:
   zh: 听得最多的乐队，听得最多的一张。带着巴萨诺瓦步子的流行乐。
   en: The band and the record I’ve played most. Pop with a bossa nova walk.
+added: "2026-12-29"
+about:
+  - { zh: 日本三人乐队 Lamp 的第二张专辑，标题的意思是“致恋人”。, en: "The second album by Lamp, a three-piece band from Tokyo. The title is read “Koibito e”, and the band’s own English name for it is For Lovers." }
+  - { zh: 他们的流行乐以巴萨诺瓦为底子，和声讲究，由一男一女两位主唱来唱。, en: "They play pop built on bossa nova, with rich chords and two singers, a man and a woman." }
+  - { zh: 整张只有八首歌，半个多小时就能听完。, en: "There are only eight songs, and the whole thing is over in a little more than half an hour." }
+facts:
+  - { label: { zh: 发行, en: Released }, text: { zh: 2004 年 2 月 11 日, en: 11 February 2004 } }
+  - { label: { zh: 乐队, en: The band }, text: { zh: 染谷大阳（吉他）、永井祐介（主唱）、榊原香保里（主唱），2000 年组成, en: "Taiyo Someya (guitar), Yusuke Nagai (vocals) and Kaori Sakakibara (vocals), together since 2000" } }
+  - { label: { zh: 长度, en: Length }, text: { zh: 8 首，约 33 分钟, en: "8 songs, about 33 minutes" } }
+  - { label: { zh: 再版, en: Reissued }, text: { zh: 2023 年重新出了 CD，2025 年出了黑胶, en: "On CD again in 2023, and on vinyl in 2025" } }
 talk:
   start:
     lines:
