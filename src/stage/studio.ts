@@ -23,7 +23,7 @@ export interface Studio {
 }
 
 const PATIENCE = 4;                                  // how many seconds a lost picture has to come back in
-const AT_ONCE = 3;                                   // how many programs are made side by side
+const AT_ONCE = 8;                                   // how many programs are made side by side
 const breath = () => new Promise<void>((ok) => { const id = setTimeout(ok, 120); requestAnimationFrame(() => { clearTimeout(id); ok(); }); });
 
 let one: Studio | null = null;

@@ -195,5 +195,5 @@ export function signature(m: THREE.Material, o: THREE.Object3D): string {
   const a = m as THREE.MeshStandardMaterial, s = m as THREE.ShaderMaterial, many = o instanceof THREE.InstancedMesh, colors = (o as THREE.Mesh).geometry?.attributes.color;
   return [m.type, s.isShaderMaterial ? digest(s.vertexShader + s.fragmentShader + JSON.stringify(s.defines ?? {})) : m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ? '' : m.customProgramCacheKey(),
     m.side === THREE.DoubleSide ? 'both' : m.side === THREE.BackSide ? 'back' : '', !m.transparent && m.blending === THREE.NormalBlending ? '' : 'through', MAPS.filter((k) => a[k]).join('+'),
-    many ? 'many' : '', many && o.instanceColor ? 'tinted' : '', m.vertexColors ? `painted${colors?.itemSize ?? 3}` : '', a.flatShading ? 'flat' : '', m.alphaTest > 0 ? 'cut' : ''].join('|');
+    many ? 'many' : '', many && o.instanceColor ? 'tinted' : '', m.vertexColors ? `painted${colors?.itemSize ?? 3}` : '', a.flatShading ? 'flat' : '', m.alphaTest > 0 ? 'cut' : '', (o as THREE.Mesh).geometry?.attributes.normal ? '' : 'bare'].join('|');
 }

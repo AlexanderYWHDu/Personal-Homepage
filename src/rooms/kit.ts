@@ -46,11 +46,11 @@ export function makeKit(scene: THREE.Scene, seed: number) {
   const cyl = (p: Parent, top: number, bottom: number, h: number, m: THREE.Material, x: number, y: number, z: number, seg = 28) =>
     add(p, new THREE.CylinderGeometry(top, bottom, h, seg), m, x, y, z);
   const ball = (p: Parent, r: number, m: THREE.Material, x: number, y: number, z: number) =>
-    add(p, new THREE.SphereGeometry(r, 18, 14), m, x, y, z);
+    add(p, r < 0.02 ? new THREE.SphereGeometry(r, 7, 5) : r < 0.05 ? new THREE.SphereGeometry(r, 12, 9) : new THREE.SphereGeometry(r, 18, 14), m, x, y, z);          // a nail head needs no more
   /** A round bar from a to b, optionally tapering to r2. */
   const rod = (p: Parent, a: P3, b: P3, r: number, m: THREE.Material, r2 = r) => {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
-    const mesh = cyl(p, r2, r, d.length(), m, 0, 0, 0, 14);
+    const mesh = cyl(p, r2, r, d.length(), m, 0, 0, 0, Math.max(r, r2) < 0.012 ? 6 : Math.max(r, r2) < 0.03 ? 10 : 14);
     mesh.position.copy(A).add(B).multiplyScalar(0.5);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     return mesh;

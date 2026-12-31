@@ -1,7 +1,7 @@
 // Things that are only there to be looked at: panelling, plants, pictures, lamps, pipes. Nothing here can be clicked.
 import * as THREE from 'three';
 import type { Draw, Kit, P3 } from './kit.ts';
-import { stretched, type Kind, type Wear } from './surface.ts';
+import { grained, stretched, type Kind, type Wear } from './surface.ts';
 
 /** Everything in `from` that is made of the same stuff becomes one mesh in `to`, so a roomful of small things costs a handful of draws. */
 export function mergeInto(to: THREE.Object3D, from: THREE.Object3D): void {
@@ -45,10 +45,10 @@ export function dressing(kit: Kit) {
     root, paint, spot, lathe,
     /** Boards round the foot of the walls, with a rail along the top. `gap`: how far to either side of its middle the east wall has none. */
     wainscot(X: number, Z: number, h: number, color: string, rail: string, gap = 0) {
-      const m = paint('painted', color, { foot: 0.3 }), r = paint('wood', rail), first = root.children.length;
+      const m = paint('boards', color, { foot: 0.3, relief: 0.6 }), r = paint('wood', rail), first = root.children.length;
       const run = (length: number, x: number, z: number, yaw: number) => {
         const g = spot(x, 0, z, yaw), n = Math.max(1, Math.round(length / 0.52)), step = length / n;
-        box(g, length, h, 0.02, m, 0, h / 2, 0.01); box(g, length, 0.045, 0.06, r, 0, h, 0.022); box(g, length, 0.07, 0.03, r, 0, h - 0.06, 0.018); box(g, length, 0.05, 0.03, r, 0, 0.21, 0.018);
+        add(g, grained(new THREE.BoxGeometry(length, h, 0.02), 'y'), m, 0, h / 2, 0.01); box(g, length, 0.045, 0.06, r, 0, h, 0.022); box(g, length, 0.07, 0.03, r, 0, h - 0.06, 0.018); box(g, length, 0.05, 0.03, r, 0, 0.21, 0.018);
         for (let i = 0; i <= n; i++) box(g, 0.055, h - 0.2, 0.03, r, -length / 2 + i * step, (h + 0.1) / 2 + 0.05, 0.018);
       };
       run(X * 2, 0, -Z, 0); run(X * 2, 0, Z, Math.PI); run(Z * 2, -X, 0, Math.PI / 2);

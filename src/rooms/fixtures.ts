@@ -59,8 +59,8 @@ export function makeFixtures({ scene, rig, stuff, glow, glint, add, box, cyl, ba
 
   /** The low sun, let in by a window `width` across. It stands outside and never moves. */
   const daylight = ({ window: at, toward, color, power, width }: { window: THREE.Vector3; toward: THREE.Vector3; color: string; power: number; width: number }) => {
-    const far = 3.1, way = toward.clone().sub(at).normalize(), light = new THREE.SpotLight(color, power, 13, Math.min(1.2, Math.atan(width * 0.62 / far)), 0.35, 1.2);
-    light.position.copy(at).addScaledVector(way, -far); light.target.position.copy(toward); light.shadow.camera.near = 1; scene.add(light, light.target); rig.still(light); return light;
+    const far = 5.5, way = toward.clone().sub(at).normalize(), light = new THREE.SpotLight(color, power, 18, Math.min(1.2, Math.atan(width * 0.62 / far)), 0.35, 1.2);
+    light.position.copy(at).addScaledVector(way, -far); light.target.position.copy(toward); light.shadow.camera.near = 1; light.userData.part = 'sun'; scene.add(light, light.target); rig.still(light); return light;
   };
 
   // All the soft dark in a room is one thing to draw, however many places it lies in
@@ -68,7 +68,8 @@ export function makeFixtures({ scene, rig, stuff, glow, glint, add, box, cyl, ba
   const card = (corners: readonly (readonly [THREE.Vector3, number, number, number])[]) => {
     const i = where.length / 3; for (const [p, u, v, a] of corners) { where.push(p.x, p.y, p.z); uv.push(u, v); tone.push(1, 1, 1, a); } faces.push(i, i + 1, i + 2, i, i + 2, i + 3);
     if (!shade) { shade = new THREE.Mesh(new THREE.BufferGeometry(), glint({ color: '#0b0706', map: soft(), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); shade.userData.part = 'shade'; shade.raycast = () => {}; shade.frustumCulled = false; scene.add(shade); }
-    const g = shade.geometry; g.dispose(); const geo = shade.geometry = new THREE.BufferGeometry(); for (const [name, n, a] of [['position', 3, where], ['uv', 2, uv], ['color', 4, tone]] as const) geo.setAttribute(name, new THREE.Float32BufferAttribute(a, n)); geo.setIndex([...faces]);
+    // (it has normals only because everything else does: without any it would need a program of its own)
+    const g = shade.geometry; g.dispose(); const geo = shade.geometry = new THREE.BufferGeometry(); for (const [name, n, a] of [['position', 3, where], ['normal', 3, where], ['uv', 2, uv], ['color', 4, tone]] as const) geo.setAttribute(name, new THREE.Float32BufferAttribute(a, n)); geo.setIndex([...faces]);
   };
   /** The dark under something that stands on the floor, `w` by `d`. */
   const under = (x: number, z: number, w: number, d: number, dark = 0.6) => {

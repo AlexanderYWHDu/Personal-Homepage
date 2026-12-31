@@ -3,8 +3,10 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
 import type { Work } from '../../src/content/types.ts';
 import { validate } from '../../src/content/validate.ts';
-import type { Room } from '../../src/rooms/types.ts';
+import { KINDS } from '../../src/rooms/surface.ts';
+import { UNTOUCHED, type Room } from '../../src/rooms/types.ts';
 import { hidden, onScreen, stubDocument, trackDisposals, written } from './scene.ts';
+import { SCENES } from './scenes.ts';
 
 const content = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
@@ -221,4 +223,41 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
   expect(bump(r)).toBeGreaterThan(0.015);
   r.sync!({ lit: ['workshop'], bottles: [], holes: [], playing: false, ready: [] }); expect(bump(r)).toBe(0);
   expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [], playing: false, ready: [] }))).toBe(0);
+});
+
+/** Rooms whose every surface has been given something to be made of. */
+const DONE = ['record-shop'];
+const every = (o: THREE.Object3D, see: (m: THREE.Mesh) => void) => o.traverse((m) => { if (m instanceof THREE.Mesh) see(m); });
+test.each(DONE)('%s：每样东西都说得出是什么做的', async (id) => {
+  stubDocument(); const room = SCENES[id]!(UNTOUCHED), kinds: string[] = [];
+  const thing = (o: THREE.Object3D | null): boolean => !!o && (o.userData.thing === true || thing(o.parent));      // the car, the piano, the headphones and the bird are the same here as in your hands
+  every(room.scene, (o) => { for (const m of [o.material].flat() as THREE.Material[]) if (m.visible && !thing(o)) { expect(m.userData.kind, `${o.geometry.type} ${JSON.stringify(o.userData)}`).toBeTruthy(); if ((KINDS as readonly string[]).includes(m.userData.kind)) kinds.push(m.userData.kind); } });
+  expect(kinds.filter((k) => k === 'plain').length / kinds.length).toBeLessThanOrEqual(0.3); expect(new Set(kinds).size).toBeGreaterThanOrEqual(5); room.dispose();
+});
+
+/** Rooms the low sun comes into, and where in the east wall. */
+const SUNNY: Record<string, { hole: [number, number][]; wall: [number, number][] }> = { 'record-shop': { hole: [[1.65, 0]], wall: [[1.65, 1.6], [1.65, -1.6], [0.35, 0]] } };
+test.each(Object.keys(SUNNY))('%s：窗光从窗洞进来，落在地板和家具上，不落在封面上', async (id) => {
+  stubDocument(); const room = SCENES[id]!(UNTOUCHED); room.scene.updateMatrixWorld(true); const at = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+  const suns: THREE.SpotLight[] = [], casts: THREE.Mesh[] = [], stand: THREE.Mesh[] = []; room.scene.traverse((o) => { if (o instanceof THREE.SpotLight && o.userData.part === 'sun') suns.push(o); });
+  every(room.scene, (o) => { if (o.castShadow) casts.push(o); if (o.material instanceof THREE.Material && (KINDS as readonly string[]).includes(o.material.userData.kind)) stand.push(o); });
+  expect(suns).toHaveLength(1); const [sun] = suns as [THREE.SpotLight]; expect(sun.castShadow).toBe(true); expect(at(sun).x).toBeGreaterThan(4);
+  const axis = at(sun.target).sub(at(sun)).normalize();
+  /** Only what throws a shadow counts, and the ray goes from the point to the lamp: the walls are seen from inside only. */
+  const lit = (p: THREE.Vector3) => { const d = at(sun).sub(p), way = d.clone().normalize(); return way.clone().negate().dot(axis) > Math.cos(sun.angle) && !new THREE.Raycaster(p, way, 0.02, d.length()).intersectObjects(casts, false).length; };
+  let bright = 0; for (let x = -3.3; x < 3.3; x += 0.3) for (let z = -3; z < 3; z += 0.3) { const hit = new THREE.Raycaster(new THREE.Vector3(x, 1.4, z), new THREE.Vector3(0, -1, 0)).intersectObjects(stand, false)[0]; if (hit && lit(hit.point)) bright++; }
+  expect(bright).toBeGreaterThanOrEqual(30);
+  const { hole, wall } = SUNNY[id]!, X = Math.max(...casts.map((o) => at(o).x).filter((x) => x < 4)), step = (y: number, z: number) => { const p = new THREE.Vector3(X, y, z), d = p.clone().sub(at(sun)).normalize(); return p.addScaledVector(d, 0.35); };
+  expect(hole.some(([y, z]) => [-0.3, 0.3].some((s) => lit(step(y + s, z + s))))).toBe(true); for (const [y, z] of wall) expect(lit(step(y, z)), `${y} ${z}`).toBe(false);
+  for (const h of room.hotspots.filter((x) => x.userData.talk.startsWith('work:'))) every(h, (o) => {
+    if (![o.material].flat().some((m) => m.userData.kind === 'print')) return; const b = new THREE.Box3().setFromObject(o, true), x = b.max.x + 0.005;
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) expect(lit(new THREE.Vector3(x, b.min.y + (b.max.y - b.min.y) * (0.03 + i * 0.235), b.min.z + (b.max.z - b.min.z) * (0.03 + k * 0.235)))).toBe(false);
+  });
+  room.dispose();
+});
+
+test('架上是唱片：一样高、很薄，不是书', () => {
+  stubDocument(); const room = SCENES['record-shop']!(UNTOUCHED), m = new THREE.Matrix4(), size = new THREE.Vector3(), all: THREE.Vector3[] = [];
+  room.scene.traverse((o) => { if (o instanceof THREE.InstancedMesh && o.userData.part === 'records') for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); all.push(size.setFromMatrixScale(m).clone()); } });
+  expect(all.length).toBeGreaterThan(400); const thin = all.filter((s) => s.x <= 0.013); expect(thin.length / all.length).toBeGreaterThan(0.9); expect(Math.max(...thin.map((s) => s.y)) - Math.min(...thin.map((s) => s.y))).toBeLessThan(0.02); room.dispose();
 });

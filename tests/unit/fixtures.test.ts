@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { beforeAll, expect, test } from 'vitest';
 import { dressing } from '../../src/rooms/dressing.ts';
 import { makeKit } from '../../src/rooms/kit.ts';
-import { buildDoor, buildShell } from '../../src/rooms/shell.ts';
+import { buildDoor, buildHatch, buildShell } from '../../src/rooms/shell.ts';
 import { ALL, SCENES, STATES } from './scenes.ts';
 import { stubDocument, trackDisposals } from './scene.ts';
 
@@ -58,5 +58,13 @@ test('墙角变暗靠材质，不加网格', () => {
 });
 test('陈设都说得出是什么做的', () => {
   const k = kit(), d = dressing(k); d.wainscot(3.6, 3.4, 0.9, '#223344', '#443322'); d.stool(0, 0, '#aa3322'); d.lockers(1, 1, 0, 3, '#667766'); d.extinguisher(2, 0, 0); d.doormat(0, 2); d.plant(1, 0, 0); d.valves(0, -3, 0, 2.7, '#884422', ['#aa3322']); expect(d.paint('wood', '#5a3b29')).toBe(d.paint('wood', '#5a3b29')); expect(d.paint('wood', '#5a3b29')).not.toBe(d.paint('iron', '#5a3b29')); expect(d.paint('wood', '#5a3b29', { worn: 0.9 })).not.toBe(d.paint('wood', '#5a3b29')); d.done();
-  const kinds = new Set(meshes(k.scene).map((m) => (m.material as THREE.Material).userData.kind)); for (const want of ['painted', 'wood', 'iron', 'brass', 'cloth', 'stone']) expect(kinds, want).toContain(want); expect(kinds.has('plain') && meshes(k.scene).filter((m) => (m.material as THREE.Material).userData.kind === 'plain').length > 4).toBe(false);
+  const kinds = new Set(meshes(k.scene).map((m) => (m.material as THREE.Material).userData.kind)); for (const want of ['boards', 'wood', 'iron', 'brass', 'cloth', 'stone']) expect(kinds, want).toContain(want); expect(kinds.has('plain') && meshes(k.scene).filter((m) => (m.material as THREE.Material).userData.kind === 'plain').length > 4).toBe(false);
+});
+test.each([[3.6, 3.4, 0.42, -1.14], [3.2, 3.9, -0.6, 1.2]])('暗格合上时，地板的花纹接着过去（%s × %s）', (X, Z, x, z) => {
+  const k = kit(), floor = k.stuff('boards', '#654'); buildShell(k, { x: X, z: Z, h: 3, wall: k.mat('#888'), floor, ceiling: '#333', trim: k.mat('#444'), hatch: [x, z] }); const g = k.hotspot('hatch', 0, [x, 0, z]); buildHatch(k, g, { x: X, z: Z, floor }, '#fff'); k.scene.updateMatrixWorld(true);
+  /** Where on its pattern the floor is under a point, by the corners of whatever triangle is there. */
+  const read = (o: THREE.Mesh, only: (i: number) => boolean) => { const p = o.geometry.attributes.position!, a = o.geometry.attributes.grain!, out: [THREE.Vector3, number, number][] = []; for (let i = 0; i < p.count; i++) if (only(i)) out.push([new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld), a.getX(i), a.getY(i)]); return out; };
+  const ground = meshes(k.scene).find((o) => o.material === floor)!, slab = meshes(g).find((o) => Array.isArray(o.material))!, at = read(ground, () => true), [o, u0, v0] = at[0]!;
+  const slope = (pick: 1 | 2, axis: 'x' | 'z') => { const other = axis === 'x' ? 'z' : 'x', b = at.find((q) => Math.abs(q[0][axis] - o[axis]) > 0.1 && Math.abs(q[0][other] - o[other]) < 1e-6)!; return (b[pick] - at[0]![pick]) / (b[0][axis] - o[axis]); };
+  for (const [p, u, v] of read(slab, (i) => i >= 8 && i < 12)) { expect(u).toBeCloseTo(u0 + slope(1, 'x') * (p.x - o.x) + slope(1, 'z') * (p.z - o.z), 3); expect(v).toBeCloseTo(v0 + slope(2, 'x') * (p.x - o.x) + slope(2, 'z') * (p.z - o.z), 3); }
 });

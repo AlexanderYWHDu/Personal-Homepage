@@ -111,7 +111,7 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
       }
       gl_FragColor = vec4(o.rgb/o.w, c0.a); }`);
 
-  mOil.defines = { SAMPLES: 3 };
+  mOil.defines = { SAMPLES: 2 };                              // strokes cover nearly all of it: more taps cost 2.5 ms and can't be seen
 
   // The strokes. One quad per cell of a grid laid round the viewer (u = compass direction, v = slope), four interleaved sets
   // drawn one after another so that neighbours overlap in no particular order, and always the same one.
@@ -226,7 +226,6 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
     },
     set(q, painted) {
       on.value = painted ? 1 : 0; bristle.value = q.relief ? 1 : 0; fine = q.fine; contact = q.contact;
-      if (mOil.defines!.SAMPLES !== q.samples) { mOil.defines!.SAMPLES = q.samples; mOil.needsUpdate = true; }
     },
     render(world, camera, dark = 0) {
       dim.value = dark;

@@ -10,7 +10,7 @@ type Options = THREE.MeshStandardMaterialParameters;
 const both = { side: THREE.DoubleSide } as const, sharp = { transparent: true, opacity: 0.5, blending: THREE.NoBlending } as const;
 
 /** When a room starts to use something that is not here, palette.test.ts says so. Add it, or do without. */
-const INDOORS: readonly Kind[] = ['plain', 'wood', 'painted', 'plaster', 'iron', 'brass', 'leather', 'cloth', 'stone'], OUTDOORS: readonly Kind[] = ['plain'];
+const INDOORS: readonly Kind[] = ['plain', 'wood', 'painted', 'plaster', 'iron', 'brass', 'leather', 'cloth', 'stone', 'boards'], OUTDOORS: readonly Kind[] = ['plain'];
 
 export function palette(where: Where): THREE.Scene {
   const scene = new THREE.Scene(), nz = { value: noiseTexture() as THREE.Texture }, white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;

@@ -5,9 +5,9 @@ import type { Kit } from './kit.ts';
 import type { Mood } from './types.ts';
 
 export function buildJazzy(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball } = kit;
-  const wine = mat('#7d2436', { roughness: 0.45 }), cream = mat('#e2d6b4'), black = mat('#22201f', { roughness: 0.5 });
-  const brass = mat('#b58a45', { roughness: 0.4, metalness: 0.5 });
+  const { mat, stuff, add, box, cyl, rod, ball } = kit;
+  const wine = stuff('painted', '#7d2436', { roughness: 0.42, under: '#a9714a', stain: '#4a1420', worn: 0.3, relief: 0.4 }), cream = mat('#e2d6b4'), black = stuff('iron', '#22201f', { roughness: 0.5, under: '#6f6558', stain: '#22201f', worn: 0.35, relief: 0.4 });
+  const brass = stuff('brass', '#b58a45');
   const { body, beat } = buildChassis(kit, parent);
 
   cyl(body, 0.36, 0.36, 0.26, wine, 0, 0.7, 0, 48);
@@ -35,8 +35,8 @@ export function buildJazzy(kit: Kit, parent: THREE.Object3D): { update(t: number
     }
     g.computeVertexNormals(); return g;
   };
-  const bell = add(head, horn(1), mat('#c89643', { roughness: 0.38, metalness: 0.45, side: THREE.DoubleSide }), 0, 0, 0);
-  const lining = add(head, horn(0.97), mat('#a5364a', { roughness: 0.6, side: THREE.DoubleSide }), 0, 0, 0.008);
+  const bell = add(head, horn(1), stuff('iron', '#c89643', { roughness: 0.38, metalness: 0.45, side: THREE.DoubleSide, under: '#8a6a35', stain: '#6b5a2c', worn: 0.4, relief: 0.4 }), 0, 0, 0);
+  const lining = add(head, horn(0.97), stuff('iron', '#a5364a', { roughness: 0.6, metalness: 0, side: THREE.DoubleSide, under: '#c47a5c', stain: '#6a2030', worn: 0.35, relief: 0.4 }), 0, 0, 0.008);
   bell.rotation.x = lining.rotation.x = Math.PI / 2; lining.castShadow = false;
   const eye = new THREE.Group(); eye.position.set(0, 0, 0.33); head.add(eye);
   ball(eye, 0.115, mat('#f0e6c8', { roughness: 0.3 }), 0, 0, 0);

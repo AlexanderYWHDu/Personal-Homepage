@@ -99,7 +99,7 @@ export function buildHatch(kit: Kit, parent: THREE.Object3D, room: { x: number; 
   const lid = new THREE.Group(); lid.position.set(0, -0.001, -W + 0.007); lid.userData.part = 'hatch'; parent.add(lid);
   const slab = new THREE.BoxGeometry(L, T, L), uv = slab.attributes.uv!, at = slab.attributes.position!;
   for (let i = 8; i < 12; i++) uv.setXY(i, (px + at.getX(i)) / (room.x * 2) + 0.5, 0.5 - (pz + at.getZ(i)) / (room.z * 2));     // the boards of the floor carry on over the top face
-  const grain = grained(slab).attributes.grain!; for (let i = 0; i < grain.count; i++) grain.setXYZW(i, grain.getX(i) + px, grain.getY(i) - pz, 0, 0);      // and nothing gives its edges away
+  const grain = grained(slab).attributes.grain!, across = room.x >= room.z; for (let i = 0; i < grain.count; i++) { const x = px + at.getX(i), z = pz + at.getZ(i); grain.setXYZW(i, across ? z : x, across ? x : -z, 0, 0); }      // and nothing gives its edges away
   const board = new THREE.Mesh(slab, [under, under, room.floor, under, under, under]); board.position.set(0, -T / 2, W - 0.007); board.receiveShadow = board.castShadow = true; lid.add(board);
   for (const z of [0.2, W - 0.007, HATCH - 0.22]) box(lid, L - 0.1, 0.03, 0.09, dark, 0, -T - 0.014, z);                    // battens underneath, for when it is up
   box(lid, 0.1, 0.004, 0.018, dark, 0.02, 0.001, HATCH - 0.09).castShadow = false;                                          // room for two fingers
