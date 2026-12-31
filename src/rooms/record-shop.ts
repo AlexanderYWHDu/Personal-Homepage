@@ -210,7 +210,7 @@ export function buildRecordShop(works: Work[]): Room {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
       const k = mood.calm ? 0 : 1;
-      sea(t * k);
+      sea.update(t * k, mood.spare);
       platter.rotation.y = -t * 1.6 * k;
       swing(t, mood.calm);
       jazzy.update(t, mood);

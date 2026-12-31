@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { dressing } from './dressing.ts';
 import { makeKit } from './kit.ts';
-import { SUN } from './sea.ts';
+import { SUN_LIGHT } from './sky.ts';
+import { LEVEL, sand } from './water.ts';
 import type { Outside, Room } from './types.ts';
 
 /** Whose lamp is whose, in the order of places.yaml. */
@@ -31,7 +32,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
   const kit = makeKit(scene, 23);
   const { mat, add, box, cyl, ball, rod, hotspot, texture, strokes, rnd, pick } = kit;
 
-  const sea = kit.openSea();
+  const sea = kit.openSea({ astern: -1, level: LEVEL, coast: true });
   const water = hotspot('shore:sea', SEA, [0, -7.4, -15.9]);
   water.add(new THREE.Mesh(new THREE.PlaneGeometry(72, 18), new THREE.MeshBasicMaterial({ visible: false })));
 
@@ -55,22 +56,11 @@ export function buildShore({ lit, bottles }: Outside): Room {
 
   // One small patch of sand between the shelf and the water, and what the sea has left on it
   const beach = hotspot('shore:bottles', SEA, [0, 0, 0]);
-  const patch = (grow: number, tint: [string, string[]], y: number) => {
-    const edge = new THREE.Shape(), N = 40;
-    for (let i = 0; i <= N; i++) {                                // straight along the shelf, ragged towards the sea
-      const k = i / N, x = -3.7 - grow + k * (6.7 + grow * 2);
-      const far = (1.9 + 2.6 * Math.sin(Math.PI * Math.min(1, k * 1.04)) ** 0.7) + Math.sin(k * 19) * 0.16 + Math.sin(k * 43 + 1) * 0.07 + grow;
-      if (!i) edge.moveTo(x, -EDGE - 0.1);
-      edge.lineTo(x, -EDGE + (k === 0 || k === 1 ? 0 : far));
-    }
-    edge.lineTo(3 + grow, -EDGE - 0.1);
-    const g = new THREE.ShapeGeometry(edge), at = g.attributes.position!, uv = g.attributes.uv!;
-    for (let i = 0; i < at.count; i++) { uv.setXY(i, at.getX(i) / 4, at.getY(i) / 4); at.setZ(i, y - Math.max(0, at.getY(i) + EDGE) * 0.05); }
-    const map = texture(512, 512, strokes(tint[0], tint[1], 300, 130), [1, 1]);
-    const m = add(beach, g, mat('#ffffff', { map, side: THREE.DoubleSide }), 0, 0, 0); m.rotation.x = -Math.PI / 2; m.castShadow = false;
-  };
-  patch(0.42, ['#6d6350', ['#7d7059', '#4f4d45', '#8a7a5e', '#3f4844']], -0.13);
-  patch(0, ['#c9ae7c', ['#dcc491', '#b0925f', '#e6d2a2', '#a98f66']], -0.1);
+  {
+    const W = 84, D = 52, g = new THREE.PlaneGeometry(10.4, 6.2, W, D).rotateX(-Math.PI / 2).translate(-0.35, 0, -5.4), at = g.attributes.position!, uv = g.attributes.uv!;
+    for (let i = 0; i < at.count; i++) { at.setY(i, sand(at.getX(i), at.getZ(i))); uv.setXY(i, at.getX(i) / 4, at.getZ(i) / 4); }
+    g.computeVertexNormals(); const m = add(beach, g, mat('#ffffff', { map: texture(512, 512, strokes('#c9ae7c', ['#dcc491', '#b0925f', '#e6d2a2', '#a98f66'], 300, 130), [1, 1]) }), 0, 0, 0); m.castShadow = false; m.userData.part = 'beach';
+  }
 
   const cork = mat('#9a6b3f'), paper = mat('#efe2bd'), soot = mat('#1b1817');
   const glow = kit.glow({ color: '#ffd592', emissive: '#ffb347', emissiveIntensity: 2.6 });
@@ -81,7 +71,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
     [1.75, -4.15, -0.6, 0.62, '#7fa9a0', false], [-0.35, -5.7, 2.4, 1.5, '#4d8a5e', true], [-2.05, -3.75, -1.2, 1.5, '#8a5526', false],
   ] as const).map(([x, z, turn, lean, tint, burnt]) => {
     const g = new THREE.Group(), glass = mat(tint, { transparent: true, opacity: 0.72, roughness: 0.18, side: THREE.DoubleSide });
-    g.position.set(x, lean > 1 ? -0.05 : -0.2, z); g.rotation.set(0, turn, lean, 'YXZ'); g.scale.setScalar(1.25); beach.add(g);
+    g.position.set(x, sand(x, z) + (lean > 1 ? 0.1 : -0.06), z); g.rotation.set(0, turn, lean, 'YXZ'); g.scale.setScalar(1.25); beach.add(g);
     add(g, new THREE.LatheGeometry(outline, 20), glass, 0, 0, 0);
     const scroll = cyl(g, 0.045, 0.045, 0.26, paper, 0, 0.17, 0, 14), light = new THREE.Group();
     cyl(g, 0.036, 0.03, 0.09, burnt ? soot : cork, 0, 0.6, 0, 12);
@@ -203,7 +193,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
 
   scene.add(new THREE.HemisphereLight('#8fb0bd', '#2c2a2c', 1.6));
   const sun = new THREE.DirectionalLight('#ff9f63', 3.2);
-  sun.position.copy(SUN).add(new THREE.Vector3(0, 0, 6)); sun.target.position.set(0, 0, 6);
+  sun.position.copy(SUN_LIGHT).add(new THREE.Vector3(0, 0, 6)); sun.target.position.set(0, 0, 6);
   kit.still(sun, { size: 2048 }); sun.shadow.bias = -0.002; sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 10, bottom: -10, near: 1, far: 40 });
   scene.add(sun, sun.target);
@@ -212,7 +202,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
   return {
     scene, hotspots: kit.hotspots,
     views: [{ name: 'sea', yaw: 0, eye: [0, 1.6, 1.5] }, { name: 'island', yaw: Math.PI, eye: [0, 1.6, -0.6] }],
-    update(t, { calm }) { sea(calm ? 0 : t); },
+    update(t, { calm, spare }) { sea.update(calm ? 0 : t, spare); },
     sync: (now) => lay(now.bottles),
     where: 'outdoors', redraw: kit.redraw, dispose: kit.dispose,
   };

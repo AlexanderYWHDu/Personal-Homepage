@@ -4,7 +4,7 @@ import { fit } from './covers.ts';
 import { makeFixtures } from './fixtures.ts';
 import { noiseTexture } from './noise.ts';
 import { makeRig } from './rig.ts';
-import { openMaterial, windowMaterial } from './sea.ts';
+import { openSea, windowSea } from './sea.ts';
 import { chamfered, grained, surface, type Kind, type Tag, type Wear } from './surface.ts';
 
 export type P3 = [number, number, number];
@@ -123,18 +123,10 @@ export function makeKit(scene: THREE.Scene, seed: number) {
 
   const fixtures = makeFixtures({ scene, rig, stuff, glow, glint, add, box, cyl, ball, rod });
 
-  /** Evening sky over water that never stops sliding past. The horizon sits at the middle of the picture. */
-  const sea = (w: number, h: number, [x, y, z]: P3, yaw: number) => {
-    const m = windowMaterial(), mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
-    mesh.position.set(x, y, z); mesh.rotation.y = yaw; scene.add(mesh);
-    return (t: number) => { m.uniforms.t!.value = t; };
-  };
-  /** The same evening seen from outdoors: sky and water all the way round. */
-  const openSea = (astern: 1 | -1 = -1) => {
-    const m = openMaterial(astern), mesh = new THREE.Mesh(new THREE.SphereGeometry(45, 48, 24), m);
-    mesh.renderOrder = -1; mesh.userData = { part: 'sea', astern }; scene.add(mesh);
-    return (t: number) => { m.uniforms.t!.value = t; };
-  };
+  /** The sea outside a window, or (with `eye`) in a picture. */
+  const sea = (w: number, h: number, at: P3, yaw: number, o?: { eye?: P3 }) => windowSea({ scene, nz }, w, h, at, yaw, o);
+  /** The same sea with nothing in front of it. */
+  const open = (o: Parameters<typeof openSea>[1]) => openSea({ scene, nz }, o);
 
   /** Small parts throw no shadow anyone could see, and drawing them again for the lamp costs more than they do. Call it last. */
   const dropSmallShadows = () => {
@@ -159,5 +151,5 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     nz.value.dispose();
   };
 
-  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, ...fixtures, ...rig, sea, openSea, dropSmallShadows, dispose };
+  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, ...fixtures, ...rig, sea, openSea: open, dropSmallShadows, dispose };
 }

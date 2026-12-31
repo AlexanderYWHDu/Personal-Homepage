@@ -235,7 +235,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, mood) {
       const k = mood.calm ? 0 : 1;
-      sea(t * k);
+      sea.update(t * k, mood.spare);
       swing(t, mood.calm);
       ros.update(t, mood.calm);
       draft.update(t, mood);

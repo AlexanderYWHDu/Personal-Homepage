@@ -48,7 +48,7 @@ export function buildScreeningRoom(works: Work[]): Room {
 
   // NORTH: the screen, or the window
   const SW = 3.5, SH = 1.96, SY = 1.72;
-  const sea = kit.sea(SW, SH, [0, SY, -Z + 0.13], 0);
+  const sea = kit.sea(SW, SH, [0, SY, -Z + 0.13], 0, { eye: [0, SY - 0.12, -Z + 3] });
   const screen = hotspot('screening-room:screen', 0, [0, SY, -Z + 0.14]);
   screen.add(new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ visible: false })));
   for (const s of [-1, 1]) { box(screen, 0.12, SH + 0.24, 0.12, dark, s * (SW / 2 + 0.06), 0, 0); box(screen, SW + 0.24, 0.12, 0.12, dark, 0, s * (SH / 2 + 0.06), 0); }
@@ -180,7 +180,7 @@ export function buildScreeningRoom(works: Work[]): Room {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
       const k = mood.calm ? 0 : 1;
-      sea(t * k);
+      sea.update(t * k, mood.spare);
       swing(t, mood.calm);
       winders.forEach((g, i) => { g.rotation.z = Math.sin(t * 0.9 + i) * 0.05 * k; });   // slack film, rocking with the floor
       keeper.update(t, mood);

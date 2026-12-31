@@ -22,7 +22,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   scene.background = new THREE.Color('#0c1a20');
   const kit = makeKit(scene, 131);
   const { rnd, mat, add, box, cyl, ball, rod, plane, hotspot, texture, strokes, planks, sideLamp, pendant } = kit;
-  const sea = kit.openSea(1);
+  const sea = kit.openSea({ astern: 1, level: -1.2, coast: false });
 
   const wood = mat('#5b3b2b', { roughness: 0.5 }), dark = mat('#26262c', { roughness: 0.6 }), brass = mat('#c39a4e', { roughness: 0.3, metalness: 0.55 }), worn = mat('#e6c987', { roughness: 0.2, metalness: 0.45 }), cream = mat('#e8dfc6', { roughness: 0.85 }), blue = mat('#2f4a66', { roughness: 0.6 });
   const wall = mat('#ffffff', { map: texture(1024, 512, strokes('#40597a', ['#34496a', '#51698a', '#2f4260', '#5d7797', '#3a5273'], 700, 180)) });
@@ -106,7 +106,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots,
-    update(t, { calm }) { const s = calm ? 0 : t; sea(s); swing(t, calm); wheel.rotation.z = Math.sin(s * 0.31) * 0.16 + Math.sin(s * 0.13 + 1) * 0.1; },
+    update(t, { calm, spare }) { const s = calm ? 0 : t; sea.update(s, spare); swing(t, calm); wheel.rotation.z = Math.sin(s * 0.31) * 0.16 + Math.sin(s * 0.13 + 1) * 0.1; },
     where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

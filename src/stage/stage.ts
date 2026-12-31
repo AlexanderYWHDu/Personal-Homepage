@@ -32,7 +32,7 @@ const HINT_MS = 1700;                               // how long everything is sh
 /** Draws one room at a time, with the studio's things: it borrows them and leaves them as they were. */
 export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): Stage {
   const { canvas, renderer, paint, outline } = st;
-  const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
+  const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 420);
   cam.rotation.order = 'YXZ';
   let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = st.lost, covered = false, skip = false, frames = 0;
   let trip: { at: (k: number) => Step; way: Way; began: number; ms: number; done: (() => void) | null } | null = null, drop = 0, lit = 0;

@@ -198,7 +198,7 @@ export function buildBookshop(works: Work[]): Room {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
       const k = mood.calm ? 0 : 1;
-      sea(t * k);
+      sea.update(t * k, mood.spare);
       swing(t, mood.calm);
       coat.rotation.z = Math.sin(t * 0.9 + 0.3) * 0.075 * k + 0.03;
       index.update(t, mood);
