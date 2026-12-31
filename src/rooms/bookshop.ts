@@ -185,7 +185,7 @@ export function buildBookshop(works: Work[]): Room {
   sideLamp('west', hotspot('bookshop:redlamp', 3, [-X + 0.05, 2.55, 0], Math.PI / 2), 1.5);
   sideLamp('east', hotspot('bookshop:greenlamp', 1, [X - 0.05, 2.6, -1.4], -Math.PI / 2), 2.6);
   const dusk = new THREE.SpotLight('#ff9a5c', 30, 12, 0.5, 0.5, 1.2);
-  dusk.position.set(X + 3, 2.7, 0.2); dusk.target.position.set(-1, 0.2, 0); scene.add(dusk, dusk.target);
+  dusk.position.set(X + 3, 2.7, 0.2); dusk.target.position.set(-1, 0.2, 0); scene.add(dusk, dusk.target); kit.still(dusk);
   const wash = new THREE.SpotLight('#ffe2b8', 11, 6.5, 0.85, 0.8, 1.2);   // picture light on the four
   wash.position.set(-0.6, 2.9, 0); wash.target.position.set(-X, 1.45, 0); scene.add(wash, wash.target);
   const fill = new THREE.PointLight('#e0b080', 5, 7, 1.5); fill.position.set(-0.6, 2.3, 1.6); scene.add(fill);
@@ -193,6 +193,7 @@ export function buildBookshop(works: Work[]): Room {
 
   spines.count = n; spines.castShadow = spines.receiveShadow = true; scene.add(spines);
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
@@ -202,6 +203,6 @@ export function buildBookshop(works: Work[]): Room {
       coat.rotation.z = Math.sin(t * 0.9 + 0.3) * 0.075 * k + 0.03;
       index.update(t, mood);
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

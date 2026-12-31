@@ -133,21 +133,6 @@ describe.each(Object.keys(builders))('%s', (id) => {
     expect(pose()).toEqual(a);
   });
 
-  test('吊灯的影子隔一帧才重画一次', () => {
-    const lamps: THREE.PointLight[] = [];
-    room.scene.traverse((o) => { if (o instanceof THREE.PointLight && o.castShadow) lamps.push(o); });
-    expect(lamps).toHaveLength(1);
-    const { shadow } = lamps[0]!, drawn: boolean[] = [];
-    shadow.needsUpdate = false;
-    for (let i = 0; i < 4; i++) {
-      room.update(i / 60, { calm: false, talking: false });
-      drawn.push(shadow.autoUpdate || shadow.needsUpdate);
-      shadow.needsUpdate = false;                                                     // as the renderer does after drawing it
-    }
-    expect(drawn.filter(Boolean)).toHaveLength(2);
-    expect(drawn[0]).not.toBe(drawn[1]);
-  });
-
   test('dispose 释放全部几何体和材质', () => {
     const left = trackDisposals(room.scene);
     room.dispose();

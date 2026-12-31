@@ -162,7 +162,7 @@ export function buildScreeningRoom(works: Work[]): Room {
   sideLamp('west', hotspot('screening-room:redlamp', 3, [-X + 0.05, 2.56, SHIFT], Math.PI / 2), 1.8);
   sideLamp('east', hotspot('screening-room:greenlamp', 1, [X - 0.05, 2.6, -1.5], -Math.PI / 2), 2.8);
   const glow = new THREE.SpotLight('#8fc0d0', 26, 9, 1.05, 0.7, 1.1);
-  glow.position.set(0, 1.9, -Z + 0.5); glow.target.position.set(0, 0.4, 2); scene.add(glow, glow.target);
+  glow.position.set(0, 1.9, -Z + 0.5); glow.target.position.set(0, 0.4, 2); scene.add(glow, glow.target); kit.still(glow);
   const wash = new THREE.SpotLight('#ffe0b0', 10, 7.5, 0.85, 0.8, 1.2);  // picture light on the posters
   wash.position.set(-0.2, 2.95, SHIFT); wash.target.position.set(-X, 1.4, SHIFT); scene.add(wash, wash.target);
   const desk = new THREE.SpotLight('#ffd9a0', 14, 7, 0.8, 0.8, 1.2);     // and one on the cabinet
@@ -175,6 +175,7 @@ export function buildScreeningRoom(works: Work[]): Room {
     if (o.geometry.boundingSphere!.radius < 0.2) o.castShadow = false;
   });
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
@@ -184,6 +185,6 @@ export function buildScreeningRoom(works: Work[]): Room {
       winders.forEach((g, i) => { g.rotation.z = Math.sin(t * 0.9 + i) * 0.05 * k; });   // slack film, rocking with the floor
       keeper.update(t, mood);
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

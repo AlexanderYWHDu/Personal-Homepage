@@ -124,6 +124,7 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
   let playing = false;
   const sync = (o: Outside) => { playing = o.playing; keys.jam(!o.lit.includes('composition-room')); };
   sync(now);
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, mood) {
@@ -131,6 +132,6 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
       computer.update(t, playing, mood.calm); rest.update(t, mood, playing);
       glow.intensity = playing && !mood.calm ? 1.9 + Math.sin(t * 6.2) * 0.3 : 1.6;
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

@@ -93,7 +93,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   // Light: the evening outside, and the one lamp somebody left on
   scene.add(new THREE.HemisphereLight('#a9bfdc', '#39404e', 1.5));
   const swing = pendant([X - 0.75, H, 0.6], '#2f4a66', 3.4, 0.2);
-  const dusk = new THREE.DirectionalLight('#8fb0dd', 0.7); dusk.position.set(0.4, 2.2, -4); scene.add(dusk);
+  const dusk = new THREE.SpotLight('#8fb0dd', 14, 12, 0.6, 0.6, 1.2); dusk.position.set(0.4, 2.2, -5); dusk.target.position.set(0, 0.9, 0); scene.add(dusk, dusk.target); kit.still(dusk);
   for (const [color, power, x, y, z] of [['#ffd9a8', 2.8, -0.2, 1.8, 0.7], ['#a8c4ea', 2.4, -0.9, 1.7, -0.6]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }
   const d = dressing(kit); d.picture(-1.35, 1.72, Z - 0.02, Math.PI, 0.72, 0.48, seascape(kit, '#8f9ab0', '#1f4560', '#f2d6a0')); d.plant(-2.0, 0, Z - 0.3, 0.8, '#8a6a30');
   {   // a barometer by the stairs
@@ -103,9 +103,10 @@ export function buildCaptainsRoom(_: Outside): Room {
   sideLamp('west', hotspot('fore:redlamp', 3, [-X + 0.06, (H + HEAD) / 2 + 0.02, 0], Math.PI / 2), 1); sideLamp('east', hotspot('fore:greenlamp', 1, [X - 0.06, (H + HEAD) / 2 + 0.02, 0], -Math.PI / 2), 1);
   kit.dropSmallShadows();
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots,
     update(t, { calm }) { const s = calm ? 0 : t; sea(s); swing(t, calm); wheel.rotation.z = Math.sin(s * 0.31) * 0.16 + Math.sin(s * 0.13 + 1) * 0.1; },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

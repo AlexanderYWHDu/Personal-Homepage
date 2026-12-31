@@ -1,4 +1,5 @@
 import type { Object3D, Scene } from 'three';
+import type { Where } from './rig.ts';
 
 /** name is looked up in ui.yaml as `<place>.<name>` */
 export interface View { name: string; yaw: number; eye: [number, number, number] }
@@ -8,9 +9,13 @@ export interface Outside { lit: string[]; bottles: boolean[]; /** one for every 
 export const UNTOUCHED: Outside = { lit: [], bottles: [], holes: [], playing: false, ready: [] };
 export interface Room {
   scene: Scene; views: View[];
+  /** Which set of lamps it has (rig.ts). */
+  where: Where;
   /** Clickable groups; userData is { talk: string; view: number } */
   hotspots: Object3D[];
   update(t: number, mood: Mood): void;
+  /** Draws the shadows of whatever stands still once more: something has changed. */
+  redraw(): void;
   /** Shows progress made since the room was built. */
   sync?(now: Outside): void;
   dispose(): void;

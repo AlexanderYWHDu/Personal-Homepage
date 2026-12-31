@@ -133,12 +133,13 @@ export function buildCorridor(now: Outside): Room {
   for (const z of [-2.6, 2.6]) {
     const lamp = cyl(scene, 0.09, 0.09, 0.2, cage, 0, H - 0.2, z, 18); lamp.castShadow = false; cyl(scene, 0.13, 0.13, 0.05, dark, 0, H - 0.07, z);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; rod(scene, [Math.cos(a) * 0.115, H - 0.08, z + Math.sin(a) * 0.115], [Math.cos(a) * 0.08, H - 0.33, z + Math.sin(a) * 0.08], 0.007, dark); }
-    const light = new THREE.PointLight('#ffc987', 7, 7, 1.5); light.position.set(0, H - 0.4, z); scene.add(light);
+    if (z > 0) { const light = new THREE.PointLight('#ffc987', 7, 7, 1.5); light.position.set(0, H - 0.4, z); scene.add(light); continue; }
+    const light = new THREE.SpotLight('#ffc987', 21, 9, 1.45, 0.8, 1.3); light.position.set(0, H - 0.34, z); light.target.position.set(0, 0, z); scene.add(light, light.target); kit.still(light);
   }
   const under = new THREE.PointLight('#ff7a30', 2.2, 3.5, 1.5); under.position.set(0, 0.2, Z - 0.6); scene.add(under);
   sideLamp('west', hotspot('corridor:redlamp', 3, [-X + 0.05, 1.95, 0], Math.PI / 2), 1.8);
   sideLamp('east', hotspot('corridor:greenlamp', 1, [X - 0.05, 1.95, 0], -Math.PI / 2), 1.8);
-  scene.traverse((o) => { o.castShadow = false; });                                  // nothing here throws a shadow, so none is worked out
+  kit.dropSmallShadows();
 
   let heat = 2.2;
   const sync = (o: Outside) => {
@@ -150,9 +151,10 @@ export function buildCorridor(now: Outside): Room {
     wheel.rotation.z = drawn ? Math.PI / 4 : 0; for (const { m, s } of bolts) m.position.x = 0.54 + s * (drawn ? 0.38 : 0.5);
   };
   sync(now);
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, { calm }) { const k = calm ? 0 : 1; ember.emissiveIntensity = 2.2 + Math.sin(t * 5.3) * 0.25 * k + Math.sin(t * 1.7) * 0.4 * k; under.intensity = heat + Math.sin(t * 1.7) * 0.5 * k; },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

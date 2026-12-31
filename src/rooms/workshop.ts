@@ -222,7 +222,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   sideLamp('west', hotspot('workshop:redlamp', 3, [-X + 0.05, 2.62, 0], Math.PI / 2), 1.3);
   sideLamp('east', hotspot('workshop:greenlamp', 1, [X - 0.05, 2.68, -0.95], -Math.PI / 2), 1.8);
   const dusk = new THREE.SpotLight('#ffa566', 18, 12, 0.6, 0.6, 1.2);
-  dusk.position.set(X + 3, 2.9, 0.4); dusk.target.position.set(-1, 0.3, 0); scene.add(dusk, dusk.target);
+  dusk.position.set(X + 3, 2.9, 0.4); dusk.target.position.set(-1, 0.3, 0); scene.add(dusk, dusk.target); kit.still(dusk);
   const wash = new THREE.SpotLight('#fff0d4', 10, 6.5, 0.85, 0.8, 1.2);
   wash.position.set(-0.6, 2.9, 0); wash.target.position.set(-X, 1.5, 0); scene.add(wash, wash.target);
   const work = new THREE.SpotLight('#fff4e0', 22, 6, 0.42, 0.7, 1.2);     // and one on the car, which has the window behind it
@@ -230,6 +230,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
 
   kit.dropSmallShadows();
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, mood) {
@@ -239,6 +240,6 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
       ros.update(t, mood.calm);
       draft.update(t, mood);
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

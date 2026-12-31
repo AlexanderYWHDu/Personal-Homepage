@@ -31,7 +31,7 @@ export function buildContemplation(works: Work[]): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0a120e');
   const kit = makeKit(scene, 83);
-  const { rnd, pick, mat, add, box, cyl, ball, rod, hotspot, texture, strokes, planks, sideLamp, throwing } = kit;
+  const { rnd, pick, mat, add, box, cyl, ball, rod, hotspot, texture, strokes, planks, sideLamp } = kit;
   const X = 3.6, Z = 3.4, H = 2.7;
 
   const wood = mat('#5b3a26', { roughness: 0.55 }), dark = mat('#33231a', { roughness: 0.6 }), black = mat('#1d1b19', { roughness: 0.5 }), brass = mat('#b8904a', { roughness: 0.35, metalness: 0.5 }), worn = mat('#e6c987', { roughness: 0.2, metalness: 0.45 });
@@ -113,7 +113,7 @@ export function buildContemplation(works: Work[]): Room {
 
   // Light: what the candle doesn't reach is dark, but never so dark that you can't tell what it is
   scene.add(new THREE.HemisphereLight('#a9cdb8', '#3a2f25', 1.15));
-  const lamp = new THREE.PointLight('#ffbe6e', 15, 10, 1.55); lamp.position.set(table.x - 0.12, 1.34, table.z); scene.add(lamp); const tick = throwing(lamp);
+  const lamp = new THREE.PointLight('#ffbe6e', 15, 10, 1.55); lamp.position.set(table.x - 0.12, 1.34, table.z); scene.add(lamp); const tick = kit.moving(lamp);
   const d = dressing(kit);
   d.wainscot(X, Z, 0.92, '#2c4a3a', '#4e3526'); d.doormat(0.55, Z - 0.5); d.rug(-0.2, 1.7, 2.2, 1.5, ['#2f4f3f', '#c9a35e', '#6b3527'], 0.03); d.plant(3.1, 0, -1.6, 1.15, '#6b4630', '#4f7a4c'); d.plant(-3.1, 0, -2.85, 1.0, '#8a6a30', '#48704a'); d.stool(-0.42, Z - 0.36, '#6b4630', 0.44); d.pile(-0.42, 0.465, Z - 0.36, 4, ['#8c3a2c', '#c9a35e', '#37585c']);
   d.picture(1.62, 1.86, Z - 0.03, Math.PI, 0.5, 0.5, abstract('#d6caa6', ['#2a3a32', '#8c3a2c', '#c79a4e', '#37585c']));
@@ -122,13 +122,13 @@ export function buildContemplation(works: Work[]): Room {
     cyl(g, 0.175, 0.175, 0.02, d.paint('#e0d6b8'), 0, 1.61, 0.285, 40).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.18, 0.016, 8, 40), b, 0, 1.61, 0.295); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; box(g, 0.012, 0.035, 0.008, d.paint('#2a2628'), Math.sin(a) * 0.14, 1.61 + Math.cos(a) * 0.14, 0.297).rotation.z = -a; }
     box(g, 0.2, 0.76, 0.012, d.paint('#1a1f1c'), 0, 0.88, 0.222); rod(g, [0, 1.24, 0.235], [0, 0.72, 0.235], 0.007, b); cyl(g, 0.062, 0.062, 0.014, b, 0, 0.68, 0.237, 28).rotation.x = Math.PI / 2;
   }
-  { const l = new THREE.PointLight('#ffce8a', 3, 4.5, 1.5); l.position.set(0.3, 2.2, 1.6); scene.add(l); }
   d.done();
   sideLamp('west', hotspot('contemplation:redlamp', 3, [-X + 0.05, 2.42, 0], Math.PI / 2), 1.3); sideLamp('east', hotspot('contemplation:greenlamp', 1, [X - 0.05, 2.38, 0], -Math.PI / 2), 1.8);
-  const wash = new THREE.SpotLight('#ffe6b4', 12, 6, 0.9, 0.85, 1.2); wash.position.set(-0.6, 2.6, 0); wash.target.position.set(-X, 1.45, 0); scene.add(wash, wash.target);
-  for (const [color, power, x, y, z] of [['#ffd9a0', 4, -1.0, 1.9, -1.9], ['#bfe0cc', 2.6, 0.9, 1.7, -0.3], ['#ffcf96', 3.6, -0.4, 1.9, 2.2]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }
+  const wash = new THREE.SpotLight('#ffe6b4', 12, 6, 0.9, 0.85, 1.2); wash.position.set(-0.6, 2.6, 0); wash.target.position.set(-X, 1.45, 0); scene.add(wash, wash.target); kit.still(wash);
+  for (const [color, power, x, y, z] of [['#ffd9a0', 4, -1.0, 1.9, -1.9], ['#bfe0cc', 2.6, 0.9, 1.7, -0.3], ['#ffcf96', 5.6, -0.2, 2.0, 2.0]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }
   kit.dropSmallShadows(); flat.push(...kit.hotspots.filter((h) => h.userData.view === 3)); for (const g of flat) g.traverse((o) => { o.castShadow = false; });
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
@@ -137,6 +137,6 @@ export function buildContemplation(works: Work[]): Room {
       flame.rotation.z = Math.sin(s * 0.9) * 0.3; flame.position.x = -Math.sin(s * 0.9) * 0.012;      // there's no wind in here: it leans the way the floor does
       whether.update(t, mood);
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

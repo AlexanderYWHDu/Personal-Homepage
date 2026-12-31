@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { fit } from './covers.ts';
 import { noiseTexture } from './noise.ts';
+import { makeRig } from './rig.ts';
 import { chamfered, grained, surface, type Kind, type Tag, type Wear } from './surface.ts';
 
 export type P3 = [number, number, number];
@@ -18,6 +19,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
   const hotspots: THREE.Object3D[] = [];
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
+  const rig = makeRig(scene);
   let gone = false;
 
   const nz = { value: noiseTexture() as THREE.Texture };
@@ -129,14 +131,6 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     const light = new THREE.PointLight(color, power, 5, 1.6);
     light.position.z = 0.5; parent.add(light);
   };
-  /** Makes this the lamp that throws the room's shadows. It lights the whole room, so they mean drawing everything six more times:
-   *  every other frame is enough. Call the result once a frame. */
-  const throwing = (lamp: THREE.PointLight) => {
-    lamp.castShadow = true; lamp.shadow.autoUpdate = false;
-    lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.003; lamp.shadow.radius = 5;
-    let frame = 0;
-    return () => { if (frame++ % 2 === 0) lamp.shadow.needsUpdate = true; };
-  };
   /** A shaded lamp on a cord that swings with the floor. */
   const pendant = ([x, y, z]: P3, shade = '#24443f', power = 13, cord = 0.75) => {
     const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
@@ -145,7 +139,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     ball(swing, 0.07, glow({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -cord - 0.12, 0).castShadow = false;
     const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7);
     lamp.position.y = -cord - 0.2;
-    const tick = throwing(lamp);
+    const tick = rig.moving(lamp);
     swing.add(lamp);
     return (t: number, calm: boolean) => {
       tick();
@@ -245,5 +239,5 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     nz.value.dispose();
   };
 
-  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, throwing, pendant, sea, openSea, dropSmallShadows, dispose };
+  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, ...rig, pendant, sea, openSea, dropSmallShadows, dispose };
 }

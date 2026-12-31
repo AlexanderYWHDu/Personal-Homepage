@@ -113,6 +113,7 @@ export function buildEngineRoom(now: Outside): Room {
 
   const sync = (o: Outside) => { const full = !o.ready.includes('fore'); cork.visible = inside.visible = full; };      // the key to the other door was in it
   sync(now);
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, mood) {
@@ -121,6 +122,6 @@ export function buildEngineRoom(now: Outside): Room {
       needles.forEach(({ n, rest, shake }, i) => { n.rotation.z = rest + (shake ? Math.sin(s * (2.3 + i)) * 0.018 + Math.sin(s * 9.1 + i) * 0.007 : 0); });
       fall.forEach((g) => { const k = (s * 0.7 + g.userData.at) % 1; g.position.y = H - 0.1 - k * k * (H - 0.3); });
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

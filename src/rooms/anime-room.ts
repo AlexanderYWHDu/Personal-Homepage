@@ -106,13 +106,14 @@ export function buildAnimeRoom(works: Work[], now = UNTOUCHED): Room {
   d.done();
 
   // Light
-  scene.add(new THREE.HemisphereLight('#ffe2bd', '#6a4632', 1.25));
+  scene.add(new THREE.HemisphereLight('#ffe2bd', '#6a4632', 1.45));
   const swing = pendant([0.1, H, -0.6], '#e9d2a2', 8, 0.12);
   sideLamp('west', hotspot('anime-room:redlamp', 3, [-X + 0.05, 2.42, 0], Math.PI / 2), 1.2); sideLamp('east', hotspot('anime-room:greenlamp', 1, [X - 0.05, 2.35, 0], -Math.PI / 2), 1.6);
-  const wash = new THREE.SpotLight('#fff0d2', 11, 6, 0.85, 0.8, 1.2); wash.position.set(-0.7, 2.6, 0); wash.target.position.set(-X, 1.4, 0); scene.add(wash, wash.target);
-  for (const [color, power, x, y, z] of [['#ffc068', 3.5, -2.9, 1.5, -2.5], ['#bcd8e4', 2.6, 0.05, 0.95, -2.3], ['#fff0cc', 2.6, 2.7, 1.35, 0], ['#ffd2a0', 3.5, -0.3, 1.9, 2.3]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }
+  const wash = new THREE.SpotLight('#fff0d2', 11, 6, 0.85, 0.8, 1.2); wash.position.set(-0.7, 2.6, 0); wash.target.position.set(-X, 1.4, 0); scene.add(wash, wash.target); kit.still(wash);
+  for (const [color, power, x, y, z] of [['#ffc068', 3.5, -2.9, 1.5, -2.5], ['#bcd8e4', 2.6, 0.05, 0.95, -2.3], ['#fff0cc', 2.6, 2.7, 1.35, 0]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }
   kit.dropSmallShadows();
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, mood) {
@@ -120,6 +121,6 @@ export function buildAnimeRoom(works: Work[], now = UNTOUCHED): Room {
       noise.offset.set(-(s * 0.35) % 1, (Math.floor(s * 12) * 0.37) % 0.06);                       // it only ever drifts one way
       swing(t, mood.calm); cel.update(t, mood); kotori.update(t, mood.calm);
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

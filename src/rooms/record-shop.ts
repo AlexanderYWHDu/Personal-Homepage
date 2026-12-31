@@ -145,11 +145,12 @@ export function buildRecordShop(works: Work[]): Room {
   sideLamp('west', hotspot('record-shop:redlamp', 3, [-X + 0.05, 2.5, 0], Math.PI / 2), 1.6);
   sideLamp('east', hotspot('record-shop:greenlamp', 1, [X - 0.05, 2.5, -1.75], -Math.PI / 2), 3.2);
   const dusk = new THREE.SpotLight('#ff9a5c', 26, 12, 0.5, 0.5, 1.2);
-  dusk.position.set(X + 3, 2.6, 0.3); dusk.target.position.set(-1, 0.2, 0); scene.add(dusk, dusk.target);
+  dusk.position.set(X + 3, 2.6, 0.3); dusk.target.position.set(-1, 0.2, 0); scene.add(dusk, dusk.target); kit.still(dusk);
   const wash = new THREE.SpotLight('#ffe2b8', 16, 6, 0.75, 0.8, 1.2);   // picture light on the sleeves
   wash.position.set(-0.9, 2.85, 0); wash.target.position.set(-X, 1.5, 0); scene.add(wash, wash.target);
   const fill = new THREE.PointLight('#d8a878', 4, 7, 1.5); fill.position.set(-0.6, 2.3, 1.6); scene.add(fill);
 
+  kit.fill('indoors');
   return {
     scene, views, hotspots: kit.hotspots,
     update(t, mood) {
@@ -159,6 +160,6 @@ export function buildRecordShop(works: Work[]): Room {
       swing(t, mood.calm);
       jazzy.update(t, mood);
     },
-    dispose: kit.dispose,
+    where: 'indoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }

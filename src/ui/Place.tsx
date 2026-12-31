@@ -84,7 +84,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boole
   useEffect(() => stage.current?.setPaint(paint), [paint]);
   useEffect(() => stage.current?.setTalking(talking), [talking, room]);
   const progress = game.progress.value, playing = game.track.value?.on;
-  useEffect(() => room?.sync?.(outside()), [progress, playing, room]);
+  useEffect(() => { room?.sync?.(outside()); room?.redraw(); }, [progress, playing, room]);
   const covered = game.panel.value !== null;
   useEffect(() => stage.current?.setCovered(covered), [covered, room]);
 

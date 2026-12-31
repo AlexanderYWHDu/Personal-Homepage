@@ -76,7 +76,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     const t = now / 1000, k = o.calm ? 0 : 1, p = rig.at(now);
     let pitch = 0, dim = lit ? Math.max(0, 1 - (now - lit) / RISE_MS) : 0, pose = p;
     if (trip) {
-      const s = trip.at(Math.min(1, (now - trip.began) / trip.ms)); pose = s; pitch = s.pitch; dim = s.dim; trip.way.open?.(s.open);
+      const s = trip.at(Math.min(1, (now - trip.began) / trip.ms)); pose = s; pitch = s.pitch; dim = s.dim; trip.way.open?.(s.open); room.redraw();
       if (now - trip.began >= trip.ms) { const { done } = trip; trip.done = null; done?.(); }       // and stay there in the dark until the next room is ready
     }
     cam.position.set(pose.eye[0], pose.eye[1] + Math.sin(t * 0.7) * 0.006 * k, pose.eye[2]);
@@ -117,7 +117,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     e.preventDefault(); lost = true; clearInterval(clock); let seconds = 0;
     clock = window.setInterval(() => { if (document.visibilityState === 'visible' && ++seconds >= PATIENCE) { clearInterval(clock); gone(); } }, 1000);
   };
-  const onRestored = () => { clearInterval(clock); lost = false; size(); };
+  const onRestored = () => { clearInterval(clock); lost = false; size(); room?.redraw(); };
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('click', onClick);

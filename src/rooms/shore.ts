@@ -203,15 +203,16 @@ export function buildShore({ lit, bottles }: Outside): Room {
   scene.add(new THREE.HemisphereLight('#8fb0bd', '#2c2a2c', 1.6));
   const sun = new THREE.DirectionalLight('#ff9f63', 3.2);
   sun.position.copy(SUN).add(new THREE.Vector3(0, 0, 6)); sun.target.position.set(0, 0, 6);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.002; sun.shadow.normalBias = 0.03;
+  kit.still(sun, { size: 2048 }); sun.shadow.bias = -0.002; sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 10, bottom: -10, near: 1, far: 40 });
   scene.add(sun, sun.target);
 
+  kit.fill('outdoors');
   return {
     scene, hotspots: kit.hotspots,
     views: [{ name: 'sea', yaw: 0, eye: [0, 1.6, 1.5] }, { name: 'island', yaw: Math.PI, eye: [0, 1.6, -0.6] }],
     update(t, { calm }) { sea(calm ? 0 : t); },
     sync: (now) => lay(now.bottles),
-    dispose: kit.dispose,
+    where: 'outdoors', redraw: kit.redraw, dispose: kit.dispose,
   };
 }
