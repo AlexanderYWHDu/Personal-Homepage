@@ -29,6 +29,8 @@ export function sand(x: number, z: number): number {
   const c = coast(x, z); if (c >= 0) return LEVEL - RISE * TOP * c;
   return LEVEL + TOP * (1 - Math.exp(RISE * c)) + 0.018 * ease(0.4, 1.4, -c) * (Math.sin(x * 1.9 + z * 0.7) + Math.sin(z * 2.3 - x * 1.1 + 2));
 }
+/** How high the sand is wet: a little above wherever the last wave got to, sinking slowly while the next one gathers. */
+export const wet = (t: number): number => LEVEL + TOP * (1 - Math.exp(-RISE * (0.23 + 0.05 * Math.sin(t * 0.55 - 2.2))));
 /** How far the surface is above its level. At the shore the sea lies down as it comes in; what runs up the sand is another sheet of water, drawn by the painter. */
 export function height(x: number, z: number, t: number, astern: 1 | -1, n = WAVES.length): number {
   let y = 0;

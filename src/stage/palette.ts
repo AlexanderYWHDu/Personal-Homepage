@@ -10,7 +10,7 @@ type Options = THREE.MeshStandardMaterialParameters;
 const both = { side: THREE.DoubleSide } as const, sharp = { transparent: true, opacity: 0.5, blending: THREE.NoBlending } as const;
 
 /** When a room starts to use something that is not here, palette.test.ts says so. Add it, or do without. */
-const INDOORS: readonly Kind[] = ['plain', 'wood', 'painted', 'plaster', 'iron', 'brass', 'leather', 'cloth', 'stone', 'boards'], OUTDOORS: readonly Kind[] = ['plain'];
+const INDOORS: readonly Kind[] = ['plain', 'wood', 'painted', 'plaster', 'iron', 'brass', 'leather', 'cloth', 'stone', 'boards'], OUTDOORS: readonly Kind[] = ['plain', 'wood', 'cloth', 'stone', 'sand', 'grass', 'earth'];
 
 export function palette(where: Where): THREE.Scene {
   const scene = new THREE.Scene(), nz = { value: noiseTexture() as THREE.Texture }, white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
@@ -29,7 +29,8 @@ export function palette(where: Where): THREE.Scene {
   // All shadows share one material, and three looks for its program again only between single things and many: so each of these comes right after a many.
   for (const o of [{ map: white }, both, { map: white, ...both }]) { stuff('plain', o); put(many, 'many'); } stuff('plain', { transparent: true, ...both }); lit('glow', {});
   put(waterMaterial(nz, { astern: 1, level: 0, coast: false }), undefined, bare); put(skyMaterial(nz, 1));
-  if (where === 'indoors') {
+  if (where === 'outdoors') { stuff('grass', { vertexColors: true }); stuff('glass', { transparent: true, ...both }); }
+  else {
     stuff('plain', {}, 'tinted'); stuff('plain', { transparent: true }); stuff('plain', { flatShading: true });
     lit('print', { map: white }); lit('print', { map: white, ...sharp }); lit('print', sharp); lit('print', { map: white, ...both }); lit('glow', { emissiveMap: white }); lit('glow', both);
     flat({}); flat({ map: white }); flat({ map: white, ...sharp }); flat({ transparent: true }, 'many'); flat({ map: white, transparent: true, vertexColors: true, ...both }); stuff('iron', both);

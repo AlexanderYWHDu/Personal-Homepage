@@ -3,6 +3,8 @@ import { beforeAll, expect, test } from 'vitest';
 import { readContentDir } from '../../src/content/plugin.ts';
 import { validate } from '../../src/content/validate.ts';
 import type * as Shore from '../../src/rooms/shore.ts';
+import { SUN_SEEN } from '../../src/rooms/sky.ts';
+import { coast, sand, wet } from '../../src/rooms/water.ts';
 import { hidden, onScreen, stubDocument, trackDisposals } from './scene.ts';
 
 const content = validate(readContentDir('content')).content!;
@@ -42,6 +44,32 @@ test('六只瓶子在电脑和手机上都看得见', () => {
     for (const aspect of [0.95, 1.23, 1.7]) { const p = onScreen(r, 0, centre, aspect); expect(Math.abs(p.x)).toBeLessThan(0.9); expect(p.y).toBeLessThan(0); expect(p.y).toBeGreaterThan(-0.85); }
     expect(hidden(r, 0, b, [centre, top])).toBe(0);
   }
+});
+
+test('石台朝海的边是直的', () => {
+  const r = shore.buildShore(none), at: THREE.Vector3[] = []; r.scene.updateMatrixWorld(true);
+  r.scene.traverse((o) => { if (o.userData.part !== 'slab') return; const p = (o as THREE.Mesh).geometry.attributes.position!; for (let i = 0; i < p.count; i++) at.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); });
+  const z = Math.min(...at.map((p) => p.z)), edge = at.filter((p) => p.z < z + 0.1), top = Math.max(...edge.map((p) => p.y));
+  for (const p of edge) expect(Math.abs(p.z - z)).toBeLessThan(1e-6);
+  const line = edge.filter((p) => p.y > top - 0.1).map((p) => p.x).sort((a, b) => a - b); for (const p of edge.filter((q) => q.y > top - 0.1)) expect(Math.abs(p.y - top)).toBeLessThan(1e-6);      // straight from above and from the front
+  expect(line[0]).toBeLessThan(-8.9); expect(line.at(-1)).toBeGreaterThan(8.9); for (let i = 1; i < line.length; i++) expect(line[i]! - line[i - 1]!).toBeLessThan(0.5);
+});
+test('影子和碎光在同一个方向', () => {
+  const r = shore.buildShore(none), suns: THREE.DirectionalLight[] = []; r.scene.traverse((o) => { if (o instanceof THREE.DirectionalLight && o.castShadow) suns.push(o); }); expect(suns).toHaveLength(1);
+  const v = suns[0]!.position.clone().sub(suns[0]!.target.position), high = (d: THREE.Vector3) => THREE.MathUtils.radToDeg(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+  expect(Math.atan2(v.x, v.z)).toBeCloseTo(Math.atan2(SUN_SEEN.x, SUN_SEEN.z), 5); expect(high(v)).toBeGreaterThan(12); expect(high(v)).toBeLessThan(16); expect(high(SUN_SEEN)).toBeGreaterThan(6); expect(high(SUN_SEEN)).toBeLessThan(8);
+});
+test('湿的一圈跟着水走，不碰瓶子', () => {
+  const r = shore.buildShore({ ...none, bottles: Array(6).fill(true) } as typeof none), lowest: number[] = []; r.scene.updateMatrixWorld(true);
+  for (const b of bottles(r)) { const box = new THREE.Box3().setFromObject(b, true); for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z]) lowest.push(sand(x, z)); }
+  const lines = Array.from({ length: 61 }, (_, i) => wet(i / 2)); expect(Math.max(...lines)).toBeLessThan(Math.min(...lowest)); expect(Math.max(...lines) - Math.min(...lines)).toBeGreaterThan(0.01);
+  let z = -9; while (coast(0, z) > -0.15) z += 0.01; expect(Math.min(...lines)).toBeGreaterThan(sand(0, z) - 0.002);          // never lower than the water has been
+  let beach: THREE.Mesh | undefined; r.scene.traverse((o) => { if (o.userData.part === 'beach') beach = o as THREE.Mesh; }); const line = () => ((beach!.material as THREE.Material).userData.uniforms.uDirt.value as THREE.Vector3).y;
+  r.update(3, { calm: false, talking: false }); expect(line()).toBeCloseTo(wet(3), 6); r.update(9, { calm: true, talking: false }); expect(line()).toBeCloseTo(wet(0), 6);
+});
+test('瓶子变了，影子重画', () => {
+  const r = shore.buildShore(none), sun: THREE.DirectionalLight[] = []; r.scene.traverse((o) => { if (o instanceof THREE.DirectionalLight && o.castShadow) sun.push(o); });
+  sun[0]!.shadow.needsUpdate = false; r.sync!({ ...none, bottles: [true] } as never); expect(sun[0]!.shadow.needsUpdate).toBe(true);
 });
 
 test('站在岸边看得见前头的凸起', () => {

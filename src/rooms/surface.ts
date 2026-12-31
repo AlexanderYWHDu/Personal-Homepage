@@ -51,7 +51,7 @@ const STUFF: Record<Kind, Stuff> = {
   cloth: { rough: 0.97, deep: 0.003, peel: 0.6, run: 0, bare: 0, under: lighter(0.3, '#cdbfa6'), stain: '#231d1a',
     face: 'float far=smoothstep(.004,.001,max(fwidth(q.x),fwidth(q.y))); h=.5+(.25*sin(q.x*900.)*sin(q.y*900.))*far+(fbm3(q*11.)-.5)*.9; id=fbm3(q*2.6); gap=smoothstep(.58,.8,fbm3(q*6.+2.))*.3;' },
   stone: { rough: 0.9, deep: 0.018, peel: 0.3, run: 0.7, bare: 0, under: lighter(0.2, '#c9c2b0'), stain: '#2f352c',
-    face: 'h=fbm(q*4.)*1.1+fbm3(q*20.)*.35; gap=smoothstep(.045,.0,crack(q*.8+.35*vec2(fbm3(q*2.6),fbm3(q*2.6+9.))))*smoothstep(.45,.6,fbm3(q*.8+4.)); h-=gap*.9+smoothstep(.62,.75,vn(q*13.))*.25; id=fbm3(q*.9);' },
+    face: 'h=fbm(q*4.)*1.1+fbm3(q*20.)*.35; gap=smoothstep(.045,.0,crack(q*.8+.35*vec2(fbm3(q*2.6),fbm3(q*2.6+9.))))*smoothstep(.45,.6,fbm3(q*.8+4.)); h-=gap*.9+smoothstep(.58,.74,fbm3(q*7.+2.))*.3; id=fbm3(q*.9);' },
   glass: { rough: 0.22, deep: 0.0006, peel: 0, run: 0.35, bare: 0.1, under: lighter(0.1), stain: '#3a3f3c', face: 'h=fbm3(q*3.)*.6; id=.5; gap=smoothstep(.5,.75,fbm3(q*5.))*.12;' },
   boards: { rough: 0.8, deep: 0.013, peel: 0.8, run: 0.8, bare: 0.12, under: of('#7f6a50'), stain: '#2b2620',
     face: 'float r=q.x/.135,i=floor(r),f=fract(r),cut=q.y/1.1+h21(vec2(i,3.))*7.; id=h21(vec2(i,floor(cut))); gap=smoothstep(.10,.0,f); h=f*.55+fbm3(vec2(q.y*3.+id*9.,q.x*34.))*.42-1.2*smoothstep(.06,.0,f)-.8*smoothstep(.012,.0,abs(fract(cut)-.5)*1.1);' },
@@ -91,7 +91,7 @@ export function surface(nz: { value: THREE.Texture }, kind: Kind, color: string,
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 grain; ${HEAD}`).replace('#include <project_vertex>', `#include <project_vertex>${VERTEX}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 ${HEAD} uniform vec4 uUnder; uniform vec3 uStain,uWorn,uShape,uDirt,uRoom; ${NOISE}
-float aBare,aHigh,aGap;
+float aBare,aHigh,aGap,aWet=0.;
 float face(vec2 q,out float gap,out float id){ float h=0.; gap=0.; id=0.; ${s.face} return h; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
   vec2 q=(vG.xy+vG.zw*3.7)*uShape.x; float aId; aHigh=face(q,aGap,aId);
@@ -101,14 +101,15 @@ float face(vec2 q,out float gap,out float id){ float h=0.; gap=0.; id=0.; ${s.fa
     col=mix(col,mix(col,uUnder.rgb,uUnder.w)*(.8+aHigh*.35),aBare);
     float side=1.-smoothstep(.5,.8,abs(vUp)); col=mix(col,uStain,smoothstep(.52,.8,fbm3(vec2((vW.x+vW.z)*8.,vW.y*.7)))*.55*uWorn.z*side);
     col=mix(col,uStain*.6,clamp(aGap,0.,1.)*.72);
-    if(uDirt.x>0.) col=mix(col,vec3(.045,.045,.035),smoothstep(uDirt.x,0.,vW.y-uDirt.y-vn(q*5.)*.12)*.7);
+    ${kind === 'sand' ? `if(uDirt.x>0.){ float up=vW.y-uDirt.y+(fbm3(q*1.6)-.5)*.012; aWet=smoothstep(.006,-.004,up); col*=mix(vec3(1.),vec3(.40,.38,.39),max(aWet,smoothstep(uDirt.x,0.,up)*.45)); }`      // under the line it is wet, and a little over it still damp
+      : 'if(uDirt.x>0.) col=mix(col,vec3(.045,.045,.035),smoothstep(uDirt.x,0.,vW.y-uDirt.y-vn(q*5.)*.12)*.7);'}
     if(uDirt.z>0.) col=mix(col,vec3(.42,.39,.34),smoothstep(.35,.9,vUp)*uDirt.z*(.35+.65*smoothstep(.3,.65,fbm3(q*3.))));
     if(uRoom.z>0.){ vec4 far=exp(-max(vec4(uRoom.xy-abs(vW.xz),vW.y,uRoom.z-vW.y),0.)*vec4(3.2,3.2,3.6,3.)); col*=mix(vec3(1.),vec3(.34,.28,.26),min(1.,dot(far,vec4(1.))-max(max(far.x,far.y),max(far.z,far.w)))); }
     diffuseColor.rgb=col; }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor=clamp(roughnessFactor+aBare*uShape.z-aHigh*.10+.05+aGap*.12,.12,1.);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor=clamp(roughnessFactor+aBare*uShape.z-aHigh*.10+.05+aGap*.12-aWet*.78,.12,1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   { vec2 qx=dFdx(q),qy=dFdy(q); float ep=clamp(max(max(abs(qx.x)+abs(qy.x),abs(qx.y)+abs(qy.y))*.8,.0025),.0025,.05),g1,i1,g2,i2,h0=aHigh-aGap*.5;
-    vec2 aSlope=vec2(face(q+vec2(ep,0.),g1,i1)-g1*.5-h0,face(q+vec2(0.,ep),g2,i2)-g2*.5-h0)/ep*uShape.y*smoothstep(34.,9.,length(vViewPosition));
+    vec2 aSlope=vec2(face(q+vec2(ep,0.),g1,i1)-g1*.5-h0,face(q+vec2(0.,ep),g2,i2)-g2*.5-h0)/ep*uShape.y*smoothstep(34.,9.,length(vViewPosition))*(1.-aWet*.7);
     vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1);
     if(abs(det)>1e-14){ vec3 lift=(aSlope.x*(r1*qx.x+r2*qy.x)+aSlope.y*(r1*qx.y+r2*qy.y))/det; float l=length(lift); normal=normalize(normal-lift*min(1.,1.3/max(l,1e-5))); } }`);
   };
