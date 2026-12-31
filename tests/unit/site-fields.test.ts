@@ -36,12 +36,12 @@ test('关于和近况：关于一定要有；近况没有、空着，都当没�
   expect(now({ updated: '2026-12-30', items: [row] }).content!.now).toEqual({ updated: '2026-12-30', items: [row] }); expect(now({ updated: '2026-12', items: [row] }).errors.join('\n')).toMatch(/now\.yaml: updated .*年月日/);
   expect(validate({ ...files(), 'me.yaml': { name: 'Du' }, 'about.yaml': { text: { zh: '我是{name}', en: 'I’m {name}' } } }).content!.about.text.zh).toBe('我是Du');
 });
-test('现有的每一件：放上来的日期、说明和资料都有，资料不重复标题、作者、年份', () => {
-  const works = real.content!.works as SiteWork[], bare = (w: SiteWork) => w.kind === 'paper' || /^……$/.test(w.by?.zh ?? '');
+// None of these lines has to be there: this runs before every publication, and a new thing may come with a note and nothing else
+test('现有的每一件：资料不重复标题、作者、年份', () => {
+  const works = real.content!.works as SiteWork[];
   expect(real.errors).toEqual([]);
   for (const w of works) {
-    expect(w.added, w.id).toMatch(/^\d{4}-\d\d-\d\d$/); expect([!!w.about, !!w.facts], w.id).toEqual([!bare(w), !bare(w)]);
     for (const f of w.facts ?? []) for (const l of ['zh', 'en'] as const) expect([w.title[l], w.by?.[l], String(w.year)], `${w.id} ${f.label.zh}`).not.toContain(f.text[l]);
   }
-  const bsi = works.find((w) => w.id === 'bsi'); if (bsi) { expect(bsi.about![0]!.zh).toContain('实验室'); expect(bsi.about![0]!.en).toMatch(/Lab/); }
+  const bsi = works.find((w) => w.id === 'bsi')?.about?.[0]; if (bsi) { expect(bsi.zh).toContain('实验室'); expect(bsi.en).toMatch(/Lab/); }
 });

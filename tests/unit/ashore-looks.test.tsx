@@ -75,7 +75,7 @@ test('论文：装在画框里，细看有摘要和全文；没写摘要就没�
 });
 
 test('动漫：每部一盘带子；小鸟在电视旁边，写着她是谁，通到 Rewrite；没有这件东西就没有她，一部动画也没有时她还在', () => {
-  const doll = site.items.find((o) => o.id === 'kotori')!, a = thing('anime', 'anime-room', 'a'), game = site.works.find((w) => w.id === 'rewrite')!;
+  const doll = site.items.find((o) => o.id === 'kotori')!, a = thing('anime', 'anime-room', 'a'), game = thing('game', 'arcade', 'rewrite');
   expect(times(page('anime-room', [a, thing('anime', 'anime-room', 'b')]), /class="tape"/)).toBe(2);
   for (const works of [[a, game], [game]]) expect(page('anime-room', works)).toMatch(new RegExp(`<figure class="doll" id="kotori">.*item-kotori\\.webp.*arcade/#rewrite">${doll.plain!.zh}`));
   expect(page('anime-room', [a])).toContain(doll.plain!.zh); expect(page('anime-room', [a])).not.toContain('#rewrite'); expect(page('anime-room', [a], { items: [] })).not.toMatch(/doll|kotori/);

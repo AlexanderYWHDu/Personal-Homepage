@@ -34,6 +34,7 @@ function fill(): void {
   crowd('project', 'project-1-learning-ros2.yaml', 17, (i) => (i === 4 ? { how: some(3), state: some(2) } : i === 5 ? { how: undefined } : i === 6 ? { state: undefined } : {}));
   crowd('novel', 'game-1-seabed.yaml', 7); crowd('play', 'game-4-disco-elysium.yaml', 7);
   for (let i = 1; i <= 3; i++) put(`works/film-9-${i}.yaml`, like('film-1-terrorizers.yaml', { id: `film-${i}`, title: { zh: i === 1 ? '名字很长很长很长很长很长的一部电影，下集' : `第 ${i} 部`, en: i === 1 ? 'A film with an exceedingly long name, part two' : `Film ${i}` }, image: undefined, ...(i === 2 ? nothing : i === 3 ? much : {}) }));
+  put('about.yaml', stringify({ ...(parse(readFileSync(join(at, 'content/about.yaml'), 'utf8')) as object), who: { zh: '在一个下雨比较多的城市念书，白天写代码，晚上听唱片，周末看电影', en: 'I study in a city where it rains a good deal, write code by day, play records by night, and see films at weekends' } }));
   put('tracks.yaml', '[]\n');
   const head = (zh: string, en: string, date: string, more = '') => `---\ntitle: { zh: ${zh}, en: ${en} }\ndate: "${date}"\n${more}---\n`;
   put('posts/both.zh.md', `${head('两种语言', 'In both', '2027-01-15')}第一段。\n\n## 小标题\n\n![一张图](wide.svg)\n\n<b>不是粗体</b>\n`); put('posts/both.en.md', `${head('两种语言', 'In both', '2027-01-15')}The first paragraph.\n`);

@@ -1,7 +1,7 @@
 /* The desk across the whole width, never cropped, with the words on its wall; then what is new, on something as plain as a page. */
 body.home { background: #dfe5df; }
 .home main { color: var(--ink); }
-.desktop { position: relative; max-width: 1920px; margin: 0 auto; color: var(--bone); }
+.desktop { position: relative; isolation: isolate; max-width: 1920px; margin: 0 auto; color: var(--bone); }
 .painting { position: relative; } .painting img { display: block; width: 100%; height: auto; }
 .painting ul { list-style: none; padding: 0; }
 .hi { position: absolute; z-index: 20; left: 4.4%; top: 5.5%; width: 28.8%; padding: 18px 22px 20px; background: #14292ff2; }
@@ -16,9 +16,9 @@ body.home { background: #dfe5df; }
 .tag small { display: none; position: absolute; top: 100%; left: 50%; translate: -50% 0; width: max-content; max-width: 300px; padding: 5px 12px 7px; background: var(--ink); color: var(--bone); font-size: 14.5px; line-height: 1.5; white-space: normal; text-align: center; }
 .thing:is(:hover, :focus-visible) .tag { background: var(--ink); color: var(--bone); z-index: 13; } .thing:is(:hover, :focus-visible) i { color: var(--lamp); }
 .thing:focus-visible .tag { outline: 3px solid var(--lamp); outline-offset: 2px; }
-@media (hover: hover) { .thing:is(:hover, :focus-visible) small { display: block; } }
+@media (hover: hover) and (min-width: 701px) { .thing:is(:hover, :focus-visible) small { display: block; } }       /* a narrow picture has no room for them */
 /* Close to the right edge the titles run to the left */
-@media (min-width: 701px) { .thing:is([data-room=anime-room], [data-room=workshop]) small { left: auto; right: 0; translate: none; } }
+.thing:is([data-room=anime-room], [data-room=workshop]) small { left: auto; right: 0; translate: none; }
 
 .lower { width: min(1168px, 100% - 80px); margin: 0 auto; padding: 46px 0 60px; display: grid; grid-template-columns: minmax(0, 1fr) 342px; gap: 40px 56px; align-items: start; }
 .lower :focus-visible { outline-color: var(--port); }
@@ -34,7 +34,8 @@ body.home { background: #dfe5df; }
 .latest li { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; justify-content: space-between; } .latest li a, .latest p a { display: inline-block; padding: 3px 0; } .latest small { font-size: 14.5px; } .latest p { margin-top: 6px; }
 .side button { padding: 10px 22px; background: var(--ink); color: var(--bone); font-weight: 700; } .side button:hover { background: #a3301d; }
 
-/* Too narrow for the words to stand beside the records */
+/* Too narrow for the words to stand beside the records; sooner, when there is a line more of them */
+@media (max-width: 1440px) { .hi:where(:has(.who)) { position: static; width: auto; padding: 20px 40px 22px; background: var(--ink); } .hi:where(:has(.who)) br { display: none; } .hi:where(:has(.who)) p { max-width: 46em; } }
 @media (max-width: 1180px) { .hi { position: static; width: auto; padding: 20px 40px 22px; background: var(--ink); } .hi h1 { font-size: 30px; } .hi br { display: none; } .hi p { max-width: 46em; } }
 @media (max-width: 1000px) { .lower { grid-template-columns: minmax(0, 1fr); } .hi { padding-inline: 14px; } .tag { font-size: 14.5px; padding-inline: 8px; } }
 @media (max-width: 700px) {

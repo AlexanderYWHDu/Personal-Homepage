@@ -44,6 +44,20 @@ test.describe('英文浏览器', () => {
     await page.reload(); await expect(page.getByTestId('lang')).toHaveText('中文'); await arrive(page, '/ashore/'); await expect(page).toHaveURL(/\/en\/$/);
   });
 });
+for (const [reader, at_, other] of [[READER, '', 'zh'], [{ locale: 'zh-CN', timezoneId: 'Asia/Shanghai' }, 'en/', 'en']] as const) test.describe(`读 ${reader.locale} 的人`, () => {
+  test.use(reader);
+  test('那一行“也有另一种语言”在每一种页上都看得清', async ({ page }) => {
+    const both = articles(site).find((o) => o.body.zh !== undefined && o.body.en !== undefined)!;
+    for (const path of ['record-shop/', 'arcade/', 'writing/', `writing/${both.id}/`, 'about/']) {
+      await page.goto(`/ashore/${at_}${path}`); expect(await reads(page), path).toMatch(new RegExp(`^${other}`)); await expect(notice(page), path).toBeVisible();
+      const ratio = await notice(page).getByRole('link').evaluate((a) => {
+        const light = (c: string) => { const [r, g, b] = c.match(/[\d.]+/g)!.slice(0, 3).map((n) => { const v = Number(n) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }) as [number, number, number]; return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const [x, y] = [light(getComputedStyle(a).color), light(getComputedStyle(a.closest('.also-in')!).backgroundColor)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05);
+      });
+      expect(ratio, path).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
 test.describe('英文浏览器，人在上海', () => {
   test.use({ locale: 'en-US', timezoneId: 'Asia/Shanghai' });
   test('用中文', async ({ page }) => { await page.goto('/ashore/en/'); await expect(page).toHaveURL(/5191\/ashore\/$/); });

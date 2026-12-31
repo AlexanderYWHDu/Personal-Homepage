@@ -23,7 +23,7 @@ test('最近：新的在前；同一天放上来的按栏目轮流，不会连�
 test('年月：2026.12，Dec 2026', () => { expect(month('2026-12-29', 'zh')).toBe('2026.12'); expect(month('2026-12-29', 'en')).toBe('Dec 2026'); expect(month('2027-01-02', 'zh')).toBe('2027.01'); });
 test('桌上八样东西各去一个栏目，写着名字和件数；空的栏目不写 0', () => {
   const html = home(), all = rooms(site); expect([...html.matchAll(/class="thing" data-room="([^"]+)" href="\.\.\/ashore\/([^"]+)\/"/g)].map((m) => [m[1], m[2]])).toEqual(SECTIONS.map((id) => [id, id]));
-  for (const r of all) expect(html).toContain(`<b>${site.copy[`in-${r.place.id}`]!.zh}</b> <i>${r.works.length + r.tracks.length}</i>`);
+  for (const r of all) expect(html).toContain(`<b>${site.copy[`in-${r.place.id}`]!.zh}</b>${r.works.length + r.tracks.length ? ` <i>${r.works.length + r.tracks.length}</i>` : ''}`);
   expect(home({ ...site, works: [], tracks: [] })).not.toContain('<i>');
 });
 test('近况没写就没有那一块；“做什么的”写了才出现', () => {

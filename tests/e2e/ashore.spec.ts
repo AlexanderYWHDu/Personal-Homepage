@@ -120,6 +120,24 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [900, 800], [390, 844]
     for (const id of ROOMS) { const hit = await page.evaluate(([x, y]) => { const p = document.querySelector('.painting')!; p.scrollIntoView(); let b = p.getBoundingClientRect(); scrollBy(0, b.top + (b.height * y!) / 100 - innerHeight / 2); b = p.getBoundingClientRect(); return document.elementFromPoint(b.left + (b.width * x!) / 100, b.top + (b.height * y!) / 100)?.closest<HTMLElement>('.thing')?.dataset.room; }, lies[id]!.at); expect(hit, `${lang}${id}`).toBe(id); }
   }
 });
+for (const width of [390, 900]) test(`主页，${width} 宽：打开菜单，每一项都在最上面；点“近况”跳过去，菜单也收起来`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  for (const lang of LANGS) {
+    await page.goto(`/ashore/${lang}`, INSIDE); await page.evaluate(() => document.fonts.ready); await page.locator('details.menu summary').click(); const links = page.locator('details.menu nav a'); await expect(links).toHaveCount(12);
+    const under = await links.evaluateAll((l) => l.flatMap((a) => { const b = a.getBoundingClientRect(); return [0.05, 0.5, 0.95].filter((k) => document.elementFromPoint(b.left + b.width * k, b.top + b.height / 2)?.closest('a') !== a).map(() => a.textContent); })); expect(under, lang).toEqual([]);
+    const covered = await page.locator('details.menu nav').evaluate((n) => { const b = n.getBoundingClientRect(), out: string[] = []; for (let x = b.left + 4; x < b.right; x += 12) for (let y = b.top + 4; y < Math.min(b.bottom, innerHeight); y += 12) { const e = document.elementFromPoint(x, y); if (e && !n.contains(e)) out.push(e.textContent!); } return [...new Set(out)]; }); expect(covered, lang).toEqual([]);
+    await links.filter({ hasText: lang ? 'Now' : '近况' }).click(); await expect(page.locator('#now')).toBeInViewport(); await expect(page.locator('details.menu')).not.toHaveAttribute('open');
+  }
+});
+for (const width of [1920, 1441, 1366, 1280, 1181, 1000, 390]) test(`主页：“做什么的”写得长，那段话也不压着画里的东西，${width} 宽`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  for (const lang of LANGS) {
+    await page.goto(`${STRESS}/ashore/${lang}`, { referer: `${STRESS}/` }); await page.evaluate(() => document.fonts.ready); await expect(page.locator('.hi .who')).toBeVisible();
+    const lies = Object.entries((width > 700 ? desk.wide : desk.tall).things as unknown as Record<string, { hit: [number, number][] }>).map(([id, o]) => [id, o.hit] as const);
+    const under = await page.evaluate((all) => { const p = document.querySelector('.painting')!.getBoundingClientRect(), h = document.querySelector('.hi')!.getBoundingClientRect(); return all.filter(([, hit]) => hit.some(([x, y]) => { const a = p.left + (p.width * x) / 100, b = p.top + (p.height * y) / 100; return a > h.left && a < h.right && b > h.top && b < h.bottom; })).map(([id]) => id); }, lies);
+    expect(under, `${lang}${width}`).toEqual([]); expect(await wide(page)).toBeLessThanOrEqual(0);
+  }
+});
 test('主页：点画里的东西到它的栏目', async ({ page }) => {
   await page.goto('/ashore/'); const b = (await page.locator('.painting').boundingBox())!, [x, y] = desk.wide.things['anime-room'].at as [number, number]; await page.mouse.click(b.x + (b.width * x) / 100, b.y + (b.height * y) / 100); await expect(page).toHaveURL(/\/ashore\/anime-room\/$/);
 });
@@ -128,8 +146,14 @@ test('主页：鼠标移上去、键盘走到，都说出里面有什么，整�
     await page.setViewportSize({ width, height: 800 }); await page.goto(`/ashore/${lang}`, INSIDE);
     for (const [i, id] of ROOMS.entries()) {
       const t = thing(page, id), inside = t.locator('small'); await expect(inside).toBeHidden(); if (i % 2) await t.locator('.tag').hover(); else { await page.keyboard.press('Tab'); await t.focus(); } await expect(inside).toBeVisible(); await expect(inside).not.toBeEmpty();
-      const b = (await inside.boundingBox())!; expect(b.x, `${lang}${width} ${id}`).toBeGreaterThanOrEqual(0); expect(b.x + b.width, `${lang}${width} ${id}`).toBeLessThanOrEqual(width); if (i % 2) await page.mouse.move(5, 300); else { await expect(t.locator('.tag')).toHaveCSS('outline-style', 'solid'); await t.blur(); }
+      const b = (await inside.boundingBox())!; expect(b.x, `${lang}${width} ${id}`).toBeGreaterThanOrEqual(0); expect(b.x + b.width, `${lang}${width} ${id}`).toBeLessThanOrEqual(width); expect(await wide(page), `${lang}${width} ${id}`).toBeLessThanOrEqual(0); if (i % 2) await page.mouse.move(5, 300); else { await expect(t.locator('.tag')).toHaveCSS('outline-style', 'solid'); await t.blur(); }
     }
+  }
+});
+test('主页：窗口窄，用鼠标移上去、键盘走到，也不把页面撑宽', async ({ page }) => {
+  for (const width of [700, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto('/ashore/en/', INSIDE);
+    for (const id of ROOMS) { const tag = thing(page, id).locator('.tag'); await tag.hover(); await expect(tag).toHaveCSS('background-color', 'rgb(20, 41, 47)'); expect(await wide(page), `${width} ${id}`).toBeLessThanOrEqual(0); await expect(tag.locator('small')).toBeHidden(); }
   }
 });
 test.describe('触屏', () => {

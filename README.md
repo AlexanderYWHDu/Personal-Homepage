@@ -71,7 +71,7 @@ mine: { zh: …, en: … }     # 我的话：你自己想说的一句
 
 `talk` 也可以不写，游戏里会自动只说 `note` 那一句。
 
-**小车第一次自己上路以后**，这几处要一起改：`works/project-1-learning-ros2.yaml` 的 `state` 和对话里的 `state` 那段、`now.yaml`、`items.yaml` 里 `ros-car` 的 `memory`，还有 `bottles/10-car.yaml`。
+**小车第一次自己上路以后**，这几处要一起改：`works/project-1-learning-ros2.yaml` 的 `state` 和对话里的 `state` 那段、`now.yaml`、`items.yaml` 里 `ros-car` 的 `memory`，还有 `bottles/10-car.yaml` 和 `bottles/15-rest.yaml`。
 
 **出发地和出发日期**：日志最后一页有这两栏，现在写着“被水泡开了”。想填的时候在 `me.yaml` 里加上，可以只填一个。都要加引号：地名里的逗号、日期里的点，不加引号会读错：
 
@@ -139,7 +139,7 @@ image: cover.jpg                # 可以不写
 
 **RSS**：`/ashore/feed.xml` 和 `/ashore/en/feed.xml`，自动生成，有写了 `added` 的作品和写了完整日期（年月日）的随笔、长文，最多三十条。
 
-**重画网页上的图片**：桌子、各栏目的背景和四件东西的图，是用游戏的模型画出来的，放在 `public/ashore/img/`。房间改了样子、加了物品，或者换了第一张唱片（桌上那张封面写着它的名字）以后重画，不用先 build：
+**重画网页上的图片**：桌子、各栏目的背景和四件东西的图，是用游戏的模型画出来的，放在 `public/ashore/img/`。房间改了样子、加了物品，或者换了最前面的两张唱片、给它们放了封面（桌上靠墙的就是这两张）以后重画，不用先 build：
 
 ```
 node scripts/ashore-pictures.mjs            # 全部，一分钟左右

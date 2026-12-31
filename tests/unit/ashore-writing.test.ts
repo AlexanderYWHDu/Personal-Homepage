@@ -36,7 +36,7 @@ test('关于：写的那几段、“做什么的”、四件东西的平常话�
   for (const lang of ['zh', 'en'] as const) {
     const h = html(lang === 'zh' ? 'ashore/about/' : 'ashore/en/about/').replaceAll('&#39;', "'"), has = (s: string) => expect(h).toContain(s);
     for (const o of site.items) { has(o.name[lang]); has(o.plain![lang]); expect(h).not.toContain(o.memory[lang]); has(`ashore/img/item-${o.id}.webp`); }
-    for (const o of site.contact) has(`href="${o.url}"`); has(`href="${site.me.repo}"`); has(site.copy.siteText![lang].trim()); has(`?lang=${lang}`); has('arcade/#rewrite'); has('workshop/#learning-ros2'); has('img/table.webp');
+    for (const o of site.contact) has(`href="${o.url}"`); has(`href="${site.me.repo}"`); has(site.copy.siteText![lang].trim()); has(`?lang=${lang}`); for (const [id, to] of [['rewrite', 'arcade/#rewrite'], ['learning-ros2', 'workshop/#learning-ros2']] as const) expect(h.includes(to), id).toBe(site.works.some((w) => w.id === id)); has('img/table.webp');
     for (const s of site.skills) { expect(h).not.toContain(s.intro[lang]); expect(h).not.toContain(s.cares[lang]); }
   }
 });

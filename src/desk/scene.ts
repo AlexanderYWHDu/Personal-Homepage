@@ -1,7 +1,8 @@
 // The desk on the front page of ashore/. Never part of the site: scripts/ashore-pictures.mjs opens it on the development server,
 // and keeps the painting and where the things in it lie. Run that again after changing anything here.
 import * as THREE from 'three';
-import type { Work } from '../content/types.ts';
+import site from 'virtual:site';
+import type { SiteWork } from '../content/types.ts';
 import { buildCar } from '../rooms/car.ts';
 import { cover } from '../rooms/covers.ts';
 import { buildHeadphones } from '../rooms/headphones.ts';
@@ -11,26 +12,28 @@ import { buildMidi } from '../rooms/midi.ts';
 import { createPaint } from '../stage/paint.ts';
 import { LEVELS } from '../stage/quality.ts';
 import { fewer, hull, within, type Point } from './hull.ts';
+import { leaning } from './records.ts';
 
 /** Percentages of the picture. `hit` goes round what can be seen of the thing, `tag` is the middle of its label, `at` a place where nothing covers it. */
 export interface Spot { hit: Point[]; tag: Point; at: Point }
 export type Things = Record<string, Spot>;
 export type Shape = 'wide' | 'tall' | 'share' | 'top';
 
-const WALL = -2.3;
+const WALL = -2.3, RECORDS = leaning(site.works);
 
 /** Each of them round its own middle, standing on the table. */
 const THINGS: Record<string, (kit: Kit, g: THREE.Group, tall: boolean) => void> = {
   // Two sleeves leaning on the wall, a disc half out
   'record-shop'(kit, g) {
     const { mat, cyl } = kit, edge = mat('#d8cba8'), side = { w: 1.62, h: 1.62 };
-    const sleeve = (x: number, z: number, ry: number, lean: number, title: string, by: string, paper: { paper: string; tint: string; ink: string }) => {
+    const sleeve = (x: number, z: number, ry: number, lean: number, w: SiteWork, paper: { paper: string; tint: string; ink: string }) => {
       const s = put(g, x, z, ry); s.rotation.x = lean;
-      cover(kit, s, { title: { zh: title, en: title }, by: { zh: by, en: by } } as Work, side, paper, edge).position.y = 0.81;
+      cover(kit, s, w, side, paper, edge).position.y = 0.81;
       return s;
     };
-    sleeve(0.28, -0.22, 0.16, -0.16, 'Ants From Up There', 'Black Country, New Road', { paper: '#8fb0b8', tint: '#dfe6dc', ink: '#17272d' });
-    const front = sleeve(-0.28, 0.22, 0.24, -0.2, '恋人へ', 'Lamp', { paper: '#d9c08e', tint: '#c0663f', ink: '#2b2320' });
+    const [first, second] = RECORDS; if (!first) throw new Error('桌上那张唱片要用作品里的第一张：唱片那一栏至少要有一张 featured');
+    if (second) sleeve(0.28, -0.22, 0.16, -0.16, second, { paper: '#8fb0b8', tint: '#dfe6dc', ink: '#17272d' });
+    const front = sleeve(-0.28, 0.22, 0.24, -0.2, first, { paper: '#d9c08e', tint: '#c0663f', ink: '#2b2320' });
     cyl(front, 0.76, 0.76, 0.02, mat('#17181b', { roughness: 0.35 }), -0.5, 0.82, -0.03, 60).rotation.x = Math.PI / 2;
     cyl(front, 0.25, 0.25, 0.022, mat('#c9482f'), -0.5, 0.82, -0.028, 40).rotation.x = Math.PI / 2;
   },
@@ -145,7 +148,9 @@ export function spots(drawn: Uint8Array, width: number, height: number, tags: Re
 
 /** Paints the desk. The things come with it, except for the bare table. */
 export async function drawDesk(shape: Shape): Promise<{ png: string; width: number; height: number; things: Things }> {
-  await Promise.all(['700 96px "Noto Serif SC Variable"', '600 32px "Noto Serif SC Variable"'].map((f) => document.fonts.load(f, '恋人へ Ants From Up There Lamp')));
+  await Promise.all(['700 96px "Noto Serif SC Variable"', '600 32px "Noto Serif SC Variable"'].map((f) => document.fonts.load(f, RECORDS.map((w) => `${w.title.en} ${w.by?.en ?? ''}`).join(' '))));
+  let covers = Promise.resolve(); const loads = THREE.DefaultLoadingManager;
+  loads.onStart = () => { covers = new Promise((done) => { loads.onLoad = done; }); };                 // the real covers, once there are any
   const [width, height] = SIZES[shape], scene = new THREE.Scene(), kit = makeKit(scene, 77), { mat, plane, texture, strokes } = kit, tall = shape === 'tall';
   plane(30, 12, mat('#ffffff', { map: texture(1024, 512, strokes('#5f8791', ['#6d959e', '#52798a', '#78a09f', '#5a8290', '#83a39a'], 420, 210), [2, 1]) }), [0, 4, WALL], 0, 0);
   plane(30, 15, mat('#ffffff', { map: texture(1024, 512, strokes('#94694a', ['#a27855', '#80583d', '#ab835f', '#8b6246', '#9d7a63'], 260, 420), [3, 1.6]) }), [0, 0, WALL + 7.5], -Math.PI / 2, 0);
@@ -169,7 +174,7 @@ export async function drawDesk(shape: Shape): Promise<{ png: string; width: numb
   const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setSize(width, height, false);
   const paint = createPaint(renderer); paint.setSize(width, height); paint.set(LEVELS[0]!, true);
-  for (let i = 0; i < 3; i++) paint.render(scene, cam);
+  await covers; for (let i = 0; i < 3; i++) paint.render(scene, cam);
   const png = canvas.toDataURL('image/png');
 
   const tags = Object.fromEntries(Object.entries(places).map(([name, { at: [x, y], tag }]) => {

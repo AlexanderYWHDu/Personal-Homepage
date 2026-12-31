@@ -33,8 +33,14 @@ const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 
 const statTable = z.strictObject({ mind: value5, spirit: value5, body: value5, hands: value5 });
 const itemTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text, plain: text.optional() }));
 const shelf = z.record(z.string(), z.array(z.strictObject({ name: text, image: z.string().optional() })).nullable());
+/** Whether the calendar has it. A year alone, or words, may stand; a month or a day written out has to exist. */
+function there(date?: string): boolean {
+  const [, y, m, d] = /^(\d{4})\s*[-./年]\s*(\d+)(?:\s*[-./月]\s*(\d+))?/.exec(date ?? '') ?? []; if (!y) return true;
+  const at = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d ?? 1))); return at.getUTCMonth() === Number(m) - 1 && at.getUTCDate() === Number(d ?? 1);
+}
 /** Left empty is not written. YAML reads a bare 2026.10 as the number 2026.1, so only whole years may go without quotes. */
-const date = z.union([z.string().transform((s) => s.trim() || undefined), z.number().int().transform(String), z.null().transform(() => undefined)], '日期要加引号，比如 "2026.10"').optional();
+const date = z.union([z.string().transform((s) => s.trim() || undefined), z.number().int().transform(String), z.null().transform(() => undefined)], '日期要加引号，比如 "2026.10"')
+  .refine((s) => there(s), { error: (o) => `${String(o.input)}：没有这一天` }).optional();
 const meTable = z.strictObject({ name: str, repo: url.optional(), from: text.nullish().transform((v) => v ?? undefined), date });
 const letter = {
   id, draft: z.literal(true).optional(), title: text, date,
