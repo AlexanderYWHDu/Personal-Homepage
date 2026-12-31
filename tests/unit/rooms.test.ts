@@ -6,7 +6,7 @@ import { validate } from '../../src/content/validate.ts';
 import { KINDS } from '../../src/rooms/surface.ts';
 import { UNTOUCHED, type Room } from '../../src/rooms/types.ts';
 import { hidden, onScreen, stubDocument, trackDisposals, written } from './scene.ts';
-import { SCENES } from './scenes.ts';
+import { ALL, SCENES } from './scenes.ts';
 
 const content = validate(readContentDir('content')).content!;
 const builders: Record<string, () => Promise<(works: Work[]) => Room>> = {
@@ -225,10 +225,8 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
   expect(bump(buildWorkshop(works, { lit: ['workshop'], bottles: [], holes: [], playing: false, ready: [] }))).toBe(0);
 });
 
-/** Rooms whose every surface has been given something to be made of. */
-const DONE = ['record-shop', 'shore', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room'];
 const every = (o: THREE.Object3D, see: (m: THREE.Mesh) => void) => o.traverse((m) => { if (m instanceof THREE.Mesh) see(m); });
-test.each(DONE)('%s：每样东西都说得出是什么做的', async (id) => {
+test.each(ALL)('%s：每样东西都说得出是什么做的', async (id) => {
   stubDocument(); const room = SCENES[id]!(UNTOUCHED), kinds: string[] = [];
   const thing = (o: THREE.Object3D | null): boolean => !!o && (o.userData.thing === true || thing(o.parent));      // the car, the piano, the headphones and the bird are the same here as in your hands
   every(room.scene, (o) => { for (const m of [o.material].flat() as THREE.Material[]) if (m.visible && !thing(o)) { expect(m.userData.kind, `${o.geometry.type} ${JSON.stringify(o.userData)}`).toBeTruthy(); if ((KINDS as readonly string[]).includes(m.userData.kind)) kinds.push(m.userData.kind); } });
@@ -308,4 +306,24 @@ test('编曲间的主角是屏幕的紫光，投影子；吊灯弱下去，还�
   const { room, it } = thingIn('composition-room', 'computer'), [light, ...more] = cast(room); expect(more).toHaveLength(0); expect(light!.userData.part).toBe('glow'); expect(light!.color.b).toBeGreaterThan(light!.color.g * 1.2); expect(place(light!).distanceTo(new THREE.Box3().setFromObject(it, true).getCenter(new THREE.Vector3()))).toBeLessThan(1);
   const lamp = named(room.scene, 'moving')[0] as THREE.PointLight; expect(lamp.intensity).toBeLessThanOrEqual(8); expect(sky(room)).toBeLessThanOrEqual(0.9);
   const greys = named(room.scene, 'dust'); expect(greys.length).toBeGreaterThan(0); room.dispose();
+});
+
+test('走廊两盏灯各投各的影子，中间是暗的', () => {
+  const { room } = thingIn('corridor', 'aft'), over: THREE.Light[] = []; room.scene.traverse((o) => { if (o instanceof THREE.Light && o.castShadow) over.push(o); });
+  const z = over.map((l) => place(l).z).sort((a, b) => a - b); expect(z).toHaveLength(2); expect(z[0]).toBeLessThan(-1.5); expect(z[1]).toBeGreaterThan(1.5); expect(sky(room)).toBeLessThanOrEqual(0.7); room.dispose();
+});
+test('走廊的扶栏在每扇房门旁边磨出了木头', () => {
+  const { room } = thingIn('corridor', 'aft'), bare = named(room.scene, 'bare').map((o) => new THREE.Box3().setFromObject(o, true).getCenter(new THREE.Vector3()));
+  for (const h of room.hotspots.filter((x) => x.userData.talk.startsWith('place:'))) { const at = place(h); expect(bare.filter((p) => Math.sign(p.x) === Math.sign(at.x) && Math.abs(p.z - at.z) < 1.2).length, h.userData.talk).toBeGreaterThan(0); } room.dispose();
+});
+test('动力室两个主角：炉火，和沙格里漏下来的冷光', () => {
+  const { room, it } = thingIn('aft', 'chute'), [cold, ...more] = cast(room); expect(more).toHaveLength(0); expect(cold!.userData.part).toBe('grille'); expect(cold!.color.b).toBeGreaterThan(cold!.color.r); const g = new THREE.Box3().setFromObject(it, true).getCenter(new THREE.Vector3()), p = place(cold!); expect(Math.hypot(p.x - g.x, p.z - g.z)).toBeLessThan(1.6);
+  const warm: THREE.PointLight[] = []; room.scene.traverse((o) => { if (o instanceof THREE.PointLight && o.intensity > 0) warm.push(o); }); const fire = named(room.scene, 'fire').find((o): o is THREE.PointLight => o instanceof THREE.PointLight)!; expect(Math.max(...warm.map((l) => l.intensity))).toBe(fire.intensity); expect(sky(room)).toBeLessThanOrEqual(0.7); room.dispose();
+});
+test('船长室的夕阳从西窗进来，落在地板和西边的柜子上', () => {
+  const { room } = thingIn('fore', 'helm'), [sun, ...more] = cast(room); expect(more).toHaveLength(0); expect(sun!.userData.part).toBe('sun'); expect(place(sun!).x).toBeLessThan(-3); expect(sun!.color.r).toBeGreaterThan(sun!.color.b * 1.5); expect(sky(room)).toBeLessThanOrEqual(0.9);
+  const casts: THREE.Mesh[] = [], stand: THREE.Mesh[] = [], axis = place(sun!.target).sub(place(sun!)).normalize(); every(room.scene, (o) => { if (o.castShadow) casts.push(o); if (o.material instanceof THREE.Material && (KINDS as readonly string[]).includes(o.material.userData.kind)) stand.push(o); });
+  const lit = (p: THREE.Vector3) => { const d = place(sun!).sub(p), way = d.clone().normalize(); return way.clone().negate().dot(axis) > Math.cos(sun!.angle) && !new THREE.Raycaster(p, way, 0.02, d.length()).intersectObjects(casts, false).length; };
+  let bright = 0, dark = 0; for (let x = -2.6; x < 2.4; x += 0.15) for (let z = -2.2; z < 2.2; z += 0.15) { const hit = new THREE.Raycaster(new THREE.Vector3(x, 1.5, z), new THREE.Vector3(0, -1, 0)).intersectObjects(stand, false)[0]; if (hit) if (lit(hit.point)) bright++; else dark++; }
+  expect(bright).toBeGreaterThanOrEqual(30); expect(dark).toBeGreaterThan(bright); room.dispose();
 });
