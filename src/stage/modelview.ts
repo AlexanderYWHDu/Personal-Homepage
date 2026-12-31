@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildModelScene } from '../rooms/model.ts';
 import { createPaint } from './paint.ts';
-import { LEVELS } from './quality.ts';
+import { forPhone, LEVELS } from './quality.ts';
 
 let line = Promise.resolve();
 /** They are built one to a frame, however many are asked for at once. */
@@ -22,7 +22,7 @@ export async function createModelView(canvas: HTMLCanvasElement, o: { id: string
   } catch { return null; }
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const paint = createPaint(renderer), shown = buildModelScene(o.id);
+  const paint = createPaint(renderer), shown = buildModelScene(o.id), small = matchMedia('(pointer: coarse)').matches;
   let turned = 0, grabbed: number | null = null, live = o.live, stale = 0, ready = false, gone = false;
 
   const draw = (now: number) => {
@@ -45,7 +45,7 @@ export async function createModelView(canvas: HTMLCanvasElement, o: { id: string
     if (!w || !h) return;
     const r = Math.min(window.devicePixelRatio, 2);              // small enough to paint at full sharpness
     renderer.setPixelRatio(r); renderer.setSize(w, h, false);
-    paint.setSize(Math.round(w * r), Math.round(h * r)); paint.set(LEVELS[0]!, o.painted);
+    paint.setSize(Math.round(w * r), Math.round(h * r)); paint.set(small ? forPhone(LEVELS[0]!) : LEVELS[0]!, o.painted);
     shown.camera.aspect = w / h; shown.camera.updateProjectionMatrix();
     redraw();                                                    // resizing wipes the canvas
   };

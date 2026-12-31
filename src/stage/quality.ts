@@ -1,11 +1,21 @@
-export interface Quality { scale: number; samples: 3 | 2; relief: boolean }
+export interface Quality {
+  scale: number; samples: 3 | 2; relief: boolean;
+  /** The smallest strokes. */
+  fine: boolean;
+  /** Darkness where things meet, worked out from the picture. */
+  contact: boolean;
+  /** The last set of waves. */
+  waves: boolean;
+}
 
 export const LEVELS: Quality[] = [
-  { scale: 1, samples: 3, relief: true },
-  { scale: 0.8, samples: 3, relief: true },
-  { scale: 0.8, samples: 2, relief: true },
-  { scale: 0.65, samples: 2, relief: false },
+  { scale: 1, samples: 3, relief: true, fine: true, contact: true, waves: true },
+  { scale: 0.8, samples: 3, relief: true, fine: true, contact: true, waves: true },
+  { scale: 0.8, samples: 2, relief: true, fine: false, contact: false, waves: false },
+  { scale: 0.65, samples: 2, relief: false, fine: false, contact: false, waves: false },
 ];
+/** The same picture on a small screen that runs on a battery. */
+export const forPhone = (q: Quality): Quality => ({ ...q, fine: false, contact: false, waves: false });
 
 const BUDGET = 1_000_000;   // pixels the oil filter paints at most; the canvas itself stays sharp-sized
 

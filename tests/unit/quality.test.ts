@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { createGovernor, LEVELS, renderSize, TARGET } from '../../src/stage/quality.ts';
+import { createGovernor, forPhone, LEVELS, renderSize, TARGET } from '../../src/stage/quality.ts';
 
 const gov = (ms: number) => createGovernor(ms, () => {});
 const feed = (g: ReturnType<typeof gov>, ms: number, count: number, visible = true) => { for (let i = 0; i < count; i++) g.frame(ms, visible); };
@@ -25,3 +25,9 @@ test('大窗口画的像素有上限，长宽比不变', () => {
 });
 test('降档在上限之内继续缩小', () => { const [w] = renderSize(1460, 1080, 1, 0.8); expect(w).toBeCloseTo(renderSize(1460, 1080, 1, 1)[0] * 0.8, -1); });
 test('再小也至少一个像素', () => expect(renderSize(1, 1, 1, 0.65)).toEqual([1, 1]));
+test('四档；往下只减不增；手机不画最细那层，不在屏幕上算暗影，少一组浪', () => {
+  expect(LEVELS).toHaveLength(4); const extras = ['relief', 'fine', 'contact', 'waves'] as const;
+  for (const k of ['fine', 'contact', 'waves'] as const) expect(LEVELS.map((q) => q[k]), k).toEqual([true, true, false, false]);
+  for (let i = 1; i < 4; i++) { const was = LEVELS[i - 1]!, q = LEVELS[i]!; expect(q.scale).toBeLessThanOrEqual(was.scale); expect(q.samples).toBeLessThanOrEqual(was.samples); for (const k of extras) expect(Number(q[k])).toBeLessThanOrEqual(Number(was[k])); }
+  for (const q of LEVELS) expect(forPhone(q)).toEqual({ ...q, fine: false, contact: false, waves: false });
+});

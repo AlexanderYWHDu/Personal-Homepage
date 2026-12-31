@@ -3,7 +3,7 @@ import type { Room } from '../rooms/types.ts';
 import { createRig, type Rig } from './camera.ts';
 import type { Studio } from './studio.ts';
 import { landing, walk, WAY_MS, type Step, type Way } from './ways.ts';
-import { createGovernor, LEVELS, renderSize, TARGET } from './quality.ts';
+import { createGovernor, forPhone, LEVELS, renderSize, TARGET } from './quality.ts';
 
 export interface Hover { talk: string; x: number; y: number }
 export interface Stage {
@@ -40,11 +40,12 @@ export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): 
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
 
   const governor = createGovernor(o.mobile ? TARGET.mobile : TARGET.desktop, () => size());
+  const quality = () => { const q = LEVELS[governor.level]!; return o.mobile ? forPhone(q) : q; };
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio;
     if (!w || !h) return;
     canvas.dataset.quality = String(governor.level);            // for measuring; nothing reads it
-    const q = LEVELS[governor.level]!;
+    const q = quality();
     renderer.setPixelRatio(Math.min(dpr, 2)); renderer.setSize(w, h, false);
     const [pw, ph] = renderSize(w, h, dpr, q.scale); outline.setSize(pw, ph); paint.setSize(pw, ph); paint.set(q, painted);
     skip = false;                                               // resizing wipes the canvas
@@ -69,7 +70,7 @@ export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): 
     }
     cam.position.set(pose.eye[0], pose.eye[1] + Math.sin(t * 0.7) * 0.006 * k, pose.eye[2]);
     cam.rotation.set(-0.045 + pitch, pose.yaw, Math.sin(t * 0.45) * 0.006 * k);
-    room.update(t, { calm: o.calm, talking });
+    room.update(t, { calm: o.calm, talking, spare: !quality().waves });
     paint.render(room.scene, cam, dim);
     if (canvas.style.visibility) canvas.style.visibility = '';
     if (hint && now > hint) { hint = 0; mark(); }
@@ -140,7 +141,7 @@ export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): 
       return true;
     },
     hurry() { if (trip) trip.began = -Infinity; },
-    setPaint(on) { painted = on; paint.set(LEVELS[governor.level]!, on); },
+    setPaint(on) { painted = on; paint.set(quality(), on); },
     setTalking(on) { talking = on; },
     setCovered(on) { covered = on; },
     onPick(cb) { pick = cb; },
