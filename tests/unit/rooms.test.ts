@@ -226,7 +226,7 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
 });
 
 /** Rooms whose every surface has been given something to be made of. */
-const DONE = ['record-shop', 'shore', 'bookshop', 'screening-room', 'workshop'];
+const DONE = ['record-shop', 'shore', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room'];
 const every = (o: THREE.Object3D, see: (m: THREE.Mesh) => void) => o.traverse((m) => { if (m instanceof THREE.Mesh) see(m); });
 test.each(DONE)('%s：每样东西都说得出是什么做的', async (id) => {
   stubDocument(); const room = SCENES[id]!(UNTOUCHED), kinds: string[] = [];
@@ -282,4 +282,30 @@ test('放映室的光从银幕来，四把座椅里只有第三把磨秃了', ()
   const { room, it } = thingIn('screening-room', 'seats'), light = named(room.scene, 'screen').filter((o): o is THREE.SpotLight => o instanceof THREE.SpotLight); expect(light).toHaveLength(1);
   const at = light[0]!.getWorldPosition(new THREE.Vector3()), to = light[0]!.target.getWorldPosition(new THREE.Vector3()); expect(light[0]!.castShadow).toBe(true); expect(light[0]!.shadow.autoUpdate).toBe(false); expect(at.z).toBeLessThan(-2); expect(to.z).toBeGreaterThan(at.z + 1); expect(light[0]!.color.b).toBeGreaterThan(light[0]!.color.r);
   const seats = named(it, 'seat'); expect(seats).toHaveLength(4); expect(seats.map((s) => named(s, 'bald').length > 0)).toEqual([false, false, true, false]); room.dispose();
+});
+
+const cast = (r: Room) => { const out: THREE.SpotLight[] = []; r.scene.traverse((o) => { if (o instanceof THREE.SpotLight && o.castShadow) out.push(o); }); return out; };
+const sky = (r: Room) => { let h: THREE.HemisphereLight | undefined; r.scene.traverse((o) => { if (o instanceof THREE.HemisphereLight) h = o; }); return h!.intensity; };
+const place = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+
+test('游戏厅的霓虹在墙上和地毯上都有光晕，两台机器高矮不同', () => {
+  const { room, it } = thingIn('arcade', 'cabinets'), halo = named(room.scene, 'halo') as THREE.Mesh[]; for (const h of halo) { expect(kindsOf(h)).toEqual(['glint']); expect(h.castShadow).toBe(false); }
+  /** Which ways the halos face. */
+  const ways = halo.flatMap((h) => { const n = h.geometry.attributes.normal!, m = new THREE.Matrix3().getNormalMatrix(h.matrixWorld); return Array.from({ length: n.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(n, i).applyMatrix3(m).normalize().y); });
+  expect(ways.some((y) => y > 0.9)).toBe(true); expect(ways.some((y) => Math.abs(y) < 0.1)).toBe(true);
+  const tall = named(it, 'machine').map((m) => new THREE.Box3().setFromObject(m, true).max.y); expect(tall).toHaveLength(2); expect(Math.abs(tall[0]! - tall[1]!)).toBeGreaterThan(0.12); room.dispose();
+});
+test('沉思阁的灯有玻璃罩和火苗；只有一把椅子，木头的，坐垫和靠垫是布的', () => {
+  const { room, it } = thingIn('contemplation', 'candle'), flame = named(it, 'flame'); expect(flame.length).toBeGreaterThan(0); expect(named(it, 'chimney')).toHaveLength(1); expect(flame.every((f) => new THREE.Box3().setFromObject(named(it, 'chimney')[0]!, true).containsPoint(new THREE.Box3().setFromObject(f, true).getCenter(new THREE.Vector3())))).toBe(true);
+  const at = (t: number, calm: boolean) => { room.update(t, { calm, talking: false }); room.scene.updateMatrixWorld(true); return flame.map((f) => f.matrixWorld.toArray()); }; expect(at(1.3, false)).not.toEqual(at(2.1, false)); expect(at(3, true)).toEqual(at(9, true));
+  const chair = room.hotspots.find((h) => h.userData.talk === 'contemplation:chair')!, kinds = kindsOf(chair); expect(kinds).toContain('wood'); const soft: THREE.Mesh[] = []; every(chair, (o) => { if ((o.material as THREE.Material).userData.kind === 'cloth') soft.push(o); }); expect(soft.length).toBeGreaterThan(0); expect(soft.every((o) => o.userData.part === 'cushion')).toBe(true); room.dispose();
+});
+test('动漫房有电视的蓝光和透写台的白光，别处暗下来', () => {
+  const { room } = thingIn('anime-room', 'tv'), one = (part: string) => { const l = named(room.scene, part).filter((o): o is THREE.PointLight | THREE.SpotLight => o instanceof THREE.Light); expect(l, part).toHaveLength(1); return l[0]!; };
+  const tv = one('tv'), box = one('lightbox'); expect(tv.color.b).toBeGreaterThan(tv.color.r * 1.25); expect(Math.min(box.color.r, box.color.g, box.color.b) / Math.max(box.color.r, box.color.g, box.color.b)).toBeGreaterThan(0.6); expect(sky(room)).toBeLessThanOrEqual(0.9); room.dispose();
+});
+test('编曲间的主角是屏幕的紫光，投影子；吊灯弱下去，还有人碰的地方没有灰', () => {
+  const { room, it } = thingIn('composition-room', 'computer'), [light, ...more] = cast(room); expect(more).toHaveLength(0); expect(light!.userData.part).toBe('glow'); expect(light!.color.b).toBeGreaterThan(light!.color.g * 1.2); expect(place(light!).distanceTo(new THREE.Box3().setFromObject(it, true).getCenter(new THREE.Vector3()))).toBeLessThan(1);
+  const lamp = named(room.scene, 'moving')[0] as THREE.PointLight; expect(lamp.intensity).toBeLessThanOrEqual(8); expect(sky(room)).toBeLessThanOrEqual(0.9);
+  const greys = named(room.scene, 'dust'); expect(greys.length).toBeGreaterThan(0); room.dispose();
 });
