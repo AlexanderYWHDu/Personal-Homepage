@@ -1,6 +1,6 @@
 # 直接看的那一版（ashore/ 下面那些网页）自己的界面文字。作品、文章、自我介绍都从别的文件来，不写在这里。
 # 给没玩过游戏的人看：不提岛上的房间、看店的和技能。
-homeTitle: { zh: 唱片、书、电影、动漫、游戏, en: "records, books, films, anime, games" }        # 浏览器标签上，跟在名字后面
+homeTitle: { zh: 唱片、书、电影、动漫、游戏, en: "records, books, films, anime, games" } # 浏览器标签上，跟在名字后面
 hi: { zh: 你好，, en: "Hello," }
 iAm: { zh: 我是, en: I’m }
 intro:
@@ -28,11 +28,11 @@ writing: { zh: 文章, en: Writing }
 now: { zh: 近况, en: Now }
 about: { zh: 关于, en: About }
 menu: { zh: 菜单, en: Menu }
-other: { zh: English, en: 中文 }        # 换语言的按钮，写的是另一种语言
-alsoIn: { zh: 这一页有中文版, en: This page is also in English }  # 读者看的语言和这一页不一样时，页首的一行小字
+other: { zh: English, en: 中文 } # 换语言的按钮，写的是另一种语言
+alsoIn: { zh: 这一页有中文版, en: This page is also in English } # 读者看的语言和这一页不一样时，页首的一行小字
 footIsland: { zh: 这个网站还有一个能走进去的版本：一座 3D 的小岛。, en: "There’s also a version of this site you can walk around in: a small island in 3D." }
 island: { zh: 去岛上, en: To the island }
-feed: { zh: 新放上来的, en: what’s new }              # RSS 的标题里，跟在名字后面
+feed: { zh: 新放上来的, en: what’s new } # RSS 的标题里，跟在名字后面
 # 只有读屏念
 skip: { zh: 跳到正文, en: Skip to content }
 sections: { zh: 栏目, en: Sections }
@@ -75,8 +75,8 @@ everything: { zh: 全文, en: Full text }
 synopsis: { zh: 简介, en: What it’s about }
 novels: { zh: 视觉小说, en: Visual novels }
 otherGames: { zh: 其他游戏, en: Other games }
-keysPick: { zh: 选一个, en: Choose }                # 前面画着 ↑↓
-keysOpen: { zh: 打开, en: Open }                    # 前面写着 ENTER
+keysPick: { zh: 选一个, en: Choose } # 前面画着 ↑↓
+keysOpen: { zh: 打开, en: Open } # 前面写着 ENTER
 backToList: { zh: 选别的, en: Pick another }
 part-about: { zh: 是什么, en: What it is }
 part-how: { zh: 怎么做, en: How it works }

@@ -134,12 +134,13 @@
   name:
     zh: 动力室
     en: Engine room
-  before:                         # 进去过之前叫这个
+  before:
+    # 进去过之前叫这个
     name:
       zh: 锁着的门
       en: A locked door
     until: { been: aft }
-  needs: { allKeys: true }        # 集齐了才进得去
+  needs: { allKeys: true } # 集齐了才进得去
   open: true
   level: below
   walls: []
