@@ -2,9 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import { parse } from 'yaml';
-import { pictures as shown } from '../ashore/markdown.ts';
+import { inspect, untranslated } from './check.ts';
 import type { Content, Item, Site, SiteItem, SiteWork, Work } from './types.ts';
-import { validate } from './validate.ts';
 
 const ID = 'virtual:content', SITE = 'virtual:site', IDS = [ID, SITE];
 
@@ -18,8 +17,9 @@ function prose(name: string, text: string): unknown {
 /** The note on how to write one, and what an operating system leaves lying about. */
 const NOT_POSTS = /^(README\.txt|\..*|Thumbs\.db|desktop\.ini)$/i;
 
-export function readContentDir(dir: string): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+/** The content files as they are, by their name under content/. */
+export function readTexts(dir: string): Record<string, string> {
+  const out: Record<string, string> = {};
   for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!e.isFile()) continue;
     const full = join(e.parentPath, e.name), name = relative(dir, full).split(sep).join('/');
@@ -27,11 +27,20 @@ export function readContentDir(dir: string): Record<string, unknown> {
       if (name.startsWith('posts/') && !NOT_POSTS.test(e.name)) throw new Error(`${name}: 这里只放文章，文件名要以小写的 .md 结尾（<编号>.zh.md 或 <编号>.en.md）；图片放进 public/posts/`);
       continue;
     }
-    const text = readFileSync(full, 'utf8').replace(/^\uFEFF/, '');
-    try { out[name] = e.name.endsWith('.md') ? prose(name, text.replace(/\r\n/g, '\n')) : parse(text); } catch (cause) { throw new Error(`${name} 写错了格式：${(cause as Error).message}`, { cause }); }
+    out[name] = readFileSync(full, 'utf8');
   }
   return out;
 }
+
+export function parseTexts(texts: Record<string, string>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [name, raw] of Object.entries(texts)) {
+    const text = raw.replace(/^\uFEFF/, '');
+    try { out[name] = name.endsWith('.md') ? prose(name, text.replace(/\r\n/g, '\n')) : parse(text); } catch (cause) { throw new Error(`${name} 写错了格式：${(cause as Error).message}`, { cause }); }
+  }
+  return out;
+}
+export const readContentDir = (dir: string): Record<string, unknown> => parseTexts(readTexts(dir));
 
 /** Leaves out what only the pages under ashore/ use. For works and items the types see to it that nothing is forgotten. */
 function forGame({ copy, posts, about, now, works, items, ...rest }: Site): Content {
@@ -44,27 +53,17 @@ function forGame({ copy, posts, about, now, works, items, ...rest }: Site): Cont
 export function contentPlugin(root = process.cwd(), quiet = false): Plugin {
   const dir = resolve(root, 'content'), pictures = (kind: string) => resolve(root, 'public', kind);
   const watched = [dir, ...['covers', 'shelves', 'bottles', 'songs', 'posts'].map(pictures)];
+  let building = false;
   return {
     name: 'offshore-content',
+    configResolved: (c) => { building = c.command === 'build'; },
     resolveId: (id) => (IDS.includes(id) ? `\0${id}` : undefined),
     load(id) {
       if (!IDS.some((o) => id === `\0${o}`)) return undefined;
-      const { content, errors, warnings } = validate(readContentDir(dir));
+      const files = readContentDir(dir), left = building ? untranslated(files) : [];
+      if (left.length) this.error(`还有 ${left.length} 处没翻译：\n${left.join('\n')}`);
+      const { content, errors, warnings } = inspect(files, (kind, name) => existsSync(join(pictures(kind), name)));
       if (!content) this.error(`内容有 ${errors.length} 处错误：\n${errors.join('\n')}`);
-      const check = (o: { image?: string }, kind: string, where: string) => {
-        if (o.image && !existsSync(join(pictures(kind), o.image))) { warnings.push(`${where}: public/${kind}/ 里找不到 ${o.image}，先不显示`); delete o.image; }
-      };
-      for (const w of content.works) check(w, 'covers', `works/${w.id}`);
-      for (const b of content.bottles) check(b, 'bottles', `bottles/${b.id}`);
-      for (const b of content.thoughts) check(b, 'bottles', `thoughts/${b.id}`);
-      for (const [name, list] of Object.entries(content.shelves)) for (const o of list) check(o, 'shelves', `shelves/${name} ${o.name.zh}`);
-      const gone = content.posts.flatMap((p) => Object.entries(p.body).flatMap(([lang, text]) => [p.image, ...shown(text)].filter((f): f is string => !!f && !existsSync(join(pictures('posts'), f))).map((f) => `posts/${p.id}.${lang}.md: public/posts/ 里找不到 ${f}`)));
-      if (gone.length) this.error(gone.join('\n'));
-      content.tracks = content.tracks.filter((o) => {
-        const there = existsSync(join(pictures('songs'), o.file));
-        if (!there) warnings.push(`tracks.yaml: public/songs/ 里找不到 ${o.file}，先不列出`);
-        return there;
-      });
       if (!quiet) warnings.forEach((w) => this.warn(w));
       return `export default ${JSON.stringify(id === `\0${SITE}` ? content : forGame(content))}`;
     },
