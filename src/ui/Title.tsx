@@ -25,8 +25,8 @@ export function Title({ game }: { game: Game }) {
         {p.started
           ? <><button type="button" onClick={() => game.resume()}>{t('resume')}</button><button type="button" onClick={() => { game.panel.value = 'restart'; }}>{t('restart')}</button></>
           : <button type="button" onClick={() => game.start()}>{t('wake')}</button>}
+        <a href={pathOf({ kind: 'home' }, lang)}>{t('ashore')} <small>{t('ashoreTitle')}</small></a>
         <div class="quiet">
-          <a href={pathOf({ kind: 'home' }, lang)}>{t('ashoreTitle')}</a>
           <button type="button" data-testid="lang" onClick={() => game.setLang(lang === 'zh' ? 'en' : 'zh')}>{t('otherLang')}</button>
         </div>
       </nav>
