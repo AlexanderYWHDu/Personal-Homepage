@@ -178,7 +178,7 @@ export function buildContemplation(works: Work[]): Room {
   }
   const candle = hotspot('contemplation:candle', 1, [table.x + 0.02, 0.7225, table.z - 0.04]);
   put(candle, (g) => {   // a chamber lamp: a dish with a finger ring, four screws, a turned stem and a pierced gallery to hold the glass
-    lathe(g, [[0, 0], [0.12, 0], [0.142, 0.022], [0.136, 0.024], [0.112, 0.008], [0.04, 0.012], [0.024, 0.03], [0.018, 0.06], [0.034, 0.078], [0.034, 0.088], [0.016, 0.1], [0.014, 0.13], [0.03, 0.15], [0.075, 0.168], [0.084, 0.186], [0.078, 0.188], [0.06, 0.176], [0, 0.176]], brass, 0, 0, 0, 34); add(g, new THREE.TorusGeometry(0.139, 0.005, 6, 40), bright, 0, 0.023, 0).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.034, 0.007, 6, 24), bright, 0, 0.083, 0).rotation.x = Math.PI / 2;
+    lathe(g, [[0, 0], [0.12, 0], [0.142, 0.022], [0.136, 0.024], [0.112, 0.008], [0, 0.008]], paint('brass', '#5e4624', { worn: 0.1 }), 0, 0, 0, 34); lathe(g, [[0.062, 0.008], [0.064, 0.018], [0.052, 0.024], [0.028, 0.034], [0.018, 0.06], [0.034, 0.078], [0.034, 0.088], [0.016, 0.1], [0.014, 0.13], [0.03, 0.15], [0.075, 0.168], [0.084, 0.186], [0.078, 0.188], [0.06, 0.176], [0, 0.176]], brass, 0, 0, 0, 34); add(g, new THREE.TorusGeometry(0.139, 0.005, 6, 40), bright, 0, 0.023, 0).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.034, 0.007, 6, 24), bright, 0, 0.083, 0).rotation.x = Math.PI / 2;
     for (let i = 0; i < 4; i++) cyl(g, 0.011, 0.012, 0.01, black, Math.cos(i * 1.57 + 0.5) * 0.09, 0.015, Math.sin(i * 1.57 + 0.5) * 0.09, 8);
     const loop = add(g, new THREE.TorusGeometry(0.036, 0.008, 6, 20), bright, 0, 0.036, 0.168); loop.rotation.y = Math.PI / 2; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; rod(g, [Math.cos(a) * 0.081, 0.185, Math.sin(a) * 0.081], [Math.cos(a) * 0.086, 0.215, Math.sin(a) * 0.086], 0.004, bright); } add(g, new THREE.TorusGeometry(0.086, 0.005, 6, 36), brass, 0, 0.214, 0).rotation.x = Math.PI / 2;
     // The wax glows by its own flame, not by the room's lamp: that would only bleach it
@@ -228,9 +228,9 @@ export function buildContemplation(works: Work[]): Room {
     g.globalAlpha = 0.5; g.beginPath(); g.arc(322, 138, 74, 0.5, 5.8); g.stroke(); g.beginPath(); g.moveTo(410, 150); g.lineTo(470, 150); g.stroke(); g.globalAlpha = 0.9; g.font = '700 92px Georgia, serif'; g.fillText('?', 300, 170); g.globalAlpha = 1;
   };
   {
-    const g = d.spot(X - 0.06, 1.7, 0, -Math.PI / 2); add(g, new THREE.PlaneGeometry(2.2, 0.8), kit.print({ map: texture(704, 256, wiped) }), 0, 0, 0).castShadow = false; frame(g, 0, 0, 0.0, 2.2, 0.8);
+    const g = new THREE.Group(); g.position.set(X - 0.06, 1.7, 0); g.rotation.y = -Math.PI / 2; add(g, new THREE.PlaneGeometry(2.2, 0.8), kit.print({ map: texture(704, 256, wiped) }), 0, 0, 0); frame(g, 0, 0, 0.0, 2.2, 0.8);
     box(g, 2.16, 0.022, 0.11, pale, 0, -0.46, 0.045); box(g, 2.16, 0.03, 0.012, wood, 0, -0.45, 0.1); for (const x of [-0.8, 0.8]) add(g, cut([[0, 0], [0.085, 0], [0.02, -0.07], [0, -0.09]], 0.03), wood, x, -0.472, -0.01); for (const [x, turn] of [[-0.4, 0.1], [-0.28, -0.2], [0.5, 0.05]] as const) { const chalk = cyl(g, 0.009, 0.009, 0.075, cream, x, -0.44, 0.06, 8); chalk.rotation.set(0, turn, Math.PI / 2); }
-    dab(marks, smear, '#050806', 0.7, 2.75, 1.25, X - 0.02, 1.64, 0, -Math.PI / 2);
+    g.traverse((o) => { o.castShadow = false; }); mergeInto(scene, g); dab(marks, smear, '#050806', 0.7, 2.75, 1.25, X - 0.02, 1.64, 0, -Math.PI / 2);      // so close to the wall a shadow is only a fringe: the dark behind it is painted on
   }
   heap(2.95, 0, -1.95, 9, 0.2, 0.36); under(2.95, -1.95, 0.32, 0.26); heap(3.02, 0, 1.62, 6, -Math.PI / 2, 0.36); under(3.02, 1.62, 0.26, 0.32);
 

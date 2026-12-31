@@ -34,6 +34,10 @@ export function buildCaptainsRoom(_: Outside): Room {
   const kit = makeKit(scene, 579682950), d = dressing(kit), { paint, lathe } = d;
   const { rnd, mat, stuff, add, box, cyl, ball, rod, plane, hotspot, texture, strokes, sideLamp, pendant, under, inside } = kit, dice = own(29);
   const sea = kit.openSea({ astern: 1, level: -1.2, coast: false });
+  {   // the stairs go down further than the water stands outside, so there is none of it where they are
+    const { geometry } = scene.children.find((o) => o.userData.part === 'water') as THREE.Mesh, p = geometry.attributes.position!, all = geometry.index!, dry = (i: number) => Math.abs(p.getX(i) - WELL) < HALF + 0.2 && p.getZ(i) > 0 && p.getZ(i) < Z + 3, kept: number[] = [];
+    for (let i = 0; i < all.count; i += 3) { const three = [0, 1, 2].map((k) => all.getX(i + k)); if (!three.some(dry)) kept.push(...three); } geometry.setIndex(kept);
+  }
   /** Parts of one thing that is clicked as a whole: built apart, then put in as a handful of pieces. */
   const put = (into: THREE.Object3D, build: (g: THREE.Group) => void) => { const g = new THREE.Group(); build(g); mergeInto(into, g); };
 
@@ -163,20 +167,24 @@ export function buildCaptainsRoom(_: Outside): Room {
     for (const x of [-CW / 2 + 0.02, 0, CW / 2 - 0.02]) { box(g, 0.04, CH - 0.12, CD - 0.02, wood, x, CH / 2 + 0.02, 0); box(g, 0.062, CH - 0.16, 0.025, wood, x, CH / 2 + 0.02, front); box(g, 0.016, CH - 0.3, 0.012, deep, x, CH / 2 + 0.02, front + 0.012); box(g, 0.08, 0.04, 0.036, wood, x, CH - 0.085, front + 0.002); }
     const wide = CW / 2 - 0.06, shape = grained(new THREE.ExtrudeGeometry(new THREE.Shape([[-0.5, 0.5], [-0.5, -0.4], [-0.26, -0.485], [0, -0.5], [0.26, -0.485], [0.5, -0.4], [0.5, 0.5]].map(([a, b]) => new THREE.Vector2(a, b))), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateX(-Math.PI / 2), 'y');
     const books = new THREE.InstancedMesh(shape, mat('#ffffff', { roughness: 0.75 }), 135), bands = new THREE.InstancedMesh(grained(new THREE.BoxGeometry(1, 1, 1)), mat('#ffffff', { roughness: 0.6 }), 540), hides = ['#6e3029', '#3a4f66', '#7d6238', '#43574a', '#57372b', '#7a4a32', '#93876a', '#4a3f4c', '#4a2f28', '#5e2c2a', '#34463f', '#7f7a6c'], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), tint = new THREE.Color(); let n = 0, b = 0; g.updateWorldMatrix(true, false);
-    const book = (x: number, y: number, z: number, w: number, h: number, deepness: number, [rx, ry, rz]: P3, color: string, gilt: boolean) => {
-      q.setFromEuler(e.set(rx, ry, rz)); const at = new THREE.Vector3(x, y, z); books.setMatrixAt(n, m4.compose(at, q, new THREE.Vector3(w, h, deepness)).premultiply(g.matrixWorld)); books.setColorAt(n++, tint.set(color).multiplyScalar(0.8 + dice() * 0.4));
+    const book = (x: number, y: number, z: number, w: number, h: number, deepness: number, [rx, ry, rz]: P3, color: string, gilt: boolean, shade = 0.8 + dice() * 0.4) => {
+      q.setFromEuler(e.set(rx, ry, rz)); const at = new THREE.Vector3(x, y, z); books.setMatrixAt(n, m4.compose(at, q, new THREE.Vector3(w, h, deepness)).premultiply(g.matrixWorld)); books.setColorAt(n++, tint.set(color).multiplyScalar(shade));
       const strip = (up: number, out: number, wide: number, tall: number, long: number, c: string, k: number) => { bands.setMatrixAt(b, m4.compose(new THREE.Vector3(0, up, out).applyQuaternion(q).add(at), q, new THREE.Vector3(wide, tall, long)).premultiply(g.matrixWorld)); bands.setColorAt(b++, tint.set(c).multiplyScalar(k)); };
       strip(h / 2 - 0.001, -0.004, w * 0.74, 0.006, deepness * 0.86, '#a89a78', 0.9);      // the paper, seen from above
       for (const [up, tall] of gilt ? [[0.34, 0.03], [0.2, 0.055], [-0.36, 0.03]] as const : [[0.34, 0.03], [0.12, 0.03], [-0.34, 0.03]] as const) strip(up * h, deepness * 0.46, w * 0.86, tall * h, deepness * 0.1, gilt ? '#a8854a' : color, gilt ? 0.9 : 0.55);
     };
     for (const y of [0.112, 0.468]) for (const s of [-1, 1]) {
       const x0 = s * CW / 4 - wide / 2 + 0.012, x1 = x0 + wide - 0.02; if (y > 0.2) { box(g, wide + 0.02, 0.026, CD - 0.03, wood, s * CW / 4, y - 0.013, -0.005); } rod(g, [x0 - 0.01, y + 0.08, front - 0.02], [x1 + 0.01, y + 0.08, front - 0.02], 0.0085, brass);
-      const gap = x0 + (0.25 + dice() * 0.45) * wide; let gone = false;
+      const gap = x0 + (0.25 + dice() * 0.45) * wide; let gone = false; const row: { at: P3; w: number; h: number; deepness: number; lean: number; color: string; gilt: boolean; shade: number; half: number }[] = [];
       for (let x = x0; x < x1 - 0.03;) {
         if (!gone && x > gap) { gone = true; x += 0.07 + dice() * 0.05; continue; }
         const many = dice() < 0.16 ? 3 + Math.floor(dice() * 2) : 1, color = hides[Math.floor(dice() * hides.length)]!, w = 0.018 + dice() ** 1.6 * 0.036, h = 0.17 + dice() * 0.125, deepness = 0.15 + dice() * 0.07, out = 0.07 + dice() * 0.09, lean = many === 1 && dice() < 0.22 ? 0.12 + dice() * 0.1 : 0, gilt = dice() < 0.5;
-        for (let k = 0; k < many && x + w + lean * h < x1 && n < 131; k++) { book(x + w / 2 + lean * h / 2, y + h / 2, out - deepness / 2 + (dice() < 0.12 ? 0.03 : 0), w, h, deepness, [0, 0, -lean], color, gilt); x += w + 0.002; } x += lean * h + (many === 1 ? 0.002 : 0); if (x + w >= x1) x += w;
+        for (let k = 0; k < many && x + w + lean * h < x1 && n + row.length < 131; k++) { row.push({ at: [x + w / 2 + lean * h / 2, y + h / 2, out - deepness / 2 + (dice() < 0.12 ? 0.03 : 0)], w, h, deepness, lean, color, gilt, shade: 0.8 + dice() * 0.4, half: (w + lean * h) / 2 }); x += w + 0.002; } x += lean * h + (many === 1 ? 0.002 : 0); if (x + w >= x1) x += w;
       }
+      row.forEach((b, i) => {   // whatever leans has something to lean on: the next one, or the one before, or the side of the case
+        const near = (o?: typeof b) => o && Math.abs(o.at[0] - b.at[0]) - o.half - b.half < 0.01, back = !near(row[i + 1]) && near(row[i - 1]); if (b.lean && !back && !near(row[i + 1])) b.at[0] = x1 + 0.02 - b.half;
+        book(...b.at, b.w, b.h, b.deepness, [0, 0, back ? b.lean : -b.lean], b.color, b.gilt, b.shade);
+      });
       const bay = new THREE.Group(); bay.position.set(s * CW / 4, y + 0.165, 0); g.add(bay); inside(bay, wide + 0.02, 0.33, CD - 0.03, 0.75); g.remove(bay);
     }
     for (const [i, [w, h, turn]] of ([[0.05, 0.3, 0.12], [0.036, 0.26, -0.2], [0.042, 0.23, 0.35]] as const).entries()) { const y = CH + [0.025, 0.068, 0.107][i]!; book(-0.52, y, 0.02, w, h, 0.2, [0, turn, Math.PI / 2], hides[[0, 6, 1][i]!]!, i < 2); }      // and three were left on top

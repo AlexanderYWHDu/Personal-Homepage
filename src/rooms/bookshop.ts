@@ -56,7 +56,7 @@ export function buildBookshop(works: Work[]): Room {
   // Three windows, tall and narrow, side by side
   const PANES = [-0.78, 0, 0.78], PW = 0.24, LOW = 0.95, HIGH = 2.5;
   const floor = stuff('boards', '#54402f', { under: '#90694a', worn: 0.4, relief: 0.6, scale: 1.25 });
-  buildShell(kit, { x: X, z: Z, h: H, wall: stuff('plaster', '#3b5f86', { under: '#64809c', worn: 0.35 }), floor, ceiling: '#263443', trim: walnut, eastHoles: PANES.map((c) => opening(c - PW, LOW, c + PW, HIGH)), hatch: HATCH });
+  buildShell(kit, { x: X, z: Z, h: H, wall: stuff('plaster', '#3b5f86', { under: '#5a749c', worn: 0.35 }), floor, ceiling: '#263443', trim: walnut, eastHoles: PANES.map((c) => opening(c - PW, LOW, c + PW, HIGH)), hatch: HATCH });
   /** Where the paint has gone there is an older blue under it, not bare wood. */
   const aged = (o: THREE.Object3D, kind = 'painted') => o.traverse((m) => { if (m instanceof THREE.Mesh && !Array.isArray(m.material) && m.material.userData.kind === kind) m.material.userData.uniforms.uUnder.value.set(0.07, 0.11, 0.13, 1); }); aged(scene);
 
@@ -284,7 +284,7 @@ export function buildBookshop(works: Work[]): Room {
       for (let i = 0; i < 3; i++) { const x = w * (0.27 + i * 0.23); gem(x, h / 2, 100, 150, '#7f3428'); gem(x, h / 2, 82, 126, '#c39c5a'); gem(x, h / 2, 72, 112, '#1b3447'); gem(x, h / 2, 40, 62, '#a4502f'); gem(x, h / 2, 16, 26, '#d8c08a'); } for (const y of [0.24, 0.76]) for (let i = 0; i < 4; i++) gem(w * (0.155 + i * 0.23), h * y, 26, 36, i % 2 ? '#a4502f' : '#c39c5a');
       for (let y = 0; y < h; y += 4) { c.globalAlpha = 0.05 + thread() * 0.13; c.fillStyle = thread() < 0.5 ? '#0f1a22' : '#c9b48a'; c.fillRect(0, y, w, 3); } for (let i = 0; i < 260; i++) { const y = thread() * h, x = w * 0.62 + (thread() + thread() - 1) * 150; c.globalAlpha = 0.16; c.fillStyle = '#a08c6a'; c.fillRect(x - 34, y, 68, 5); } c.globalAlpha = 1;
     };
-    const cloth = add(g, geo, mat('#ffffff', { roughness: 1, map: texture(768, 512, weave) }), 0, 0, 0); cloth.rotation.x = -Math.PI / 2; cloth.castShadow = false; for (const s of [-1, 1]) for (let i = 0; i < 26; i++) box(g, 0.07, 0.004, 0.014, paint('cloth', '#c39c5a'), s * (W / 2 + 0.028), 0.003, (i / 25 - 0.5) * (D - 0.06), (thread() - 0.5) * 0.5).castShadow = false; under(0.2, 1.2, 2.3, 1.5, 0.3);
+    const cloth = add(g, geo, mat('#ffffff', { roughness: 1, map: texture(768, 512, weave) }), 0, 0, 0); cloth.rotation.x = -Math.PI / 2; cloth.castShadow = false; for (const s of [-1, 1]) for (let i = 0; i < 26; i++) { const lean = (thread() - 0.5) * 0.4; for (let k = 0; k < 4; k++) { const t = add(g, new THREE.PlaneGeometry(0.078, 0.008), paint('cloth', '#c39c5a'), s * (W / 2 + 0.028), 0.003, ((i + (k + 0.5) / 4) / 26 - 0.5) * (D - 0.01)); t.rotation.set(-Math.PI / 2, 0, lean + (k - 1.5) * 0.05); t.castShadow = false; } } under(0.2, 1.2, 2.3, 1.5, 0.3);
   }
   d.umbrellas(-0.42, Z - 0.26, ['#8c3a2c', '#5f6d45']); under(-0.42, Z - 0.26, 0.3, 0.3); d.stool(-2.0, Z - 0.42, '#a8764c', 0.46); paint('wood', '#5a3b29').color.set('#8a5f3e');      // (its legs, or they are lost against the boards)
   under(-2.0, Z - 0.42, 0.34, 0.34); d.plant(-3.1, 0, Z - 0.5, 1.2, '#30506a'); under(-3.1, Z - 0.5, 0.4, 0.4);

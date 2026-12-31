@@ -65,16 +65,19 @@ const nap: Draw = (g, w, h) => {
   const rub = (x: number, y: number, a: number, b: number, c: string, dense: number) => { g.save(); g.translate(x * w, y * h); g.scale(a * w, b * h); const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, c); f.addColorStop(0.3, c); f.addColorStop(1, `${c}00`); g.globalAlpha = dense; g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); };
   for (const [x, y, a, b] of [[0.5, 0.67, 0.42, 0.21], [0.47, 0.5, 0.36, 0.13], [0.68, 0.49, 0.2, 0.1], [0.3, 0.5, 0.18, 0.08]] as const) rub(x, y, a, b, '#8e6474', 0.85);
   for (const [x, y, a, b] of [[0.5, 0.68, 0.3, 0.15], [0.44, 0.56, 0.22, 0.1], [0.53, 0.49, 0.25, 0.075], [0.68, 0.5, 0.12, 0.05], [0.36, 0.49, 0.1, 0.045]] as const) rub(x, y, a, b, y < 0.6 ? '#c4aad2' : '#bda9b4', 0.9);
+  for (const [x, y, a, b] of [[0.5, 0.43, 0.46, 0.1], [0.48, 0.45, 0.36, 0.075], [0.52, 0.47, 0.3, 0.06]] as const) rub(x, y, a, b, '#e2d6ea', 0.75);          // over the top of it, where whoever comes in sees it
 };
 /** What age has done, as something to multiply by: AS_IS leaves a thing as it is, darker darkens it and lighter fades it. Three walls one above the other, then the floor round the hatch. */
 const AS_IS = '#bcbcbc', AGE = { w: 1024, h: 1280, wall: 320 };
 const age: Draw = (g, w, h) => {
   g.fillStyle = AS_IS; g.fillRect(0, 0, w, h); const dice = own(71), H = AGE.wall;
   const blot = (x: number, y: number, a: number, b: number, c: string, dense: number) => { g.save(); g.translate(x, y); g.scale(a, b); const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, c); f.addColorStop(0.55, c); f.addColorStop(1, `${c}00`); g.globalAlpha = dense; g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); };
+  /** An edge that has come away from the wall: it catches the light, and lays a soft shadow on the next length. */
+  const curl = (x: number, y: number, long: number) => { for (const [s, wide, c, dense] of [[1, 8, '#3a2822', 0.42], [-1, 3, '#ffeed6', 0.3]] as const) { g.save(); g.beginPath(); g.rect(s > 0 ? x : x - wide, 0, wide, H); g.clip(); blot(x, y + long / 2, wide, long / 2, c, dense); g.restore(); } };
   for (let wall = 0; wall < 3; wall++) {
     g.save(); g.beginPath(); g.rect(0, wall * H, w, H); g.clip(); g.translate(0, wall * H);
     // It was hung in lengths, and no two have faded alike
-    for (let i = 0; i < 12; i++) { const x = i * w / 12, tone = dice(); g.globalAlpha = Math.abs(tone - 0.5) * 0.42; g.fillStyle = tone < 0.5 ? '#54382c' : '#ffeed6'; g.fillRect(x, 0, w / 12, H); g.globalAlpha = 0.16 * dice(); g.fillStyle = '#ffeed6'; g.fillRect(x + w / 24, 0, w / 24, H); if (dice() < 0.6) { g.globalAlpha = 0.5; g.fillStyle = '#3a2822'; g.fillRect(x - 1, dice() * H * 0.4, 2.5, H * (0.4 + dice() * 0.6)); } }
+    for (let i = 0; i < 12; i++) { const x = i * w / 12, tone = dice(); g.globalAlpha = Math.abs(tone - 0.5) * 0.42; g.fillStyle = tone < 0.5 ? '#54382c' : '#ffeed6'; g.fillRect(x, 0, w / 12, H); g.globalAlpha = 0.16 * dice(); g.fillStyle = '#ffeed6'; g.fillRect(x + w / 24, 0, w / 24, H); if (dice() < 0.6) curl(x, dice() * H * 0.4, H * (0.4 + dice() * 0.6)); }
     // Hands and backs along the foot of it, damp from above, and pale where it has been rubbed or has caught the light
     for (let i = 0; i < 14; i++) blot(dice() * w, H, 60 + dice() * 90, 34 + dice() * 46, '#5c4034', 0.17);
     for (let i = 0; i < 4; i++) { const x = (i + 0.2 + dice() * 0.6) * w / 4, a = 34 + dice() * 46, b = 80 + dice() * 90; blot(x, 0, a, b, '#6a4c3a', 0.42); g.globalAlpha = 0.13; g.strokeStyle = '#3c281e'; g.lineWidth = 7; g.beginPath(); g.ellipse(x, 0, a * 0.82, b * 0.84, 0, 0.1, Math.PI - 0.1); g.stroke(); }
@@ -83,7 +86,8 @@ const age: Draw = (g, w, h) => {
   }
   // Round the hatch the boards are darker, along its edges there is light coming up, and it is itself a little brighter
   const m = h - 160, half = 94; blot(160, m, 158, 158, '#5a5058', 0.75); g.globalAlpha = 1; g.fillStyle = '#c9c2bc'; g.fillRect(160 - half, m - half, half * 2, half * 2);
-  g.strokeStyle = '#ff9d52'; for (const wide of [34, 24, 15, 8, 4]) { g.globalAlpha = 0.21; g.lineWidth = wide; g.strokeRect(160 - half, m - half, half * 2, half * 2); } g.globalAlpha = 1;
+  g.strokeStyle = '#ff9d52'; for (const [wide, dense] of [[18, 0.12], [9, 0.75]] as const) { g.globalAlpha = dense; g.lineWidth = wide; g.strokeRect(160 - half, m - half, half * 2, half * 2); }
+  g.globalAlpha = 0.9; g.strokeStyle = '#1c1210'; g.lineWidth = 3; g.strokeRect(160 - half, m - half, half * 2, half * 2); g.globalAlpha = 1;
 };
 
 export function buildScreeningRoom(works: Work[]): Room {
@@ -184,7 +188,10 @@ export function buildScreeningRoom(works: Work[]): Room {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(at.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('grain', new THREE.Float32BufferAttribute(grain, 4)); g.setIndex(faces); add(d.root, g, paint('boards', '#614b45', { worn: 0.6, under: '#7d685c', relief: 0.7 }), 0, 0, 0).castShadow = false;
   }
 
-  buildHatch(kit, hotspot('screening-room:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor }, '#ff9a45');
+  const trap = hotspot('screening-room:hatch', 0, [HATCH[0], 0, HATCH[1]]); buildHatch(kit, trap, { x: X, z: Z, floor }, '#ff9a45');
+  {   // and a ring to lift it by, let into the boards
+    const lid = trap.children.find((o) => o.userData.part === 'hatch')!, ring = add(lid, new THREE.TorusGeometry(0.052, 0.009, 8, 28), brass, 0.02, 0.012, 0.82); ring.rotation.x = Math.PI / 2; ring.castShadow = false; box(lid, 0.15, 0.004, 0.15, dark, 0.02, 0.003, 0.82).castShadow = false; box(lid, 0.05, 0.016, 0.022, brass, 0.02, 0.012, 0.768).castShadow = false;
+  }
 
   const spot = hotspot('screening-room:keeper', 0, [-1.74, 0, -1.9], 0.45);
   spot.scale.setScalar(0.92);

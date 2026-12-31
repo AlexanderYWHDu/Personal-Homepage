@@ -31,6 +31,12 @@ function haze(): THREE.DataTexture {
 const arched = (w: number, y0: number, y1: number, hole?: THREE.Path) => { const s = new THREE.Shape(); s.moveTo(-w / 2, y0); s.lineTo(w / 2, y0); s.lineTo(w / 2, y1); s.absarc(0, y1, w / 2, 0, PI, false); s.lineTo(-w / 2, y0); if (hole) s.holes.push(hole); return s; };
 const slab = (s: THREE.Shape, depth: number, bevel = 0.008) => grained(new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 22 }).translate(0, 0, bevel));
 
+/** Something poured out in a heap: `at` says where the point is that lies `a` round it and `r`, 0…1, of the way out. */
+const pile = (A: number, B: number, at: (a: number, r: number) => P3): THREE.BufferGeometry => {
+  const p: number[] = [], faces: number[] = []; for (let j = 0; j <= B; j++) for (let i = 0; i < A; i++) { p.push(...at(i / A * PI * 2, j / B)); if (j < B) { const n = (i + 1) % A, k = j * A; faces.push(k + i, k + A + i, k + A + n, k + i, k + A + n, k + n); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('grain', new THREE.Float32BufferAttribute(p.flatMap((x, i) => i % 3 ? [] : [x, p[i + 2]!, 0, 0]), 4)); g.setIndex(faces); g.computeVertexNormals(); return g;
+};
+
 export function buildEngineRoom(now: Outside): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0b0808');
@@ -54,6 +60,11 @@ export function buildEngineRoom(now: Outside): Room {
   };
   /** One soft spot round `c`, reaching `u` one way and `v` the other. */
   const spotOf = (kind: keyof typeof laid, color: string, [x, y, z]: P3, u: P3, v: P3, k: number) => lay(kind, color, ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([s, t]) => [[x + s * u[0] + t * v[0], y + s * u[1] + t * v[1], z + s * u[2] + t * v[2]], (s + 1) / 2, (t + 1) / 2, k] as const));
+
+  /** Towards its edge a heap lies so thin that the floor shows through. `edge` is where its rim is, `a` round it. */
+  const thins = (y: number, x: number, z: number, edge: (a: number) => readonly [number, number], tone: (x: number) => string) => {
+    for (let i = 0, n = 56; i < n; i++) { const at = (k: number, out: number): P3 => { const [u, v] = edge(k / n * PI * 2); return [x + u * out, y, z + v * out]; }, out = (k: number) => 1.2 + 0.09 * sin(k % n * 1.6) + 0.07 * sin(k % n * 0.8); lay('soot', tone(at(i, 1)[0]), [[at(i, 0.93), 0.5, 0.5, 0.8], [at(i, out(i)), 1, 0.5, 0.8], [at(i + 1, out(i + 1)), 1, 0.5, 0.8], [at(i + 1, 0.93), 0.5, 0.5, 0.8]]); }
+  };
 
   // The room: boiler plate, no two sheets the same, with a strap over every joint and a row of rivets down it
   const wall = paint('iron', '#6f4a34', { under: '#a86c40', stain: '#241512', worn: 0.6, room: [X, Z, H] });
@@ -83,16 +94,18 @@ export function buildEngineRoom(now: Outside): Room {
   }
 
   // Pipes: everything that ran along the corridor ends up here. The lagging is scorched where it goes in over the fire
-  const canvas = ['#8f8471', '#7a6c5a', '#54463b'].map((c) => paint('cloth', c, { worn: 0.7, under: '#4a3b30', stain: '#2a1f1a', relief: 0.8 }));
+  const canvas = ['#8f8471', '#7a6c5a', '#54463b'].map((c) => paint('cloth', c, { worn: 0.7, under: '#4a3b30', stain: '#2a1f1a', relief: 1.2, scale: 1.7 }));
   /** A strip wound round and round from `a` to `b`, each turn lying over the edge of the one before. */
   const wound = (r: number, a: number, b: number) => {
-    const N = 18, PITCH = 0.15, rows = 2 * Math.ceil((b - a) / PITCH + 1), at: number[] = [], faces: number[] = []; for (let j = 0; j <= rows; j++) for (let i = 0; i <= N; i++) { const w = i / N * PI * 2, z = a + PITCH * (floor(j / 2) - 1 + (j % 2 ? 0.14 : 0) + i / N), k = r + (j % 2 ? 0.013 : 0) + 0.004 * sin(z * 14 + w * 2); at.push(cos(w) * k, sin(w) * k, min(b, max(a, z))); if (j < rows && i < N) { const o = j * (N + 1) + i; faces.push(o, o + 1, o + N + 1, o + 1, o + N + 2, o + N + 1); } }
+    const N = 16, PITCH = 0.15, rows = 2 * Math.ceil((b - a) / PITCH + 1), at: number[] = [], faces: number[] = []; for (let j = 0; j <= rows; j++) for (let i = 0; i <= N; i++) { const w = i / N * PI * 2, z = a + PITCH * (floor(j / 2) - 1 + (j % 2 ? 0.14 : 0) + i / N), k = r + (j % 2 ? 0.005 : 0) + 0.003 * sin(z * 14 + w * 2); at.push(cos(w) * k, sin(w) * k, min(b, max(a, z))); if (j < rows && i < N) { const o = j * (N + 1) + i; faces.push(o, o + 1, o + N + 1, o + 1, o + N + 2, o + N + 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(at.length / 3 * 2), 2)); g.setIndex(faces); g.computeVertexNormals(); return grained(g);
   };
+  const lagging = new THREE.Group(), turns = new THREE.Group(); scene.add(lagging);
   for (const [x, r] of [[-0.8, 0.088], [0.8, 0.098]] as const) {
-    const y = H - 0.27; [[-Z, -0.6], [-0.6, 1.1], [1.1, Z]].forEach(([a, b], i) => { add(d.root, wound(r, a!, b!), canvas[i]!, x, y, 0).castShadow = false; }); for (const s of [-1, 1]) { const o = cyl(d.root, r + 0.05, r + 0.05, 0.03, iron, x, y, s * (Z - 0.035), 24); o.rotation.x = PI / 2; for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; const nut = cyl(d.root, 0.012, 0.012, 0.03, steel, x + cos(a) * (r + 0.028), y + sin(a) * (r + 0.028), s * (Z - 0.06), 6); nut.rotation.x = PI / 2; } }
-    for (const z of [-1.7, -0.6, 0.35, 1.1, 1.75]) { const o = cyl(d.root, r + 0.02, r + 0.02, 0.035, iron, x, y, z, 24); o.rotation.x = PI / 2; } for (const z of [-1.5, 0.8]) { for (const s of [-1, 1]) rod(d.root, [x + s * (r + 0.02), H, z], [x + s * (r + 0.02), y, z], 0.007, steel); const sling = add(d.root, new THREE.TorusGeometry(r + 0.018, 0.009, 6, 18, PI), steel, x, y, z); sling.rotation.z = PI; }
+    const y = H - 0.27; [[-Z, -0.6], [-0.6, 1.1], [1.1, Z]].forEach(([a, b], i) => add(turns, wound(r, a!, b!), canvas[i]!, x, y, 0)); for (const s of [-1, 1]) { const o = cyl(d.root, r + 0.05, r + 0.05, 0.03, iron, x, y, s * (Z - 0.035), 24); o.rotation.x = PI / 2; for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; const nut = cyl(d.root, 0.012, 0.012, 0.03, steel, x + cos(a) * (r + 0.028), y + sin(a) * (r + 0.028), s * (Z - 0.06), 6); nut.rotation.x = PI / 2; } }
+    for (const z of [-1.7, -0.6, 0.35, 1.1, 1.75]) { const o = cyl(d.root, r + 0.02, r + 0.02, 0.035, iron, x, y, z, 24); o.rotation.x = PI / 2; } for (const z of [-1.5, 0.8]) { box(d.root, r * 2 + 0.17, 0.028, 0.085, iron, x, H - 0.022, z); for (const s of [-1, 1]) rod(d.root, [x + s * (r + 0.02), H - 0.03, z], [x + s * (r + 0.02), y, z], 0.009, iron); add(d.root, new THREE.TorusGeometry(r + 0.018, 0.011, 6, 20), iron, x, y, z); }
   }
+  mergeInto(lagging, turns); for (const o of lagging.children) o.castShadow = o.receiveShadow = false;      // the thin pipe's shadow would climb the turns like stairs
   rod(d.root, [-0.52, H - 0.25, -Z], [-0.52, H - 0.25, Z], 0.034, dull); for (const z of [-1.3, 0.5, 1.6]) { const o = cyl(d.root, 0.05, 0.05, 0.06, brass, -0.52, H - 0.25, z, 6); o.rotation.x = PI / 2; }
 
   // SOUTH: the furnace. A cast front with an arch on it, a round mouth, two leaves folded back, and what is left of the fire
@@ -139,16 +152,20 @@ export function buildEngineRoom(now: Outside): Room {
     embers.forEach((m, i) => { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv', 'color']) { const all = lots[i]!.map((o) => o.attributes[k]!); g.setAttribute(k, new THREE.Float32BufferAttribute(all.flatMap((a) => [...a.array]), all[0]!.itemSize)); } add(furnace, g, m, 0, 0, 0).castShadow = false; });
     const cinders = new THREE.InstancedMesh(grained(lump(0.03, 0)), mat('#0e0b0b', { roughness: 1, relief: 3 }), 46); for (let i = 0; i < 46; i++) { const z = 0.35 - coal() * 0.5, x = (coal() * 2 - 1) * at(z) * 0.96; cinders.setMatrixAt(i, m4.compose(new THREE.Vector3(x, BED(z) + 0.045 + coal() * 0.02, z), q.setFromEuler(e.set(coal() * 6, coal() * 6, coal() * 6)), size.set(0.5 + coal() * 0.7, 0.45 + coal() * 0.5, 0.5 + coal() * 0.7))); } cinders.receiveShadow = true; furnace.add(cinders);
   }
-  const ash = paint('plain', '#23282d', { roughness: 1, relief: 4 });
-  // Ash on the shelf and on the floor under it, with a corner of paper that didn't burn
+  const ash = paint('plain', '#25313e', { roughness: 1, relief: 9 }), flake = paint('plain', '#303d4c', { roughness: 1 });
+  // Ash that has come over the edge of the shelf and piled up on the floor, with one corner of paper that didn't burn, brown where it is torn from the rest
+  const AX = -0.03, AZ = 0.57, rimmed = (a: number) => { const k = 1 + 0.07 * sin(a * 3 + 2) + 0.04 * sin(a * 7 + 4); return [cos(a) * k * 0.5, -sin(a) * k * 0.34] as const; };
   put(furnace, (g) => {
-    const heap = (w: number, h: number, deep: number, x: number, y: number, z: number, seed: number) => { const wide = new THREE.PlaneGeometry(2, 2, 14, 9).rotateX(-PI / 2), p = wide.attributes.position!, roll = own(seed); for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getZ(i), way = Math.atan2(b, a), r = hypot(a, b) / (0.8 + 0.12 * sin(way * 3 + seed) + 0.1 * sin(way * 7 + seed * 2)), k = max(0, 1 - r ** 1.3), f = r > 1 ? 1 / r : 1; p.setXYZ(i, a * f * w, k * h * (0.7 + roll() * 0.5) - 0.002, b * f * deep); } wide.computeVertexNormals(); add(g, wide, ash, x, y, z).castShadow = false; };
-    for (const [x, z, w, h, l] of [[-0.3, 0.5, 0.17, 0.045, 0.08], [-0.12, 0.47, 0.22, 0.085, 0.1], [0.16, 0.49, 0.2, 0.06, 0.09], [0.38, 0.52, 0.12, 0.03, 0.06]] as const) heap(w, h, l, x, 0.19, z, Math.round(x * 50) + 30);
-    const crumb = own(44); for (let i = 0; i < 64; i++) { const o = box(g, 0.02 + crumb() * 0.035, 0.012, 0.018 + crumb() * 0.02, i % 3 ? ash : charred, (crumb() - 0.5) * 1.15, i < 12 ? 0.2 : 0.009, i < 12 ? 0.42 + crumb() * 0.17 : 0.68 + crumb() ** 1.6 * 0.5, crumb() * 3); o.castShadow = false; }
-    const scrap = add(g, slab(new THREE.Shape([[0, 0], [0.12, 0.006], [0.105, 0.03], [0.082, 0.038], [0.07, 0.062], [0.04, 0.066], [0.024, 0.092], [0.002, 0.094]].map(([a, b]) => new THREE.Vector2(a, b))), 0.004, 0.001), paint('plain', '#a39474'), 0.02, 0.232, 0.53, 0.35); scrap.rotation.x = -0.9; scrap.castShadow = false;
+    const crumb = own(44), lumps = own(91), at = (a: number, r: number): P3 => { const [w, d] = rimmed(a), u = w * r, v = d * r, k = max(0, 1 - r ** 1.5) ** 1.5; return [u, 0.27 * k + (0.03 * sin(u * 19 + 1) * sin(v * 23 + 2) + 0.013 * sin(u * 47 + v * 31)) * min(1, k * 3) - 0.004 * r, v]; };
+    add(g, pile(44, 13, at), ash, AX, 0.022, AZ).castShadow = false;
+    for (let i = 0; i < 38; i++) { const [u, up, v] = at(3.3 + lumps() * 2.8, sqrt(lumps()) * 1.05), o = add(g, new THREE.IcosahedronGeometry(0.009 + lumps() ** 2 * 0.02, 0), i % 3 ? charred : flake, AX + u, up + 0.022, AZ + v, lumps() * 3); o.scale.y = 0.7; o.castShadow = false; }
+    for (let i = 0; i < 38; i++) box(g, 0.02 + crumb() * 0.035, 0.012, 0.018 + crumb() * 0.02, i % 3 ? flake : charred, (crumb() - 0.5) * 1.15, 0.009, 0.68 + crumb() ** 1.6 * 0.5, crumb() * 3).castShadow = false;
+    const scrap = new THREE.Group(); scrap.position.set(0.01, 0.13, 0.785); scrap.rotation.set(-0.75, 0.12, -0.12, 'YXZ'); g.add(scrap);
+    for (const [k, m, up] of [[1, dark, 0], [0.88, paint('plain', '#62686d', { side: THREE.DoubleSide }), 0.003]] as const) { const o = new THREE.ShapeGeometry(new THREE.Shape([[0, 0], [0.17, 0], [0.162, 0.03], [0.137, 0.045], [0.128, 0.075], [0.095, 0.083], [0.08, 0.112], [0.045, 0.118], [0.026, 0.14], [0, 0.144]].map(([a, b]) => new THREE.Vector2(a! * k, b! * k)))), p = o.attributes.position!; for (let i = 0; i < p.count; i++) p.setZ(i, 2.2 * (p.getX(i) / k) ** 2); o.computeVertexNormals(); add(scrap, o, m, 0, 0, up).castShadow = false; }
   });
   for (const [x, z, w, h, k] of [[0, 1.3, 1.1, 0.75, 1], [0.05, 1.25, 0.85, 0.5, 1], [0.5, 1.05, 0.65, 0.42, 0.75], [-0.55, 1.15, 0.6, 0.45, 0.75], [-0.15, 0.95, 0.5, 0.3, 0.5]] as const) spotOf('soot', '#060404', [x, 0.018, z], [w, 0, 0.08], [0.08, 0, -h], k); 
-  { const fell = own(58); for (let i = 0; i < 16; i++) { const x = (fell() - 0.5) * 0.95, w = 0.08 + fell() * 0.16; spotOf('soot', i % 3 ? '#4a2b18' : '#5e3a22', [x, 0.0185, 1.44 - fell() ** 1.5 * 0.34], [w, 0, w * (fell() - 0.5) * 0.5], [0.02, 0, -0.035 - fell() * 0.05], 0.4 + fell() * 0.3); } }       // the ash that went over the edge
+  { const fell = own(58); for (let i = 0; i < 16; i++) { const x = (fell() - 0.5) * 0.95, w = 0.08 + fell() * 0.16; spotOf('soot', i % 3 ? '#4a2b18' : '#5e3a22', [x, 0.0185, 1.44 - fell() ** 1.5 * 0.34], [w, 0, w * (fell() - 0.5) * 0.5], [0.02, 0, -0.035 - fell() * 0.05], 0.4 + fell() * 0.3); } }       // the ash that went furthest
+  thins(0.0195, -AX, Z - 0.42 - AZ, (a) => { const [u, v] = rimmed(a); return [-u, -v]; }, () => '#5a3f2b'); for (const x of [-0.36, 0.33]) spotOf('soot', '#40291b', [x, 0.194, Z - 0.42 - 0.49], [0.26, 0, 0], [0, 0, 0.13], 0.7);
   under(0, Z - 0.44, 1.5, 0.8, 0.85);
   for (const [x, y, w, h, k] of [[0, 1.95, 0.95, 0.75, 0.85], [-0.3, 2.3, 0.75, 0.6, 0.7], [0.35, 2.2, 0.7, 0.7, 0.6], [0, 2.55, 1.3, 0.4, 0.6]] as const) spotOf('soot', '#080505', [x, y, Z - 0.045], [w, 0, 0], [0, h, 0], k);
   for (const [y, w, h, k] of [[0.8, 0.44, 0.3, 0.5], [0.98, 0.42, 0.4, 0.16]] as const) spotOf('heat', '#ff5a18', [0, y, Z - 0.42 - 0.3], [w, 0, 0], [0, h, 0], k);
@@ -211,18 +228,18 @@ export function buildEngineRoom(now: Outside): Room {
   // WEST: racks from wall to wall, charred, blacker the nearer they are to the fire. The dry edges have gone silver
   const racks = hotspot('aft:racks', 3, [-X + 0.16, 0.24, 0], PI / 2), long = COLS * CELL, tall = ROWS * CELL;
   put(racks, (g) => {
-    const roll = own(613), off = (k: number) => (roll() - 0.5) * k; box(g, long, tall, 0.02, kit.glint({ color: '#060404' }), 0, tall / 2, -0.03);
+    const rest = paint('wood', '#59564f', { under: '#a8a79c', worn: 0.5, relief: 1.6, stain: '#1c1512' }), roll = own(613), off = (k: number) => (roll() - 0.5) * k; box(g, long, tall, 0.02, kit.glint({ color: '#060404' }), 0, tall / 2, -0.03);
     for (let x = 0; x <= COLS; x++) { const end = x % COLS === 0; box(g, end ? 0.075 : 0.034, tall + (end ? 0.1 : 0), (end ? 0.28 : 0.25) + off(0.012), dry, (x - COLS / 2) * CELL + (end ? 0 : off(0.01)), tall / 2 + (end ? 0.03 : 0), 0.1).rotation.z = end ? 0 : off(0.007); }
     // Shelves that have sagged a little between the posts, laid in lengths that don't quite meet
     for (let y = 0; y <= ROWS; y++) { const joint = y === 0 || y === ROWS ? COLS : 3 + (y * 5) % 4, thick = y === 0 || y === ROWS ? 0.05 : 0.03; for (const [a, b] of [[0, joint], [joint, COLS]] as const) if (b > a) { const w = (b - a) * CELL - 0.006, o = new THREE.BoxGeometry(w, thick, 0.26, (b - a) * 4, 1, 1), p = o.attributes.position!; for (let i = 0; i < p.count; i++) { const u = (p.getX(i) + w / 2) / CELL; p.setY(i, p.getY(i) - 0.007 * abs(sin(u * PI)) - 0.004 * sin(u * 1.7 + y)); } add(g, grained(o), char, ((a + b) / 2 - COLS / 2) * CELL, y * CELL, 0.105); } }
     // In front of every hole a rest with a notch for one bottle
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const s = new THREE.Shape(), split = x === 6 && y === 3, w = CELL / 2 - 0.02, h = 0.092 + off(0.008), r = 0.098; s.moveTo(split ? -0.05 : -w, 0); s.lineTo(w, 0); s.lineTo(w, h); s.lineTo(r, h); for (let i = 1; i < 9; i++) { const a = -i / 9 * PI; s.lineTo(cos(a) * r, h + sin(a) * r * 0.72); } if (split) { s.lineTo(-0.075, 0.03); s.lineTo(-0.05, 0.018); s.lineTo(-0.066, 0.008); s.lineTo(-0.05, 0); } else { s.lineTo(-r, h); s.lineTo(-w, h); } const o = add(g, slab(s, 0.022, 0.003), char, (x + 0.5 - COLS / 2) * CELL, y * CELL + 0.013, 0.195); o.rotation.z = x === 2 && y === 1 ? -0.09 : off(0.02); o.castShadow = false; }
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const s = new THREE.Shape(), split = x === 6 && y === 3, w = CELL / 2 - 0.02, h = 0.122 + off(0.008), r = 0.108; s.moveTo(split ? -0.05 : -w, 0); s.lineTo(w, 0); s.lineTo(w, h); s.lineTo(r, h); for (let i = 1; i < 9; i++) { const a = -i / 9 * PI; s.lineTo(cos(a) * r, h + sin(a) * r * 0.92); } if (split) { s.lineTo(-0.075, 0.03); s.lineTo(-0.05, 0.018); s.lineTo(-0.066, 0.008); s.lineTo(-0.05, 0); } else { s.lineTo(-r, h); s.lineTo(-w, h); } const o = add(g, slab(s, 0.022, 0.003), rest, (x + 0.5 - COLS / 2) * CELL, y * CELL + 0.013, 0.195); o.rotation.z = x === 2 && y === 1 ? -0.09 : off(0.02); o.castShadow = false; }
     for (const x of [-long / 2, long / 2]) for (const y of [0.22, 1.6]) { box(g, 0.085, 0.05, 0.3, iron, x, y, 0.1); ball(g, 0.014, steel, x, y, 0.254); } for (const x of [-1.35, 0, 1.35]) box(g, 0.09, 0.24, 0.2, char, x, -0.13, 0.08);
   });
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const bay = new THREE.Group(), mx = (x + 0.5 - COLS / 2) * CELL, near = 1 - x / (COLS - 1); bay.position.set(mx, (y + 0.5) * CELL, 0.1); racks.add(bay); inside(bay, CELL - 0.035, CELL - 0.03, 0.25, 1); racks.remove(bay);
     // …and where the flame came out of it, it has licked up over the board above
-    const wx = -X + 0.16 + 0.242, k = 0.45 + near * 0.5, high = 0.045 + near * 0.05 + 0.02 * sin(x * 5 + y * 3); spotOf('soot', '#060404', [wx, 0.24 + (y + 1) * CELL - 0.01, -mx + sin(x * 3 + y * 5) * 0.03], [0, 0, 0.11], [0, high, 0], k); spotOf('soot', '#060404', [wx - 0.005, 0.24 + y * CELL + 0.045, -mx], [0, 0, 0.12], [0, 0.06, 0], 0.6);
+    const wx = -X + 0.16 + 0.242, k = 0.45 + near * 0.5, high = 0.045 + near * 0.05 + 0.02 * sin(x * 5 + y * 3); spotOf('soot', '#060404', [wx, 0.24 + (y + 1) * CELL - 0.01, -mx + sin(x * 3 + y * 5) * 0.03], [0, 0, 0.11], [0, high, 0], k); spotOf('soot', '#060404', [wx - 0.005, 0.24 + y * CELL + 0.045, -mx], [0, 0, 0.12], [0, 0.04, 0], 0.2 + near * 0.15);
   }
   for (const [z, y, w, h, k] of [[1.5, 1.2, 0.7, 1.3, 0.75], [1.0, 1.75, 0.9, 0.6, 0.6], [0.6, 0.8, 0.9, 0.55, 0.5]] as const) spotOf('soot', '#070505', [-X + 0.41, y, z], [0, 0, w], [0, h, 0], k);
   for (const [z, w, k] of [[1.1, 0.8, 0.75], [0.3, 0.9, 0.5], [-0.6, 0.8, 0.3]] as const) spotOf('soot', '#070505', [-X + 0.045, 2.2, z], [0, 0, w], [0, 0.42, 0], k); under(-X + 0.26, 0, 0.3, long, 0.85);
@@ -235,19 +252,19 @@ export function buildEngineRoom(now: Outside): Room {
   const grating = paint('iron', '#4a3026', { under: '#a45c34', stain: '#cbb48c', worn: 0.8 });
   put(chute, (g) => {
     for (const s of [-1, 1]) { box(g, 0.8, 0.07, 0.075, grating, 0, H - 0.035, s * 0.36); box(g, 0.075, 0.07, 0.8, grating, s * 0.36, H - 0.035, 0); for (const t of [-1, 1]) { ball(g, 0.02, steel, s * 0.36, H - 0.075, t * 0.36); ball(g, 0.016, steel, s * 0.36, H - 0.073, t * 0.12); ball(g, 0.016, steel, t * 0.12, H - 0.073, s * 0.36); } }
-    for (let i = -2; i <= 2; i++) box(g, 0.66, 0.018, 0.016, grating, 0, H - 0.036, i * 0.118);
     const drip = own(77); for (let i = 0; i < 9; i++) { const l = 0.03 + drip() * 0.05; cyl(g, 0.014, 0.003, l, sand, -0.26 + drip() * 0.52, H - 0.07 - l / 2, (i % 5 - 2) * 0.118 + 0.01, 7).castShadow = false; }         // damp sand hangs on
   });
-  for (const x of [-0.12, 0.12]) rod(chute, [x, H - 0.05, -0.33], [x, H - 0.05, 0.33], 0.009, steel).castShadow = false;
+  put(chute, (g) => { for (let i = -2; i <= 2; i++) box(g, 0.66, 0.018, 0.016, grating, 0, H - 0.036, i * 0.118); for (const x of [-0.12, 0.12]) rod(g, [x, H - 0.05, -0.33], [x, H - 0.05, 0.33], 0.009, steel); g.traverse((o) => { o.castShadow = false; }); });      // drawn out over the heap their shadows would be stripes
   // The heap: steep at the back, where it leans on the lockers, and slid forward once
   {
-    const A = 64, B = 16, at: number[] = [], faces: number[] = []; for (let j = 0; j <= B; j++) for (let i = 0; i < A; i++) {
-      const a = i / A * PI * 2, off = abs(a - 4.1) > PI ? PI * 2 - abs(a - 4.1) : abs(a - 4.1), fan = exp(-(off ** 2) / 0.3), edge = 0.5 + 0.045 * sin(a * 2 + 0.6) + 0.028 * sin(a * 5 + 2) + 0.01 * sin(a * 11) + 0.006 * sin(a * 19 + 1) + fan * 0.26, r = (min(j, B - 0.8) / B) ** 0.85, top = sqrt(r * r + 0.012), slid = fan * exp(-((r - 0.4) ** 2) / 0.02), x = cos(a) * r * edge + 0.04 * (1 - r) ** 2, z = -sin(a) * r * edge - 0.03 * (1 - r) ** 2;
-      const y = 0.38 * (max(0, 1 - top) ** 1.7 * 0.6 + 0.4 * max(0, 1 - top * 1.6)) - 0.075 * slid + fan * 0.045 * exp(-((r - 0.72) ** 2) / 0.012) + (0.013 * sin(x * 21 + 1) * sin(z * 17 + 2) + 0.012 * sin(r * 24 + 1.5 * sin(a * 2)) * (0.35 + fan)) * r * (1 - r) * 4; at.push(x, j === B ? -0.004 : max(0.01, y), z);
-      if (j < B) { const n = (i + 1) % A, k = j * A; faces.push(k + i, k + A + i, k + A + n, k + i, k + A + n, k + n); }
-    }
-    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); o.setIndex(faces); o.computeVertexNormals(); add(chute, grained(o), sand, 0, 0.004, -0.1);
-    put(chute, (g) => { const grain = own(12); for (let i = 0; i < 90; i++) { const a = grain() * 6.28, r = 0.47 + grain() ** 2 * 0.4, o = add(g, new THREE.SphereGeometry(0.005 + grain() * 0.007, 5, 3), sand, cos(a) * r, 0.007, -0.12 + sin(a) * r * 0.9); o.scale.y = 0.5; o.castShadow = false; } });
+    const rim = (a: number) => { const off = abs(a - 4.1) > PI ? PI * 2 - abs(a - 4.1) : abs(a - 4.1), fan = exp(-(off ** 2) / 0.3); return [0.52 + 0.045 * sin(a * 2 + 0.6) + 0.028 * sin(a * 5 + 2) + 0.012 * sin(a * 11) + 0.008 * sin(a * 19 + 1) + fan * 0.26, fan] as const; };
+    add(chute, pile(56, 14, (a, j) => {
+      const [edge, fan] = rim(a), r = j ** 0.85, top = sqrt(r * r + 0.012), lean = (1 - r) ** 2, x = cos(a) * r * edge + 0.04 * lean, z = -sin(a) * r * edge - 0.03 * lean;
+      return [x, 0.38 * (max(0, 1 - top) ** 1.7 * 0.6 + 0.4 * max(0, 1 - top * 1.6)) + (fan * 0.05 * exp(-((r - 0.45) ** 2) / 0.05) + 0.02 * sin(x * 21 + 1) * sin(z * 17 + 2) + 0.01 * sin(x * 43 + z * 31)) * r * (1 - r) * 4 - (j === 1 ? 0.014 : 0), z];
+    }), sand, 0, 0.0125, -0.1);
+    // On the far side the day doesn't reach it
+    thins(0.0135, GX, GZ - 0.1, (a) => { const [r] = rim(a); return [cos(a) * r, -sin(a) * r]; }, (x) => `#${new THREE.Color('#90765d').multiplyScalar(1 - 0.7 * min(1, max(0, x - GX - 0.44) / 0.1)).getHexString()}`);
+    put(chute, (g) => { const grain = own(12); for (let i = 0; i < 70; i++) { const a = grain() * 6.28, r = 0.47 + grain() ** 2 * 0.4, o = add(g, new THREE.SphereGeometry(0.005 + grain() * 0.007, 5, 3), sand, cos(a) * r, 0.007, -0.12 + sin(a) * r * 0.9); o.scale.y = 0.5; o.castShadow = false; } });
   }
   const GRAINS = 44, fall = new THREE.InstancedMesh(grained(new THREE.SphereGeometry(0.0055, 5, 3)), sand, GRAINS), grains = Array.from({ length: GRAINS }, (_, i) => [(rnd() - 0.5) * 0.05, (i + rnd() * 1.6) / GRAINS, (rnd() - 0.5) * 0.05 - 0.09] as const); fall.frustumCulled = false; fall.raycast = () => {}; chute.add(fall);
   under(GX + 0.05, -1.95, 1.0, 0.7, 0.35); for (const [x, z, w, h, k] of [[-0.1, -1.75, 0.95, 0.6, 0.6], [-0.45, -1.5, 0.5, 0.3, 0.45]] as const) spotOf('soot', '#6b4f28', [GX + x, 0.0125, z], [w, 0, 0], [0, 0, -h], k);
@@ -262,7 +279,7 @@ export function buildEngineRoom(now: Outside): Room {
     rod(g, [0.3, 0.12, 0.12], [0.3, 1.46, 0.08], 0.0115, steel); add(g, new THREE.TorusGeometry(0.045, 0.01, 7, 20), steel, 0.3, 1.51, 0.078); add(g, bent([[0.3, 0.13, 0.12], [0.3, 0.05, 0.12], [0.33, 0.025, 0.125], [0.385, 0.03, 0.125], [0.4, 0.07, 0.125]], 0.011, 18), black, 0, 0, 0);
   }
 
-  d.valves(-1.12, -Z + 0.03, 0, H, '#54433b', ['#8f3526', '#a5843c', '#46626a']); d.extinguisher(0.86, -Z + 0.03, 0); d.lockers(1.68, -Z + 0.03, 0, 3, '#4f5d5b'); d.bucket(-0.75, -Z + 0.42, '#7b7f7e'); d.doormat(0, -Z + 0.5, '#2c2624');
+  d.valves(-1.12, -Z + 0.03, 0, H, '#54433b', ['#8f3526', '#a5843c', '#46626a']); d.extinguisher(0.86, -Z + 0.03, 0); d.lockers(1.68, -Z + 0.03, 0, 3, '#4f5d5b'); add(d.root, grained(new THREE.BoxGeometry(1.266, 0.044, 0.406)), black, 1.68, 1.832, -Z + 0.23); d.bucket(-0.75, -Z + 0.42, '#7b7f7e'); d.doormat(0, -Z + 0.5, '#2c2624');
   under(1.68, -Z + 0.25, 1.26, 0.42, 0.75); under(-0.75, -Z + 0.42, 0.26, 0.26, 0.6); under(-2.06, -Z + 0.1, 0.8, 0.2, 0.5);
   d.done();
 

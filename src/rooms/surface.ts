@@ -40,12 +40,13 @@ const STUFF: Record<Kind, Stuff> = {
     face: 'h=fbm3(q*9.); id=fbm3(q*1.7+5.); if(uWorn.x>.6) gap=smoothstep(.46,.62,fbm3(q*4.2+2.))*.7+smoothstep(.03,.0,abs(fbm3(vec2(q.x*9.+q.y*2.,q.y*1.6))-.5))*.45*smoothstep(.4,.55,fbm3(q*2.1+8.));' },
   wood: { rough: 0.72, deep: 0.004, peel: 0.25, run: 0, bare: -0.12, under: lighter(0.3, '#c49a6c'), stain: '#24180f',
     face: 'h=fbm3(vec2(q.x*30.,q.y*3.))*.8+fbm3(q*vec2(90.,7.))*.3; id=fbm3(q*vec2(3.,.7)); gap=smoothstep(.05,.0,abs(fbm3(vec2(q.x*11.,q.y*.9))-.5))*.6; h-=gap*.6;' },
-  painted: { rough: 0.66, deep: 0.004, peel: 0.9, run: 0.6, bare: 0.18, under: of('#8d7354'), stain: '#2b2620',
+  painted: { rough: 0.66, deep: 0.004, peel: 0.75, run: 0.6, bare: 0.18, under: of('#8d7354'), stain: '#2b2620',
     face: 'h=fbm3(vec2(q.x*24.,q.y*2.4))*.45+fbm3(q*vec2(70.,9.))*.2+.2; id=fbm3(q*1.3); gap=smoothstep(.022,.0,crack(q*vec2(5.,1.6)+fbm3(q*4.)*.6))*smoothstep(.5,.66,fbm3(q*1.4+3.)); h-=gap*.5;' },
-  plaster: { rough: 0.92, deep: 0.009, peel: 0.55, run: 0.8, bare: 0.05, under: of('#8b7a66'), stain: '#3a342c',
-    face: 'h=fbm(q*4.5)*.7+fbm3(q*24.)*.22; gap=smoothstep(.028,.0,crack(q*1.7+fbm3(q*3.)*.7))*smoothstep(.46,.62,fbm3(q*1.1+3.)); h-=gap*.8; id=fbm3(q*1.3);' },
+  plaster: { rough: 0.92, deep: 0.009, peel: 0.5, run: 0.8, bare: 0.05, under: of('#8b7a66'), stain: '#3a342c',
+    // (a crack runs where a cloud is exactly half, as wide everywhere however steep the cloud is there. Rooms whose undercoat is cold have theirs in other places than the warm ones, each its own)
+    face: 'h=fbm(q*4.5)*.7+fbm3(q*24.)*.22; vec2 c=q+uUnder.xy*40.*step(uUnder.x,uUnder.z); float v=fbm3(c*.7+fbm3(c*7.)*.12)-.5,px=max(max(fwidth(q.x),fwidth(q.y)),1e-5),steep=fwidth(v)/px; gap=smoothstep(max(.0065,px*1.4),.0,abs(v)/max(steep,.1))*smoothstep(.1,.4,steep)*smoothstep(.46,.62,fbm3(c*1.1+3.)); h-=gap*.4; id=fbm3(q*1.3);' },
   iron: { rough: 0.55, metal: 0.35, deep: 0.004, peel: 0.8, run: 0.9, bare: 0.25, under: of('#7a4a30'), stain: '#5a3420',
-    face: 'h=fbm3(q*16.)*.5+vn(q*70.)*.3; id=fbm3(q*2.6); gap=smoothstep(.6,.76,fbm3(q*14.+2.))*.5; h-=gap*.4;' },
+    face: 'h=fbm3(q*16.)*.5+vn(q*70.)*.3; id=fbm3(q*2.6); float few=.80-.26*smoothstep(.42,.72,id); gap=smoothstep(few,few+.16,fbm3(q*14.+id*2.+2.))*.5; h-=gap*.4;' },
   brass: { rough: 0.38, metal: 0.5, deep: 0.0015, peel: 0.5, run: 0, bare: -0.14, under: lighter(0.45, '#ffe2a2'), stain: '#3b3a22',
     face: 'h=fbm3(q*14.)*.4+.2; id=fbm3(q*5.); gap=smoothstep(.52,.74,fbm3(q*8.))*.6;' },
   leather: { rough: 0.58, deep: 0.005, peel: 0.75, run: 0, bare: 0.2, under: lighter(0.42, '#c9a27a'), stain: '#1d1410',
@@ -100,7 +101,7 @@ float face(vec2 q,out float gap,out float id){ float h=0.; gap=0.; id=0.; ${s.fa
   vec2 q=(vG.xy+vG.zw*3.7)*uShape.x; float aId; aHigh=face(q,aGap,aId);
   { vec3 col=diffuseColor.rgb*(.80+aId*.42)*(.86+aHigh*.24); float edge=0.;
     if(vG.z>0.){ vec2 e=vG.zw-abs(vG.xy); edge=(1.-smoothstep(.0,.006+.030*vn(q*23.),min(e.x,e.y)))*smoothstep(.34,.66,fbm3(q*2.3+11.)); }
-    float gone=smoothstep(.55,.63,fbm(q*2.4+7.)+(aHigh-.5)*.16)*uWorn.y; aBare=clamp(max(gone,edge*min(1.,uWorn.x*1.6)),0.,1.);
+    float gone=${kind === 'plaster' || kind === 'painted' ? 'smoothstep(.50,.70,fbm(q*2.4+7.)+(aHigh-.5)*.30)' : 'smoothstep(.55,.63,fbm(q*2.4+7.)+(aHigh-.5)*.16)'}*uWorn.y; aBare=clamp(max(gone,edge*min(1.,uWorn.x*1.6)),0.,1.);
     col=mix(col,mix(col,uUnder.rgb,uUnder.w)*(.8+aHigh*.35),aBare);
     float side=1.-smoothstep(.5,.8,abs(vUp)); col=mix(col,uStain,smoothstep(.52,.8,fbm3(vec2((vW.x+vW.z)*8.,vW.y*.7)))*.55*uWorn.z*side);
     col=mix(col,uStain*.6,clamp(aGap,0.,1.)*.72);

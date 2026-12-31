@@ -80,7 +80,9 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
   /** Where dust lies: three numbers a point, three points a triangle. */
   const dust: number[] = [], onKeys: number[] = [];
 
-  buildShell(kit, { x: X, z: Z, h: H, wall: stuff('plaster', '#6b6678', { under: '#8f86a0', worn: 0.4, stain: '#3a3346', relief: 0.6 }), floor: stuff('boards', '#544a56', { under: '#7f7480', worn: 0.25, relief: 0.6 }), ceiling: '#494356', trim: deep });
+  const wall = stuff('plaster', '#6b6678', { under: '#8f86a0', worn: 0.4, stain: '#3a3346', relief: 0.6 }), shift = [[2.6, 7.3], [5.9, 3.1], [0, 0], [0, 0]] as const;          // north, south, west, east: a crack beside a coil of cable would pass for its loose end
+  buildShell(kit, { x: X, z: Z, h: H, wall, floor: stuff('boards', '#544a56', { under: '#7f7480', worn: 0.25, relief: 0.6 }), ceiling: '#494356', trim: deep });
+  scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.material === wall).forEach((o, i) => { const g = o.geometry.attributes.grain!; for (let k = 0; k < g.count; k++) g.setXY(k, g.getX(k) + shift[i]![0], g.getY(k) + shift[i]![1]); });
   // Fibreboard, with a strip over every joint
   for (const [x, z, yaw] of [[-2.98, -Z, 0], [-1.86, -Z, 0], [1.42, -Z, 0], [2.7, -Z, 0], [X, -2.3, -PI / 2], [X, -1.3, -PI / 2], [X, 0.42, -PI / 2], [X, 2.3, -PI / 2], [-0.42, Z, PI], [1.72, Z, PI], [2.95, Z, PI], [-1.75, Z, PI], [-2.9, Z, PI]] as const) { const g = d.spot(x, 0, z, yaw); box(g, 0.07, 1.46, 0.016, paint('wood', '#57525f', { worn: 0.5, under: '#8d8794' }), 0, 1.45, 0.008); for (const y of [0.85, 1.5, 2.1]) ball(g, 0.009, black, 0, y, 0.018); }
   // A rug made of rags wound round and round
@@ -128,9 +130,13 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
   const over = speaker(0.82, -0.2, () => {}); add(over, sheet(0.35, 0.31, { top: (x, z) => 0.553 - 0.01 * hypot(x, z) + 0.012 * sin(x * 9), seed: 31, spare: 0.05, deep: 0.05, clear: 0.01, fine: 0.55, around: 140, down: 10 }), cloth, 0, 0, 0);
 
   // Before the table, a bench you can wind up and down
-  { const g = d.spot(-0.42, 0, -1.98, 0.08), hide = paint('leather', '#4a3f66', { worn: 0.7, under: '#8a7a9c', scale: 2, dust: 0.45 }); add(g, cushion(0.88, 0.1, 0.36, { puff: 0.03, round: 0.04, buttons: [-0.55, 0, 0.55].map((x) => [x, 0] as const) }), hide, 0, 0.475, 0); for (const x of [-0.55, 0, 0.55]) ball(g, 0.012, hide, x * 0.44, 0.527, 0);
+  { const g = new THREE.Group(), hide = paint('leather', '#4a3f66', { worn: 0.7, under: '#8a7a9c', scale: 2, dust: 0.45 }); add(g, cushion(0.88, 0.1, 0.36, { puff: 0.03, round: 0.04, buttons: [-0.55, 0, 0.55].map((x) => [x, 0] as const) }), hide, 0, 0.475, 0); for (const x of [-0.55, 0, 0.55]) ball(g, 0.012, hide, x * 0.44, 0.527, 0);
     box(g, 0.86, 0.075, 0.34, wood, 0, 0.393, 0); box(g, 0.89, 0.016, 0.37, deep, 0, 0.428, 0); for (const s of [-1, 1]) { rod(g, [s * 0.43, 0.39, 0], [s * 0.475, 0.39, 0], 0.012, brass); const knob = cyl(g, 0.036, 0.036, 0.022, deep, s * 0.485, 0.39, 0, 10); knob.rotation.z = PI / 2; }
-    for (const s of [-1, 1]) for (const t of [-1, 1]) d.lathe(g, [[0, 0], [0.018, 0], [0.024, 0.02], [0.016, 0.05], [0.028, 0.2], [0.02, 0.24], [0.032, 0.27], [0.024, 0.3], [0.034, 0.32], [0.034, 0.36], [0, 0.36]], wood, s * 0.37, 0, t * 0.125, 12); rod(g, [-0.36, 0.12, 0], [0.36, 0.12, 0], 0.014, deep); for (const s of [-1, 1]) rod(g, [s * 0.37, 0.12, -0.12], [s * 0.37, 0.12, 0.12], 0.014, deep); under(-0.42, -1.98, 0.84, 0.34, 0.65); }
+    for (const s of [-1, 1]) for (const t of [-1, 1]) d.lathe(g, [[0, 0], [0.018, 0], [0.024, 0.02], [0.016, 0.05], [0.028, 0.2], [0.02, 0.24], [0.032, 0.27], [0.024, 0.3], [0.034, 0.32], [0.034, 0.36], [0, 0.36]], wood, s * 0.37, 0, t * 0.125, 12); rod(g, [-0.36, 0.12, 0], [0.36, 0.12, 0], 0.014, deep); for (const s of [-1, 1]) rod(g, [s * 0.37, 0.12, -0.12], [s * 0.37, 0.12, 0.12], 0.014, deep); under(-0.42, -1.98, 0.84, 0.34, 0.65);
+    // The screen is so near that its shadow would be a stain with sides: this is a soft one, and the rug shows through it
+    g.position.set(-0.42, 0, -1.98); g.rotation.y = 0.08; g.traverse((o) => { o.castShadow = false; }); mergeInto(scene, g);
+    const dim = new THREE.PlaneGeometry(1, 1, 4, 4).rotateX(-PI / 2), at = dim.attributes.position!; for (let i = 0; i < at.count; i++) at.setXYZ(i, -0.4 + at.getX(i) * (1.75 + at.getZ(i) * 0.7), 0.03, -1.35 + at.getZ(i) * 1.5); dim.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: at.count }, () => [1, 1, 1, 0.8]).flat(), 4));
+    const falls = add(scene, dim, kit.glint({ color: '#120d16', map: texture(64, 64, (c, w) => { const f = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (let i = 0; i <= 8; i++) f.addColorStop(i / 8, `rgba(255,255,255,${(cos(i / 8 * PI) + 1) / 2})`); c.clearRect(0, 0, w, w); c.fillStyle = f; c.fillRect(0, 0, w, w); }), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0, 0, 0); falls.castShadow = false; falls.raycast = () => {}; falls.userData.part = 'shade'; }
 
   /** A cardboard box, taped once and never opened: its flaps have started to lift and its sides to belly out. */
   const carton = (x: number, y: number, z: number, w: number, h: number, dd: number, ry: number, m = card) => {
@@ -152,7 +158,7 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
     const last = path[path.length - 1]!; path.push([last[0] + 0.05, -r * 0.6, 0.12], [last[0] + 0.035, -r * 1.7, 0.115], [last[0] + 0.05, -r * 2.62, 0.1]); add(g, bent(path, 0.0135, turns * 24), wire, 0, 0, 0);
     const [px, py] = [last[0] + 0.05, -r * 2.6]; cyl(g, 0.017, 0.013, 0.06, black, px, py - 0.02, 0.1, 10); cyl(g, 0.012, 0.012, 0.03, steel, px, py - 0.062, 0.1, 10); const tie = add(g, new THREE.TorusGeometry(0.034, 0.008, 6, 14), paint('cloth', '#8f8599'), -r * 0.74, -r * 1.12, 0.066); tie.rotation.x = PI / 2; tie.scale.y = 1.5;
   };
-  coil(-2.35, 1.8, -Z, 0, 0.19, '#4a4552', 5); coil(-2.86, 1.74, -Z, 0, 0.15, '#8a4456', 8, 4); coil(0.66, 1.8, -Z, 0, 0.165, '#4f7078', 13); coil(-2.3, 1.84, Z, PI, 0.18, '#4a4552', 21);
+  coil(-2.35, 1.8, -Z, 0, 0.19, '#8a8298', 5); coil(-2.86, 1.74, -Z, 0, 0.15, '#ac4d61', 8, 4); coil(0.66, 1.8, -Z, 0, 0.165, '#4f7078', 13); coil(-2.3, 1.84, Z, PI, 0.18, '#4a4552', 21);
 
   const spot = hotspot('composition-room:keeper', 0, [1.42, 0, -1.8], -0.24); spot.scale.setScalar(0.98); under(1.42, -1.75, 0.9, 0.8, 0.35);
   const rest = buildRest(kit, spot);
@@ -207,6 +213,7 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
     box(g, 0.87, 0.014, 0.085, black, 0, -0.3, 0.045); const lip = box(g, 0.87, 0.03, 0.01, black, 0, -0.288, 0.087); lip.rotation.x = 0.35; box(g, 0.08, 0.1, 0.05, black, 0, -0.02, -0.04); cyl(g, 0.02, 0.02, 0.12, steel, 0, -0.05, -0.05, 12).rotation.z = PI / 2;
     for (const s of [-1, 1]) { box(g, 0.026, 0.12, 0.012, steel, s * 0.3, -0.235, 0.032); const jaw = box(g, 0.03, 0.02, 0.05, steel, s * 0.3, -0.294, 0.052); jaw.rotation.x = 0.1; }
   });
+  for (const o of desk.children) o.castShadow = false;          // held up to the screen, it would black out half the foam
   const lines: Draw = (g, w, h) => { strokes('#efe8d8', ['#e6dcc8', '#f6f1e6'], 50, 200)(g, w, h); g.fillStyle = '#4a4252'; for (let s = 0; s < 4; s++) for (let i = 0; i < 5; i++) g.fillRect(40, 62 + s * 128 + i * 16, w - 80, 2.5); for (let s = 0; s < 4; s++) { g.fillRect(40, 62 + s * 128, 3, 66); g.fillRect(w - 43, 62 + s * 128, 3, 66); } };
   add(desk, new THREE.PlaneGeometry(0.76, 0.56), print({ map: texture(768, 566, lines), transparent: true, opacity: 0.5, blending: THREE.NoBlending }), 0, 0.005, 0.016).castShadow = false;
   const sign = add(desk, new THREE.ShapeGeometry(restSign(), 12), print({ color: '#1d1822', transparent: true, opacity: 0.5, blending: THREE.NoBlending }), -0.27, 0.19, 0.019); sign.scale.setScalar(0.075); sign.castShadow = false;
@@ -241,10 +248,18 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
   const LIT = 15, glow = new THREE.SpotLight('#c4bce5', LIT, 14, 1.2, 0.5, 0.8); glow.userData.part = 'glow'; glow.position.set(-0.64, 1.5, -3.24); glow.target.position.set(-0.4, 0.75, 0); glow.shadow.camera.near = 0.07; scene.add(glow, glow.target); kit.still(glow, { size: 2048 }); glow.shadow.bias = -0.0006; glow.shadow.radius = 6;
   box(scene, 0.92, 0.006, 0.42, dark, -0.55, 1.605, -3.08);
   scene.add(new THREE.HemisphereLight('#9a96a8', '#5e5768', 0.8));
-  const swing = pendant([2.55, H, -1.12], '#4a4066', 5.5, 0.14);
+  const HANG = { x: 2.55, z: -1.12 }, swing = pendant([HANG.x, H, HANG.z], '#4a4066', 5.5, 0.14), hung = scene.children.find((o) => o.children.some((c) => c instanceof THREE.PointLight))!;
+  let spills = () => {};
   sideLamp('west', hotspot('composition-room:redlamp', 3, [-X + 0.05, 2.42, 0], PI / 2), 1.5); sideLamp('east', hotspot('composition-room:greenlamp', 1, [X - 0.05, 2.38, 0], -PI / 2), 1.3);
   const back = new THREE.SpotLight('#b9b0dc', 10, 5, 0.86, 1, 1.2); back.position.set(-0.5, 2.0, -0.7); back.target.position.set(-0.6, 1.1, -3.2); scene.add(back, back.target);      // what the room gives back of it
   for (const [power, x, z] of [[1.8, 0.5, 0.2], [0.9, -1.7, 0.6]] as const) { const l = new THREE.PointLight('#c8c1d8', power, 5, 1.5); l.position.set(x, 1.75, z); scene.add(l); }
+  {   // What gets past the shade: over the lamp the wall is dim, not cut off, and under it the light comes in by degrees. The picture says how many times brighter, in ninths
+    const warm = new THREE.Color('#ffb898'), times = (k: number) => new THREE.Color(1, 1, 1).lerp(new THREE.Color(1 + warm.r * 8, 1 + warm.g * 8, 1 + warm.b * 8), Math.max(0, k)).multiplyScalar((1 + Math.min(0, k)) / 9);
+    const fade = texture(64, 128, (g, w, h) => { const up = g.createLinearGradient(0, 0, 0, h), along = g.createLinearGradient(0, 0, w, 0), { r, g: n, b } = new THREE.Color(1 / 9, 1 / 9, 1 / 9).convertLinearToSRGB(); for (const [at, k] of [[0, 0.17], [0.42, 1], [0.5, 0.75], [0.56, -0.6], [1, 0]] as const) up.addColorStop(at, `#${times(k).getHexString()}`); for (const [at, a] of [[0, 0], [0.6, 0], [1, 1]] as const) along.addColorStop(at, `rgba(${r * 255},${n * 255},${b * 255},${a})`); for (const f of [up, along]) { g.fillStyle = f; g.fillRect(0, 0, w, h); } });
+    const strip = new THREE.PlaneGeometry(4.2, 0.6); strip.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: 4 }, () => [9, 9, 9, 1]).flat(), 4));
+    const spill = add(scene, strip, kit.glint({ map: fade, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }), X - 0.008, H - 0.3, -Z + 2.1, -PI / 2); spill.castShadow = false; spill.raycast = () => {}; spill.userData.part = 'halo';
+    spills = () => { const { x, z } = hung.rotation; spill.rotation.x = x; spill.position.y = H - 0.3 + z * (X - HANG.x) - x * (spill.position.z - HANG.z); };          // the edge of the shade's shadow goes up and down as the lamp swings, and this with it
+  }
   const hole = new THREE.SpotLight('#ffe0b4', 18, 5, 0.6, 1, 1.2); hole.position.set(-1.2, H + 0.25, Z - 0.42); hole.target.position.set(-1.1, 0, Z - 0.75); scene.add(hole, hole.target);      // and a little of the workshop's, down the ladder
   kit.dropSmallShadows();
 
@@ -255,7 +270,7 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
   return {
     scene, views, hotspots: kit.hotspots, sync,
     update(t, mood) {
-      swing(t, mood.calm); settle(mood.calm ? 0 : t);
+      swing(t, mood.calm); spills(); settle(mood.calm ? 0 : t);
       computer.update(t, playing, mood.calm); rest.update(t, mood, playing);
       glow.intensity = LIT * (playing && !mood.calm ? 1.15 + sin(t * 6.2) * 0.15 : 1);
     },

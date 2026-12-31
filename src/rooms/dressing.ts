@@ -64,7 +64,8 @@ export function dressing(kit: Kit) {
         for (let i = 0; i < 3; i++) { const y = b * (0.27 + i * 0.23); c.fillStyle = i % 2 ? line : spark; c.beginPath(); c.moveTo(a / 2, y - 50); c.lineTo(a / 2 + 70, y); c.lineTo(a / 2, y + 50); c.lineTo(a / 2 - 70, y); c.fill(); c.fillStyle = ground; c.beginPath(); c.arc(a / 2, y, 15, 0, 7); c.fill(); }
       }) });
       const p = add(g, new THREE.PlaneGeometry(w, d), m, 0, 0, 0); p.rotation.x = -Math.PI / 2; p.castShadow = false;
-      for (const s of [-1, 1]) for (let i = 0; i < 18; i++) box(g, 0.012, 0.004, 0.07, paint('cloth', line), (i / 17 - 0.5) * (w - 0.05), 0, s * (d / 2 + 0.03), (rnd() - 0.5) * 0.5).castShadow = false;
+      // Five threads to a tuft, and a tuft lies as it was last trodden
+      for (const s of [-1, 1]) for (let i = 0; i < 18; i++) { const lean = (rnd() - 0.5) * 0.5; for (let k = 0; k < 5; k++) { const t = add(g, new THREE.PlaneGeometry(0.008, 0.075), paint('cloth', line), ((i + (k + 0.5) / 5) / 18 - 0.5) * (w - 0.01), 0.002, s * (d / 2 + 0.03)); t.rotation.set(-Math.PI / 2, 0, lean + (k - 2) * 0.05); t.castShadow = false; } }
     },
     doormat(x: number, z: number, color = '#6a5138') { const g = spot(x, 0, z); box(g, 0.98, 0.025, 0.56, paint('cloth', color, { worn: 0.8, under: '#3a2f24', dust: 0.4 }), 0, 0.012, 0); for (let i = 0; i < 9; i++) box(g, 0.9, 0.006, 0.018, dark(), 0, 0.027, (i - 4) * 0.055); },
     /** A pot with long leaves that bend over. */
@@ -95,7 +96,7 @@ export function dressing(kit: Kit) {
     stool(x: number, z: number, seat: string, h = 0.5) { const g = spot(x, 0, z); cyl(g, 0.17, 0.16, 0.05, paint('wood', seat, { worn: 0.7 }), 0, h, 0, 28); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; rod(g, [Math.sin(a) * 0.1, h - 0.02, Math.cos(a) * 0.1], [Math.sin(a) * 0.18, 0, Math.cos(a) * 0.18], 0.017, paint('wood', '#5a3b29')); } add(g, new THREE.TorusGeometry(0.135, 0.01, 6, 24), paint('wood', '#5a3b29'), 0, h * 0.42, 0).rotation.x = Math.PI / 2; },
     extinguisher(x: number, z: number, yaw: number) {
       const g = spot(x, 0.62, z, yaw), red = paint('iron', '#b8392b', { roughness: 0.4, worn: 0.3 }); box(g, 0.1, 0.34, 0.02, dark(), 0, 0.2, 0.01);
-      lathe(g, [[0, 0], [0.075, 0], [0.08, 0.02], [0.08, 0.34], [0.06, 0.4], [0.025, 0.43], [0, 0.43]], red, 0, 0, 0.1); box(g, 0.166, 0.1, 0.02, paint('plain', '#e6dcc0'), 0, 0.2, 0.172); cyl(g, 0.02, 0.02, 0.05, dark(), 0, 0.45, 0.1, 12); box(g, 0.03, 0.02, 0.14, dark(), 0, 0.49, 0.13); rod(g, [0.02, 0.45, 0.1], [0.1, 0.36, 0.12], 0.01, dark()); rod(g, [0.1, 0.36, 0.12], [0.1, 0.1, 0.12], 0.01, dark());
+      lathe(g, [[0, 0], [0.075, 0], [0.08, 0.02], [0.08, 0.34], [0.06, 0.4], [0.025, 0.43], [0, 0.43]], red, 0, 0, 0.1); add(g, new THREE.CylinderGeometry(0.0815, 0.0815, 0.1, 12, 1, true, -1.1, 2.2), paint('plain', '#e6dcc0'), 0, 0.2, 0.1); box(g, 0.24, 0.035, 0.02, steel(), 0, 0.3, 0.012); add(g, new THREE.CylinderGeometry(0.083, 0.083, 0.022, 18, 1, true), steel(), 0, 0.3, 0.1); cyl(g, 0.02, 0.02, 0.05, dark(), 0, 0.45, 0.1, 12); box(g, 0.03, 0.02, 0.14, dark(), 0, 0.49, 0.13); rod(g, [0.02, 0.45, 0.1], [0.1, 0.36, 0.12], 0.01, dark()); rod(g, [0.1, 0.36, 0.12], [0.1, 0.1, 0.12], 0.01, dark());
     },
     /** Pipes from floor to ceiling with valves on them. */
     valves(x: number, z: number, yaw: number, h: number, pipe: string, wheels: string[]) {
@@ -108,9 +109,9 @@ export function dressing(kit: Kit) {
       const long = wheels.length * 0.34; rod(g, [-long / 2, h * 0.76, 0.1], [long / 2, h * 0.76, 0.1], 0.03, m); for (const s of [-1, 1]) ball(g, 0.04, m, s * long / 2, h * 0.76, 0.1);
     },
     lockers(x: number, z: number, yaw: number, n: number, color: string) {
-      const g = spot(x, 0, z, yaw), m = paint('iron', color, { foot: 0.25 }), lid = paint('iron', `#${new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.13).getHexString()}`, { foot: 0.25 });
+      const g = spot(x, 0, z, yaw), m = paint('iron', color, { foot: 0.25 }), lids = [1, 1.22, 0.87].map((scale) => paint('iron', `#${new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.13).getHexString()}`, { foot: 0.25, scale }));      // no two doors have been knocked in the same places
       box(g, n * 0.42, 1.78, 0.4, m, 0, 0.95, 0.2); box(g, n * 0.42 - 0.04, 0.06, 0.34, dark(), 0, 0.03, 0.2);
-      for (let i = 0; i < n; i++) { const lx = (i - (n - 1) / 2) * 0.42; box(g, 0.385, 1.7, 0.02, lid, lx, 0.95, 0.405); for (let k = 0; k < 4; k++) box(g, 0.2, 0.012, 0.012, dark(), lx, 1.58 - k * 0.04, 0.416); box(g, 0.025, 0.12, 0.03, brass(), lx + 0.14, 0.98, 0.425); }
+      for (let i = 0; i < n; i++) { const lx = (i - (n - 1) / 2) * 0.42; box(g, 0.385, 1.7, 0.02, lids[i % 3]!, lx, 0.95, 0.405); for (let k = 0; k < 4; k++) box(g, 0.2, 0.012, 0.012, dark(), lx, 1.58 - k * 0.04, 0.416); box(g, 0.025, 0.12, 0.03, brass(), lx + 0.14, 0.98, 0.425); }
     },
     bucket(x: number, z: number, color: string) { const g = spot(x, 0, z); add(g, new THREE.CylinderGeometry(0.15, 0.11, 0.27, 24, 1, true), paint('iron', color, { side: THREE.DoubleSide }), 0, 0.135, 0); cyl(g, 0.135, 0.12, 0.02, dark(), 0, 0.17, 0); add(g, new THREE.TorusGeometry(0.15, 0.008, 6, 24), steel(), 0, 0.27, 0).rotation.x = Math.PI / 2; const h = add(g, new THREE.TorusGeometry(0.15, 0.006, 6, 24, Math.PI), steel(), 0, 0.27, 0); h.rotation.x = 1.25; },
     /** Long things standing in a tub: rolled drawings, posters. */

@@ -30,5 +30,5 @@ vec3 skyFull(vec3 r,float t){
   vec3 dark=mix(vec3(.30,.33,.43),vec3(.38,.29,.35),w), bright=mix(vec3(.93,.67,.60),vec3(1.06,.67,.45),w);
   c=mix(c,mix(dark,bright,lit),m*.9)+vec3(.7,.38,.14)*rim*w*w*.55;
   c+=vec3(.5,.30,.12)*exp(-sd*26.);
-  return mix(c,vec3(1.5,1.25,.86),smoothstep(.034,.029,sd)*(1.-m*.6)); }
+  return mix(c,vec3(2.1,1.1,.68),smoothstep(.0365,.0275,sd)*(1.-m*.6)); }
 `;

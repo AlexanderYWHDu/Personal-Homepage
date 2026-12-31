@@ -151,9 +151,9 @@ export function buildRecordShop(works: Work[]): Room {
     }
     rod(g, [-0.37, 0.362, 0.362], [0.37, 0.362, 0.362], 0.01, seam); for (let i = 0; i < 17; i++) ball(g, 0.0085, brass, -0.36 + i * 0.045, 0.232, 0.362);
     for (const x of [-0.38, 0.38]) for (const z of [-0.3, 0.3]) { d.lathe(g, [[0, 0], [0.018, 0], [0.018, 0.03], [0.026, 0.045], [0.022, 0.08], [0.036, 0.15], [0.03, 0.2], [0, 0.2]], deep, x, 0.015, z, 14); cyl(g, 0.02, 0.02, 0.03, bright, x, 0.015, z, 12); }
-    add(g, bent([[0.545, 0.47, 0.09], [0.56, 0.25, 0.13], [0.565, 0.03, 0.2], [0.58, 0.012, 0.36], [0.44, 0.012, 0.5], [0.6, 0.012, 0.62], [0.74, 0.012, 0.52]], 0.0065, 70), dark, 0, 0, 0);
+    add(g, bent([[0.558, 0.64, 0.27], [0.572, 0.45, 0.2], [0.56, 0.25, 0.13], [0.565, 0.03, 0.2], [0.58, 0.012, 0.36], [0.44, 0.012, 0.5], [0.6, 0.012, 0.62], [0.74, 0.012, 0.52]], 0.0065, 70), dark, 0, 0, 0);
   });
-  const phones = new THREE.Group(); phones.position.set(0.435, 0.462, 0.08); phones.scale.setScalar(0.28); phones.userData.thing = true; chair.add(phones); buildHeadphones(kit, phones, false);
+  const phones = new THREE.Group(); phones.position.set(0.435, 0.623, 0.24); phones.rotation.set(-0.2, -0.25, 0); phones.scale.setScalar(0.35); phones.userData.thing = true; chair.add(phones); buildHeadphones(kit, phones, false);      // astride the arm, a cup on each side and the band standing over it
   under(2.3, 1.35, 1.0, 1.0, 0.7);
 
   // SOUTH: door, clock
@@ -169,9 +169,9 @@ export function buildRecordShop(works: Work[]): Room {
   {   // under the clock, a low cabinet full of records with a wireless on it
     const g = d.spot(-1.55, 0, Z - 0.27, Math.PI), cloth = paint('cloth', '#b79a68'), black = paint('plain', '#1d1a19');
     box(g, 1.74, 0.05, 0.47, pale, 0, 0.74, 0); box(g, 1.68, 0.025, 0.44, deep, 0, 0.705, 0); box(g, 1.62, 0.05, 0.42, wood, 0, 0.14, 0); box(g, 1.62, 0.6, 0.02, deep, 0, 0.42, -0.19); for (const x of [-0.81, -0.27, 0.27, 0.81]) box(g, 0.045, 0.58, 0.42, wood, x, 0.43, 0);
-    for (const x of [-0.76, 0.76]) for (const z of [-0.15, 0.15]) d.lathe(g, [[0, 0], [0.014, 0], [0.016, 0.02], [0.026, 0.09], [0.02, 0.12], [0, 0.12]], deep, x, 0, z, 12); rod(g, [-0.8, 0.24, 0.2], [0.8, 0.24, 0.2], 0.009, brass);
+    for (const x of [-0.76, 0.76]) for (const z of [-0.15, 0.15]) d.lathe(g, [[0, 0], [0.026, 0], [0.03, 0.016], [0.022, 0.03], [0.046, 0.066], [0.044, 0.09], [0.03, 0.12], [0, 0.12]], pale, x, 0, z * 1.15, 14); rod(g, [-0.8, 0.24, 0.2], [0.8, 0.24, 0.2], 0.009, brass);
     for (const x of [-0.54, 0, 0.54]) { run(-1.55 + x - 0.245, -1.55 + x + 0.24, 0.165, Z - 0.27); const bay = new THREE.Group(); bay.position.set(-1.55 + x, 0.43, Z - 0.27); bay.rotation.y = Math.PI; inside(bay, 0.49, 0.52, 0.38, 0.65); }
-    records.count = n; under(-1.55, Z - 0.27, 1.7, 0.44, 0.7);
+    records.count = n; under(-1.55, Z - 0.27, 1.7, 0.36, 0.6);
     // The wireless: round shoulders, cloth behind slats, a dial that still comes on
     const shell = cut([[-0.12, 0], [0.12, 0], [0.12, 0.28], [0.09, 0.335], [0.04, 0.35], [-0.12, 0.35]], 0.64); add(g, shell, paint('wood', '#6b3f28', { worn: 0.5, roughness: 0.45 }), 0.3, 0.768, 0); box(g, 0.36, 0.23, 0.012, cloth, 0.19, 0.925, 0.124); for (let i = 0; i < 6; i++) box(g, 0.016, 0.23, 0.016, deep, 0.04 + i * 0.06, 0.925, 0.132); for (const y of [0.808, 1.042]) box(g, 0.39, 0.016, 0.018, brass, 0.19, y, 0.132);
     const dial = cyl(g, 0.05, 0.05, 0.012, kit.glow({ color: '#8a6a34', emissive: '#e0a24a', emissiveIntensity: 0.55 }), 0.5, 1.0, 0.126, 26); dial.rotation.x = Math.PI / 2; dial.castShadow = false; add(g, new THREE.TorusGeometry(0.053, 0.008, 6, 26), brass, 0.5, 1.0, 0.13); box(g, 0.004, 0.04, 0.004, black, 0.508, 1.01, 0.135).rotation.z = -0.5;

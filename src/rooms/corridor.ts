@@ -60,7 +60,7 @@ export function buildCorridor(now: Outside): Room {
   const room = [X, Z, H] as const, coat = { under: '#6b4f45', stain: '#57504c', worn: 0.2, metalness: 0.12, relief: 0.7, room };
   const plates = ['#6f8a9a', '#627c8c', '#7a919d'].map((c) => paint('iron', c, { ...coat, roughness: 0.55, worn: 0.14 })), lower = ['#3b5668', '#344d5e', '#445b69'].map((c) => paint('iron', c, { ...coat, roughness: 0.5, foot: 0.3 })), overhead = ['#5d7686', '#526a79'].map((c) => paint('iron', c, { ...coat, roughness: 0.62, worn: 0.25 })), deck = ['#465764', '#3d4e5a', '#4e5e68'].map((c) => paint('iron', c, { ...coat, under: '#66757e', worn: 0.35 }));
   const strap = paint('iron', '#7f98a6', { ...coat, worn: 0.3 }), low = paint('iron', '#3b5261', { ...coat, worn: 0.3, foot: 0.3 }), frame = paint('iron', '#465d6b', { worn: 0.4, under: '#7d6558', metalness: 0.2, foot: 0.3 }), deep = paint('iron', '#2f3e48', { worn: 0.35, under: '#5d4a42', metalness: 0.15 }), dark = paint('plain', '#1b2125'), steel = paint('iron', '#9aa6a9', { under: '#d2d6d2', worn: 0.7, metalness: 0.45, roughness: 0.38 });
-  const brass = paint('brass', '#b58a45'), bright = paint('brass', '#cfa455', { worn: 0.95, roughness: 0.3 }), copper = paint('brass', '#a4613d', { under: '#5f7f6c', worn: 0.4 }), canvas = paint('cloth', '#bdb6a4', { worn: 0.25, under: '#a39a80', relief: 0.5 }), rust = paint('iron', '#573a2e', { worn: 0.5, metalness: 0.05 }), primer = paint('plain', '#66757c'), quiet = paint('iron', '#465d6a', { under: '#7d6558', metalness: 0.2 }), gutter = paint('iron', '#27343d', { worn: 0.1, metalness: 0.05 });
+  const brass = paint('brass', '#b58a45'), bright = paint('brass', '#cfa455', { worn: 0.95, roughness: 0.3 }), copper = paint('brass', '#a4613d', { under: '#5f7f6c', worn: 0.4 }), canvas = paint('cloth', '#bdb6a4', { worn: 0.25, under: '#a39a80', relief: 0.8, scale: 1.7 }), rust = paint('iron', '#573a2e', { worn: 0.5, metalness: 0.05 }), primer = paint('plain', '#66757c'), quiet = paint('iron', '#465d6a', { under: '#7d6558', metalness: 0.2 }), gutter = paint('iron', '#27343d', { worn: 0.1, metalness: 0.05 });
   const varnish = paint('wood', '#533a28', { worn: 0.15, roughness: 0.34 }), rubbed = paint('wood', '#94765a', { worn: 0.5, under: '#b99c7a', scale: 0.7, stain: '#806045' }), bare = paint('wood', '#cbb08a', { worn: 0.6, under: '#dccbb0', roughness: 0.6, scale: 0.6, stain: '#b3946c' });
 
   /** Rivets, all of them at once. */
@@ -175,7 +175,7 @@ export function buildCorridor(now: Outside): Room {
   const TOP = H - 0.14;
   for (const [x, r, m] of [[-0.8, 0.05, copper], [-0.62, 0.035, deep], [0.8, 0.06, paint('iron', '#7d8b91', { worn: 0.45 })]] as const) {
     const g = d.spot(x, H - 0.2, 0), ring = (z: number, w: number, long: number, k: THREE.Material) => { const o = cyl(g, w, w, long, k, 0, 0, z, 20); o.rotation.x = Math.PI / 2; };
-    rod(g, [0, 0, -Z], [0, 0, 0.62], r, m); if (m === deep) { const bend = add(g, new THREE.TorusGeometry(0.1, r, 9, 7, Math.PI / 2), m, 0, 0.1, 0.62); bend.rotation.y = -Math.PI / 2; bend.rotation.z = -Math.PI / 2; const up = cyl(g, r, r, 0.1, m, 0, 0.15, 0.72, 16), seat = cyl(g, r + 0.035, r + 0.035, 0.02, frame, 0, 0.19, 0.72, 18); flat(up); flat(seat); }
+    rod(g, [0, 0, -Z], [0, 0, 0.62], r, m); if (m === deep) { add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(elbow([0, 0, 0.61], [0, 0, 0.78], [-0.12, 0, 0.78]).map((a) => new THREE.Vector3(...a))), 7, r, 9), m, 0, 0, 0); const collar = cyl(g, r + 0.022, r + 0.022, 0.05, brass, -0.075, 0, 0.78, 14); collar.rotation.z = Math.PI / 2; }      // into the lagging of the thick one
     ring(-Z + 0.012, r + 0.045, 0.024, deep); run(north, x, H - 0.25 - r, 0.55 + r * 4, r + 0.02, 0.85, m === copper ? [0.5, 0.74, 0.62] : RUST, 0.018);
     for (const z of [-2.86, -0.62]) { for (const s of [-1, 1]) ring(z + s * 0.014, r + 0.03, 0.022, m === deep ? frame : m); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; rod(g, [Math.cos(a) * (r + 0.017), Math.sin(a) * (r + 0.017), z - 0.038], [Math.cos(a) * (r + 0.017), Math.sin(a) * (r + 0.017), z + 0.038], 0.0075, deep); } }
     for (const z of [-3.75, -1.55, 0.32]) { ring(z, r + 0.008, 0.045, frame); for (const s of [-1, 1]) flat(box(g, 0.008, 0.2 - 0.01, 0.034, quiet, s * (r + 0.006), 0.1, z)); flat(box(g, r * 2 + 0.1, 0.012, 0.05, quiet, 0, 0.192, z)); }
@@ -243,12 +243,12 @@ export function buildCorridor(now: Outside): Room {
   const aft = hotspot('corridor:aft', 2, [0, 0, Z - 0.06], Math.PI), hotIron = paint('iron', '#5e4439', { under: '#3a2a26', worn: 0.5, metalness: 0.15, foot: 0.45, ground: 0.16 }), scale = paint('iron', '#76503f', { under: '#3d2b26', worn: 0.6, metalness: 0.15 }), char = paint('iron', '#3b2c28', { worn: 0.7, under: '#6f4636', metalness: 0.15 });
   put(aft, (g) => {
     box(g, 1.5, 2.2, 0.1, dark, 0, 1.1, 0); for (const s of [-1, 1]) box(g, 0.1, 2.2, 0.13, char, s * 0.72, 1.1, 0.01); box(g, 1.54, 0.1, 0.13, char, 0, 2.16, 0.01); box(g, 1.62, 0.03, 0.17, deep, 0, 2.225, 0.02);
-    box(g, 1.5, 0.1, 0.18, char, 0, 0.05, 0.05); box(g, 0.9, 0.006, 0.182, steel, -0.05, 0.1005, 0.05);
+    box(g, 1.5, 0.1, 0.18, char, 0, 0.05, 0.05); box(g, 0.9, 0.006, 0.182, scale, -0.05, 0.1005, 0.05);
   });
   for (const s of [-1, 1]) row(aft, [s * 0.72, 0.24], [s * 0.72, 2.06], 0.075, 0.165, '#6d5a50'); row(aft, [-0.6, 2.16], [0.6, 2.16], 0.075, 0.15, '#6d5a50');
   const leaf = new THREE.Group(); leaf.position.x = -0.65; aft.add(leaf);                    // hinged on the left, and only ever ajar
-  const fire = texture(64, 256, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, '#5a1c08'); f.addColorStop(0.3, '#c4511a'); f.addColorStop(0.72, '#ffa044'); f.addColorStop(1, '#ffd084'); g.fillStyle = f; g.fillRect(0, 0, w, h); });
-  const gap = add(aft, new THREE.PlaneGeometry(0.3, 1.94), kit.glow({ color: '#2a0f05', emissive: '#ffffff', emissiveMap: fire, emissiveIntensity: 1.35 }), 0.5, 1.14, 0.055); gap.castShadow = false;
+  const fire = texture(256, 256, (g, w, h) => { g.fillStyle = '#4a1406'; g.fillRect(0, 0, w, h); g.translate(w * 0.9, h * 0.56); g.scale(0.62, 1); const f = g.createRadialGradient(0, 0, 0, 0, 0, h * 0.56); for (const [at, c] of [[0, '#ffc873'], [0.22, '#ff9a3c'], [0.5, '#d2561a'], [0.78, '#7c280c'], [1, '#4a1406']] as const) f.addColorStop(at, c); g.fillStyle = f; g.fillRect(-w * 2, -h, w * 4, h * 2); });
+  const gap = add(aft, new THREE.PlaneGeometry(1.3, 2.0), kit.glow({ color: '#2a0f05', emissive: '#ffffff', emissiveMap: fire, emissiveIntensity: 1.35 }), 0, 1.1, 0.055); gap.castShadow = false;
   put(leaf, (g) => {
     box(g, 1.3, 1.96, 0.13, hotIron, 0.65, 1.14, 0.02);
     // A frame of straps with a cross bar, two long hinges, a kick plate and a bar to pull it by
@@ -260,7 +260,7 @@ export function buildCorridor(now: Outside): Room {
   leaf.add(many(dome(), mat('#ffffff', { roughness: 0.55, metalness: 0.2 }), 44, (i, o) => { const side = i < 26, k = side ? Math.floor(i / 2) : i - 26, x = side ? (i % 2 ? 1.22 : 0.08) : 0.2 + (k % 9) * 0.1125, y = side ? 0.32 + k * 0.136 : k < 9 ? 0.24 : 2.04; o.position.set(x, y, 0.102); o.rotation.set(Math.PI / 2, 0, 0); o.scale.setScalar(0.017); return x > 0.9 || y < 0.3 ? '#6b4a3c' : '#a37458'; }));
   const scorch = film(leaf); for (const z of [0.0862, 0.1036]) { scorch.lay((u, v) => [0.65 + u * 0.65, 0.16 + v * 0.95, z], SOOT, (u, v) => 0.95 * (1 - v) ** 1.25 * (0.8 + 0.2 * Math.sin(u * 7 + 1)), 12, 7); scorch.lay((u, v) => [1.3 - v * 0.62, 1.14 + u * 0.98, z], SOOT, (u, v) => 0.95 * (1 - v) ** 1.2 * (0.82 + 0.18 * Math.sin(u * 9)), 14, 6); } scorch.done();
   const ember = kit.glow({ color: '#2a0f05', emissive: '#ff7a2c', emissiveIntensity: 2.2 });
-  box(aft, 1.24, 0.05, 0.02, ember, 0, 0.13, 0.12).castShadow = false;
+  const slit = box(aft, 1.24, 0.05, 0.02, ember, 0, 0.13, 0.12); slit.castShadow = false;
   aft.userData.way = { kind: 'door', open: (k: number) => { leaf.rotation.y = -0.6 - k; } };
   const panel = new THREE.Group(); panel.position.set(0.65, 1.32, 0.12); leaf.add(panel);
   put(panel, (g) => { box(g, 1.04, 0.58, 0.03, deep, 0, 0, 0); for (const s of [-1, 1]) { box(g, 1.06, 0.03, 0.045, brass, 0, s * 0.285, 0.004); box(g, 0.03, 0.6, 0.045, brass, s * 0.515, 0, 0.004); for (const t of [-1, 1]) ball(g, 0.021, bright, s * 0.515, t * 0.285, 0.026); } });
@@ -294,6 +294,7 @@ export function buildCorridor(now: Outside): Room {
     for (const h of [-0.1, 0.1]) cyl(g, 0.155, 0.155, 0.03, frame, 1.14, vy + h, DROP, 26); cyl(g, 0.128, 0.128, 0.18, deep, 1.14, vy, DROP, 24); neck(0.062, DROP - 0.17, DROP - 0.08, deep); neck(0.05, DROP - 0.19, DROP - 0.165, bright, 6); neck(0.014, vz - 0.02, DROP - 0.1, steel, 10); neck(0.024, vz - 0.03, vz + 0.012, bright, 6);
     add(g, new THREE.TorusGeometry(0.1, 0.018, 8, 28), red, 1.14, vy, vz); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; rod(g, [1.14, vy, vz], [1.14 + Math.cos(a) * 0.1, vy + Math.sin(a) * 0.1, vz], 0.011, red); }
   });
+  for (const o of hot.children) if (o instanceof THREE.Mesh && o.material === canvas) o.receiveShadow = false;      // every turn lies on the last, and would throw its shadow on it
   stains.patch([1.02, 0.0135, DROP - 0.16], [0.24, 0, 0], [0, 0, 0.2], [0.62, 0.42, 0.28], 0.9);        // it has never been quite shut
 
   // Light: a caged lamp at each end and the dark between them, the red and the green, and what comes from under the south door
@@ -322,7 +323,7 @@ export function buildCorridor(now: Outside): Room {
     plugged.forEach((key, i) => { key.visible = o.holes[i] ?? false; });
     const ajar = o.ready.includes('aft'), drawn = o.ready.includes('fore');
     gone = o.been?.includes('fore') ? 1 : 0; swing(0);                                      // left open, once somebody has been up there
-    leaf.rotation.y = ajar ? -0.6 : 0; gap.visible = ajar; heat = ajar ? 5 : 2.2;
+    leaf.rotation.y = ajar ? -0.6 : 0; gap.visible = ajar; slit.visible = !ajar; heat = ajar ? 5 : 2.2;
     wheel.rotation.z = drawn ? Math.PI / 4 : 0; for (const { m, s } of bolts) m.position.x = 0.54 + s * (drawn ? 0.38 : 0.5);
   };
   const redraw = () => { kit.redraw(); lamp.shadow.needsUpdate = true; };

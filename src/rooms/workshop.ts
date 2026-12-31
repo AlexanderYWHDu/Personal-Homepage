@@ -143,7 +143,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const DX = 0.62, TILT = 0.62;
   {
     const g = d.spot(DX, 0, -2.35), slope = new THREE.Group(); slope.position.set(0, 1.06, 0); slope.rotation.x = TILT; g.add(slope);
-    for (let i = 0; i < 4; i++) box(slope, 2.2, 0.058, 0.322, pale, 0, 0.001, -0.4875 + i * 0.325); for (const s of [-1, 1]) box(slope, 0.085, 0.064, 1.31, ash, s * 1.142, 0, 0);
+    for (let i = 0; i < 4; i++) box(slope, 2.2, 0.058, 0.322, pale, 0, 0.001, -0.4875 + i * 0.325); for (const s of [-1, 1]) box(slope, 0.085, 0.064, 1.31, oiled, s * 1.142, 0, 0);
     // A trough along the front, with every pencil there ever was, worn down one after another
     box(slope, 2.36, 0.03, 0.1, orange, 0, 0.022, 0.692); box(slope, 2.38, 0.085, 0.026, orange, 0, 0.032, 0.75); for (const s of [-1, 1]) box(slope, 0.03, 0.085, 0.12, orange, s * 1.175, 0.032, 0.7);
     let x = -1.12; for (const [i, long] of [0.2, 0.17, 0.185, 0.14, 0.11, 0.09, 0.15, 0.19, 0.12, 0.065, 0.05].entries()) { const y = 0.05, z = 0.7 + (dice() - 0.5) * 0.02, m = [orange, steel, dark, brass][i % 4]!; rod(slope, [x, y, z], [x + long, y, z], 0.0125, m); rod(slope, [x + long, y, z], [x + long + 0.034, y, z], 0.0125, pale, 0.002); x += long + 0.05 + (i === 5 ? 0.24 : 0); }
@@ -200,7 +200,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
 
   buildHatch(kit, hotspot('workshop:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor }, '#c3a5ff');
   put(hotspot('workshop:stool', 0, [0.6, 0, -1.4]), (g) => {   // it was made to go up and down, and has rusted where it stood
-    d.lathe(g, [[0, 0.6], [0.185, 0.6], [0.203, 0.61], [0.203, 0.634], [0.19, 0.643], [0.165, 0.641], [0.1, 0.627], [0, 0.619]], scuffed, 0, 0, 0, 36); add(g, new THREE.TorusGeometry(0.197, 0.011, 6, 36), cast, 0, 0.606, 0).rotation.x = Math.PI / 2; cyl(g, 0.15, 0.09, 0.03, dark, 0, 0.585, 0, 28);
+    d.lathe(g, [[0, 0.6], [0.185, 0.6], [0.203, 0.61], [0.203, 0.634], [0.19, 0.643], [0.165, 0.641], [0.1, 0.627], [0, 0.619]], paint('painted', '#d6742d', { under: '#b8693a', worn: 0.5 }), 0, 0, 0, 36); add(g, new THREE.TorusGeometry(0.197, 0.011, 6, 36), cast, 0, 0.606, 0).rotation.x = Math.PI / 2; cyl(g, 0.15, 0.09, 0.03, dark, 0, 0.585, 0, 28);
     cyl(g, 0.026, 0.026, 0.32, rusty, 0, 0.42, 0, 16); add(g, bent(Array.from({ length: 41 }, (_, i): P3 => { const a = i * 1.05; return [Math.cos(a) * 0.029, 0.31 + i * 0.0064, Math.sin(a) * 0.029]; }), 0.0085, 120), rusty, 0, 0, 0);
     d.lathe(g, [[0, 0.02], [0.2, 0.02], [0.215, 0.035], [0.12, 0.06], [0.06, 0.09], [0.043, 0.13], [0.04, 0.27], [0.056, 0.285], [0.056, 0.31], [0, 0.31]], cast, 0, 0, 0, 28);
     add(g, new THREE.TorusGeometry(0.175, 0.014, 8, 32), bright, 0, 0.21, 0).rotation.x = Math.PI / 2; for (const a of [0.4, 2.5, 4.6]) rod(g, [0, 0.21, 0], [Math.cos(a) * 0.17, 0.21, Math.sin(a) * 0.17], 0.011, cast);
@@ -287,7 +287,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   // SOUTH: the door with its ruler, and the wall of tools
   const door = hotspot('workshop:door', 2, [0.5, 0, Z - 0.06], Math.PI);
   buildDoor(kit, door, '#5a8099', scuffed);
-  box(door, 0.06, 0.8, 0.015, paint('wood', '#dcc07a', { worn: 0.6, foot: 0.25 }), 0.7, 0.46, 0.05); for (let i = 0; i < 9; i++) box(door, i % 2 ? 0.02 : 0.036, 0.006, 0.004, dark, 0.7 - (i % 2 ? 0.02 : 0.012), 0.1 + i * 0.09, 0.06); fold(door);
+  box(door, 0.06, 0.86, 0.015, paint('wood', '#dcc07a', { worn: 0.6, foot: 0.12 }), 0.7, 0.43, 0.05); for (const y of [0.055, 0.843]) cyl(door, 0.01, 0.01, 0.01, dark, 0.712, y, 0.06, 10).rotation.x = Math.PI / 2; for (let i = 0; i < 9; i++) box(door, i % 2 ? 0.02 : 0.036, 0.006, 0.004, dark, 0.7 - (i % 2 ? 0.02 : 0.012), 0.1 + i * 0.09, 0.06); fold(door);
   put(hotspot('workshop:tools', 2, [-1.55, 1.55, Z - 0.05], Math.PI), (g) => {
     for (let i = 0; i < 6; i++) box(g, 0.28, 1.3, 0.03, paint('painted', '#e6e4d8', { under: '#c3b8a2', worn: 0.35 }), (i - 2.5) * 0.283, 0, 0); for (const s of [-1, 1]) { box(g, 1.8, 0.06, 0.055, timber, 0, s * 0.665, 0.005); box(g, 0.06, 1.38, 0.055, timber, s * 0.875, 0, 0.005); for (const t of [-1, 1]) ball(g, 0.014, iron, s * 0.875, t * 0.665, 0.034); }
     const outline = paint('painted', '#4d7188', { worn: 0.15, relief: 0.4 }), oak = paint('wood', '#b98a58', { worn: 0.6, under: '#dcb888' });
@@ -305,7 +305,8 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
     tool(-0.62, -0.32, [[[[-0.05, 0.02], [0.05, 0.02], [0.042, 0.08], [0.016, 0.16], [-0.016, 0.16], [-0.042, 0.08]], iron, 0.036], ...[-1, 1].map((s): [Point[], THREE.Material, number] => [([[-0.02, 0.02], [0.03, 0.03], [0.062, -0.05], [0.066, -0.15], [0.05, -0.24], [0.022, -0.24], [0.034, -0.14], [0.026, -0.06]] as const).map(([x, y]) => [x * s, y] as const), orange, s > 0 ? 0.03 : 0.024])], [0, -0.07, 0.15]); cyl(g, 0.02, 0.02, 0.05, iron, -0.62, -0.31, 0.05, 14).rotation.x = Math.PI / 2; box(g, 0.005, 0.11, 0.04, dark, -0.62, -0.22, 0.045);      // pliers
     tool(-0.25, -0.33, [[[[-0.16, -0.21], [-0.1, -0.21], [-0.1, 0.05], [-0.16, 0.05]], oak, 0.034], [[[-0.16, 0.05], [0.2, 0.05], [0.2, 0.1], [-0.16, 0.1]], bright, 0.01]], [0.06, 0.075, 0.05]); for (const y of [-0.49, -0.33]) box(g, 0.05, 0.014, 0.037, brass, -0.38, y, 0.042);      // a square
     const jaw = Array.from({ length: 13 }, (_, i): Point => { const a = 1.05 - i / 12 * 5.1; return [Math.cos(a) * 0.058, 0.17 + Math.sin(a) * 0.058]; }); tool(0.13, -0.32, [[[...jaw, [-0.024, 0.18], [-0.018, 0.15], [0.018, 0.15], [0.024, 0.18]], iron, 0.026], [[[-0.02, -0.15], [0.02, -0.15], [0.016, 0.12], [-0.016, 0.12]], iron, 0.018], [Array.from({ length: 18 }, (_, i): Point => [Math.cos(i * 0.349) * 0.052, -0.18 + Math.sin(i * 0.349) * 0.052]), iron, 0.026, [round(0, -0.18, 0.027)]]], [0, -0.02, 0.06]);
-    tool(0.52, -0.33, [[[[-0.15, -0.2], [0.11, -0.2], [0.11, -0.13], [0.06, -0.13], [0.05, -0.15], [-0.085, -0.15], [-0.085, 0.11], [0.03, 0.11], [0.05, 0.085], [0.12, 0.085], [0.12, 0.17], [-0.15, 0.17]], iron, 0.036]], [-0.115, 0, 0.09]); rod(g, [0.6, -0.4, 0.045], [0.6, -0.11, 0.045], 0.013, iron); cyl(g, 0.024, 0.024, 0.016, iron, 0.6, -0.405, 0.045, 14); rod(g, [0.54, -0.12, 0.045], [0.66, -0.12, 0.045], 0.008, orange);      // and a clamp
+    tool(0.52, -0.33, [[[[-0.15, -0.2], [0.11, -0.2], [0.11, -0.13], [0.06, -0.13], [0.05, -0.15], [-0.085, -0.15], [-0.085, 0.11], [0.03, 0.11], [0.05, 0.085], [0.12, 0.085], [0.12, 0.17], [-0.15, 0.17]], iron, 0.03], ...([[0.06, -0.2, 0.14, -0.13], [0.06, 0.085, 0.15, 0.17], [0.066, -0.095, 0.1, 0.22], [0.005, 0.215, 0.16, 0.235]] as const).map(([a, b, c, e]): [Point[], null, number] => [[[a, b], [c, b], [c, e], [a, e]], null, 0])], [-0.115, 0, 0.09]);
+    rod(g, [0.6, -0.42, 0.045], [0.6, -0.1, 0.045], 0.019, bright); cyl(g, 0.034, 0.034, 0.022, iron, 0.6, -0.425, 0.045, 16); cyl(g, 0.03, 0.03, 0.03, iron, 0.6, -0.15, 0.045, 16); rod(g, [0.525, -0.105, 0.045], [0.675, -0.105, 0.045], 0.012, orange);      // and a clamp, its screw run down through the upper arm
   });
   {   // a cabinet on wheels, brakes on
     const g = d.spot(-1.6, 0, Z - 0.36, Math.PI); box(g, 1.26, 0.6, 0.48, deep, 0, 0.42, 0); box(g, 1.34, 0.035, 0.54, timber, 0, 0.735, 0); for (const z of [-1, 1]) box(g, 1.34, 0.04, 0.02, scuffed, 0, 0.77, z * 0.26); for (const x of [-1, 1]) box(g, 0.02, 0.04, 0.54, scuffed, x * 0.66, 0.77, 0);
@@ -355,27 +356,31 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
     const roll = cyl(g, 0.042, 0.042, 0.7, paint('cloth', '#7fa3ba'), 0.86, 0.827, -0.02, 18); roll.rotation.z = Math.PI / 2; for (const s of [-0.22, 0.22]) { const band = cyl(g, 0.046, 0.046, 0.035, dark, 0.86 + s, 0.827, -0.02, 18); band.rotation.z = Math.PI / 2; box(g, 0.035, 0.008, 0.16, dark, 0.86 + s, 0.79, -0.02); } for (const s of [-1, 1]) { const end = cyl(g, 0.03, 0.03, 0.004, paint('plain', '#5c5f5f'), 0.86 + s * 0.35, 0.827, -0.02, 14); end.rotation.z = Math.PI / 2; }
   });
   {   // The window is at one end of the south wall: what hangs there is dark on the side away from it. And the drawings on their wire stand off the boards
-    const dim = kit.glint({ color: '#141a1c', map: texture(4, 4, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); }), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), all = new THREE.Group();
+    const dim = kit.glint({ map: texture(4, 4, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); }), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), all = new THREE.Group(), night = new THREE.Color('#141a1c'), warm = new THREE.Color('#ffd691');
     /** Dark in the middle and gone at the edge, `soft` of the way in. */
     const shadow = (x: number, y: number, z: number, w: number, h: number, a: number, soft = 0.12) => {
       const geo = new THREE.PlaneGeometry(w, h, 3, 3), at = geo.attributes.position!, tone: number[] = [];
-      for (let i = 0; i < at.count; i++) { const c = i % 4, r = Math.floor(i / 4), inner = c % 3 > 0 && r % 3 > 0; at.setXY(i, c % 3 ? Math.sign(at.getX(i)) * (w / 2 - soft) : at.getX(i), r % 3 ? Math.sign(at.getY(i)) * (h / 2 - soft) : at.getY(i)); tone.push(1, 1, 1, inner ? a : 0); }
+      for (let i = 0; i < at.count; i++) { const c = i % 4, r = Math.floor(i / 4), inner = c % 3 > 0 && r % 3 > 0; at.setXY(i, c % 3 ? Math.sign(at.getX(i)) * (w / 2 - soft) : at.getX(i), r % 3 ? Math.sign(at.getY(i)) * (h / 2 - soft) : at.getY(i)); tone.push(night.r, night.g, night.b, inner ? a : 0); }
       geo.setAttribute('color', new THREE.Float32BufferAttribute(tone, 4)); add(all, geo, dim, x, y, z, z > 0 ? Math.PI : 0);
     };
     const S = Z - 0.008; for (const [x, y, w, h, a, soft] of [[2.08, 1.9, 1.44, 0.42, 0.65, 0.13], [2.38, 1.42, 0.66, 0.74, 0.4, 0.2], [1.22, 0.82, 0.34, 0.66, 0.5, 0.13], [-1.66, 1.48, 2.06, 1.62, 0.55, 0.14], [-0.12, 1.15, 0.36, 2.3, 0.5, 0.15], [-1.72, 0.5, 1.6, 0.96, 0.55, 0.18], [1.64, 0.4, 0.6, 0.8, 0.4, 0.2]] as const) shadow(x, y, S, w, h, a, soft);
+    shadow(DX, 1.36, -S, 2.75, 0.62, 0.5, 0.24);      // and behind the drawing board, which is as white as they are
     shadow(-1.55, 2.13, Z - 0.0665, 1.7, 0.2, 0.4, 0.09); shadow(-0.76, 1.55, Z - 0.0665, 0.18, 1.3, 0.35, 0.08);
     for (let i = 0; i < 6; i++) shadow(-0.98 + i * 0.7, 2.56, -S, 0.66, 0.5, 0.6, 0.13);
+    // What the lamp gives the wall behind it, round and gone before it gets anywhere
+    const pool = new THREE.CircleGeometry(0.85, 32); pool.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: 34 }, (_, i) => [warm.r, warm.g, warm.b, i ? 0 : 0.6]).flat(), 4)); add(all, pool, dim, DX + 0.18, 1.86, -S);
     mergeInto(scene, all);
   }
   d.done();
 
   // light: day, from the one big window. A lamp for the table, and enough off the walls to see the rest by
   scene.add(new THREE.HemisphereLight('#dfeaf0', '#bdb9ae', 0.74));
-  const swing = pendant([DX, H, -1.95], '#d9772e', 6, 1.08); let lamp!: THREE.PointLight; scene.traverse((o) => { if (o instanceof THREE.PointLight && o.userData.part === 'moving') lamp = o; }); lamp.distance = 1.65;      // as far as the table and no farther: on the wall behind it there would be a square of light
+  const swing = pendant([DX, H, -1.95], '#d9772e', 6, 1.08); let lamp!: THREE.PointLight; scene.traverse((o) => { if (o instanceof THREE.PointLight && o.userData.part === 'moving') lamp = o; }); lamp.distance = 1.45; lamp.intensity = 9.5;      // as far as the table and no farther: on the wall behind it there would be a square of light
   const red = hotspot('workshop:redlamp', 3, [-X + 0.05, 2.62, 0], Math.PI / 2), green = hotspot('workshop:greenlamp', 1, [X - 0.05, 2.68, -0.95], -Math.PI / 2); sideLamp('west', red, 1.3); sideLamp('east', green, 1.4); fold(red); fold(green);
   const mark = new THREE.Group(); mark.userData.part = 'mark'; green.add(mark);          // how high it hangs, in pencil
   put(mark, (g) => { const lead = paint('plain', '#3b4247'); for (const [x, y, long, turn] of [[0.28, -0.012, 0.19, 0], [0.217, 0.009, 0.062, 0.7], [0.217, -0.033, 0.062, -0.7]] as const) box(g, long, 0.016, 0.002, lead, x, y, -0.047).rotation.z = turn; });
   kit.daylight({ window: new THREE.Vector3(X, MID, 0), toward: new THREE.Vector3(1.6, 0, -0.8), color: '#ffdcae', power: 210, width: WIDE * 2 });
+  box(scene, 0.03, 0.36, 0.36, dark, X + 2, 4.05, 0.44);      // (and this, out of sight, keeps it off the corner of the drawing board)
   box(scene, 0.04, 3, Z * 4, dark, X + 0.1, H + 1.5, 0);                                  // the roof, as far as the sun is concerned: a ceiling throws no shadow
   for (const [color, power, far, x, y, z] of [['#ffe9cf', 2.4, 5, 1.2, 0.6, -0.4], ['#dcebf4', 7.5, 6, 2.3, 1.9, 1.75], ['#f4ecdc', 5.4, 6, -0.1, 2.25, -1.0]] as const) { const l = new THREE.PointLight(color, power, far, 1.5); l.position.set(x, y, z); scene.add(l); }      // off the floor, out of the sky, off the wall
   const wash = new THREE.SpotLight('#fff6ea', 10, 6.5, 0.7, 1, 1.2);
@@ -383,6 +388,7 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const work = new THREE.SpotLight('#fff6e8', 9, 6, 0.24, 1, 1.2);     // and one on the car, which has the window behind it
   work.position.set(1.1, 2.95, -0.5); work.target.position.set(X - 0.5, TOP + 0.2, 0.1); scene.add(work, work.target);
 
+  for (const o of lamp.parent!.children) if (o instanceof THREE.Mesh) { const m = o.material as THREE.MeshStandardMaterial; if (m.userData.kind === 'glint') m.color.set('#ffdd8a'); if (m.userData.kind === 'glow') o.position.y -= 0.028; if (m.userData.kind === 'plain') m.color.set('#2a2526'); }      // by day a lamp has to be brighter to look lit, its bulb lower to be seen, and its cord dark against the white
   for (const h of kit.hotspots) if (h.userData.view > 1) h.traverse((o) => { o.castShadow = false; });      // neither lamp that throws shadows gets as far as the south and west walls
   kit.dropSmallShadows(); cyl(lamp.parent!, 0.06, 0.06, 0.008, dark, 0, lamp.position.y + 0.2, 0, 16); kit.fill('indoors');      // (a lid, or the lamp shines through the neck of its shade and up at the beam)
   return {

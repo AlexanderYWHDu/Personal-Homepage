@@ -211,13 +211,14 @@ export function buildArcade(works: Work[]): Room {
   put(cables, (g) => {
     const ties = Array.from({ length: 6 }, (_, i) => -0.43 + i * 0.37);
     [['#d6453d', 0.094, 0.026], ['#3f86c8', 0.058, 0.024], ['#e2c14e', 0.082, 0.058], ['#cfcfd4', 0.05, 0.062], ['#191521', 0.016, 0.034]].forEach(([c, z, y], i) => {
-      const low = 0.022 + (i % 3) * 0.008, line: P3[] = [[-0.36 + i * 0.035, low, -0.62], [-0.52 + i * 0.03, low, -0.3], [-0.57 + i * 0.018, low, -0.02]]; ties.forEach((x, k) => { line.push([x - 0.05, y as number, z as number], [x + 0.05, y as number, z as number]); if (k < 5) line.push([x + 0.185, 0.02 + (i % 2) * 0.022 + dice() * 0.012, (z as number) + (dice() - 0.5) * 0.075]); }); line.push([1.57 - i * 0.012, low, 0.02], [1.7 - i * 0.03, low, -0.24], [1.84 - i * 0.03, low, -0.6]); add(g, bent(line, i === 4 ? 0.021 : 0.015, 120), i === 4 ? dark : paint('plain', c as string, { roughness: 0.5 }), 0, 0, 0);
+      const low = 0.022 + (i % 3) * 0.008, line: P3[] = [[-0.46 + i * 0.036, low, -0.62], [-0.46 + i * 0.036, low, -0.38], [-0.53 + i * 0.03, low, -0.2], [-0.57 + i * 0.018, low, -0.02]]; ties.forEach((x, k) => { line.push([x - 0.05, y as number, z as number], [x + 0.05, y as number, z as number]); if (k < 5) line.push([x + 0.185, 0.02 + (i % 2) * 0.022 + dice() * 0.012, (z as number) + (dice() - 0.5) * 0.075]); }); line.push([1.57 - i * 0.012, low, 0.02], [1.7 - i * 0.03, low, -0.24], [1.84 - i * 0.03, low, -0.6]); add(g, bent(line, i === 4 ? 0.021 : 0.015, 120), i === 4 ? dark : paint('plain', c as string, { roughness: 0.5 }), 0, 0, 0);
     });
     ties.forEach((x, i) => {
       const strap = add(g, new THREE.TorusGeometry(0.052, 0.011, 5, 16), black, x, 0.044, 0.055); strap.rotation.y = Math.PI / 2; strap.scale.set(1.2, 0.88, 2.4);
       cyl(g, 0.045, 0.05, 0.012, iron, x, 0.006, 0.17, 14); const ring = add(g, new THREE.TorusGeometry(0.036, 0.0085, 7, 20), brass, x, 0.044, 0.168); ring.rotation.y = 0.35 + i * 0.2; rod(g, [x, 0.05, 0.11], [x, 0.06, 0.168], 0.009, chrome);
       const tag = new THREE.Group(); tag.position.set(x + 0.125, 0.026, 0.19); tag.rotation.set(-1.1 + (i % 3) * 0.1, (i % 2 ? 0.3 : -0.15), 0.06 * (i - 2)); rod(g, [x + 0.01, 0.05, 0.115], [x + 0.075, 0.03, 0.18], 0.004, pale); g.add(tag); box(tag, 0.11, 0.07, 0.004, pale, 0, 0, 0); box(tag, 0.11, 0.02, 0.005, [red, blue, amber][i % 3]!, 0, 0.024, 0.001); for (const y of [0.002, -0.014]) box(tag, 0.075 - (y < 0 ? 0.02 : 0), 0.006, 0.005, dark, y < 0 ? -0.01 : 0, y, 0.001);
     });
+    { const inlet = new THREE.Group(); inlet.position.set(-0.39, 0.047, -0.411); inlet.rotation.y = 0.2; g.add(inlet); box(inlet, 0.28, 0.08, 0.018, dark, 0, -0.004, 0); box(inlet, 0.3, 0.014, 0.13, chrome, 0, 0.032, 0.06).rotation.x = 0.16; for (const s of [-1, 1]) box(inlet, 0.014, 0.07, 0.11, chrome, s * 0.143, -0.01, 0.05); }          // a tin cover where they go into the tall one
     add(g, bent([[0.5, 0.045, 0.06], [0.6, 0.03, 0.01], [0.68, 0.02, -0.2], [0.7, 0.02, -0.6]], 0.016, 20), dark, 0, 0, 0);          // and one for the low machine
   });
   under(0.47, -2.16, 2.1, 0.12, 0.6);
@@ -235,7 +236,7 @@ export function buildArcade(works: Work[]): Room {
   card('shine', [TV, 1.98, -Z + 0.12], [0.55, 0, 0], [0, 0.5, 0], '#ff2fb4', 0.42); card('wash', [TV, 1.95, -Z + 0.04], [0.85, 0, 0], [0, 0.8, 0], '#ff4fc0', 6);
   { const g = spot(0, 0, -Z + 0.09), corners = Array.from({ length: 7 }, (_, i) => [-3.2 + i * 0.32, i % 2 ? 1.94 : 1.62, 0] as P3), line = corners.flatMap((p, i) => { const near = (...ks: number[]) => (q?: P3) => q ? ks.map((t) => p.map((v, k) => v + (q[k]! - v) * t) as P3) : []; return [...near(0.4, 0.12, 0.05)(corners[i - 1]), ...(i && i < 6 ? [] : [p]), ...near(0.05, 0.12, 0.4)(corners[i + 1])]; });
     add(g, bent(line, 0.017, 190), cyan, 0, 0, 0).castShadow = false; corners.forEach(([x, y]) => { cyl(g, 0.012, 0.012, 0.06, chrome, x, y - (y > 1.8 ? 0.02 : -0.02), -0.03, 8).rotation.x = Math.PI / 2; }); for (const i of [0, 6]) ball(g, 0.026, dark, ...corners[i]!);
-    box(g, 0.24, 0.1, 0.07, iron, -1.5, 1.08, -0.03); add(g, bent([corners[6]!, [-1.2, 1.5, -0.03], [-1.24, 1.3, -0.04], [-1.42, 1.13, -0.03]], 0.008, 20), dark, 0, 0, 0);
+    box(g, 0.2, 0.17, 0.08, black, -1.44, 1.08, -0.02); box(g, 0.165, 0.135, 0.012, chrome, -1.44, 1.08, 0.023); for (const s of [-1, 1]) ball(g, 0.012, black, -1.44 + s * 0.06, 1.08, 0.03); cyl(g, 0.018, 0.022, 0.035, chrome, -1.4, 1.18, -0.02, 10); add(g, bent([corners[6]!, [-1.2, 1.5, -0.03], [-1.24, 1.36, -0.035], [-1.38, 1.28, -0.025], [-1.4, 1.19, -0.02]], 0.008, 24), dark, 0, 0, 0);
     corners.slice(1).forEach((b, i) => { const a = corners[i]!, m: P3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -Z + 0.12], u: P3 = [(b[0] - a[0]) / 2 * 1.2, (b[1] - a[1]) / 2 * 1.2, 0], v: P3 = [-u[1] * 0.4, u[0] * 0.4, 0]; card('shine', m, u, v, '#1fb4f0', 0.42); }); card('wash', [-2.25, 1.75, -Z + 0.04], [1.35, 0, 0], [0, 0.7, 0], '#27b8f0', 4.5);
   }
 

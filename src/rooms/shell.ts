@@ -106,8 +106,8 @@ export function buildHatch(kit: Kit, parent: THREE.Object3D, room: { x: number; 
   // The joint: black all round, and light in it on the side you come from
   const seam = (w: number, d: number, x: number, z: number, m: THREE.Material) => { const o = box(parent, w, 0.01, d, m, x, -0.012, z); o.castShadow = false; };
   for (const s of [-1, 1]) { seam(0.03, HATCH, s * W, 0, dark); seam(HATCH, 0.03, 0, s * W, dark); }
-  const thread = kit.glow({ color: '#0a0808', emissive: glow, emissiveIntensity: 0.55 });
-  const crack = box(parent, HATCH * 0.55, 0.012, 0.012, thread, -HATCH * 0.12, -0.007, W - 0.004); crack.castShadow = false;
+  const thread = kit.glow({ color: '#0a0808', emissive: glow, emissiveIntensity: 0.55, emissiveMap: kit.texture(64, 4, (g, w, h) => { const f = g.createLinearGradient(0, 0, w, 0); f.addColorStop(0, '#383838'); f.addColorStop(0.4, '#ffffff'); f.addColorStop(0.6, '#ffffff'); f.addColorStop(1, '#383838'); g.fillStyle = f; g.fillRect(0, 0, w, h); }) });
+  const crack = box(parent, L, 0.012, 0.012, thread, 0, -0.007, W - 0.004); crack.castShadow = false;
 
   // What is under it. Nobody sees this until the lid is up
   const DEEP = 2.3, shaft = new THREE.Group(); shaft.position.set(px, 0, pz); shaft.visible = false; shaft.userData.part = 'shaft'; scene.add(shaft);
@@ -122,11 +122,13 @@ export function buildHatch(kit: Kit, parent: THREE.Object3D, room: { x: number; 
 
 /** A straight ladder against the wall, up to a square hole in a ceiling `h` high. Stands at z = 0 and faces +z. */
 export function buildLadder(kit: Kit, parent: THREE.Object3D, h: number): void {
-  const { stuff, box, rod } = kit, iron = stuff('iron', '#6d777a', { worn: 0.5 }), worn = stuff('iron', '#8d8a7c', { worn: 0.5 }), trod = stuff('iron', '#c9c3ac', { roughness: 0.35, worn: 0.1 });
+  const { stuff, box, rod } = kit, iron = stuff('iron', '#6d777a', { worn: 0.5 });
+  // Rungs are bright where feet go and only a little duller at the rails
+  const rung = stuff('plain', '#ffffff', { roughness: 0.45, metalness: 0.3, map: kit.texture(4, 64, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); for (const [at, c] of [[0, '#98927f'], [0.22, '#a49e8a'], [0.42, '#c9c3ac'], [0.58, '#c9c3ac'], [0.78, '#a49e8a'], [1, '#98927f']] as const) f.addColorStop(at, c); g.fillStyle = f; g.fillRect(0, 0, w, h); }) });
   const light = kit.glow({ color: '#ffe2b0', emissive: '#ffd79a', emissiveIntensity: 0.9 });
   box(parent, 0.8, 0.02, 0.72, light, 0, h - 0.012, 0.36).castShadow = false;
   for (const s of [-1, 1]) { box(parent, 0.88, 0.07, 0.06, iron, 0, h - 0.035, 0.36 + s * 0.38); box(parent, 0.06, 0.07, 0.8, iron, s * 0.42, h - 0.035, 0.36); }
   for (const s of [-1, 1]) { rod(parent, [s * 0.24, 0, 0.2], [s * 0.24, h - 0.02, 0.2], 0.026, iron); for (const y of [0.35, 1.3, 2.25]) box(parent, 0.04, 0.05, 0.2, iron, s * 0.24, y, 0.1); }
-  for (let y = 0.28; y < h - 0.15; y += 0.29) rod(parent, [-0.24, y, 0.2], [0.24, y, 0.2], 0.019, worn), rod(parent, [-0.13, y, 0.2], [0.13, y, 0.2], 0.0196, trod);
+  for (let y = 0.28; y < h - 0.15; y += 0.29) rod(parent, [-0.24, y, 0.2], [0.24, y, 0.2], 0.0195, rung);
   parent.userData.way = { kind: 'ladder', rise: h };
 }

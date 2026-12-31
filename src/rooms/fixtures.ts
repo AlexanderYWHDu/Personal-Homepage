@@ -29,12 +29,13 @@ export function makeFixtures({ scene, rig, stuff, glow, glint, add, box, cyl, ba
   /** The bulkhead lamp every room has on its west (red) or east (green) wall: a cast plate, glass behind a guard, and a hood, so that it lights
    *  the wall and the floor and not the beam above it. */
   const sideLamp = (side: 'west' | 'east', parent: Parent, power: number, { age = 0.5, glass = 'dusty' }: { age?: number; glass?: 'clean' | 'dusty' } = {}) => {
-    const color = side === 'west' ? '#ff4a35' : '#2fd08a', clean = glass === 'clean', iron = stuff('iron', '#3a3f40', { worn: age, relief: 0.6 }), brass = stuff('brass', '#a5803f', { worn: age });
+    const color = side === 'west' ? '#ff4a35' : '#2fd08a', clean = glass === 'clean', tint = side === 'east' ? { emissive: color, emissiveIntensity: 0.026 } : {}, iron = stuff('iron', '#3a3f40', { worn: age, relief: 0.6, ...tint }), brass = stuff('brass', '#a5803f', { worn: age });      // green hangs where it is dark: its glass lights the housing a little, or there would be no housing
     const plate = cyl(parent, 0.105, 0.115, 0.035, iron, 0, 0, -0.02, 24); plate.rotation.x = Math.PI / 2; plate.scale.z = 1.35;
+    if (side === 'east') { const rim = add(parent, new THREE.TorusGeometry(0.105, 0.0055, 5, 26), stuff('iron', '#8d9290', { worn: 0.2, emissive: color, emissiveIntensity: 0.12 }), 0, 0, 0); rim.scale.y = 1.35; quiet(rim); }
     for (const [x, y] of [[-0.062, 0.1], [0.062, 0.1], [-0.062, -0.1], [0.062, -0.1]] as const) quiet(ball(parent, 0.012, brass, x, y, 0));
     const inside = glow({ color: clean ? color : `#${new THREE.Color(color).lerp(new THREE.Color('#6f6a5c'), 0.35).getHexString()}`, emissive: color, emissiveIntensity: clean ? 1.05 : 0.7, roughness: clean ? 0.15 : 0.7 });
     const bulb = ball(parent, 0.07, inside, 0, -0.012, 0.06); bulb.scale.y = 1.3; quiet(bulb);
-    for (const y of [-0.05, 0.0, 0.05]) { const rib = add(parent, new THREE.TorusGeometry(0.069 - Math.abs(y + 0.012) * 0.25, 0.004, 5, 20), inside, 0, y - 0.006, 0.06); rib.rotation.x = Math.PI / 2; quiet(rib); }
+    for (const y of [-0.05, 0.0, 0.05]) { const rib = add(parent, new THREE.TorusGeometry(0.069 - Math.abs(y + 0.012) * 0.25, 0.004, 4, 16), inside, 0, y - 0.006, 0.06); rib.rotation.x = Math.PI / 2; quiet(rib); }
     for (const x of [-0.042, 0, 0.042]) { const bar = add(parent, new THREE.TorusGeometry(0.1, 0.0065, 6, 14, Math.PI), brass, x, -0.012, 0.01); bar.rotation.set(0, -Math.PI / 2, Math.PI / 2, 'YXZ'); bar.scale.y = 1.45 - Math.abs(x) * 5; quiet(bar); }
     quiet(box(parent, 0.13, 0.012, 0.012, brass, 0, -0.012, 0.135));
     const hood = box(parent, 0.25, 0.014, 0.21, iron, 0, 0.128, 0.085); hood.rotation.x = 0.3; for (const s of [-1, 1]) { const cheek = box(parent, 0.012, 0.075, 0.16, iron, s * 0.119, 0.1, 0.07); cheek.rotation.x = 0.3; }
@@ -44,12 +45,12 @@ export function makeFixtures({ scene, rig, stuff, glow, glint, add, box, cyl, ba
 
   /** A shaded lamp on a cord that swings with the floor. The bulb sits just inside the rim: a pool of light below, dark above. */
   const pendant = ([x, y, z]: P3, shade = '#24443f', power = 13, cord = 0.75) => {
-    const swing = new THREE.Group(), dark = stuff('plain', '#2a2526'), brass = stuff('brass', '#a5803f'); swing.position.set(x, y, z); scene.add(swing);
+    const swing = new THREE.Group(), flex = stuff('plain', '#584b40'), brass = stuff('brass', '#a5803f'); swing.position.set(x, y, z); scene.add(swing);
     const rose = cyl(scene, 0.05, 0.075, 0.03, brass, x, y - 0.015, z, 24); quiet(rose);
     const rim = -cord - 0.17, line = (points: [number, number][]) => new THREE.LatheGeometry(points.map(([a, b]) => new THREE.Vector2(a, b)), 36);
-    quiet(cyl(swing, 0.009, 0.009, cord, dark, 0, -cord / 2, 0, 6), cyl(swing, 0.028, 0.036, 0.075, brass, 0, rim + 0.25, 0, 18)); cyl(swing, 0.05, 0.05, 0.016, brass, 0, rim + 0.215, 0, 24);
-    // Two skins and a rolled edge: enamel inside, whatever the room likes outside
-    add(swing, line([[0.307, rim], [0.312, rim + 0.012], [0.3, rim + 0.022], [0.21, rim + 0.105], [0.12, rim + 0.17], [0.058, rim + 0.205], [0.03, rim + 0.215]]), stuff('iron', shade, { under: '#8f8776', worn: 0.45, relief: 0.5 }), 0, 0, 0);
+    quiet(cyl(swing, 0.009, 0.009, cord, flex, 0, -cord / 2, 0, 6), cyl(swing, 0.028, 0.036, 0.075, brass, 0, rim + 0.25, 0, 18)); cyl(swing, 0.05, 0.05, 0.016, brass, 0, rim + 0.215, 0, 24);
+    // Two skins and a rolled edge: enamel inside, whatever the room likes outside. It is closed at the top, or the bulb would shine through on the rose
+    add(swing, line([[0.307, rim], [0.312, rim + 0.012], [0.3, rim + 0.022], [0.21, rim + 0.105], [0.12, rim + 0.17], [0.058, rim + 0.205], [0.03, rim + 0.215], [0, rim + 0.217]]), stuff('iron', shade, { under: '#8f8776', worn: 0.45, relief: 0.5 }), 0, 0, 0);
     add(swing, line([[0.03, rim + 0.208], [0.056, rim + 0.198], [0.117, rim + 0.162], [0.205, rim + 0.098], [0.295, rim + 0.018], [0.307, rim]]), glint({ color: '#e0b36a' }), 0, 0, 0);
     quiet(ball(swing, 0.052, glow({ emissive: '#ffdca0', emissiveIntensity: 5 }), 0, rim + 0.045, 0), cyl(swing, 0.024, 0.024, 0.07, brass, 0, rim + 0.12, 0, 14));
     const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7); lamp.position.y = rim + 0.006; lamp.shadow.camera.near = 0.05;
