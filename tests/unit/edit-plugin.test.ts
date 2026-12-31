@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -55,3 +55,16 @@ test('只在开发时有，构建时没有', async () => {
   const has = async (command: 'build' | 'serve') => (await resolveConfig({ logLevel: 'error' }, command)).plugins.some((p) => p.name === 'offshore-edit');
   expect(await has('serve')).toBe(true); expect(await has('build')).toBe(false);
 });
+test('从别的网站点链接过来，页面打得开；别的都不行', async () => {
+  const link = { 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate' };
+  expect((await ask('GET', '/edit/', link)).status).toBe(200); for (const path of ['/edit/api/all', '/edit/app.js', '/edit/play']) expect((await ask('GET', path, link)).status, path).toBe(403);
+  expect((await ask('GET', '/edit/', { 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'no-cors' })).status).toBe(403);
+});
+test('没放上去的稿子和留言，开发服务也不往外给', async () => {
+  const own = mkdtempSync(join(tmpdir(), 'offshore-deny-')); mkdirSync(join(own, '.edits/new'), { recursive: true }); for (const f of ['.edits/notes.json', '.edits/new/a.json', 'ok.json']) writeFileSync(join(own, f), '{"secret":1}');
+  const s = await createServer({ root: own, configFile: false, logLevel: 'silent', cacheDir: join(own, '.vite'), server: { port: 5198, strictPort: true, watch: null }, optimizeDeps: { noDiscovery: true }, plugins: [editPlugin({ root: own, host: 'localhost:5198' })] }); await s.listen();
+  try {
+    const get = async (p: string) => (await fetch(`http://localhost:5198${p}`)).text();
+    expect(await get('/ok.json')).toContain('secret'); for (const p of ['/.edits/notes.json', '/.edits/new/a.json', '/.edits/notes.json?raw', '/%2eedits/notes.json', '/.EDITS/notes.json', '/.edits/notes.json?import']) expect(await get(p), p).not.toContain('secret');
+  } finally { await s.close(); rmSync(own, { recursive: true, force: true }); }
+}, 30_000);

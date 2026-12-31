@@ -6,11 +6,12 @@ import { talkId } from '../talks.ts';
 import { needsText, type Files } from '../words.ts';
 import { Box, Entry, focusSoon, now } from './Field.tsx';
 import { takePicture } from './picture.ts';
+import { trouble } from './New.tsx';
 import type { State } from './state.ts';
 import { Talk } from './Talk.tsx';
 
 export function NoteBox({ s, piece }: { s: State; piece: string }) {
-  return <section class="note"><h2>留言给 Claude</h2><p class="hint">想改又不知道怎么改的，写在这里，例如“这里加一个选项，问谁告发的，你帮我写”。</p>
+  return <section class="note"><h2>留言给 Claude</h2><p class="hint">想改又不知道怎么改的，写在这里，例如“这里加一个选项，问谁告发的，你帮我写”。想删掉一整份，也写在这里。写了就自动记下，不用按保存。</p>
     <Box label="留言给 Claude" long value={s.notes.value.notes[piece] ?? ''} onValue={(v) => s.note(piece, v)} /></section>;
 }
 export function Translate({ s, piece }: { s: State; piece: string }) {
@@ -32,9 +33,9 @@ export const slipIn = (text: string, mark: string, box: HTMLTextAreaElement | nu
 function Version({ s, files, p, go }: { s: State; files: Files; p: P; go(key: string): void }) {
   const lang = p.files[0]!.endsWith('.zh.md') ? 'en' : 'zh', key = `v-${p.key.replace(':', '-')}-${lang}`, name = lang === 'zh' ? '中文' : '英文', d = s.drafts.value[key] as { body: string } | undefined, [wrong, say] = useState('');
   if (!d) return <p class="missing">还没有{name}版，网页上会注明，不写也行。<button type="button" onClick={() => { s.draft(key, { body: '' }); focusSoon('.version textarea'); }}>写一份{name}</button></p>;
-  const put = async () => { const m = makeVersion(files, p.files[0]!, lang, d.body); if ('wrong' in m) { say(m.wrong); return; } if (await s.save({ create: m.files, drafts: [key] })) go(m.key); };
+  const put = async () => { const m = makeVersion(files, p.files[0]!, lang, d.body); if ('wrong' in m) { say(m.wrong); return; } if (await s.save({ create: m.files, drafts: [key] })) go(m.key); else say(trouble(s, files, m)); };
   return <section class="version"><h2>{name}正文</h2><p class="hint">还没放进网站。</p><Box label={`${name}正文`} long lang={lang} value={d.body} onValue={(v) => { say(''); s.draft(key, { body: v }); }} {...(wrong ? { wrong } : {})} />
-    <button type="button" class="main" onClick={() => void put()}>放进网站</button> <button type="button" onClick={() => s.draft(key, null)}>不要了</button></section>;
+    <button type="button" class="main" onClick={() => void put()}>放进网站</button> <button type="button" onClick={() => { const before = d; s.draft(key, null); s.message.value = { text: `丢掉了没放进网站的${name}正文`, undo: () => { s.draft(key, before); s.message.value = null; } }; focusSoon('.message button'); }}>不要了</button></section>;
 }
 
 function Part({ s, section }: { s: State; section: Section }) {

@@ -1,4 +1,4 @@
-import { alike, diff, json, mapOf, seqOf, valueOf, type Graph, type Json } from './graph.ts';
+import { alike, diff, json, mapOf, seqOf, uses, valueOf, type Graph, type Json } from './graph.ts';
 
 /** Where each node is first come upon, walking from the root. */
 export function pathsOf(g: Graph): Record<string, string[]> {
@@ -27,10 +27,19 @@ function gaps(pairs: [number, number][], n: number, m: number): [number[], numbe
   return [...pairs, [n, m] as [number, number]].map(([i, j], k) => { const [p, q] = k ? pairs[k - 1]! : [-1, -1]; return [range(p + 1, i), range(q + 1, j)]; });
 }
 
-export interface Clash { path: string[]; was?: Json; mine?: Json; theirs?: Json }
+export interface Clash {
+  path: string[]; was?: Json; mine?: Json; theirs?: Json;
+  /** where it belongs in the newer file: the node itself, or the map whose `key` it is. Without it there is no such place any more. */ at?: string; key?: string;
+}
+/** The line ends after a long text come and go; they are nobody's change. */
+export const near = (a: Json | undefined, b: Json | undefined): boolean => alike(a, b) || (typeof a === 'string' && typeof b === 'string' && a.replace(/\n+$/, '') === b.replace(/\n+$/, ''));
+
+const leaves = (v: Json): string[] => (typeof v === 'string' ? (v.trim() ? [v] : []) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, o]) => (k === 'who' ? [] : leaves(o as Json))) : []);
+/** How many words, in whole sentences, two things have in common. */
+const akin = (a: Json, b: Json): number => { const y = leaves(b); return leaves(a).filter((s) => y.includes(s)).length; };
 
 /** Which node of a newer file is which of the older one. Never by position alone, unless nothing in the list has changed. */
-function matching(base: Graph, fresh: Graph): Map<string, string> {
+export function matching(base: Graph, fresh: Graph): Map<string, string> {
   const out = new Map<string, string>();
   const pair = (b: string, f: string) => {
     if (out.has(b)) return;
@@ -43,46 +52,56 @@ function matching(base: Graph, fresh: Graph): Map<string, string> {
     const sure = a.flatMap((v, i) => (once(a, v) && once(z, v) ? [[i, z.findIndex((o) => alike(o, v))] as [number, number]] : []));
     for (const [i, j] of sure) pair(x[i]!, y[j]!);
     if (sure.some(([, j], i) => i && sure[i - 1]![1] > j)) return;                         // put in another order: what is left could be anything
-    for (const [l, r] of gaps(sure, a.length, z.length)) if (l.length === r.length) l.forEach((i, k) => pair(x[i]!, y[r[k]!]!));
+    for (const [l, r] of gaps(sure, a.length, z.length)) {
+      // Reworded in one language, it still says the same in the other. Where nothing is left to go by, only one for one will do
+      const kin = l.map((i) => r.filter((j) => akin(a[i]!, z[j]!) > 0)), rest = new Set(l), open = new Set(r);
+      l.forEach((i, k) => { const [j, more] = kin[k]!; if (j !== undefined && more === undefined && kin.filter((o) => o.includes(j)).length === 1) { pair(x[i]!, y[j]!); rest.delete(i); open.delete(j); } });
+      if (rest.size === 1 && open.size === 1) pair(x[[...rest][0]!]!, y[[...open][0]!]!);
+      else if (l.length === r.length && rest.size === l.length && l.every((i, k) => alike(a[i], z[r[k]!]))) l.forEach((i, k) => pair(x[i]!, y[r[k]!]!));
+    }
   };
   pair(base.root, fresh.root);
   return out;
 }
 
 /** Brings what was changed between `base` and `now` over to a newer file. What no longer fits is left alone and handed back. */
-export function carry(base: Graph, now: Graph, fresh: Graph): { now: Graph; clashes: Clash[] } {
-  const out = structuredClone(fresh), clashes: Clash[] = [], to = matching(base, fresh), paths = pathsOf(base);
+export function carry(base: Graph, now: Graph, fresh: Graph): { now: Graph; clashes: Clash[]; /** what has become of a node of `now` */ follow(id: string): string | undefined } {
+  const out = structuredClone(fresh), clashes: Clash[] = [], to = matching(base, fresh), paths = pathsOf(base), there = pathsOf(fresh), left = uses(now);
   const over = (id: string): string => {
-    if (base.nodes[id]) { const f = to.get(id); if (f !== undefined) return f; }
-    const n = now.nodes[id]!;
-    out.nodes[id] = 'v' in n ? n : 'seq' in n ? { seq: n.seq.map(over) } : { map: Object.fromEntries(Object.entries(n.map).map(([k, c]) => [k, over(c)])) };
-    return id;
+    const f = base.nodes[id] ? to.get(id) : undefined;
+    if (f !== undefined) return f;
+    const n = now.nodes[id]!, as = base.nodes[id] ? `+${id}` : id;                       // its old name may be somebody else’s by now
+    out.nodes[as] = 'v' in n ? n : 'seq' in n ? { seq: n.seq.map(over) } : { map: Object.fromEntries(Object.entries(n.map).map(([k, c]) => [k, over(c)])) };
+    return as;
   };
-  const clash = (path: string[], was: Json | undefined, mine: Json | undefined, theirs: Json | undefined) => { if (!alike(mine, theirs)) clashes.push({ path, ...(was !== undefined ? { was } : {}), ...(mine !== undefined ? { mine } : {}), theirs }); };
+  const clash = (id: string, was: Json | undefined, mine: Json | undefined, theirs: Json | undefined, home: string | undefined, key?: string) => {
+    if (near(mine, theirs)) return;
+    const path = [...(home === undefined ? paths[id]! : there[home]!), ...(key === undefined ? [] : [key])];
+    clashes.push({ path, ...(was !== undefined ? { was } : {}), ...(mine !== undefined ? { mine } : {}), theirs, ...(home === undefined ? {} : { at: home }), ...(key === undefined ? {} : { key }) });
+  };
   for (const op of diff(base, now)) {
     if ('set' in op) {
       const f = to.get(op.set), was = valueOf(base, op.set), theirs = valueOf(fresh, f);
-      if (f !== undefined && theirs === was) out.nodes[f] = { v: op.to }; else clash(paths[op.set]!, was, op.to, theirs);
+      if (f !== undefined && near(theirs, was)) out.nodes[f] = { v: op.to }; else clash(op.set, was, op.to, theirs, f !== undefined && 'v' in fresh.nodes[f]! ? f : undefined);
     } else if ('put' in op) {
       const f = to.get(op.put), b = mapOf(base, op.put)[op.key], t = mapOf(fresh, f)[op.key], was = b === undefined ? undefined : json(base, b), theirs = t === undefined ? undefined : json(fresh, t);
-      if (f === undefined || !alike(was, theirs)) { clash([...paths[op.put]!, op.key], was, op.to, theirs); continue; }
+      if (f === undefined || !near(was, theirs)) { clash(op.put, was, op.to, theirs, f !== undefined && 'map' in fresh.nodes[f]! ? f : undefined, op.key); continue; }
       if (op.to === undefined) delete mapOf(out, f)[op.key]; else mapOf(out, f)[op.key] = over(mapOf(now, op.put)[op.key]!);
     } else {
       const f = to.get(op.list), was = seqOf(base, op.list), theirs = seqOf(fresh, f);
-      if (f !== undefined && was.length === theirs.length && was.every((c, i) => to.get(c) === theirs[i])) out.nodes[f] = { seq: seqOf(now, op.list).map(over) };
-      else clash(paths[op.list]!, json(base, op.list), json(now, op.list), f !== undefined ? json(fresh, f) : undefined);
+      // What has been taken out here may have been rewritten there meanwhile
+      const lost = was.some((c) => !op.to.includes(c) && !left[c] && !alike(json(base, c), to.has(c) ? json(fresh, to.get(c)!) : undefined));
+      if (f !== undefined && !lost && was.length === theirs.length && was.every((c, i) => to.get(c) === theirs[i])) out.nodes[f] = { seq: seqOf(now, op.list).map(over) };
+      else clash(op.list, json(base, op.list), json(now, op.list), f !== undefined ? json(fresh, f) : undefined, f !== undefined && 'seq' in fresh.nodes[f]! ? f : undefined);
     }
   }
-  return { now: out, clashes };
+  return { now: out, clashes, follow: (id) => (base.nodes[id] ? to.get(id) ?? (out.nodes[`+${id}`] ? `+${id}` : undefined) : out.nodes[id] ? id : undefined) };
 }
 
 export interface Change {
-  /** where it is now, or where it was if it is gone */ path: string[]; kind: 'text' | 'added' | 'gone' | 'moved'; was?: Json; is?: Json;
+  /** where it is now, or where it was if it is gone */ path: string[]; kind: 'text' | 'added' | 'gone' | 'moved' | /** a choice that leads somewhere else: the name of the passage, or true for the end */ 'led'; was?: Json; is?: Json;
   /** what to put it back with: the node then and now, and the map or list it hangs in */ then?: string; id?: string; into?: string; key?: string; index?: number;
 }
-
-const leaves = (v: Json): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, o]) => (k === 'who' ? [] : leaves(o as Json))) : []);
-const akin = (a: Json, b: Json): number => { const y = leaves(b); return leaves(a).filter((s) => y.includes(s)).length; };
 
 function compare(head: Graph, now: Graph): { list: Change[]; pairs: Map<string, string> } {
   const list: Change[] = [], pairs = new Map<string, string>(), done = new Set<string>();
@@ -92,7 +111,10 @@ function compare(head: Graph, now: Graph): { list: Change[]; pairs: Map<string, 
     if (!pairs.has(h)) pairs.set(h, n);
     const a = head.nodes[h]!, b = now.nodes[n]!;
     if ('map' in a && 'map' in b) {
+      const leads = (g: Graph, m: Record<string, string>): Json => (m.end !== undefined ? true : valueOf(g, m.go) ?? null), way = [a, b].every((o) => o.map.go !== undefined || o.map.end !== undefined);
+      if (way && leads(head, a.map) !== leads(now, b.map)) list.push({ path: [...path, 'go'], kind: 'led', was: leads(head, a.map), is: leads(now, b.map), then: h, into: n });
       for (const k of new Set([...Object.keys(a.map), ...Object.keys(b.map)])) {
+        if (way && (k === 'go' || k === 'end')) continue;
         const x = a.map[k], y = b.map[k], here = { path: [...path, k], into: n, key: k };
         if (y === undefined) list.push({ ...here, kind: 'gone', was: json(head, x!), then: x! });
         else if (x === undefined) list.push({ ...here, kind: 'added', is: json(now, y), id: y });
@@ -148,6 +170,9 @@ export function restore(head: Graph, now: Graph, c: Change): Graph | undefined {
     const n = head.nodes[c.then!]!;
     if ('v' in n && 'v' in now.nodes[c.id!]!) out.nodes[c.id!] = { v: n.v };
     else { pairs.delete(c.then!); const id = graft(head, out, pairs, c.then!, false); if ('map' in into) into.map[c.key!] = id; else if ('seq' in into) into.seq[Number(c.key)] = id; }
+  } else if (c.kind === 'led' && 'map' in into) {
+    delete into.map.go; delete into.map.end;
+    for (const k of ['go', 'end']) { const h = mapOf(head, c.then!)[k]; if (h !== undefined) into.map[k] = graft(head, out, pairs, h, true); }
   } else if ('map' in into) {
     if (c.kind === 'added') delete into.map[c.key!]; else into.map[c.key!] = graft(head, out, pairs, c.then!, false);
   } else if ('seq' in into) {

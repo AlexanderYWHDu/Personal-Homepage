@@ -43,6 +43,8 @@ export function editPlugin({ root = process.cwd(), host = 'localhost:5190' }: { 
   return {
     name: 'offshore-edit',
     apply: 'serve',
+    // What Vite keeps to itself anyway, and what hasn’t been put on the site yet
+    config: () => ({ server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.edits/**'] } } }),
     configureServer(server) {
       const store = createStore(root), repo = server.config.root, own = (f: string) => readFileSync(resolve(repo, HERE, 'page', f), 'utf8');
       async function answer(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
@@ -59,7 +61,8 @@ export function editPlugin({ root = process.cwd(), host = 'localhost:5190' }: { 
           json(await WRITES[write]!(store, o)); return;
         }
         if (req.method !== 'GET') throw new Refusal(405, '只收 GET');
-        if (!['same-origin', 'none', undefined].includes(req.headers['sec-fetch-site'] as string | undefined)) throw new Refusal(403, '不是从编辑页来的');
+        const visit = path === '' && req.headers['sec-fetch-mode'] === 'navigate';                                       // a link from anywhere: there is nothing on the page itself, and no one can frame it
+        if (!visit && !['same-origin', 'none', undefined].includes(req.headers['sec-fetch-site'] as string | undefined)) throw new Refusal(403, '不是从编辑页来的');
         const picture = /^picture\/(covers|posts)\/([a-z0-9.-]+)$/.exec(path);
         if (path === '') send('text/html; charset=utf-8', own('index.html'));
         else if (path === 'app.js') send('text/javascript; charset=utf-8', await script(repo));

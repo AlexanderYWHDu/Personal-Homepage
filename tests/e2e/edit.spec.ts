@@ -114,3 +114,35 @@ test('只用键盘；对比度和读屏；不横向滚动', async ({ page }) => 
     if (at !== 'ui') expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${at} ${v.id} ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
   }
 });
+test('长文字写到最后按回车，能接着写新的一段', async ({ page }) => {
+  for (const [at, name, f] of [['bottle:introduction', '正文，中文', 'bottles/01-introduction.yaml'], ['paper:self-control', '英文正文', 'papers/self-control.en.md'], ['about', '自我介绍，中文', 'about.yaml']] as const) {
+    await open(page, at); await page.reload(); const box = page.getByRole('textbox', { name, exact: true }), was = await box.inputValue(); await box.focus(); await page.keyboard.press('Control+End'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await page.keyboard.type('新的一段。'); await expect(box).toHaveValue(`${was}\n\n新的一段。`);
+    await save(page); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await page.keyboard.type('又一段。'); await expect(box).toHaveValue(`${was}\n\n新的一段。\n\n又一段。`); await save(page); expect(text(f)).toMatch(/\n *新的一段。\n\n *又一段。\n(?!\n)/);
+  }
+});
+const line = (zh: string) => writeFileSync(join(DESK, 'content/talks/bookshop.yaml'), text('talks/bookshop.yaml').replace(/( {6}- who: \w+\n {8}zh: 门很重)/, `      - who: narr\n        zh: ${zh}\n        en: Put in\n$1`));
+test('写到一半，Claude 在前面加了一句：回来接着打，还在原来那句里', async ({ page }) => {
+  await open(page, 'talk:bookshop:keeper'); const start = passage(page, '开头'); await start.getByRole('textbox', { name: '第 2 句，中文' }).fill('我正在写'); line('插进来的。'); await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await expect(start.getByRole('textbox', { name: '第 1 句，中文' })).toHaveValue('插进来的。'); await expect(start.getByRole('textbox', { name: '第 3 句，中文' })).toBeFocused(); await page.keyboard.type('的后半句'); await expect(start.getByRole('textbox', { name: '第 3 句，中文' })).toHaveValue('我正在写的后半句'); await expect(start.getByRole('textbox', { name: '第 2 句，中文' })).toHaveValue(/^门很重/);
+});
+test('没存的字，Claude 给文件换了名：页面跟过去，字还在', async ({ page }) => {
+  await open(page, 'bottle:introduction'); await page.getByRole('textbox', { name: '题目，中文' }).fill('没存的题目'); git('mv', 'content/bottles/01-introduction.yaml', 'content/bottles/01-hello.yaml'); writeFileSync(join(DESK, 'content/bottles/01-hello.yaml'), text('bottles/01-hello.yaml').replace('id: introduction', 'id: hello'));
+  await page.evaluate(() => dispatchEvent(new Event('focus'))); await expect(page).toHaveURL(/#bottle:hello$/); await expect(page.getByRole('textbox', { name: '题目，中文' })).toHaveValue('没存的题目'); git('reset', '-q', '--hard');
+});
+test('没写完的都还在：加作品的表单、关掉的标签页；丢掉的能放回去', async ({ page, context }) => {
+  await open(page, 'new:work'); await page.getByRole('textbox', { name: '标题，中文' }).fill('写了一半'); await page.goto('/edit/#me'); await page.goto('/edit/#new:work'); await expect(page.getByRole('textbox', { name: '标题，中文' })).toHaveValue('写了一半'); await page.reload(); await expect(page.getByRole('textbox', { name: '标题，中文' })).toHaveValue('写了一半');
+  await open(page, 'paper:self-control'); await page.getByRole('button', { name: '写一份中文' }).click(); await page.getByRole('textbox', { name: '中文正文' }).fill('很长的一篇'); await page.getByRole('button', { name: '不要了' }).click(); await page.getByRole('button', { name: '放回去' }).click(); await expect(page.getByRole('textbox', { name: '中文正文' })).toHaveValue('很长的一篇');
+  const two = await context.newPage(); await open(two, 'about'); await two.getByRole('textbox', { name: '自我介绍，中文' }).fill('另一页写的'); await open(page, 'about'); await page.reload(); await expect(page.getByRole('textbox', { name: '自我介绍，中文' })).not.toHaveValue('另一页写的'); await page.getByRole('textbox', { name: '做什么的，中文' }).fill('写字的'); await save(page); await two.close();
+  await page.reload(); await expect(page.getByRole('textbox', { name: '自我介绍，中文' })).toHaveValue('另一页写的'); await expect(page.getByRole('textbox', { name: '做什么的，中文' })).toHaveValue('写字的');
+});
+test('共用的选项改去处，只改这一段；误开的新段自己收走，写了字的能删', async ({ page }) => {
+  await open(page, 'talk:bookshop:keeper'); const start = passage(page, '开头'), look = passage(page, /打量它/), to = (r: Locator, n: number) => r.getByLabel(`第 ${n} 个选项，接到`), was = await to(start, 3).inputValue(); await to(look, 1).selectOption({ label: '结束' }); expect(await to(start, 3).inputValue()).toBe(was); await expect(page.locator('.message')).toContainText('只改了这一段');
+  const all = await page.locator('.passage').count(); await to(look, 1).selectOption({ label: '＋ 新写一段' }); await expect(page.locator('.passage')).toHaveCount(all + 1); await to(passage(page, /打量它/), 1).selectOption({ label: '结束' }); await expect(page.locator('.passage')).toHaveCount(all);
+  await to(look, 1).selectOption({ label: '＋ 新写一段' }); await page.keyboard.type('多余的。'); await to(look, 1).selectOption({ label: '结束' }); await page.getByRole('button', { name: '删掉这一段' }).click(); await expect(page.locator('.passage')).toHaveCount(all); await expect(page.getByRole('button', { name: '放回去' })).toBeFocused(); await save(page);
+});
+test('撞上的那句已经没了：说清楚是哪里，不让写错地方；说话人和去处都是人话', async ({ page }) => {
+  await open(page, 'talk:bookshop:keeper'); const start = passage(page, '开头'), was = await start.getByRole('textbox', { name: '第 2 句，中文' }).inputValue(); await start.getByRole('textbox', { name: '第 2 句，中文' }).fill('我的。');
+  const t = text('talks/bookshop.yaml'), i = t.indexOf(`        zh: ${was}`); writeFileSync(join(DESK, 'content/talks/bookshop.yaml'), t.slice(0, t.lastIndexOf('      - ', i)) + t.slice(t.indexOf('      - ', i))); await page.keyboard.press('Control+s');
+  const clash = page.getByRole('region', { name: '撞上了' }); await expect(clash).toContainText('原来那一处已经没有了'); await expect(clash).toContainText(/索引 › 开头 › 说的话/); await expect(clash.getByRole('button', { name: '用我写的' })).toHaveCount(0); await clash.getByRole('button', { name: '不用了' }).click(); await expect(clash).toHaveCount(0);
+  await start.getByLabel('第 1 句，谁说').selectOption({ label: '你' }); await page.getByRole('button', { name: '我改了什么' }).click(); await expect(page.locator('.changes')).toContainText('旁白'); await expect(page.locator('.changes')).not.toContainText(/narr|you\b|true/);
+});

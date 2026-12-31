@@ -83,7 +83,10 @@ test('留言、请翻译、没跟着改的英文，都记在 .edits/', async () 
   ok(await s.save({ files: [change(B, FIRST, '改')], create: [], stale: [{ file: B, was: '甲', zh: '改', en: 'x' }] }));
   expect(store().load().notes).toEqual({ notes: { 'talk:bookshop:keeper': '这里加一个选项' }, translate: ['post:x'], stale: [{ file: B, was: '甲', zh: '改', en: 'x' }] }); expect(dirty()).toEqual([` M content/${B}`]);
   s.stale([]); s.note('talk:bookshop:keeper', ''); expect(store().load().notes).toEqual({ notes: {}, translate: ['post:x'], stale: [] });
-  writeFileSync(join(root, '.edits/notes.json'), '{坏了'); expect(store().load().notes.notes).toEqual({}); expect(readdirSync(join(root, '.edits')).some((f) => f.startsWith('notes-broken'))).toBe(true);
+  s.note('me', '甲'); const slip = join(root, '.edits/notes.json'), aside = () => readdirSync(join(root, '.edits')).filter((f) => f.startsWith('notes-broken'));
+  writeFileSync(slip, `\uFEFF${readFileSync(slip, 'utf8')}`); expect(store().load().notes.notes).toEqual({ me: '甲' });
+  // looking never moves it; it is said, and kept once something is written over it
+  writeFileSync(slip, '{坏了'); expect(store().load()).toMatchObject({ notes: { notes: {} }, broken: ['notes.json'] }); expect(readFileSync(slip, 'utf8')).toBe('{坏了'); expect(aside()).toEqual([]); s.note('me', '乙'); expect(aside()).toHaveLength(1); expect(store().load()).toMatchObject({ notes: { notes: { me: '乙' } }, broken: [] });
 });
 test('上次提交的样子；改回去以后，文件和提交的一个字节都不差', async () => {
   const head = store().head()!; expect(Object.keys(head).sort()).toEqual(Object.keys(load()).sort()); expect(json(head[B]!, at(head[B]!, FIRST)!)).toMatch(/^门很重/);
@@ -98,4 +101,15 @@ test('没有 git 也能用，只是看不了改动', () => {
   const env = process.env.GIT_CEILING_DIRECTORIES; process.env.GIT_CEILING_DIRECTORIES = tmpdir();
   expect(createStore(bare).head()).toBeUndefined(); expect(Object.keys(createStore(bare).load().files).length).toBeGreaterThan(60);
   if (env === undefined) delete process.env.GIT_CEILING_DIRECTORIES; else process.env.GIT_CEILING_DIRECTORIES = env; rmSync(bare, { recursive: true, force: true });
+});
+test('留言文件一直被占着：文字照样算存好了', async () => {
+  const busy = (_a: string, b: string) => { if (b.endsWith('notes.json')) throw Object.assign(new Error('busy'), { code: 'EPERM' }); renameSync(_a, b); }, s = store({ rename: busy });
+  ok(await s.save({ files: [], create: [{ file: 'posts/x.zh.md', value: { meta: { title: { zh: '甲', en: 'A' }, date: '2027-01-01' }, body: '字\n' } }], stale: [] })); expect(existsSync(join(root, 'content/posts/x.zh.md'))).toBe(true);
+  let n = 0; const waits = store({ rename: (a, b) => { if (b.endsWith('notes.json') && n++ < 2) throw Object.assign(new Error('busy'), { code: 'EPERM' }); renameSync(a, b); } }); waits.note('me', '等到了'); expect(store().load().notes.notes.me).toBe('等到了');
+});
+test('文章文件夹里混进了别的东西：照样打得开，说一声', () => {
+  writeFileSync(join(root, 'content/posts/新建 文本文档.txt'), ''); const l = store().load(); expect(l.broken).toEqual(['posts/新建 文本文档.txt']); expect(l.files[B]).toBeDefined();
+});
+test('说不清的错，不把英文原话搬出来', async () => {
+  const s = await store().save({ files: [change('contact.yaml', ['0', 'url'], 'x')], create: [] }); expect('errors' in s && s.errors[0]!.text).toMatch(/^[^a-zA-Z]*Claude[^a-zA-Z]*$/);
 });

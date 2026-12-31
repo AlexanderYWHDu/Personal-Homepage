@@ -89,7 +89,7 @@ export function fieldsOf(p: Piece, files: Files): Section[] {
       ...(files['contact.yaml'] ? [{ title: '联系方式', file: 'contact.yaml', at: '', fields: [{ key: '', as: 'list', label: '联系方式', row: [pair('name', '叫什么'), { key: 'url', as: 'url', label: '网址' }], blank: { name: TEXT, url: '' } } as Field] }] : []),
     ];
     case 'about': return [{ title: '', file: f, at: '', fields: [pair('who', '做什么的', { free: true, hint: '一句话，写了就出现在主页名字下面' }), { key: 'text', as: 'long', label: '自我介绍' }] }];
-    case 'now': return [{ title: '', file: f, at: '', fields: [{ key: 'updated', as: 'day', label: '更新日期' }, rows('items', '近况', { hint: '在做、在听、在读……几条都行，一条都不写就整块不显示' })] }];
+    case 'now': return [{ title: '', file: f, at: '', fields: [{ key: 'updated', as: 'day', label: '更新日期', hint: '改了近况，这里也改成今天' }, rows('items', '近况', { hint: '在做、在听、在读……几条都行，一条都不写就整块不显示' })] }];
     case 'ashore': case 'ui': return table(f);
     case 'tracks': return each(f, '', [pair('title', '曲名'), { key: 'length', as: 'length', label: '长度', free: true, hint: '分:秒' }]);
     case 'things': return [...each('items.yaml', '物品', [pair('name', '名字'), pair('memory', '想起它时的话', { hint: '游戏里物品栏上的' }), pair('plain', '平常的说明', { free: true, hint: '网页上的' })]), ...each('keys.yaml', '钥匙', [pair('name', '名字'), pair('memory', '想起它时的话')])];

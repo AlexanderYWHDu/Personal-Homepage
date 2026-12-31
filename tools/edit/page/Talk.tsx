@@ -32,9 +32,13 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
   const goto = (name: string) => focusSoon(`#${CSS.escape(passageId(name))}`);
 
   /** Leads a choice somewhere else; to a passage made on the spot if asked for. */
-  const lead = (choice: string, to: string) => {
+  const lead = (shared: string, to: string, p: Passage, i: number) => {
     let name = to;
+    const list = mapOf(g, p.id).choices!, own = (used[shared] ?? []).length < 2 || same(used[shared]!, used[list] ?? []), old = String(valueOf(g, mapOf(g, shared).go) ?? END), before = s.files.value[file]!.base;
     s.edit(file, (x) => {
+      // Others say the same without meaning to go there: from here on this one is a choice of its own
+      const choice = own ? shared : plant(x, json(x, shared), s.name);
+      if (!own) { const seq = [...seqOf(x, list)]; seq[i] = choice; x.nodes[list] = { seq }; }
       const { go: _, end: __, ...rest } = mapOf(x, choice), map = { ...rest };
       if (to === NEW) {
         for (let i = 1; name === NEW || nodes[name]; i++) name = `more-${i}`;
@@ -46,19 +50,24 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
       }
       map[name === END ? 'end' : 'go'] = plant(x, name === END ? true : name, s.name);
       x.nodes[choice] = { ...x.nodes[choice]!, map } as Graph['nodes'][string];
+      // A passage begun by mistake goes again, as long as nobody has written in it
+      const t = x.nodes[talk!] as { map: Record<string, string> }, was = t.map[old], all = Object.values(t.map);
+      if (was && old !== name && !before.nodes[was] && !seqOf(x, mapOf(x, was).lines).some((l) => zhOf(x, l).trim() || String(valueOf(x, mapOf(x, l).en) ?? '').trim()) && !all.some((n) => [...seqOf(x, mapOf(x, n).choices), ...seqOf(x, mapOf(x, n).instead)].some((c) => valueOf(x, mapOf(x, c).go) === old))) { const { [old]: gone, ...left } = t.map; x.nodes[talk!] = { ...t, map: left }; }
     });
+    if (!own) s.message.value = { text: '只改了这一段的去处，别处同样的选项没有动' };
     if (to === NEW) focusSoon(`#${CSS.escape(passageId(name))} textarea`);
   };
+  const drop = (name: string) => { s.step(file, '删掉了一段', (x) => { const t = x.nodes[talk!] as { map: Record<string, string> }, { [name]: gone, ...left } = t.map; x.nodes[talk!] = { ...t, map: left }; }); focusSoon('.message button'); };
   const add = (list_: string, value: Json) => { s.insert(file, list_, seqOf(g, list_).length, value); const x = now(s, file); focusSoon(cellAt(file, firstBox(x, seqOf(x, list_).at(-1)!))); };
 
-  function Shared({ id, list: of, name }: { id: string; list?: string; name: string }) {
+  function Shared({ id, list: of, name, what }: { id: string; list?: string; name: string; what: string }) {
     const h = used[id] ?? [], whole = of !== undefined ? used[of] ?? [] : undefined;
     if (h.length < 2 || (whole && same(h, whole))) return null;
-    return <span class="tag shared" title={h.filter((o) => o.node !== name || o.talk !== root).map((o) => (o.talk === root ? titleOf(o.node) : '别的对话')).join('；')}>{h.length} 处共用，改字都会变</span>;
+    return <span class="tag shared" title={h.filter((o) => o.node !== name || o.talk !== root).map((o) => (o.talk === root ? titleOf(o.node) : '别的对话')).join('；')}>{h.length} 处共用，{what}都会变</span>;
   }
   function Whole({ id, name, what }: { id: string; name: string; what: string }) {
     const others = (used[id] ?? []).filter((o) => o.node !== name || o.talk !== root);
-    return others.length ? <p class="hint whole">这一组{what}和“{others.map((o) => (o.talk === root ? titleOf(o.node) : '别的对话里的一段')).join('”“')}”共用：加、删、移动，两边都会变。</p> : null;
+    return others.length ? <p class="hint whole">这一组{what}和“{others.map((o) => (o.talk === root ? titleOf(o.node) : '别的对话里的一段')).join('”“')}”共用：在这里改什么，两边都会变。</p> : null;
   }
 
   const Part = ({ p }: { p: Passage }) => {
@@ -67,14 +76,14 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
     return <section class="passage" id={passageId(p.name)} tabIndex={-1} aria-label={title}>
       <header><Top class="top">{title}</Top>{!p.generated && <button type="button" onClick={() => onPlay(p.name)} aria-label={`从这里演：${title}`}>从这里演</button>}</header>
       {more.length > 0 && <p class="ways">来自：{more.map((w) => <button key={w.from} type="button" class="link" onClick={() => goto(w.from)}>{titleOf(w.from)}</button>)}</p>}
-      {p.lost && <p class="warn">没有任何选项接到这一段，玩的人看不到它。给它接上一个选项，或者留言让 Claude 删掉。</p>}
+      {p.lost && <p class="warn">没有任何选项接到这一段，玩的人看不到它。给它接上一个选项{s.files.value[file]!.base.nodes[p.id!] ? '，或者留言让 Claude 删掉。' : <>，或者<button type="button" class="link" onClick={() => drop(p.name)}>删掉这一段</button>。</>}</p>}
       {seqOf(g, n.instead).map((o) => { const m = mapOf(g, o); return <p class="when" key={o}>{needsText(json(g, m.needs!), files)}，这里改说<button type="button" class="link" onClick={() => goto(String(valueOf(g, m.go)))}>{firstOf(String(valueOf(g, m.go)))}</button>。</p>; })}
       <Whole id={n.lines!} name={p.name} what="话" />
       <div class="lines" role="group" aria-label="说的话">{lines.map((l, i) => { const m = mapOf(g, l), who = String(valueOf(g, m.who)); return <div class="line" key={i}>
         <Speakers files={files} value={who} room={room} label={`第 ${i + 1} 句，谁说`} onPick={(v) => s.set(file, m.who!, v)} />
         <Pair s={s} file={file} id={l} label={`第 ${i + 1} 句`} />
         <Tools s={s} file={file} list={n.lines!} index={i} count={lines.length} what="句" {...(lines.length === 1 ? { keep: '至少要留一句' } : {})} />
-        <Shared id={l} list={n.lines!} name={p.name} />
+        <Shared id={l} list={n.lines!} name={p.name} what="改字、换人说" />
       </div>; })}
         <button type="button" class="add" onClick={() => add(n.lines!, { who: lines.length ? String(valueOf(g, mapOf(g, lines.at(-1)!).who)) : 'narr', zh: '', en: '' })}>＋ 加一句</button></div>
       <Sub class="name">你可以回答</Sub>
@@ -87,9 +96,9 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
           <Pair s={s} file={file} id={c} label={`第 ${i + 1} 个选项`} />
           <Tools s={s} file={file} list={n.choices!} index={i} count={choices.length} what="个选项" {...(keep ? { keep } : {})} />
           <span class="to">{effect ? <span class="tag effect">{effect}</span> : far ? <span class="tag" title="别的对话也在用这个选项，去处不能在这里改">{to === END ? '结束' : `接到${firstOf(to)}`}</span>
-            : <label>接到 <select aria-label={`第 ${i + 1} 个选项，接到`} value={to} onChange={(e) => lead(c, e.currentTarget.value)}><option value={END}>结束</option>{list.map((o) => <option key={o.name} value={o.name}>{o.name === 'start' ? '开头，' : ''}{firstOf(o.name)}</option>)}<option value={NEW}>＋ 新写一段</option></select></label>}</span>
+            : <label>接到 <select aria-label={`第 ${i + 1} 个选项，接到`} value={to} onChange={(e) => lead(c, e.currentTarget.value, p, i)}><option value={END}>结束</option>{list.map((o) => <option key={o.name} value={o.name}>{o.name === 'start' ? '开头，' : ''}{firstOf(o.name)}</option>)}<option value={NEW}>＋ 新写一段</option></select></label>}</span>
           {needs && <span class="tag cond">{needs}才有</span>}
-          <Shared id={c} list={n.choices!} name={p.name} />
+          <Shared id={c} list={n.choices!} name={p.name} what="改字" />
         </div>; })}
         <button type="button" class="add" onClick={() => add(n.choices!, { zh: '', en: '', end: true })}>＋ 加一个选项</button></div>
     </section>;

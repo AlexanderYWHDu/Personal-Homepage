@@ -23,6 +23,7 @@ const PICTURE = /^[a-z0-9-]+\.(?:jpg|jpeg|png|webp|gif)$/, KEY = /^[a-z0-9-]+$/;
 const refuse = (what: string): never => { throw new Error(`不能写 ${what}`); };
 const printOf = (text: string) => createHash('sha1').update(text).digest('hex');
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const nap = (ms: number) => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const isBusy = (e: unknown) => ['EPERM', 'EBUSY', 'EACCES'].includes((e as NodeJS.ErrnoException).code ?? '');
 
 /** Reading a file takes a while and most of them are as they were a moment ago. */
@@ -39,7 +40,7 @@ function explain(error: string): Problem {
   const path = /^[\w:.+-]+$/.test(where) ? where.split('.') : [];
   if (/^[a-z-]+:/.test(path[0] ?? '')) path[0] = file.startsWith('works/') ? 'talk' : path[0]!.replace(/^[a-z-]+:/, '');
   const text = /重复/.test(rest) ? '这个短名已经用过了，换一个' : /^不能为空/.test(said) ? '不能空着' : /没有总能选的选项/.test(rest) ? '至少要留一个随时都能选的选项'
-    : /节点不存在/.test(rest) ? '接到的那一段不见了' : /^Too small|>=1/.test(said) ? '至少要有一条' : path.length ? said : rest;
+    : /节点不存在/.test(rest) ? '接到的那一段不见了' : /^Too small|>=1/.test(said) ? '至少要有一条' : !/\p{Script=Han}/u.test(rest) ? '这样写网站读不懂，改一下，或者留言让 Claude 看' : path.length ? said : rest;
   return { file, path, text };
 }
 
@@ -74,12 +75,19 @@ export function createStore(root = process.cwd(), io: { rename(from: string, to:
       for (let i = 0; ; i++) try { io.rename(tmp, target); return; } catch (e) { if (!isBusy(e) || i >= 5) throw e; await wait(60 * (i + 1)); }
     } finally { rmSync(tmp, { force: true }); }
   }
-  function readNotes(): Notes {
+  /** Undefined if somebody has left them so that they can’t be read. */
+  function readNotes(): Notes | undefined {
     const none: Notes = { notes: {}, translate: [], stale: [] };
     if (!existsSync(slip)) return none;
-    try { return { ...none, ...JSON.parse(readFileSync(slip, 'utf8')) as Notes }; } catch { renameSync(slip, join(edits, `notes-broken-${Date.now()}.json`)); return none; }
+    try { return { ...none, ...JSON.parse(readFileSync(slip, 'utf8').replace(/^\uFEFF/, '')) as Notes }; } catch { return undefined; }
   }
-  const writeNotes = (change: (n: Notes) => void) => { const n = readNotes(); change(n); mkdirSync(edits, { recursive: true }); const tmp = join(edits, 'notes.tmp'); writeFileSync(tmp, `${JSON.stringify(n, null, 2)}\n`); renameSync(tmp, slip); };
+  /** The same for something small that has to be there at once. */
+  function swap(from: string, to: string): void { for (let i = 0; ; i++) try { io.rename(from, to); return; } catch (e) { if (!isBusy(e) || i >= 5) throw e; nap(40 * (i + 1)); } }
+  const writeNotes = (change: (n: Notes) => void) => {
+    const n = readNotes() ?? { notes: {}, translate: [], stale: [] };
+    if (existsSync(slip) && !readNotes()) swap(slip, join(edits, `notes-broken-${Date.now()}.json`));                // kept, for Claude to look at
+    change(n); mkdirSync(edits, { recursive: true }); const tmp = join(edits, 'notes.tmp'); writeFileSync(tmp, `${JSON.stringify(n, null, 2)}\n`); swap(tmp, slip);
+  };
 
   /** The texts of the last commit; undefined where there is no git to ask. */
   function committed(): Record<string, string> | undefined {
@@ -108,7 +116,7 @@ export function createStore(root = process.cwd(), io: { rename(from: string, to:
   }
 
   async function save(s: Save): Promise<Saved> {
-    const texts = readTexts(dir), next = { ...texts };
+    const texts = readTexts(dir, []), next = { ...texts };
     for (const f of s.files) if (!KNOWN.test(f.file) || !Object.hasOwn(texts, f.file)) refuse(f.file);
     for (const f of s.create) if (!NEW.test(f.file)) refuse(f.file);
     for (const k of s.drafts ?? []) if (!KEY.test(k)) refuse(k);
@@ -143,8 +151,9 @@ export function createStore(root = process.cwd(), io: { rename(from: string, to:
       if (isBusy(e)) return { busy: '没存上，文件正被别的程序占用。你写的都还在，过一会儿再存一次。' };
       throw e;
     }
-    if (s.stale) writeNotes((n) => { n.stale = s.stale!; });
-    for (const k of s.drafts ?? []) rmSync(join(fresh, `${k}.json`), { force: true });
+    // The words are where they belong. If this doesn’t work out it isn’t worth saying they aren’t; the page sends its marks along every time
+    try { if (s.stale) writeNotes((n) => { n.stale = s.stale!; }); } catch { /* next time */ }
+    for (const k of s.drafts ?? []) try { rmSync(join(fresh, `${k}.json`), { force: true, maxRetries: 5, retryDelay: 60 }); } catch { /* it shows up again as a draft */ }
     return { ok: true, files: files(next, [...s.files, ...s.create].map((f) => f.file)).files, also: also.map((e) => explain(e)).map((p) => `${p.file}：${p.text}`) };
   }
 
@@ -153,7 +162,8 @@ export function createStore(root = process.cwd(), io: { rename(from: string, to:
       const drafts: Record<string, Json> = {};
       for (const f of listed(fresh)) if (/^[a-z0-9-]+\.json$/.test(f)) try { drafts[f.slice(0, -5)] = JSON.parse(readFileSync(join(fresh, f), 'utf8')) as Json; } catch { /* half written: the browser still has it */ }
       const all = (kind: Pictures) => [...new Set([...listed(shelf(kind)), ...listed(aside(kind))])];
-      return { ...files(readTexts(dir)), notes: readNotes(), drafts, pictures: { covers: all('covers'), posts: all('posts') }, waiting: listed(aside('covers')).filter((n) => !existsSync(join(shelf('covers'), n))) };
+      const stray: string[] = [], read = files(readTexts(dir, stray)), notes = readNotes();
+      return { files: read.files, broken: [...read.broken, ...stray, ...(notes ? [] : ['notes.json'])], notes: notes ?? { notes: {}, translate: [], stale: [] }, drafts, pictures: { covers: all('covers'), posts: all('posts') }, waiting: listed(aside('covers')).filter((n) => !existsSync(join(shelf('covers'), n))) };
     },
     head(): Record<string, Graph> | undefined { const t = committed(); return t && Object.fromEntries(Object.entries(files(t).files).map(([n, f]) => [n, f.graph])); },
     /** One at a time: the second waits, and then finds the file changed. */

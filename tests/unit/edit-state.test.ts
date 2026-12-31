@@ -105,3 +105,52 @@ test('放上去以后，晚到的草稿不会又冒出来', async () => {
   s.draft('post-1', { kind: 'post' }); expect(await s.save({ create: [{ file: 'posts/rain.zh.md', value: { meta: { title: { zh: '雨', en: 'Rain' }, date: '2027-01-01' }, body: '下雨。\n' } }], drafts: ['post-1'] })).toBe(true);
   await new Promise((r) => setTimeout(r, 120)); expect((await a.all()).drafts).toEqual({}); expect(s.drafts.value).toEqual({});
 });
+const line2 = ['keeper', 'start', 'lines', '1', 'zh'], NEW = '      - who: narr\n        zh: Claude插的\n        en: Put in\n', FIRST_LINE = /( {6}- who: \w+\n {8}zh: 门很重)/;
+const zhs = (s: Awaited<ReturnType<typeof open>>) => (says(s, B, ['keeper', 'start', 'lines']) as { zh: string }[]).map((l) => l.zh);
+const above = () => writeFileSync(join(root, 'content', B), text(B).replace(FIRST_LINE, `${NEW}$1`));
+test('撞上以后“用我写的”：放回原来那句，别的一句不动', async () => {
+  const st = box(), s = await open(st), was = zhs(s); type(s, B, line2, '我改的'); above(); outside(B, was[1]!, 'Claude改的'); expect(await s.save()).toBe(false); expect(s.clashes.value).toHaveLength(1);
+  s.insert(B, idAt(s, B, ['keeper', 'start', 'lines']), 0, { who: 'narr', zh: '我又插的', en: 'Mine' });                       // and it still finds it after more has moved
+  above(); await s.refresh(); const again = await open(st); expect(again.clashes.value[0]!.mine).toBe('我改的'); again.settle(again.clashes.value[0]!, 'mine'); expect(again.clashes.value).toHaveLength(1);
+  expect(zhs(again).filter((z) => z === '我改的')).toHaveLength(1); expect(zhs(again)).toContain(was[0]); expect(zhs(again)).not.toContain('Claude改的'); expect(zhs(again).at(zhs(again).indexOf(was[0]!) + 1)).toBe('我改的');
+});
+test('撞上的那句已经被删了：不写到别的句子上，字留着', async () => {
+  const s = await open(), was = zhs(s); type(s, B, line2, '我改的'); const t = text(B), i = t.indexOf(`        zh: ${was[1]}`), from = t.lastIndexOf('      - ', i), to = t.indexOf('      - ', i); writeFileSync(join(root, 'content', B), t.slice(0, from) + t.slice(to));
+  expect(await s.save()).toBe(false); s.settle(s.clashes.value[0]!, 'mine'); expect(s.clashes.value).toHaveLength(1); expect(s.message.value).toMatchObject({ bad: true }); expect(zhs(s)).toEqual(was.filter((_, n) => n !== 1)); s.settle(s.clashes.value[0]!, 'theirs'); expect(s.clashes.value).toEqual([]);
+});
+test('回来的时候行号变了：说得出光标那一格现在在哪', async () => {
+  const s = await open(), id = idAt(s, B, line2); type(s, B, line2, '写到一半'); let to: string | undefined; s.onShift((f, follow) => { if (f === B) to = follow(id); }); above(); await s.refresh(); expect(to).toBe(idAt(s, B, ['keeper', 'start', 'lines', '2', 'zh'])); expect(says(s, B, ['keeper', 'start', 'lines', '2', 'zh'])).toBe('写到一半');
+});
+test('长文字正在存的时候接着写：不算撞上，字都在', async () => {
+  for (const [f, path] of [['bottles/01-introduction.yaml', ['body', 'zh']], ['papers/self-control.en.md', ['body']]] as [string, string[]][]) {
+    let go = () => {}, there = () => {}; const asked = new Promise<void>((r) => { there = r; }), a = api(), s = await open(box(), api({ save: async (o) => { await new Promise<void>((r) => { go = r; there(); }); return a.save(o); } }));
+    type(s, f, path, '第一'); const saving = s.save(); await asked; type(s, f, path, '第一第二'); go(); expect(await saving).toBe(true); expect(s.clashes.value).toEqual([]); expect(says(s, f, path)).toBe('第一第二'); expect(s.dirty.value).toEqual([f]);
+  }
+});
+test('没存的字，文件却被改了名：跟过去；真没了就摆出来', async () => {
+  const st = box(), P = 'bottles/01-introduction.yaml', T = ['title', 'zh'], move = (from: string, to: string, id: string) => { const x = text(from); rmSync(join(root, 'content', from)); if (to) writeFileSync(join(root, 'content', to), x.replace(/^id: .*$/m, `id: ${id}`)); };
+  const s = await open(st); type(s, P, T, '我写的题目'); move(P, 'bottles/01-hello.yaml', 'hello'); await s.refresh(); expect(says(s, 'bottles/01-hello.yaml', T)).toBe('我写的题目'); expect(s.renamed.value).toEqual({ [P]: 'bottles/01-hello.yaml' }); expect(s.dirty.value).toEqual(['bottles/01-hello.yaml']);
+  move('bottles/01-hello.yaml', 'bottles/01-again.yaml', 'again'); const next = await open(st); expect(says(next, 'bottles/01-again.yaml', T)).toBe('我写的题目');
+  move('bottles/01-again.yaml', '', ''); await next.refresh(); expect(next.clashes.value).toMatchObject([{ mine: '我写的题目' }]); expect((await open(st)).clashes.value).toHaveLength(1);
+});
+test('两个标签页：一个存了，另一个没存的字不会从浏览器里消失', async () => {
+  const st = box(), tab = (id: string, alive: string[]) => ({ id, alive: async () => alive }), start = async (id: string, alive: string[]) => { const s = createState(api(), st, tab(id, alive)); await s.load(); return s; };
+  const one = await start('a', ['a']), two = await start('b', ['a', 'b']); type(two, B, line2, '二号写的'); type(one, B, FIRST, '一号'); expect(await one.save()).toBe(true);
+  expect(says(await start('c', ['a', 'b', 'c']), B, line2)).not.toBe('二号写的');                             // the other tab is still open: they are its own
+  const later = await start('d', ['d']); expect(says(later, B, line2)).toBe('二号写的'); expect(says(later, B, FIRST)).toBe('一号'); expect(await later.save()).toBe(true); expect((await start('e', ['e'])).dirty.value).toEqual([]);
+});
+test('删掉以后文件又被别人改了：不再给“放回去”，别人改的不会丢', async () => {
+  const s = await open(); s.remove(B, idAt(s, B, ['keeper', 'start', 'lines']), 2); expect(s.message.value?.undo).toBeDefined(); outside(B, '姓名？', '名字？'); await s.refresh(); expect(s.message.value).toBeNull(); expect(zhs(s).join()).toContain('名字？');
+});
+test('选项接了去处、还没写字：不悄悄丢，说中文不能空着', async () => {
+  const s = await open(), list = idAt(s, B, ['keeper', 'start', 'choices']), n = seqOf(s.files.value[B]!.now, list).length; s.insert(B, list, n, { zh: '', en: '', go: 'start' }); expect(await s.save()).toBe(false); expect(s.problems.value[0]).toMatchObject({ text: '中文不能空着' }); expect(seqOf(s.files.value[B]!.now, list)).toHaveLength(n + 1);
+});
+test('只写了留言就按保存：说记下了；送不出去就说送不出去，下次再送', async () => {
+  let down = false; const a = api(), s = await open(box(), { ...a, note: async (p, t) => { if (down) throw new TypeError('Failed to fetch'); await a.note(p, t); } });
+  s.note('me', '甲'); expect(await s.save()).toBe(true); expect(s.message.value?.text).toMatch(/留言.*记下了/); down = true; s.note('me', '乙'); expect(await s.save()).toBe(false); expect(s.message.value).toMatchObject({ bad: true }); expect(s.message.value!.text).toMatch(/本机服务/);
+  down = false; await s.refresh(); await s.idle(); expect((await a.all()).notes.notes).toEqual({ me: '乙' });
+});
+test('文章里的花括号照原样；网址、日期空着说得明白', async () => {
+  const s = await open(), P = 'papers/self-control.en.md'; type(s, P, ['body'], 'f"{x}" and \\mathbb{R}\n'); expect(await s.save()).toBe(true); expect(text(P)).toContain('{x}');
+  s.insert('contact.yaml', '', 0, { name: { zh: '邮箱', en: 'Mail' }, url: '' }); expect(await s.save()).toBe(false); expect(s.problems.value[0]).toMatchObject({ text: '网址不能空着' });
+});

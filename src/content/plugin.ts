@@ -17,14 +17,14 @@ function prose(name: string, text: string): unknown {
 /** The note on how to write one, and what an operating system leaves lying about. */
 const NOT_POSTS = /^(README\.txt|\..*|Thumbs\.db|desktop\.ini)$/i;
 
-/** The content files as they are, by their name under content/. */
-export function readTexts(dir: string): Record<string, string> {
+/** The content files as they are, by their name under content/. A file that doesn’t belong stops it, unless `stray` is there to take its name. */
+export function readTexts(dir: string, stray?: string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!e.isFile()) continue;
     const full = join(e.parentPath, e.name), name = relative(dir, full).split(sep).join('/');
     if (!/\.(ya?ml|md)$/.test(e.name)) {
-      if (name.startsWith('posts/') && !NOT_POSTS.test(e.name)) throw new Error(`${name}: 这里只放文章，文件名要以小写的 .md 结尾（<编号>.zh.md 或 <编号>.en.md）；图片放进 public/posts/`);
+      if (name.startsWith('posts/') && !NOT_POSTS.test(e.name)) if (stray) stray.push(name); else throw new Error(`${name}: 这里只放文章，文件名要以小写的 .md 结尾（<编号>.zh.md 或 <编号>.en.md）；图片放进 public/posts/`);
       continue;
     }
     out[name] = readFileSync(full, 'utf8');

@@ -9,12 +9,13 @@ export { TODO };
 export const tokens = (s: string): string[] => (s.match(/\{[a-z]+\}/gi) ?? []).filter((t) => t !== '{name}');
 const FILLED: Record<string, string> = { '{n}': '数字', '{at}': '时间', '{length}': '时间', '{date}': '日期', '{lat}': '纬度', '{lon}': '经度' };
 
-export type Rule = 'zh' | 'en' | 'one' | 'any' | 'length' | 'day' | 'url' | 'year' | 'five';
-const EMPTY: Partial<Record<Rule, string>> = { zh: '中文不能空着', en: '英文不能空着', one: '这一格不能空着', five: '要填 1 到 5' };
+export type Rule = 'zh' | 'en' | 'one' | 'any' | 'length' | 'day' | 'url' | 'year' | 'five' | /** a long text: whatever stands in it is shown as it is */ 'body';
+const EMPTY: Partial<Record<Rule, string>> = { zh: '中文不能空着', en: '英文不能空着', one: '这一格不能空着', five: '要填 1 到 5', url: '网址不能空着', day: '日期不能空着', body: '正文不能空着' };
 
 /** Why these words can’t stay as they are, in words for somebody who has never seen the files. */
 export function wrong(rule: Rule, was: string, is: string): string | undefined {
   if (!is.trim()) return EMPTY[rule];
+  if (rule === 'body') return undefined;
   const left = tokens(is);
   for (const t of tokens(was.replace(TODO, ''))) { const i = left.indexOf(t); if (i < 0) return `${t} 会换成${FILLED[t] ?? '别的字'}，不能删掉`; left.splice(i, 1); }
   if (left[0]) return `${left[0]} 在这里${tokens(was).includes(left[0]) ? '只能有一个' : '不会换成别的，会原样显示出来，请去掉'}`;
@@ -28,6 +29,10 @@ export function wrong(rule: Rule, was: string, is: string): string | undefined {
   if (rule === 'five' && !/^[1-5]$/.test(is.trim())) return EMPTY.five;
   return undefined;
 }
+
+/** A long text without the one line end it closes with, which is the file’s and not the writer’s; and what to keep of what has been typed. An Enter at the very end has to stay one. */
+export const longShown = (kept: string): string => kept.replace(/\n$/, '');
+export const longKept = (was: string | undefined, typed: string): string => (typed.trim() ? `${typed}${was === undefined || was.endsWith('\n') || typed.endsWith('\n') ? '\n' : ''}` : '');
 
 const zhOf = (g: Graph | undefined, id: string | undefined) => (g ? String(valueOf(g, mapOf(g, id).zh) ?? '') : '');
 /** The Chinese name of a row in one of the tables. */

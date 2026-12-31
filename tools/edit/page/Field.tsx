@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { mapOf, seqOf, valueOf, type Graph, type Json, type Scalar } from '../graph.ts';
 import type { Field as Spec } from '../pieces.ts';
-import { isStale, TODO } from '../words.ts';
+import { isStale, longKept, longShown, TODO } from '../words.ts';
 import { takePicture } from './picture.ts';
 import type { State } from './state.ts';
 
@@ -14,6 +14,20 @@ export function focusSoon(selector: string, pick?: string, tries = 20): void {
   el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
   const at = pick && el instanceof HTMLTextAreaElement ? el.value.toLowerCase().indexOf(pick.trim().toLowerCase()) : -1;
   if (at >= 0) (el as HTMLTextAreaElement).setSelectionRange(at, at + pick!.trim().length);
+}
+/** After a file has been read anew its lines may stand elsewhere: the cursor goes along with the one it was in. */
+export function keepCursor(s: State): void {
+  s.onShift((file, follow, to) => {
+    const el = document.activeElement, cell = el instanceof HTMLTextAreaElement ? el.dataset.cell : undefined;
+    if (!(el instanceof HTMLTextAreaElement) || !cell?.startsWith(`${file}|`)) return;
+    const id = follow(cell.slice(file.length + 1)), from = el.selectionStart, till = el.selectionEnd;
+    queueMicrotask(() => {                                                     // once it has been drawn
+      const next = id === undefined ? null : document.querySelector<HTMLTextAreaElement>(cellAt(to, id));
+      if (!next) { el.blur(); return; }                                       // better nowhere than in somebody else’s line
+      if (next === document.activeElement) return;
+      next.focus({ preventScroll: true }); next.setSelectionRange(from, till); next.scrollIntoView({ block: 'nearest' });
+    });
+  });
 }
 export const cellAt = (file: string, id: string) => `[data-cell="${CSS.escape(`${file}|${id}`)}"]`;
 /** The first box of something: where to begin writing in what has just been added. */
@@ -36,18 +50,20 @@ export function Box({ label, value, onValue, cell, wrong, long, lang, empty, chi
 
 const faultOf = (s: State, file: string, id: string | undefined) => (id === undefined ? undefined : s.problems.value.find((p) => p.file === file && p.id === id)?.text);
 const str = (v: Scalar | undefined) => (v === undefined || v === null ? '' : String(v));
+const asKept = (s: State, file: string, id: string | undefined) => valueOf(s.files.value[file]!.base, id) as string | undefined;
 const cellOf = (file: string, id: string | undefined) => (id === undefined ? {} : { cell: `${file}|${id}` });
 
 interface PairProps { s: State; file: string; /** the map with zh and en, if it is there */ id: string | undefined; label: string; long?: boolean; /** what to do with words for a pair that isn’t there yet, or with one that has been emptied */ make?(v: Json | undefined): void; /** either language may be missing */ loose?: boolean }
 /** Chinese on the left, English on the right. */
 export function Pair({ s, file, id, label, long, make, loose }: PairProps) {
   const g = now(s, file), m = mapOf(g, id), zh = str(valueOf(g, m.zh)), en = str(valueOf(g, m.en)), todo = en.startsWith(TODO), seen = todo ? '' : en, name = label || (zh.length > 24 ? `${zh.slice(0, 24)}…` : zh) || '新的';
-  const write = (l: 'zh' | 'en', v: string) => {
+  const write = (l: 'zh' | 'en', typed: string) => {
+    const v = long ? longKept(asKept(s, file, m[l]), typed) : typed;
     const other = l === 'zh' ? seen : zh;
     if (id === undefined) { if (v.trim()) make?.({ zh: l === 'zh' ? v : '', en: l === 'en' ? v : '' }); } else if (make && !v.trim() && !other.trim()) make(undefined); else if (m[l] === undefined) s.put(file, id, l, v); else s.set(file, m[l], v);
   };
   const stale = !!zh && !!seen && isStale(s.notes.value.stale, file, zh.trimEnd(), en.trimEnd());
-  const trim = (v: string) => (long ? v.replace(/\n+$/, '') : v);
+  const trim = (v: string) => (long ? longShown(v) : v);
   const named = /^(talks\/|bottles\/|about\.yaml$)/.test(file) && `${zh}${seen}`.includes('{name}');
   return <div class="pair">
     <Box label={`${name}，中文`} lang="zh" value={trim(zh)} long={long} onValue={(v) => write('zh', v)} {...cellOf(file, m.zh)} wrong={faultOf(s, file, m.zh) ?? faultOf(s, file, id)} empty={loose ? '没有中文版，可以不写' : '中文'} />
@@ -76,11 +92,13 @@ function Cover({ s, file, at, spec, title }: { s: State; file: string; at: strin
 export function Tools({ s, file, list, index, count, what, keep, onGone }: { s: State; file: string; list: string; index: number; count: number; what: string; /** why it can’t go */ keep?: string; onGone?(): void }) {
   // The cursor goes along, to the same button; at either end that one is off, so to the other
   const go = (to: number, way: 'up' | 'down') => { s.move(file, list, index, to); focusSoon(`[data-tool="${CSS.escape(`${file}|${list}|${to}|${to === 0 ? 'down' : to === count - 1 ? 'up' : way}`)}"]`); };
+  /** Then to the one before it, or to the button that brings it back. */
+  const gone = () => { if (onGone) onGone(); else s.remove(file, list, index, `一${what}`); const near = Math.max(0, Math.min(index, count - 2)); focusSoon(count > 1 ? `[data-tool="${CSS.escape(`${file}|${list}|${near}|gone`)}"]:not(:disabled), .message button` : '.message button'); };
   const tool = (way: string) => ({ type: 'button' as const, 'data-tool': `${file}|${list}|${index}|${way}` });
   return <span class="tools">
     <button {...tool('up')} disabled={index === 0} aria-label={`第 ${index + 1} ${what}，上移`} title="上移" onClick={() => go(index - 1, 'up')}>↑</button>
     <button {...tool('down')} disabled={index === count - 1} aria-label={`第 ${index + 1} ${what}，下移`} title="下移" onClick={() => go(index + 1, 'down')}>↓</button>
-    <button {...tool('gone')} disabled={!!keep} aria-label={`删掉第 ${index + 1} ${what}`} title={keep ?? '删掉'} onClick={() => (onGone ? onGone() : s.remove(file, list, index, `一${what}`))}>删</button>
+    <button {...tool('gone')} disabled={!!keep} aria-label={`删掉第 ${index + 1} ${what}`} title={keep ?? '删掉'} onClick={gone}>删</button>
   </span>;
 }
 
@@ -116,8 +134,8 @@ function Input({ s, file, at, spec }: { s: State; file: string; at: string; spec
   if (spec.as === 'list') return <List s={s} file={file} at={at} spec={spec} />;
   if (spec.as === 'by') return <By s={s} file={file} at={at} spec={spec} />;
   if (spec.as === 'cover') return <Cover s={s} file={file} at={at} spec={spec} title={str(valueOf(g, mapOf(g, mapOf(g, at).title).zh))} />;
-  const write = (v: string) => s.put(file, at, spec.key, spec.free && !v.trim() ? undefined : NUMBERS.has(spec.as) && /^\d+$/.test(v.trim()) ? Number(v) : v);
-  return <div class={spec.as === 'whole' ? '' : 'one'}><Box label={spec.label} long={spec.as === 'whole'} value={spec.as === 'whole' ? str(valueOf(g, id)).replace(/\n+$/, '') : str(valueOf(g, id))} {...cellOf(file, id)} wrong={faultOf(s, file, id)} onValue={write} /></div>;
+  const write = (v: string) => s.put(file, at, spec.key, spec.free && !v.trim() ? undefined : NUMBERS.has(spec.as) && /^\d+$/.test(v.trim()) ? Number(v) : spec.as === 'whole' ? longKept(asKept(s, file, id), v) : v);
+  return <div class={spec.as === 'whole' ? '' : 'one'}><Box label={spec.label} long={spec.as === 'whole'} value={spec.as === 'whole' ? longShown(str(valueOf(g, id))) : str(valueOf(g, id))} {...cellOf(file, id)} wrong={faultOf(s, file, id)} onValue={write} /></div>;
 }
 export function Entry({ s, file, at, spec, short }: { s: State; file: string; at: string; spec: Spec; short?: string | undefined }) {
   const label = short ?? spec.label, named = label && !(spec.key === '' && short === undefined);

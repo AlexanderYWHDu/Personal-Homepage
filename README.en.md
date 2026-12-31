@@ -44,7 +44,7 @@ Double-click `改内容.cmd` or run `npm run edit`, and <http://localhost:5190/e
 5. **If you don’t know how to change something**, leave a note for Claude at the bottom of that page.
 6. When you’re done, tell Claude “看一下我改的” (“have a look at what I changed”). It follows the notes, fills in the English, runs the tests, and asks before publishing.
 
-“我改了什么” (“what have I changed”) lists everything that differs from the last commit, and each change can be put back on its own.
+“我改了什么” (“what have I changed”) lists everything that differs from the last commit, and each change can be put back on its own. To take away a whole new work, post or bottle, leave a note for Claude on its page.
 
 ### Edit the files
 
@@ -243,7 +243,7 @@ Once published, anyone can read the full essays, hear the music and read every b
 ```
 npm test                          # rules, content, scenes
 npm run e2e                       # a walk through the site in a browser, the local Edge by default
-node scripts/check-size.mjs       # size of what loads first, game and pages; build first
+node scripts/check-size.mjs       # size of what loads first, and that nothing of the editing page got in; build first
 node scripts/measure.mjs bookshop # frame times; build first, opens a window. Also takes another room, shore, aft, fore or items; a number after it is the seconds recorded in each direction
 ```
 

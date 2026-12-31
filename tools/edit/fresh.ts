@@ -29,6 +29,9 @@ export function makeWork(files: Files, w: NewWork, day = today()): Made {
   return { key: `work:${id}`, files: [{ file: `works/${name}${nextNumber(files, 'works', name)}-${id}.yaml`, value: { id, kind, room, ...(room === 'arcade' ? { wall: w.kind } : {}), featured: false, title: both(w.zh, w.en), ...(alone ? {} : { by: w.by.trim() }), links: [], note: both(w.note, w.noteEn), added: day } }] };
 }
 
+/** A text without the empty lines around it; the indent of its first line belongs to it. */
+const whole = (s: string) => `${s.replace(/^(?:[^\S\n]*\n)+/, '').trimEnd()}\n`;
+
 export function makeText(files: Files, d: Draft, day = today()): Made {
   if (!d.title.zh.trim()) return { wrong: '题目不能空着' };
   if (!d.body.zh.trim() && !d.body.en.trim()) return { wrong: '正文还没写，中文、英文至少写一种' };
@@ -36,7 +39,7 @@ export function makeText(files: Files, d: Draft, day = today()): Made {
   if (slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { wrong: '短名只能用小写英文字母、数字和连字符，比如 rainy-days' };
   if (used.has(slug)) return { wrong: '这个短名已经用过了，换一个' };
   if (d.kind === 'post' && !/^\d{4}-\d\d-\d\d$/.test(d.date.trim())) return { wrong: '日期要写全，比如 2027-01-15' };
-  const id = slug || unused(day, used), title = both(d.title.zh, d.title.en), text = (l: 'zh' | 'en') => `${d.body[l].trim()}\n`, langs = (['zh', 'en'] as const).filter((l) => d.body[l].trim());
+  const id = slug || unused(day, used), title = both(d.title.zh, d.title.en), text = (l: 'zh' | 'en') => whole(d.body[l]), langs = (['zh', 'en'] as const).filter((l) => d.body[l].trim());
   if (d.kind === 'post') return { key: `post:${id}`, files: langs.map((l) => ({ file: `posts/${id}.${l}.md`, value: { meta: { title, date: d.date.trim() }, body: text(l) } })) };
   const dir = `${d.kind}s`;
   return { key: `${d.kind}:${id}`, files: [{ file: `${dir}/${two(nextNumber(files, dir, ''))}-${id}.yaml`, value: { id, title, ...(d.date.trim() ? { date: d.date.trim() } : {}), body: Object.fromEntries(langs.map((l) => [l, text(l)])) } }] };
@@ -47,5 +50,5 @@ export function makeVersion(files: Files, file: string, lang: 'zh' | 'en', body:
   if (!body.trim()) return { wrong: '还没写' };
   const g = files[file]!, to = file.replace(/\.(zh|en)\.md$/, `.${lang}.md`), meta = mapOf(g, g.root).meta;
   const value = (id: string): Json => { const n = g.nodes[id]!; return 'v' in n ? n.v : 'map' in n ? Object.fromEntries(Object.entries(n.map).map(([k, c]) => [k, value(c)])) : n.seq.map(value); };
-  return { key: `${file.startsWith('posts/') ? 'post' : 'paper'}:${stem(file)}`, files: [{ file: to, value: { ...(meta ? { meta: value(meta) } : {}), body: `${body.trim()}\n` } }] };
+  return { key: `${file.startsWith('posts/') ? 'post' : 'paper'}:${stem(file)}`, files: [{ file: to, value: { ...(meta ? { meta: value(meta) } : {}), body: whole(body) } }] };
 }

@@ -6,10 +6,12 @@
 
 用户在编辑页（`npm run edit`，或双击 `改内容.cmd`）里改字、留言，然后来找你。照这个顺序做：
 
-1. **看改了什么。** `git status` 和 `git diff HEAD -- content public/covers public/posts`，新文件也要看。再看 `.edits/notes.json`（没有这个文件就是没有留言）：
+1. **看改了什么。** `git status` 和 `git diff HEAD -- content public/covers public/posts`，新文件也要看。什么都没变，也没有留言，就先问用户按没按“保存”：没存的字只在用户的浏览器里，你看不到。再看 `.edits/notes.json`（没有这个文件就是没有留言）：
    - `notes`：留言，按写在哪一页分。`talk:bookshop:keeper` 是 `content/talks/bookshop.yaml` 里的 `keeper`，`work:the-trial` 是编号 `the-trial` 的作品，其余看编号就知道。
    - `translate`：用户勾了“请 Claude 翻译”的长文章。
    - `stale`：中文改过、英文还没跟着改的句子。
+   - `draft:` 开头的留言和 `translate`，说的是还没放上去的稿子，跳过，留着。
+   - 有 `.edits/notes-broken-*.json`，就是留言文件坏过一次，这是坏掉的那份：打开看看，把能认出来的留言也照着做，再告诉用户。
 2. **照留言改。** 留言没说清楚，又不好猜的，问。
 3. **补英文。** 三种要补：写着 `【待译】` 的、`stale` 里的、`translate` 里的长文章。没勾的长文章不翻，网页上本来就会注明只有一种语言。译得和周围的英文一个口气；机器人和技能各有各的说法，先读它们别处的话。
 4. **补编号。** 编号里是日期的（用户没想好短名），按题目提一个正式的：小写英文字母、数字、连字符。文件名、图片名和别处引用一起改。已经发布过的编号是网址，不改。
@@ -38,7 +40,7 @@ npx tsc --noEmit   # 类型
 npm test           # 单元测试
 npm run build      # 构建；还有【待译】就会停下来，并说出在哪
 npm run e2e        # 浏览器测试，要用显卡，会自己先构建
-node scripts/check-size.mjs   # 首屏大小，先构建再跑
+node scripts/check-size.mjs   # 首屏大小，和编辑页有没有混进网站；先构建再跑
 ```
 
 编辑页的代码在 `tools/edit/`，只在开发时有，不会进网站。

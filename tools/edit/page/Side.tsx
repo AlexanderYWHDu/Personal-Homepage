@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { Draft } from '../fresh.ts';
 import { find, type Hit, type Piece } from '../pieces.ts';
-import { valueOf } from '../graph.ts';
+import { mapOf } from '../graph.ts';
 import type { Files } from '../words.ts';
 import { TODO } from '../words.ts';
 import { begin, isDraft, NAMES } from './New.tsx';
@@ -13,7 +13,7 @@ function around(text: string, want: string): string { const i = text.toLowerCase
 
 export function Side({ s, files, list, here, go, show }: { s: State; files: Files; list: Piece[]; here: string; go(key: string): void; show(h: Hit, words: string): void }) {
   const [words, look] = useState(''), hits = words.trim() ? find(files, words) : [], drafts = Object.entries(s.drafts.value).filter(([, v]) => isDraft(v)) as unknown as [string, Draft][];
-  const sections = [...new Set(list.map((p) => p.section))], dirty = s.dirty.value, waiting = (p: Piece) => p.kind !== 'talk' && p.files.some((f) => Object.values(files[f]!.nodes).some((n) => 'v' in n && typeof n.v === 'string' && n.v.startsWith(TODO)));
+  const sections = [...new Set(list.map((p) => p.section))], dirty = s.dirty.value, waiting = (p: Piece) => p.files.some((f) => { const g = files[f]!, from = p.kind === 'talk' ? mapOf(g, g.root)[p.key.slice(p.key.lastIndexOf(':') + 1)] : g.root, seen = new Set<string>(); const todo = (id: string): boolean => { if (seen.has(id)) return false; seen.add(id); const n = g.nodes[id]!; return 'v' in n ? typeof n.v === 'string' && n.v.startsWith(TODO) : ('seq' in n ? n.seq : Object.values(n.map)).some(todo); }; return from !== undefined && todo(from); });
   const changed = (p: Piece) => p.kind !== 'talk' ? p.files.some((f) => dirty.includes(f)) : p.files.some((f) => { const o = s.files.value[f]; const at = `/${p.key.slice(p.key.lastIndexOf(':') + 1)}`; return !!o && o.base !== o.now && Object.keys({ ...o.base.nodes, ...o.now.nodes }).some((id) => (id === at || id.startsWith(`${at}/`)) && o.base.nodes[id] !== o.now.nodes[id] && JSON.stringify(o.base.nodes[id]) !== JSON.stringify(o.now.nodes[id])); });
   const Item = (p: Piece) => <li key={p.key}><a href={`#${p.key}`} aria-current={here === p.key ? 'page' : undefined} onClick={() => go(p.key)}>{p.title}
     {changed(p) && <span class="mark">没保存</span>}{s.notes.value.notes[p.key] && <span class="mark">有留言</span>}{waiting(p) && <span class="mark">缺英文</span>}</a></li>;
@@ -29,4 +29,3 @@ export function Side({ s, files, list, here, go, show }: { s: State; files: File
       </section>; })}
   </nav>;
 }
-export { valueOf };

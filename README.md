@@ -44,7 +44,7 @@ npm run preview    # 看构建结果，http://localhost:5191
 5. **不知道怎么改的**，写在那一页最下面的“留言给 Claude”里。
 6. 改完，对 Claude 说“看一下我改的”。它会照留言改、补英文、跑测试，问过你再发布。
 
-“我改了什么”列出和上次提交不一样的每一处，都能单独还原。
+“我改了什么”列出和上次提交不一样的每一处，都能单独还原。整份新加的作品、文章和瓶子，要拿掉就在那一页留言告诉 Claude。
 
 ### 直接改文件
 
@@ -243,7 +243,7 @@ before:
 ```
 npm test                          # 规则、内容、场景
 npm run e2e                       # 在浏览器里走一遍，默认用本机的 Edge
-node scripts/check-size.mjs       # 首屏体积，游戏和网页，先 build
+node scripts/check-size.mjs       # 首屏体积，和编辑页有没有混进网站，先 build
 node scripts/measure.mjs bookshop # 帧时间，先 build，会打开一个窗口；也可以写别的房间、shore、aft、fore 或 items，后面加数字是每个朝向录几秒
 ```
 

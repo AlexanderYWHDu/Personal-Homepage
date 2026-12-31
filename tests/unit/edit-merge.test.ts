@@ -25,7 +25,7 @@ test('别人在前面插了一句：改动落在原来那句上', () => {
 test('那句也被别人改过：不写，两边都摆出来', () => {
   const b = base(), mine = edit(b, set([...L, 1, 'zh'], '乙改')), theirs = open(F, text([line('甲'), line('乙别人'), line('丙')]));
   const r = carry(b, mine, theirs);
-  expect(zh(r.now)).toEqual(['甲', '乙别人', '丙']); expect(r.clashes).toEqual([{ path: [...L, '1', 'zh'], was: '乙', mine: '乙改', theirs: '乙别人' }]);
+  expect(zh(r.now)).toEqual(['甲', '乙别人', '丙']); expect(r.clashes).toMatchObject([{ path: [...L, '1', 'zh'], was: '乙', mine: '乙改', theirs: '乙别人' }]);
   const gone = carry(b, mine, open(F, text([line('甲'), line('丙')])));
   expect(zh(gone.now)).toEqual(['甲', '丙']); expect(gone.clashes[0]).toMatchObject({ mine: '乙改', theirs: undefined });
 });
@@ -50,7 +50,7 @@ test('既改了字又加了一句，又挪了位置，都接得上；没改过�
   const b = base(), mine = edit(b, (g) => { set([...L, 2, 'zh'], '丙改')(g); const s = listOf(g).seq; s.unshift(plant(g, line('头'), name)); s.push(s.splice(1, 1)[0]!); });
   const r = carry(b, mine, open(F, `# 多了一行注释\n${text([line('甲'), line('乙'), line('丙')])}`));
   expect(zh(r.now)).toEqual(['头', '乙', '丙改', '甲']); expect(r.clashes).toEqual([]);
-  const fresh = open(F, text([line('别')])); expect(carry(b, b, fresh)).toEqual({ now: fresh, clashes: [] });
+  const fresh = open(F, text([line('别')])); expect(carry(b, b, fresh)).toMatchObject({ now: fresh, clashes: [] });
 });
 test('加的、去掉的字段也接得上', () => {
   const b = open('works/a.yaml', 'id: a\nplain: { zh: 一, en: A }\n'), mine = edit(b, (g) => { const m = (g.nodes[''] as { map: Record<string, string> }).map; delete m.plain; m.mine = plant(g, t('好'), name); });
@@ -104,4 +104,25 @@ test('整段还原', () => {
   const back = restoreWhole(b, now, ['k', 'start']); expect(changes(b, back)).toEqual([]); expect(seqOf(back, at(back, L))).toHaveLength(3);
   const without = edit(b, (g) => { delete (g.nodes['/k'] as { map: Record<string, string> }).map.start; });
   expect(changes(b, restoreWhole(b, without, ['k', 'start']))).toEqual([]);
+});
+test('前面插了一句、那句又被改写：摆出来的是原来那句，不是同一个序号', () => {
+  const b = base(), mine = edit(b, set([...L, 1, 'zh'], '乙改')), fresh = open(F, text([line('新'), line('甲'), { ...line('乙别人'), en: '乙 en' }, line('丙')]));
+  const [c, ...more] = carry(b, mine, fresh).clashes; expect(more).toEqual([]); expect(c).toMatchObject({ path: [...L, '2', 'zh'], was: '乙', mine: '乙改', theirs: '乙别人', at: at(fresh, [...L, 2, 'zh']) });
+  const gone = carry(b, mine, open(F, text([line('甲'), line('丙')]))).clashes; expect(gone).toHaveLength(1); expect(gone[0]).not.toHaveProperty('at');
+});
+test('谁说的也跟着原来那句，不落到新来的那句上', () => {
+  const b = base(), mine = edit(b, set([...L, 0, 'who'], 'you')), r = carry(b, mine, open(F, text([line('新'), { ...line('甲别人'), en: '甲 en' }, line('丙')])));
+  expect((json(r.now, at(r.now, L)!) as { who: string }[]).map((l) => l.who)).toEqual(['narr', 'you', 'narr']);
+});
+test('这边删掉的那句，那边刚改写过：不悄悄丢', () => {
+  const b = base(), mine = edit(b, (g) => { listOf(g).seq.splice(1, 1); }), r = carry(b, mine, open(F, text([line('甲'), { ...line('乙别人'), en: '乙 en' }, line('丙')])));
+  expect(zh(r.now)).toEqual(['甲', '乙别人', '丙']); expect(r.clashes).toHaveLength(1);
+});
+test('只差结尾的换行，不算别人改过', () => {
+  const b = open('papers/a.zh.md', '一'), mine = edit(b, set(['body'], '一二')), r = carry(b, mine, open('papers/a.zh.md', '一\n')); expect(r.clashes).toEqual([]); expect(json(r.now, at(r.now, ['body'])!)).toBe('一二');
+});
+test('换了去处是一条，还原也是一起', () => {
+  const b = open(F, JSON.stringify({ k: { start: { lines: [line('甲')], choices: [{ ...t('走'), end: true }] }, two: { lines: [line('乙')], choices: [{ ...t('好'), go: 'start' }] } } }));
+  const now = edit(b, (g) => { const c = g.nodes[at(g, ['k', 'start', 'choices', 0])!] as { map: Record<string, string> }; delete c.map.end; c.map.go = plant(g, 'two', name); }), list = changes(b, now);
+  expect(list).toMatchObject([{ kind: 'led', path: ['k', 'start', 'choices', '0', 'go'], was: true, is: 'two' }]); const back = restore(b, now, list[0]!)!; expect(json(back, back.root)).toEqual(json(b, b.root));
 });
