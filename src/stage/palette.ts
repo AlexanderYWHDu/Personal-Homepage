@@ -21,7 +21,7 @@ export function palette(where: Where): THREE.Scene {
     o.position.z = -2; o.scale.setScalar(0.1); o.frustumCulled = false; o.castShadow = !m.transparent; o.receiveShadow = true; scene.add(o); return m;
   };
   const stuff = (kind: Kind, o: Options = {}, many?: 'many' | 'tinted') => put(surface(nz, kind, '#888888', o), many);
-  const lit = (kind: 'print' | 'glow', o: Options) => { const m = new THREE.MeshStandardMaterial(o); m.userData.kind = kind; put(m); };
+  const lit = (kind: 'print' | 'glow', o: Options, many?: 'many') => { const m = new THREE.MeshStandardMaterial(o); m.userData.kind = kind; put(m, many); };
   const flat = (o: THREE.MeshBasicMaterialParameters, many?: 'many') => { const m = new THREE.MeshBasicMaterial(o); m.userData.kind = 'glint'; put(m, many); };
 
   for (const kind of where === 'indoors' ? INDOORS : OUTDOORS) stuff(kind);
@@ -29,7 +29,10 @@ export function palette(where: Where): THREE.Scene {
   // All shadows share one material, and three looks for its program again only between single things and many: so each of these comes right after a many.
   for (const o of [{ map: white }, both, { map: white, ...both }]) { stuff('plain', o); put(many, 'many'); } stuff('plain', { transparent: true, ...both }); lit('glow', {});
   put(waterMaterial(nz, { astern: 1, level: 0, coast: false }), undefined, bare); put(skyMaterial(nz, 1));
-  if (where === 'outdoors') { stuff('grass', { vertexColors: true }); stuff('glass', { transparent: true, ...both }); }
+  if (where === 'outdoors') {
+    for (const kind of ['grass', 'painted', 'stone', 'iron', 'brass', 'plaster'] as const) stuff(kind, { vertexColors: true });
+    stuff('glass', { transparent: true, ...both }); lit('glow', {}, 'many'); flat({ vertexColors: true, transparent: true, ...both });
+  }
   else {
     stuff('plain', {}, 'tinted'); stuff('plain', { transparent: true }); stuff('plain', { flatShading: true });
     lit('print', { map: white }); lit('print', { map: white, ...sharp }); lit('print', sharp); lit('print', { map: white, ...both }); lit('glow', { emissiveMap: white }); lit('glow', both);

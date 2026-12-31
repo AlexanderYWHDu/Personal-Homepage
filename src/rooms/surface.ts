@@ -43,7 +43,7 @@ const STUFF: Record<Kind, Stuff> = {
   plaster: { rough: 0.92, deep: 0.009, peel: 0.55, run: 0.8, bare: 0.05, under: of('#8b7a66'), stain: '#3a342c',
     face: 'h=fbm(q*4.5)*.7+fbm3(q*24.)*.22; gap=smoothstep(.028,.0,crack(q*1.7+fbm3(q*3.)*.7))*smoothstep(.46,.62,fbm3(q*1.1+3.)); h-=gap*.8; id=fbm3(q*1.3);' },
   iron: { rough: 0.55, metal: 0.35, deep: 0.004, peel: 0.8, run: 0.9, bare: 0.25, under: of('#7a4a30'), stain: '#5a3420',
-    face: 'h=fbm3(q*16.)*.5+vn(q*70.)*.3; id=fbm3(q*2.6); gap=smoothstep(.66,.8,vn(q*17.))*.5; h-=gap*.4;' },
+    face: 'h=fbm3(q*16.)*.5+vn(q*70.)*.3; id=fbm3(q*2.6); gap=smoothstep(.6,.76,fbm3(q*14.+2.))*.5; h-=gap*.4;' },
   brass: { rough: 0.38, metal: 0.5, deep: 0.0015, peel: 0.5, run: 0, bare: -0.14, under: lighter(0.45, '#ffe2a2'), stain: '#3b3a22',
     face: 'h=fbm3(q*14.)*.4+.2; id=fbm3(q*5.); gap=smoothstep(.52,.74,fbm3(q*8.))*.6;' },
   leather: { rough: 0.58, deep: 0.005, peel: 0.75, run: 0, bare: 0.2, under: lighter(0.42, '#c9a27a'), stain: '#1d1410',
@@ -93,7 +93,8 @@ export function surface(nz: { value: THREE.Texture }, kind: Kind, color: string,
 ${HEAD} uniform vec4 uUnder; uniform vec3 uStain,uWorn,uShape,uDirt,uRoom; ${NOISE}
 float aBare,aHigh,aGap,aWet=0.;
 float face(vec2 q,out float gap,out float id){ float h=0.; gap=0.; id=0.; ${s.face} return h; }`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <color_fragment>', '').replace('#include <map_fragment>', `#include <map_fragment>
+#include <color_fragment>
   vec2 q=(vG.xy+vG.zw*3.7)*uShape.x; float aId; aHigh=face(q,aGap,aId);
   { vec3 col=diffuseColor.rgb*(.80+aId*.42)*(.86+aHigh*.24); float edge=0.;
     if(vG.z>0.){ vec2 e=vG.zw-abs(vG.xy); edge=(1.-smoothstep(.0,.006+.030*vn(q*23.),min(e.x,e.y)))*smoothstep(.34,.66,fbm3(q*2.3+11.)); }

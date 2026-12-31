@@ -4,6 +4,7 @@ import { dressing } from './dressing.ts';
 import { buildBeach, buildGrowth, buildHill, buildPaths, buildShelf, ground } from './ground.ts';
 import { makeKit } from './kit.ts';
 import { SUN_LIGHT } from './sky.ts';
+import { buildHouse, HOMES, site } from './town/index.ts';
 import { LEVEL, sand, wet } from './water.ts';
 import type { Outside, Room } from './types.ts';
 
@@ -11,18 +12,11 @@ import type { Outside, Room } from './types.ts';
 export const LAMPS = ['record-shop', 'bookshop', 'screening-room', 'workshop'];
 
 const SEA = 0, ISLAND = 1;
-/** Laid out as on the map: north is +z here, and west is on your left as you face it. `post`: which side the lamp stands, 1 = west. */
-const HOMES = [
-  { id: 'record-shop', x: 3.1, z: 18.5, w: 2.7, h: 1.9, post: -1 },
-  { id: 'bookshop', x: -3.2, z: 17.2, w: 2.3, h: 2.5, post: -1 },
-  { id: 'screening-room', x: 4.7, z: 11.6, w: 3.2, h: 2, post: 1 },
-  { id: 'workshop', x: -4.6, z: 10.6, w: 2.7, h: 1.8, post: -1 },
-] as const;
 export function buildShore({ lit, bottles }: Outside): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0c1a20');
   const kit = makeKit(scene, 23);
-  const { mat, add, box, cyl, ball, rod, hotspot, texture, strokes, rnd, pick } = kit;
+  const { mat, add, box, cyl, ball, rod, hotspot, rnd, pick } = kit;
 
   const sea = kit.openSea({ astern: -1, level: LEVEL, coast: true });
   const water = hotspot('shore:sea', SEA, [0, -7.4, -15.9]);
@@ -62,48 +56,18 @@ export function buildShore({ lit, bottles }: Outside): Room {
   // The island: a grassy rise with four houses on it
   buildHill(kit, HOMES);
 
-  const roof = mat('#5b3b35'), slate = mat('#3b4a50'), door = mat('#3a2a26'), post = mat('#1a2529'), dim = mat('#8fa39c', { roughness: 0.4 });
-  const pane = mat('#22343a', { roughness: 0.35 });
-  const flame = (k: number) => kit.glow({ color: '#ffbf6b', emissive: '#ffa034', emissiveIntensity: k });
-  const walls: Record<string, string> = { 'record-shop': '#5f7f78', bookshop: '#a08d6c', 'screening-room': '#7a5450', workshop: '#8c9088' };
-  const lamps: THREE.Group[] = [];
-  for (const { id, x, z, w, h, post: hand } of HOMES) {
-    const g = hotspot(`place:${id}`, ISLAND, [x, ground(x, z) - 0.12, z], Math.atan2(x, z) * 0.7), stand = new THREE.Group(), on = lit.includes(id), glass = on ? flame(1.5) : pane, d = 2.2, front = -d / 2;
-    g.userData.way = { kind: 'door' };
-    g.userData.home = id; stand.position.copy(g.position); stand.rotation.copy(g.rotation); lamps.push(stand);
-    const wall = mat('#ffffff', { map: texture(256, 256, strokes(walls[id]!, ['#c2b79a', '#3f5254', walls[id]!], 60, 90)) });
-    box(g, w, h, d, wall, 0, h / 2, 0);
-    const gable = (rise: number, m: THREE.Material) => {
-      const half = w / 2 + 0.2, shape = new THREE.Shape([[-half, 0], [half, 0], [0, rise]].map(([a, b]) => new THREE.Vector2(a, b)));
-      add(g, new THREE.ExtrudeGeometry(shape, { depth: d + 0.4, bevelEnabled: false }), m, 0, h, front - 0.2);
-    };
-    const opening = (ox: number, oy: number, ow: number, oh: number) => { box(g, ow + 0.14, oh + 0.14, 0.05, door, ox, oy, front - 0.02); box(g, ow, oh, 0.06, glass, ox, oy, front - 0.03); };
-    let doorX = 0;
-    if (id === 'record-shop') {                                    // a round window, like the one inside
-      gable(1, roof); doorX = -0.65;
-      const ring = add(g, new THREE.TorusGeometry(0.42, 0.07, 10, 32), post, 0.6, 1.1, front - 0.03); ring.castShadow = false;
-      add(g, new THREE.CircleGeometry(0.4, 28), glass, 0.6, 1.1, front - 0.02, Math.PI);
-    } else if (id === 'bookshop') {                                // tall and narrow, windows like spines
-      gable(1.35, slate); doorX = 0.55;
-      for (const ox of [-0.75, -0.4, -0.05]) opening(ox, 1.25, 0.17, 1.1);
-    } else if (id === 'screening-room') {                          // no windows, a board above the door
-      box(g, w + 0.24, 0.2, d + 0.24, slate, 0, h + 0.08, 0);
-      box(g, 1.9, 0.42, 0.28, on ? flame(1.1) : mat('#c9bfa0'), 0, h - 0.1, front - 0.14);
-    } else {                                                       // one big window and a chimney
-      gable(0.7, roof); doorX = 0.75;
-      for (const ox of [-0.95, -0.5, -0.05]) opening(ox, 1.05, 0.32, 0.8);
-      cyl(g, 0.12, 0.15, 1.1, post, 0.8, h + 0.75, 0.3, 12);
-    }
-    box(g, 0.72, 1.4, 0.08, door, doorX, 0.72, front - 0.03);
-    ball(g, 0.045, dim, doorX + 0.24, 0.72, front - 0.09);
+  const post = mat('#1a2529'), dim = mat('#8fa39c', { roughness: 0.4 });
+  const lamps: THREE.Group[] = [], houses = HOMES.map(({ id, w, post: hand }) => {
+    const { x, y, z, yaw } = site(id), g = hotspot(`place:${id}`, ISLAND, [x, y, z], yaw), on = lit.includes(id), house = buildHouse(kit, id, on), stand = new THREE.Group(), front = -1.1;
+    g.userData.way = { kind: 'door' }; g.userData.home = id; g.attach(house.group); stand.position.copy(g.position); stand.rotation.copy(g.rotation); lamps.push(stand);
     const lampX = hand * (w / 2 + 0.45), lampZ = front - 0.35;
     cyl(stand, 0.035, 0.05, 2, post, lampX, 1, lampZ, 8);
-    const lamp = ball(stand, 0.19, on ? flame(3) : dim, lampX, 2.12, lampZ);
+    const lamp = ball(stand, 0.19, on ? kit.glow({ color: '#ffbf6b', emissive: '#ffa034', emissiveIntensity: 3 }) : dim, lampX, 2.12, lampZ);
     lamp.castShadow = false;
-    if (!on) continue;
+    if (!on) return house;
     lamp.userData.glow = id;
-    const light = new THREE.PointLight('#ffb25e', 16, 7, 1.5); light.position.set(lampX, 2, lampZ - 0.5); stand.add(light);
-  }
+    const light = new THREE.PointLight('#ffb25e', 16, 7, 1.5); light.position.set(lampX, 2, lampZ - 0.5); stand.add(light); return house;
+  });
   hotspot('shore:lamps', ISLAND, [0, 0, 0]).add(...lamps);
 
   // One path from the shelf, soon four
@@ -140,7 +104,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
   return {
     scene, hotspots: kit.hotspots,
     views: [{ name: 'sea', yaw: 0, eye: [0, 1.6, 1.5] }, { name: 'island', yaw: Math.PI, eye: [0, 1.6, -0.6] }],
-    update(t, { calm, spare }) { const s = calm ? 0 : t; sea.update(s, spare); shore.uDirt.value.y = wet(s); },
+    update(t, { calm, spare }) { const s = calm ? 0 : t; sea.update(s, spare); shore.uDirt.value.y = wet(s); for (const h of houses) h.update?.(t, calm); },
     sync(now) { lay(now.bottles); kit.redraw(); },
     where: 'outdoors', redraw: kit.redraw, dispose: kit.dispose,
   };
