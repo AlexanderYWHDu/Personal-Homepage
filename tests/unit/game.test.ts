@@ -232,3 +232,11 @@ test('翻开最后一页：对话停在原处，finish 之后来一只瓶子，�
 test('日志没翻到最后一页就走开，不算结局', () => {
   g = sail({ keys: ['fore-key'] }); g.enter('fore'); g.open('fore:log'); g.choose(2); expect(g.progress.value.ended).toBeFalsy(); expect(g.progress.value.bottles).not.toContain('ninth');
 });
+
+test('fresh：离开岸边以后点亮的才算；刷新、重新开始以后不算', () => {
+  expect(g.fresh()).toEqual([]); g.arrive('shore'); g.enter('shop'); takeTheKey(); expect(g.fresh()).toEqual(['shop']);
+  g.openMap(); g.arrive('cellar'); g.openMap(); g.arrive('shore'); expect(g.fresh()).toEqual(['shop']);                     // by way of somewhere else, and still not seen
+  g.openMap(); g.arrive('shore'); expect(g.fresh()).toEqual([]);
+  g = make(); expect(g.fresh()).toEqual([]); g.arrive('shore'); expect(g.fresh()).toEqual([]);                                // it was already lit when the page was opened
+  g.restart(); g.enter('shop'); takeTheKey(); g.arrive('shore'); expect(g.fresh()).toEqual(['shop']);
+});

@@ -131,3 +131,22 @@ test('dispose 释放全部几何体和材质', () => {
   r.dispose();
   expect(left()).toEqual([]);
 });
+
+/** How bright the panes of one house and the light of its lamp are. */
+const shining = (r: ReturnType<typeof shore.buildShore>, id: string) => {
+  const home = r.hotspots.find((h) => h.userData.talk === `place:${id}`)!; let pane = 0, lamp = 0; home.traverse((o) => { if (o.userData.part === 'pane') pane = Math.max(pane, ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity); });
+  r.scene.traverse((o) => { if (o instanceof THREE.PointLight && o.userData.lamp === id) lamp = o.intensity; }); return [pane, lamp] as const;
+};
+const all = { ...none, lit: ['record-shop', 'bookshop'], fresh: ['bookshop'] };
+test('刚点亮的演一次，早就亮着的不演', () => {
+  const r = shore.buildShore(all), full = shining(shore.buildShore({ ...all, fresh: [] }), 'bookshop'), dark = shining(shore.buildShore(none), 'bookshop'), mood = { calm: false, talking: false, dim: 0 };
+  expect(full[1]).toBeGreaterThan(dark[1]); expect(dark[1]).toBe(0); const old = shining(r, 'record-shop'); expect(old[1]).toBeGreaterThan(1);
+  for (let t = 0; t <= 5; t += 0.1) { r.update(t, { ...mood, view: 0 }); expect(shining(r, 'bookshop')).toEqual(dark); }
+  r.update(5.5, { ...mood, view: -1 }); r.update(5.6, { ...mood, view: 1, dim: 0.6 }); expect(shining(r, 'bookshop')).toEqual(dark);        // still turning, or still in the dark
+  const seen: number[] = []; for (let t = 6; t <= 6.9; t += 0.02) { r.update(t, { ...mood, view: 1 }); seen.push(shining(r, 'bookshop')[1]); expect(shining(r, 'record-shop')).toEqual(old); }
+  expect(seen[0]).toBeLessThan(full[1] * 0.1); expect(seen.some((v, i) => i > 0 && v < seen[i - 1]! - 0.01), '中间暗一下').toBe(true); expect(Math.max(...seen)).toBeLessThanOrEqual(full[1] + 1e-6); expect(shining(r, 'bookshop')).toEqual(full);
+  for (const [t, view] of [[8, 0], [12, -1], [17, 1]] as const) { r.update(t, { ...mood, view }); expect(shining(r, 'bookshop')).toEqual(full); }
+});
+test('减少动态：刚点亮的第一帧就是亮的', () => {
+  const r = shore.buildShore(all), full = shining(shore.buildShore({ ...all, fresh: [] }), 'bookshop'); r.update(0, { calm: true, talking: false, view: 0, dim: 0 }); expect(shining(r, 'bookshop')).toEqual(full);
+});

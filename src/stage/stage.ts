@@ -70,7 +70,7 @@ export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): 
     }
     cam.position.set(pose.eye[0], pose.eye[1] + Math.sin(t * 0.7) * 0.006 * k, pose.eye[2]);
     cam.rotation.set(-0.045 + pitch, pose.yaw, Math.sin(t * 0.45) * 0.006 * k);
-    room.update(t, { calm: o.calm, talking, spare: !quality().waves });
+    room.update(t, { calm: o.calm, talking, spare: !quality().waves, view: !trip && p === rig.at(Infinity) ? rig.view : -1, dim });
     paint.render(room.scene, cam, dim);
     if (canvas.style.visibility) canvas.style.visibility = '';
     if (hint && now > hint) { hint = 0; mark(); }

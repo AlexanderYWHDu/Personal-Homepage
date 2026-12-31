@@ -5,6 +5,7 @@ import { buildBeach, buildGrowth, buildHill, buildPaths, buildShelf, ground } fr
 import { makeKit } from './kit.ts';
 import { SUN_LIGHT } from './sky.ts';
 import { buildHouse, HOMES, site } from './town/index.ts';
+import { buildLamp } from './town/lamp.ts';
 import { LEVEL, sand, wet } from './water.ts';
 import type { Outside, Room } from './types.ts';
 
@@ -12,7 +13,9 @@ import type { Outside, Room } from './types.ts';
 export const LAMPS = ['record-shop', 'bookshop', 'screening-room', 'workshop'];
 
 const SEA = 0, ISLAND = 1;
-export function buildShore({ lit, bottles }: Outside): Room {
+/** How long a lamp takes to catch, and how it does: it warms, falters, and is there. */
+const CATCH = 0.8, flare = (k: number) => k >= 1 ? 1 : k < 0.4 ? 0.5 * THREE.MathUtils.smoothstep(k, 0, 0.4) : k < 0.55 ? 0.5 - 0.32 * THREE.MathUtils.smoothstep(k, 0.4, 0.55) : 0.18 + 0.82 * THREE.MathUtils.smoothstep(k, 0.55, 1);
+export function buildShore({ lit, bottles, fresh: news }: Outside): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0c1a20');
   const kit = makeKit(scene, 23);
@@ -56,19 +59,12 @@ export function buildShore({ lit, bottles }: Outside): Room {
   // The island: a grassy rise with four houses on it
   buildHill(kit, HOMES);
 
-  const post = mat('#1a2529'), dim = mat('#8fa39c', { roughness: 0.4 });
-  const lamps: THREE.Group[] = [], houses = HOMES.map(({ id, w, post: hand }) => {
-    const { x, y, z, yaw } = site(id), g = hotspot(`place:${id}`, ISLAND, [x, y, z], yaw), on = lit.includes(id), house = buildHouse(kit, id, on), stand = new THREE.Group(), front = -1.1;
-    g.userData.way = { kind: 'door' }; g.userData.home = id; g.attach(house.group); stand.position.copy(g.position); stand.rotation.copy(g.rotation); lamps.push(stand);
-    const lampX = hand * (w / 2 + 0.45), lampZ = front - 0.35;
-    cyl(stand, 0.035, 0.05, 2, post, lampX, 1, lampZ, 8);
-    const lamp = ball(stand, 0.19, on ? kit.glow({ color: '#ffbf6b', emissive: '#ffa034', emissiveIntensity: 3 }) : dim, lampX, 2.12, lampZ);
-    lamp.castShadow = false;
-    if (!on) return house;
-    lamp.userData.glow = id;
-    const light = new THREE.PointLight('#ffb25e', 16, 7, 1.5); light.position.set(lampX, 2, lampZ - 0.5); stand.add(light); return house;
+  const homes = HOMES.map(({ id }) => {
+    const { x, y, z, yaw } = site(id), g = hotspot(`place:${id}`, ISLAND, [x, y, z], yaw), on = lit.includes(id), house = buildHouse(kit, id, on), lamp = buildLamp(kit, id, on);
+    g.userData.way = { kind: 'door' }; g.userData.home = id; g.attach(house.group);
+    const light = (k: number) => { house.light(k); lamp.light(k); }, fresh = on && (news ?? []).includes(id); if (fresh) light(0); return { house, lamp, light, fresh, began: null as number | null };
   });
-  hotspot('shore:lamps', ISLAND, [0, 0, 0]).add(...lamps);
+  hotspot('shore:lamps', ISLAND, [0, 0, 0]).add(...homes.map((h) => h.lamp.group));
 
   // One path from the shelf, soon four
   buildPaths(kit, hotspot('shore:path', ISLAND, [0, 0, 0]), HOMES);
@@ -104,7 +100,14 @@ export function buildShore({ lit, bottles }: Outside): Room {
   return {
     scene, hotspots: kit.hotspots,
     views: [{ name: 'sea', yaw: 0, eye: [0, 1.6, 1.5] }, { name: 'island', yaw: Math.PI, eye: [0, 1.6, -0.6] }],
-    update(t, { calm, spare }) { const s = calm ? 0 : t; sea.update(s, spare); shore.uDirt.value.y = wet(s); for (const h of houses) h.update?.(t, calm); },
+    update(t, { calm, spare, view, dim = 0 }) {
+      const s = calm ? 0 : t; sea.update(s, spare); shore.uDirt.value.y = wet(s); 
+      for (const h of homes) {
+        h.house.update?.(t, calm); h.lamp.swing(t, calm); if (!h.fresh) continue;
+        if (h.began === null && view === ISLAND && dim < 0.2) h.began = t;                     // it waits until somebody is looking
+        const k = calm ? 1 : h.began === null ? 0 : flare((t - h.began) / CATCH); h.light(k); if (k === 1) h.fresh = false;
+      }
+    },
     sync(now) { lay(now.bottles); kit.redraw(); },
     where: 'outdoors', redraw: kit.redraw, dispose: kit.dispose,
   };

@@ -226,7 +226,7 @@ test('钥匙拿走以后，工作室的图纸平了', async () => {
 });
 
 /** Rooms whose every surface has been given something to be made of. */
-const DONE = ['record-shop'];
+const DONE = ['record-shop', 'shore'];
 const every = (o: THREE.Object3D, see: (m: THREE.Mesh) => void) => o.traverse((m) => { if (m instanceof THREE.Mesh) see(m); });
 test.each(DONE)('%s：每样东西都说得出是什么做的', async (id) => {
   stubDocument(); const room = SCENES[id]!(UNTOUCHED), kinds: string[] = [];

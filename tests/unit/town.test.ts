@@ -3,6 +3,7 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import { makeKit } from '../../src/rooms/kit.ts';
 import { signature } from '../../src/rooms/surface.ts';
 import { buildHouse, HOMES } from '../../src/rooms/town/index.ts';
+import { buildLamp } from '../../src/rooms/town/lamp.ts';
 import { stubDocument } from './scene.ts';
 
 const IDS = HOMES.map((h) => h.id);
@@ -47,4 +48,15 @@ test('烟只往岸边飘；减少动态时不动', () => {
   const { group, update } = build('workshop'), veil = part(group, 'smoke')[0] as THREE.Mesh, p = veil.geometry.attributes.position!, z = () => Array.from({ length: p.count }, (_, i) => p.getZ(i)), still = [...p.array];
   for (const t of [0, 7, 31, 88]) { update!(t, false); expect(Math.max(...z())).toBeLessThanOrEqual(0.1 + 1e-6); expect(Math.min(...z())).toBeLessThan(-0.8); }
   expect([...p.array]).not.toEqual(still); update!(50, true); expect([...p.array]).toEqual(still);
+});
+
+test('四盏灯是同一只手做的：一样的提灯，步调一致，减少动态时不动', () => {
+  const lamps = IDS.map((id) => buildLamp(makeKit(new THREE.Scene(), 5), id, true)), hung = lamps.map((l) => part(l.group, 'lantern')[0]!), turned = () => hung.map((o) => o.rotation.z);
+  const shape = (o: THREE.Object3D) => meshes(o).map((m) => m.geometry.attributes.position!.count).join(); for (const o of hung) expect(shape(o)).toBe(shape(hung[0]!));
+  let most = 0; for (let t = 0; t < 20; t += 0.7) { for (const l of lamps) l.swing(t, false); const [a, ...rest] = turned(); for (const b of rest) expect(b).toBeCloseTo(a!, 9); most = Math.max(most, Math.abs(a!)); }
+  expect(THREE.MathUtils.radToDeg(most)).toBeGreaterThan(1.5); expect(THREE.MathUtils.radToDeg(most)).toBeLessThan(2.5); for (const l of lamps) l.swing(3, true); expect(turned()).toEqual([0, 0, 0, 0]);
+});
+test('灯顶上的剪影各是各的，高约 2.6 米，亮不亮都是同样的材质', () => {
+  const tops = IDS.map((id) => { const { group, light } = buildLamp(makeKit(new THREE.Scene(), 5), id, true), box = new THREE.Box3().setFromObject(group, true), tall = box.max.y - group.position.y; expect(tall).toBeGreaterThan(2.5); expect(tall).toBeLessThan(3); const look = () => meshes(group).map((m) => signature(m.material as THREE.Material, m)), lit = look(), lights = () => { let n = 0; group.traverse((o) => { if (o instanceof THREE.PointLight) n = o.intensity; }); return n; }; light(1); expect(lights()).toBeGreaterThan(1); light(0); expect(lights()).toBe(0); expect(look()).toEqual(lit); let n = 0; for (const m of meshes(group)) { const p = m.geometry.attributes.position!; for (let i = 0; i < p.count; i++) if (p.getY(i) > 2.55) n++; } return n; });
+  expect(new Set(tops).size).toBe(4);
 });
