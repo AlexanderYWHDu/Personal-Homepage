@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import type { Room } from '../rooms/types.ts';
 import { createRig, type Rig } from './camera.ts';
-import { createOutline } from './outline.ts';
-import { createPaint } from './paint.ts';
+import type { Studio } from './studio.ts';
 import { landing, walk, WAY_MS, type Step, type Way } from './ways.ts';
 import { createGovernor, LEVELS, renderSize, TARGET } from './quality.ts';
 
@@ -22,32 +21,20 @@ export interface Stage {
    *  and slow frames may be the panel's doing, so they don't count against the room. */
   setCovered(on: boolean): void;
   onPick(cb: (talk: string | null) => void): void; onHover(cb: (h: Hover | null) => void): void;
-  /** Calls back once if the picture is gone and has not come back by itself after a few seconds of somebody looking. */
-  onLost(cb: () => void): void;
   dispose(): void;
 }
 
 const TURN_MS = 1000;
 const KINDLE_MS = 130;                              // how long the line takes to come up
 const RISE_MS = 700;                                // how long the light takes to come up in the room you have come out in
-const PATIENCE = 4;                                  // how many seconds a lost picture has to come back in
 const HINT_MS = 1700;                               // how long everything is shown to somebody who has no mouse to look with
 
-/** Draws one room at a time. Returns null when the browser has no WebGL 2. */
-export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobile: boolean }): Stage | null {
-  let renderer: THREE.WebGLRenderer;
-  try {
-    const context = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-    if (!context) return null;
-    renderer = new THREE.WebGLRenderer({ canvas, context });
-  } catch { return null; }
-  renderer.shadowMap.enabled = true;
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;      // the paint pass does tone and gamma
-
-  const paint = createPaint(renderer), outline = createOutline(renderer);
+/** Draws one room at a time, with the studio's things: it borrows them and leaves them as they were. */
+export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): Stage {
+  const { canvas, renderer, paint, outline } = st;
   const cam = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
   cam.rotation.order = 'YXZ';
-  let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = false, covered = false, skip = false;
+  let room: Room | null = null, rig: Rig | null = null, painted = true, talking = false, lost = st.lost, covered = false, skip = false, frames = 0;
   let trip: { at: (k: number) => Step; way: Way; began: number; ms: number; done: (() => void) | null } | null = null, drop = 0, lit = 0;
   let pointed: string | null = null, since = 0, hint = 0;
   let pick: (talk: string | null) => void = () => {}, hover: (h: Hover | null) => void = () => {};
@@ -68,8 +55,9 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
 
   let last = 0;
   renderer.setAnimationLoop((now: number) => {
-    if (last) governor.frame(now - last, !covered && document.visibilityState === 'visible');
+    if (last) governor.frame(now - last, !covered && !st.busy && document.visibilityState === 'visible');
     last = now;
+    if (++frames % 20 === 0) { canvas.dataset.programs = String(renderer.info.programs!.length); canvas.dataset.textures = String(renderer.info.memory.textures); }
     if (lost || !room || !rig || !canvas.clientWidth || !canvas.clientHeight) return;
     if (covered && skip) { skip = false; return; }
     skip = covered;
@@ -83,6 +71,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     cam.rotation.set(-0.045 + pitch, pose.yaw, Math.sin(t * 0.45) * 0.006 * k);
     room.update(t, { calm: o.calm, talking });
     paint.render(room.scene, cam, dim);
+    if (canvas.style.visibility) canvas.style.visibility = '';
     if (hint && now > hint) { hint = 0; mark(); }
     if (pointed) outline.render(room.scene, cam, paint.depth, o.calm ? 1 : Math.min(1, (now - since) / KINDLE_MS));
     else if (hint) { const left = (hint - now) / HINT_MS; if (left < 1) outline.render(room.scene, cam, paint.depth, o.calm ? 0.8 : Math.sin(left * Math.PI) ** 0.6 * 0.9); }
@@ -112,12 +101,9 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
   };
   const onLeave = () => { point(null); hover(null); };
   const onClick = (e: MouseEvent) => pick(hit(e));
-  let gone = () => {}, clock = 0;
-  const onLost = (e: Event) => {
-    e.preventDefault(); lost = true; clearInterval(clock); let seconds = 0;
-    clock = window.setInterval(() => { if (document.visibilityState === 'visible' && ++seconds >= PATIENCE) { clearInterval(clock); gone(); } }, 1000);
-  };
-  const onRestored = () => { clearInterval(clock); lost = false; size(); room?.redraw(); };
+  const onLost = () => { lost = true; };
+  // What this room needs has to be made again before it can be seen again, and its shadows with it
+  const onRestored = () => { if (room) void st.ready(room.where).then(() => { lost = st.lost; if (!lost) { size(); room?.redraw(); } }); else lost = false; };
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('click', onClick);
@@ -159,15 +145,14 @@ export function createStage(canvas: HTMLCanvasElement, o: { calm: boolean; mobil
     setCovered(on) { covered = on; },
     onPick(cb) { pick = cb; },
     onHover(cb) { hover = cb; },
-    onLost(cb) { gone = cb; },
     dispose() {
-      renderer.setAnimationLoop(null); watch.disconnect(); clearInterval(clock);
+      renderer.setAnimationLoop(null); watch.disconnect(); canvas.style.visibility = 'hidden'; canvas.style.cursor = '';
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('click', onClick);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
-      room?.dispose(); outline.dispose(); paint.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      outline.set([]); room?.dispose();
     },
   };
 }

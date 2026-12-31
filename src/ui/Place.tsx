@@ -5,6 +5,7 @@ import { expectRoom, loadRoom } from '../rooms/index.ts';
 import type { Outside, Room } from '../rooms/types.ts';
 import { onSand } from '../state/bottles.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
+import type { Studio } from '../stage/studio.ts';
 import { Collection } from './Collection.tsx';
 import { takeFocus, useKeys } from './keys.ts';
 import { Log } from './Log.tsx';
@@ -17,7 +18,7 @@ const EYES_OPEN = 'wake';                                         // the opening
 export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boolean) => void }) {
   const { content: c } = game;
   const lang = game.lang.value, place = game.place.value, intro = game.screen.value === 'intro', view = game.view.value;
-  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null), here = useRef<{ st: Studio; unwatch: () => void } | null>(null), stage = useRef<Stage | null>(null), nearby = useRef<HTMLElement>(null);
   const held = useRef(false);                                    // whether one of the things nearby had the focus when you turned
   const waiting = useRef(0);                                     // turns asked for while the room was still loading
   const [loaded, setLoaded] = useState<{ at: string; room: Room } | null>(null), [hover, setHover] = useState<Hover | null>(null);
@@ -39,8 +40,8 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boole
   useEffect(() => {
     game.way = (to, done) => {
       expectRoom(to);
-      const here = game.place.value, from = c.places.find((o) => o.id === here), next = c.places.find((o) => o.id === to);
-      return [next?.over === here && `${here}:hatch`, from?.over === to && `${here}:ladder`, `place:${to}`, `corridor:${to}`, `${here}:door`].some((talk) => talk && stage.current?.leave(talk, done));
+      const at = game.place.value, from = c.places.find((o) => o.id === at), next = c.places.find((o) => o.id === to);
+      return [next?.over === at && `${at}:hatch`, from?.over === to && `${at}:ladder`, `place:${to}`, `corridor:${to}`, `${at}:door`].some((talk) => talk && stage.current?.leave(talk, done));
     };
     return () => { game.way = null; };
   }, []);
@@ -54,17 +55,21 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boole
     let live = true;
     setFailed(false);
     void (async () => {
-      const [{ createStage }, next] = await Promise.all([import('../stage/stage.ts'), loadRoom(place, c.works, outside())]);
+      const [{ studio }, { createStage }, next] = await Promise.all([import('../stage/studio.ts'), import('../stage/stage.ts'), loadRoom(place, c.works, outside())]);
       if (!live) { next.dispose(); return; }
-      stage.current ??= createStage(canvas.current!, {
+      const work = studio();
+      if (!work) { next.dispose(); onNoWebgl(false); return; }
+      here.current ??= { st: work, unwatch: work.watch(() => { work.end(); onNoWebgl(true); }) };
+      if (work.canvas.parentNode !== frame.current) frame.current!.append(work.canvas);
+      await work.ready(next.where);
+      if (!live || work.ended) { next.dispose(); return; }            // gone elsewhere while the paints were being got ready
+      stage.current ??= createStage(work, {
         calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
         mobile: matchMedia('(pointer: coarse)').matches,
       });
       const st = stage.current;
-      if (!st) { next.dispose(); onNoWebgl(false); return; }
       st.setPaint(game.progress.value.paint);
       st.setRoom(next, game.view.peek());
-      st.onLost(() => onNoWebgl(true));
       st.onHover((h) => setHover(game.screen.value === 'place' ? h : null));
       st.onPick((talk) => { if (game.going.value) st.hurry(); else if (talk && game.screen.value === 'place') game.touch(talk); else game.next(); });
       for (; waiting.current; waiting.current -= Math.sign(waiting.current)) st.turn(waiting.current > 0 ? 1 : -1);
@@ -73,7 +78,7 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boole
     })().catch((e: unknown) => { console.warn(e); if (live) setFailed(true); });
     return () => { live = false; setLoaded(null); };
   }, [place, attempt]);
-  useEffect(() => () => { stage.current?.dispose(); stage.current = null; }, []);
+  useEffect(() => () => { stage.current?.dispose(); stage.current = null; here.current?.unwatch(); here.current?.st.canvas.remove(); here.current = null; }, []);
 
   const turns = game.turns.value, turned = useRef(turns);
   useEffect(() => { if (turns !== turned.current) { turned.current = turns; turn(1); } }, [turns]);
@@ -103,16 +108,17 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boole
 
   useLayoutEffect(() => { if (held.current) takeFocus(title.current); held.current = false; }, [view]);
 
+  const blind = intro && s?.node !== EYES_OPEN;                      // still asleep
   const things = room && !going ? room.hotspots.filter((h) => h.userData.view === view).map((h) => h.userData.talk as string) : [];
   return (
-    <div class={`place${intro && s?.node !== EYES_OPEN ? ' dark' : ''}`}>
+    <div class={`place${blind || (intro && !room) ? ' dark' : ''}`}>
       <main class="stage" data-testid="stage">
-        <canvas ref={canvas} aria-hidden="true" />
+        <div class="picture" ref={frame} aria-hidden="true" />
         <header>
           <h1 ref={title} tabIndex={-1}>{placeName(c, progress, place, lang)}{room && <small>{say(c, `${place}.${room.views[view]!.name}`, lang)}</small>}</h1>
           <Menu game={game} />
         </header>
-        {!room && !intro && (
+        {!room && !blind && (
           <div class="loading" role="status">
             <p>{say(c, failed ? 'failed' : 'loading', lang)}</p>
             {failed && <button type="button" onClick={() => setAttempt(attempt + 1)}>{say(c, 'retry', lang)}</button>}

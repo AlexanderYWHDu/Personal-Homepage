@@ -1,7 +1,8 @@
 // Where you wake: the island's south edge, facing open water. The island itself is behind you.
 import * as THREE from 'three';
 import { dressing } from './dressing.ts';
-import { makeKit, SUN } from './kit.ts';
+import { makeKit } from './kit.ts';
+import { SUN } from './sea.ts';
 import type { Outside, Room } from './types.ts';
 
 /** Whose lamp is whose, in the order of places.yaml. */

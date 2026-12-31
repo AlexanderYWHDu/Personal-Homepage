@@ -25,7 +25,11 @@ const BRUSHES = [
   { long: 0.024, wide: 0.0065, cell: 0.0095, need: 0.11, spare: 0.03 },
 ];
 
+/** Something to be drawn, and what it will be drawn with: enough for a program to be made for it beforehand. */
+export interface Tool { object: THREE.Object3D; camera: THREE.Camera; scene: THREE.Scene }
 export interface Paint {
+  /** Everything it draws with, to be got ready. */
+  tools(): Tool[];
   /** How far away everything in the picture is. */
   readonly depth: THREE.DepthTexture;
   setSize(w: number, h: number): void;
@@ -209,6 +213,7 @@ export function createPaint(renderer: THREE.WebGLRenderer): Paint {
   };
   return {
     depth,
+    tools: () => [...[mTone, mTensor, mBlurX, mBlurY, mOil, mOut].map((m) => ({ object: new THREE.Mesh(quad.geometry, m), camera: cam, scene })), ...[ground, ...layers.map((l) => l.mesh)].map((object) => ({ object, camera: cam, scene: easel }))],
     setSize(w, h) {
       for (const t of targets) t.setSize(w, h);
       res.value.set(w, h); radius.value = Math.max(3, h / 190);

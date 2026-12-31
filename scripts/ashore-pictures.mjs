@@ -52,7 +52,7 @@ async function write(page, png, name, width, height, quality, over = 1.02) {
 
 async function room(id) {
   const page = await open(`/?place=${id}&lang=en`, { width: 2060, height: 900 }), stage = page.locator('.stage');
-  await page.addStyleTag({ content: '.stage > :not(canvas), .log { visibility: hidden !important }' });
+  await page.addStyleTag({ content: '.stage > :not(.picture), .log { visibility: hidden !important }' });
   const look = async (turns) => { for (let i = 0; i < turns; i++) await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); return stage.screenshot(); };
   const front = await look(0), turns = TURNS[id] ?? 0;
   if (!alone.has(id)) throw new Error(`${id}: 没找到看店的是在哪一行造出来的`);

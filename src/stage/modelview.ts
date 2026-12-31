@@ -3,11 +3,17 @@ import { buildModelScene } from '../rooms/model.ts';
 import { createPaint } from './paint.ts';
 import { LEVELS } from './quality.ts';
 
+let line = Promise.resolve();
+/** They are built one to a frame, however many are asked for at once. */
+const turn = () => (line = line.then(() => new Promise<void>((ok) => { const id = setTimeout(ok, 120); requestAnimationFrame(() => { clearTimeout(id); ok(); }); })));
+
 export interface ModelView { setLive(on: boolean): void; dispose(): void }
 
 /** A small painting of a key or a thing that can be turned by dragging. It sways while live; otherwise it is painted once and
- *  left alone, so a drawer full of them costs no more than one. Null when the browser cannot draw it. */
-export function createModelView(canvas: HTMLCanvasElement, o: { id: string; calm: boolean; painted: boolean; live: boolean }): ModelView | null {
+ *  left alone, so a drawer full of them costs no more than one. Null when the browser cannot draw it, or when nobody
+ *  wants it any more by the time it's its turn. */
+export async function createModelView(canvas: HTMLCanvasElement, o: { id: string; calm: boolean; painted: boolean; live: boolean; wanted: () => boolean }): Promise<ModelView | null> {
+  await turn(); if (!o.wanted()) return null;
   let renderer: THREE.WebGLRenderer;
   try {
     const context = canvas.getContext('webgl2', { antialias: false, alpha: false });
@@ -17,7 +23,7 @@ export function createModelView(canvas: HTMLCanvasElement, o: { id: string; calm
   renderer.shadowMap.enabled = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const paint = createPaint(renderer), shown = buildModelScene(o.id);
-  let turned = 0, grabbed: number | null = null, live = false, stale = 0;
+  let turned = 0, grabbed: number | null = null, live = o.live, stale = 0, ready = false, gone = false;
 
   const draw = (now: number) => {
     if (!canvas.clientWidth || renderer.getContext().isContextLost()) return;
@@ -26,9 +32,10 @@ export function createModelView(canvas: HTMLCanvasElement, o: { id: string; calm
     canvas.dataset.ready = '';
   };
   /** One more picture, for one that is lying still. */
-  const redraw = () => { if (!live && !stale) stale = requestAnimationFrame((now) => { stale = 0; draw(now); }); };
+  const redraw = () => { if (ready && !live && !stale) stale = requestAnimationFrame((now) => { stale = 0; draw(now); }); };
   const setLive = (on: boolean) => {
-    live = on; canvas.toggleAttribute('data-live', on);
+    live = on; if (!ready) return;
+    canvas.toggleAttribute('data-live', on);
     renderer.setAnimationLoop(on ? draw : null);
     redraw();
   };
@@ -52,10 +59,12 @@ export function createModelView(canvas: HTMLCanvasElement, o: { id: string; calm
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 
   canvas.addEventListener('webglcontextrestored', redraw);
-  setLive(o.live);
+  void Promise.all([renderer.compileAsync(shown.scene, shown.camera), ...paint.tools().map((t) => renderer.compileAsync(t.object, t.camera, t.scene))])
+    .then(() => { if (!gone) { ready = true; setLive(live); } });
   return {
     setLive,
     dispose() {
+      gone = true;
       renderer.setAnimationLoop(null); cancelAnimationFrame(stale); watch.disconnect();
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);

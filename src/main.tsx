@@ -52,4 +52,13 @@ function hasWebgl(): boolean {
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return gl !== null;
 }
-render(<App game={game} player={player} webgl={hasWebgl()} />, document.getElementById('app')!);
+const webgl = hasWebgl();
+render(<App game={game} player={player} webgl={webgl} />, document.getElementById('app')!);
+
+// While the title is being read, the paints for outdoors are got ready, then those for indoors: walking in should not mean waiting.
+const warm = async () => {
+  const { studio } = await import('./stage/studio.ts'), st = studio(), out = game.screen.value === 'title' || game.place.value === 'shore';
+  await st?.ready(out ? 'outdoors' : 'indoors', true); await st?.ready(out ? 'indoors' : 'outdoors', true);
+};
+const soon = () => { ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => void warm().catch(() => {})); };
+if (webgl) { if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); }
