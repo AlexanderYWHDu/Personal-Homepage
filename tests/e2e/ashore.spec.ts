@@ -313,6 +313,20 @@ test('游戏：“讲什么”一句一句出，点框、空格、回车都行�
   const all = shown(page).locator('.script li'); await expect(all.first()).toBeHidden(); await shown(page).getByText('全文', { exact: true }).click(); await expect(all).toHaveCount(said_.length); await expect(all.first()).toBeVisible();
   await page.keyboard.press('Escape'); await page.keyboard.press('Enter'); await expect(line(page)).toHaveText(said_[0]!.zh);
 });
+for (const width of [390, 1280]) for (const js of [true, false]) test.describe(`${width} 宽${js ? '' : '，没有 JavaScript'}`, () => {
+  test.use({ javaScriptEnabled: js, viewport: { width, height: 844 } });
+  test('游戏：“全文”不压着正在说的话', async ({ page }) => {
+    for (const lang of ['', 'en/']) for (const g of games) {
+      await page.goto(`/ashore/${lang}arcade/#${g.id}`, INSIDE); const game = page.locator(`[data-work="${g.id}"]`);
+      const hits = await game.evaluate((el) => {
+        const s = el.querySelector('.script summary')!.getBoundingClientRect(), out: string[] = [];
+        for (const t of el.querySelectorAll('.now, .script li')) { const r = document.createRange(); r.selectNodeContents(t); for (const b of r.getClientRects()) if (b.width > 0 && b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top) out.push(t.textContent!); }
+        return s.width ? out : ['没有“全文”'];
+      });
+      expect(hits, `${lang}${g.id}`).toEqual([]);
+    }
+  });
+});
 for (const how of [{ javaScriptEnabled: false }, { contextOptions: { reducedMotion: 'reduce' as const } }]) test.describe(`游戏，${Object.keys(how)[0]}`, () => {
   test.use(how);
   test('每一句都摊开，没有按了没用的按钮', async ({ page }) => { await page.goto('/ashore/arcade/#rewrite'); await expect(page.locator('#rewrite .script li').last()).toBeVisible(); await expect(page.locator('[data-next]:visible')).toHaveCount(0); if ('javaScriptEnabled' in how) { await expect(page.locator('[data-back]:visible')).toHaveCount(0); await expect(picks(page).first()).toBeVisible(); await expect(shown(page)).toHaveCount(games.length); } });

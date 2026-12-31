@@ -19,16 +19,16 @@ div.game .cover { box-shadow: 0 0 0 2px #ffffff30, 0 10px 24px #000a; } div.game
 div.game .about { padding-right: 130px; } div.game h2 { font: 700 34px/1.3 var(--mono); color: var(--yellow); } div.game h2:focus { outline: 0; } div.game .by { font-family: var(--mono); color: var(--cyan); font-size: 15.5px; } div.game .note { margin-top: 10px; }
 .other-game { position: absolute; right: 22px; top: 20px; padding: 6px 14px; border: 1px solid #cdb8ff90; font-size: 15px; } .other-game:hover { background: #cdb8ff; color: #120a26; } .other-game kbd { margin: 0 0 0 6px; font-size: 12.5px; opacity: .85; } @media not (hover: hover) { .other-game kbd { display: none; } }
 .box { position: relative; grid-column: 1 / -1; background: #120a26; border: 3px solid var(--cyan); }
-.box [data-screen] { display: grid; padding: 20px 26px 14px; cursor: default; } .box [data-screen]:not(:has(.now:not([hidden]))) { display: none; } html.js .box [data-screen]:has([data-next]:not([hidden])) { cursor: pointer; }
+.box [data-screen] { display: grid; padding: 48px 26px 14px; cursor: default; } .box [data-screen]:not(:has(.now:not([hidden]))) { display: none; } html.js .box [data-screen]:has([data-next]:not([hidden])) { cursor: pointer; }
 .box .now { min-height: 100px; padding: 0; border: 0; font-size: 20px; line-height: 1.65; user-select: none; } .box .now .first { color: #f4efe2; }
 .box [data-next] { justify-self: end; padding: 6px 14px; color: var(--yellow); } .box [data-next]::after { content: ' ▼'; font-size: 12px; } .box [data-next]:hover { background: var(--yellow); color: #120a26; }
 div.game .script { border: 0; background: none; padding: 0 26px; } div.game .script summary { list-style: none; position: absolute; right: 14px; top: 10px; padding: 3px 10px; font-size: 14.5px; color: var(--cyan); border-bottom: 1px solid; } div.game .script summary::-webkit-details-marker { display: none; }
-div.game .script[open] { padding-block: 14px 20px; } div.game .script ol { padding: 0; } .box:has(.now:not([hidden])) .script[open] { border-top: 1px dashed #7a5bc0; }
+div.game .script[open] { padding-block: 48px 20px; } div.game .script ol { padding: 0; } .box:has(.now:not([hidden])) .script[open] { padding-top: 14px; border-top: 1px dashed #7a5bc0; }
 
 .stats { grid-column: 1 / -1; } .stats .facts { margin-top: 0; }
 
 @media (max-width: 860px) {
   .games a { grid-template-columns: 34px minmax(0, 1fr); padding: 9px 8px; } .games .no { padding-right: 4px; } .games .who, .games .year { display: none; } .games .note { grid-column: 2; } html.js .games a[aria-current] .no::before { content: none; }
   [data-room=arcade] .picker { padding: 14px 10px; } div.game { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; gap: 18px; } div.game .cover { width: 156px; } div.game .cover b { font-size: 19px; } div.game .about { padding: 0; } div.game h2 { font-size: 26px; } .other-game { right: 14px; top: 16px; }
-  .box [data-screen] { padding: 16px 16px 10px; } .box .now { font-size: 17.5px; min-height: 178px; } html:lang(en) .box .now { min-height: 206px; } div.game .script { padding-inline: 16px; }
+  .box [data-screen] { padding: 46px 16px 10px; } .box .now { font-size: 17.5px; min-height: 178px; } html:lang(en) .box .now { min-height: 206px; } div.game .script { padding-inline: 16px; }
 }
