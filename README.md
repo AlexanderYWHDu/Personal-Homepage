@@ -1,5 +1,7 @@
 # 离岸 / OFFSHORE
 
+**中文** | [English](README.en.md)
+
 Alexander Du 的个人主页，一座可以逛的岛。你在岛上醒来，不记得自己是谁，靠房间里的唱片、书和电影把自己想起来。中英文双语。
 
 一个网站，两个入口：
@@ -199,7 +201,7 @@ instead:
 ```yaml
 needs: { allKeys: true }
 before:
-  name: { zh: 锁着的门, en: Locked door }
+  name: { zh: 锁着的门, en: A locked door }
   until: { been: aft }
 ```
 
