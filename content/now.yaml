@@ -1,0 +1,5 @@
+# 主页上的“近况”。label 随便写（在做、在听、在读……），几条都行；一条都不写，整块就不显示。改完把日期也改掉
+updated: "2026-12-30"
+items:
+  - label: { zh: 在做, en: Making }
+    text: { zh: 一辆自己认路的 ROS2 小车。真车的雷达数据已经收得到了，还没有自己上过路。, en: "A ROS 2 car that finds its own way. Data from the real car’s lidar is coming in, but it hasn’t driven itself anywhere yet." }

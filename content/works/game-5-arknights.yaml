@@ -16,6 +16,16 @@ links:
 note:
   zh: 每个人站对格子，就守得住。
   en: Put everyone on the right square and it holds.
+added: "2026-12-29"
+about:
+  - { zh: 一款塔防游戏，最早是手机游戏，现在也能在电脑上玩：敌人沿着路线走过来，你把角色一个个放到格子上，挡住他们。, en: "A tower defence game that began on phones and can now be played on a computer too: enemies come along set paths, and you place characters on the squares of the map to stop them." }
+  - { zh: 近战的角色放在地面，挡住敌人的路；远程的放在高处，负责攻击或者治疗。, en: "Close-range fighters go on the ground and block the way, while the others stand on higher tiles to shoot or heal." }
+  - { zh: 故事里有一种神秘的矿石叫源石，它带来了能源，也让人染上重病。你在一家叫罗德岛的制药公司里担任指挥，一边找治疗的办法，一边应付由此而来的冲突。, en: "In its world, a mineral called Originium provides energy but also makes people gravely ill. You lead the teams of Rhodes Island, a pharmaceutical company looking for a cure and caught up in the conflicts the illness causes." }
+facts:
+  - { label: { zh: 制作, en: Made by }, text: { zh: 上海的鹰角网络，这是它的第一款游戏, en: "Hypergryph, a studio in Shanghai; this was its first game" } }
+  - { label: { zh: 上线, en: Released }, text: { zh: 中国大陆 2019 年；国际服 2020 年 1 月 16 日，由悠星发行, en: "2019 in mainland China; 16 January 2020 in most other countries, published by Yostar" } }
+  - { label: { zh: 收费, en: Price }, text: { zh: 免费下载，新角色靠抽取获得，可以花钱多抽, en: "Free to play; new characters come from random draws, which you can pay for" } }
+  - { label: { zh: 动画, en: Anime }, text: { zh: 改编的电视动画播了三季，从 2022 年底到 2025 年, en: Three seasons of a TV anime aired from late 2022 to 2025 } }
 talk:
   start:
     lines:

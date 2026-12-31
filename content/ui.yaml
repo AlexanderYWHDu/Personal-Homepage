@@ -98,14 +98,14 @@ lostGl:
   zh: 画面断了，没有自己接上。
   en: The picture dropped out and hasn’t come back.
 ashore:
-  zh: 靠岸
-  en: Ashore
+  zh: 直接看
+  en: Just browse
 ashoreTitle:
-  zh: 靠岸：不玩也能逛
-  en: "Ashore: same rooms, no game"
+  zh: 不用玩，直接看里面的东西
+  en: No game, just what’s in it
 ashoreNoGl:
-  zh: 去靠岸看，那边不用 3D
-  en: Go ashore instead. It needs no 3D
+  zh: 直接看里面的东西，不用 3D
+  en: Just browse instead. No 3D needed
 otherLang:
   zh: English
   en: 中文

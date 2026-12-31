@@ -8,5 +8,8 @@ export function pathOf(r: Route, lang: Lang): string {
   return `ashore/${lang === 'en' ? 'en/' : ''}${rest}`;
 }
 
+/** The feed of what is new, next to the front page. */
+export const feedPath = (lang: Lang): string => `${pathOf({ kind: 'home' }, lang)}feed.xml`;
+
 /** The way back from a page to the root of the site, wherever that is served from. */
 export const rootOf = (path: string): string => '../'.repeat(path.split('/').length - 1);

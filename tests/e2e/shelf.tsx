@@ -15,7 +15,7 @@ f['shelves/shop.yaml'] = { x: Array.from({ length: count - 1 }, (_, i) => ({ nam
 Object.assign(f['ui.yaml'], { cardBack: { zh: '前一张', en: 'Previous' }, cardOn: { zh: '后一张', en: 'Next one' } });
 const LONG = { zh: '一个名字长到写不进一行的港口，在一条同样长的海岸线上，隔着三座桥和两个渡口，要转四趟车才到得了的那一边', en: 'A harbour with a name too long for one line, on a coast that is just as long, past three bridges and two ferries, on the far side' };
 if (voyage) f['me.yaml'] = { name: 'N', ...(voyage === 'from' ? { from: LONG } : {}), ...(voyage === 'date' ? { date: '2026.10' } : {}) };
-const game = createGame(validate(f).content!, null, () => {}, asked.get('lang') ?? 'zh');
+const game = createGame(validate(f).content!, null, () => {}, asked.get('lang') === 'en' ? 'en' : 'zh');
 game.place.value = 'shop'; game.cabinet.value = 'shop:x'; game.screen.value = 'place'; game.panel.value = voyage ? 'voyage' : 'collection';
 
 let turned = 0;

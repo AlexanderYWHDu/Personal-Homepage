@@ -14,6 +14,17 @@ links: []
 note:
   zh: 替别人看他们自己看不到的那一半。
   en: Looking, on other people’s behalf, at the half they can’t see.
+added: "2026-12-29"
+about:
+  - { zh: 杨德昌的最后一部长片，讲台北一户普通中产人家祖孙三代的日子，从一场婚礼讲起。, en: "Edward Yang’s last feature, about three generations of an ordinary middle-class family in Taipei. It opens at a wedding." }
+  - { zh: 爸爸在婚宴上碰见多年没见的初恋，外婆同一天中风昏迷，十几岁的女儿觉得外婆出事和自己有关。, en: "At the wedding party the father runs into his first love, whom he hasn’t seen for years. The grandmother has a stroke the same day and falls into a coma, and the teenage daughter thinks it was partly her fault." }
+  - { zh: 八岁的小儿子洋洋觉得人只看得到前面、看不到后面，就拿着相机去拍别人的背面。, en: "The eight-year-old son, Yang-Yang, decides that people can only see what’s in front of them and never what’s behind, so he takes a camera and photographs people from the back." }
+facts:
+  - { label: { zh: 英文副标题, en: English subtitle }, text: { zh: A One and a Two, en: A One and a Two } }
+  - { label: { zh: 片长, en: Length }, text: { zh: 173 分钟，差不多三个小时, en: "173 minutes, just under three hours" } }
+  - { label: { zh: 得奖, en: Award }, text: { zh: 2000 年戛纳电影节最佳导演奖, en: Best Director at the 2000 Cannes Film Festival } }
+  - { label: { zh: 主演, en: Cast }, text: { zh: 爸爸由吴念真演，妈妈由金燕玲演, en: Wu Nien-jen plays the father and Elaine Jin the mother } }
+  - { label: { zh: 在台湾上映, en: Release in Taiwan }, text: { zh: 这部片由日本公司出资，直到 2017 年 7 月才第一次在台湾的电影院正式上映，那时杨德昌已经去世十年, en: "It was paid for by a Japanese company and didn’t get a proper cinema release in Taiwan until July 2017, ten years after Yang died" } }
 talk:
   start:
     lines:

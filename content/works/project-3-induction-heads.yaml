@@ -11,6 +11,19 @@ links:
 note:
   zh: 语言模型里，专门负责“这句我见过”的几个零件。
   en: The few parts of a language model whose job is “I’ve seen this before”.
+added: "2026-12-29"
+about:
+  - { zh: GPT-2 small 是一个语言模型，这个项目在它里面找几个专门的零件。, en: "This project looks inside a language model, GPT-2 small, for a few parts that do one particular job." }
+  - { zh: 如果前面出现过 A，后面跟着 B，那么再碰到 A 的时候，这几个零件就让模型猜 B。, en: "If A appeared earlier with B after it, then when A turns up again, these parts get the model to guess B." }
+  - { zh: 它们叫 induction heads，是模型里 144 个“注意力头”中的几个，要做的是找出是哪几个。, en: "They’re called induction heads, and they’re a handful of the model’s 144 “attention heads”. The job is to work out which ones." }
+how:
+  - { zh: 编号 L4H11 的那个头记着每个词的前一个词是什么，再把这个信息交给后面的五个头，由它们去猜下一个词。, en: "One head, labelled L4H11, keeps track of which word came just before each word and passes that to five later heads, which guess what comes next." }
+  - { zh: 找它们用了五种办法：看每个头在注意什么，把它拆掉，把它换掉，算出答案主要是谁写的，再直接去读模型的权重，也就是它内部的数值。, en: "Five methods were used to find them: watching what each head pays attention to, taking heads out, swapping them, working out which ones wrote the answer, and reading the model’s weights, the numbers inside it, directly." }
+state:
+  - { zh: 那几个头找到了，五种办法合起来指向同一处。, en: "The heads were found, and the five methods taken together point to the same place." }
+  - { zh: 有两件事没做成：一次只拆一个头，不能可靠地找出真正起作用的是哪些；光读权重，也看不出模型在抄什么。这两件也一起写进去了。, en: "Two things didn’t work: taking out one head at a time doesn’t reliably show which ones matter, and you can’t tell what the model is copying just by reading its weights. Both are written up along with the rest." }
+facts:
+  - { label: { zh: 模型, en: Model }, text: { zh: GPT-2 small，12 层，每层 12 个注意力头, en: "GPT-2 small: 12 layers with 12 attention heads each" } }
 talk:
   start:
     lines:

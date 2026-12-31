@@ -14,6 +14,16 @@ links: []
 note:
   zh: 把能说的说完，然后停下。
   en: It says what can be said, and then it stops.
+added: "2026-12-29"
+about:
+  - { zh: 维特根斯坦写的一本薄薄的哲学书，想弄清语言和世界是什么关系，哪些话说得清楚，哪些根本没法说。, en: "A short philosophy book by Ludwig Wittgenstein. It tries to work out how language relates to the world, and where the limit lies between what can be said and what can’t." }
+  - { zh: 全书几乎不作论证，而是一条条带编号的短句：主要的只有七条，其余都是一层层的补充，比如 1.1 是解释 1 的。, en: "There is hardly any argument in the usual sense. It is a list of short numbered statements: seven main ones, with the rest filling them in, so that 1.1 comments on 1, and so on." }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: Logisch-Philosophische Abhandlung，德语。现在通用的拉丁文书名是哲学家 G. E. 摩尔建议的, en: "Logisch-Philosophische Abhandlung, in German. The Latin title was suggested by the philosopher G. E. Moore" } }
+  - { label: { zh: 初次发表, en: First published }, text: { zh: 1921 年，登在德国杂志《自然哲学年鉴》上；第二年出了德英对照的单行本, en: "1921, in the German journal Annalen der Naturphilosophie; the next year it came out as a book, German and English side by side" } }
+  - { label: { zh: 写作时间, en: Written }, text: { zh: 第一次世界大战期间，维特根斯坦当时在奥地利军队里当兵, en: "During the First World War, while Wittgenstein was serving in the Austrian army" } }
+  - { label: { zh: 出版情况, en: In his lifetime }, text: { zh: 他生前出版的唯一一本哲学专著, en: The only book-length work of philosophy he published while he was alive } }
+  - { label: { zh: 最早的中译本, en: First Chinese translation }, text: { zh: 1927 年，张申府译，书名叫《名理论》, en: "1927, by Zhang Shenfu, under the title Ming li lun (名理论)" } }
 talk:
   start:
     lines:

@@ -14,6 +14,16 @@ links:
 note:
   zh: 情感很满的艺术摇滚。
   en: Art rock, full to the brim with feeling.
+added: "2026-12-29"
+about:
+  - { zh: "英国乐队 Black Country, New Road 的第二张专辑。", en: "The second album by the British band Black Country, New Road." }
+  - { zh: 乐队当时有七个人，除了吉他、贝斯和鼓，还有小提琴、萨克斯和键盘，歌常常从很轻的地方慢慢堆到很响。, en: "There were seven of them at the time, with violin, saxophone and keyboards alongside the guitars, bass and drums, and the songs often start small and build to something very loud." }
+  - { zh: 它也是主唱 Isaac Wood 参与的最后一张：专辑发行前四天，他宣布离开乐队。, en: "It is also the last one with singer Isaac Wood, who announced he was leaving four days before it came out." }
+facts:
+  - { label: { zh: 发行, en: Released }, text: { zh: 2022 年 2 月 4 日，厂牌 Ninja Tune, en: "4 February 2022, on Ninja Tune" } }
+  - { label: { zh: 录音, en: Recorded }, text: { zh: 2021 年夏天，在英国怀特岛的 Chale Abbey 录音室，由乐队的现场调音师 Sergio Maschetzko 制作, en: "Summer 2021 at Chale Abbey Studios on the Isle of Wight, produced by the band’s live sound engineer, Sergio Maschetzko" } }
+  - { label: { zh: 长度, en: Length }, text: { zh: 10 首，约 59 分钟, en: "10 tracks, about 59 minutes" } }
+  - { label: { zh: 榜单, en: Chart }, text: { zh: 英国专辑榜最高第 3 名, en: Reached number 3 on the UK albums chart } }
 talk:
   start:
     lines:

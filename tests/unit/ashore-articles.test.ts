@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { articles, dateKey, introduction } from '../../src/ashore/articles.ts';
+import { articles, dateKey } from '../../src/ashore/articles.ts';
 import { pictures } from '../../src/ashore/markdown.ts';
 import { readContentDir } from '../../src/content/plugin.ts';
 import { validate } from '../../src/content/validate.ts';
@@ -30,13 +30,18 @@ test('有日期的在前，新的在上；没日期的先瓶子再短文，各�
 test('自我介绍和写给捡到的人不在列表里', () => {
   const ids = articles(real).map((o) => o.id), apart = ['introduction', 'rest', 'finder'];
   for (const id of apart) expect(ids).not.toContain(id);
-  expect(introduction({ ...real, bottles: ['rest', 'x', 'introduction'].map((id) => ({ id, title: t, body })) }).map((b) => b.id)).toEqual(['introduction', 'rest']);
   expect(ids.length).toBe(real.bottles.filter((b) => !apart.includes(b.id)).length + real.thoughts.length + real.works.filter((w) => w.text).length + real.posts.length);
 });
 test('瓶子和哪间房有关，由它什么时候漂来推出', () => {
   const needs: Record<string, Needs | undefined> = { a: { hasKey: 'workshop-key' }, b: { hasItem: 'kotori' }, c: { wall: 'record-shop' }, d: { seen: 'arcade:keeper' }, e: { been: 'corridor' }, f: { ended: true }, g: undefined };
   const site = { ...real, thoughts: [{ id: 'h', title: t, body }], bottles: Object.entries(needs).map(([id, n]) => ({ id, title: t, body, ...(n ? { needs: n } : {}) })) }, of = Object.fromEntries(articles(site).map((o) => [o.id, o.room]));
   expect(of).toMatchObject({ a: 'workshop', b: 'anime-room', c: 'record-shop', d: 'arcade', h: 'contemplation' }); for (const id of ['e', 'f', 'g']) expect(of[id], id).toBeUndefined();
+});
+test('每篇相关的是哪一件：作品、东西，或者整个栏目；说不出来的就不写', () => {
+  const work = real.works.find((w) => w.room === 'workshop')!, needs: Record<string, Needs | undefined> = { a: { seen: `work:${work.id}` }, b: { hasItem: 'kotori' }, c: { hasItem: 'ros-car' }, d: { wall: 'record-shop' }, e: { ended: true }, f: { seen: 'work:gone' } };
+  const of = Object.fromEntries(articles({ ...real, bottles: Object.entries(needs).map(([id, n]) => ({ id, title: t, body, ...(n ? { needs: n } : {}) })) }).map((o) => [o.id, o.about]));
+  expect(of.a).toEqual({ name: work.title, room: 'workshop', hash: work.id }); expect(of.b).toMatchObject({ room: 'anime-room', hash: 'kotori' }); expect(of.c).toMatchObject({ hash: 'learning-ros2' });
+  expect(of.d).toEqual({ name: { zh: '唱片', en: 'Records' }, room: 'record-shop', hash: '' }); expect(of.e).toBeUndefined(); expect(of.f).toBeUndefined();
 });
 test('瓶子、短文、论文、文章的编号合在一起不能重复', () => {
   expect(errors({ 'thoughts/1.yaml': { id: 'first', title: t, body } })).toMatch(/thoughts\/1\.yaml.*first.*bottles\/1\.yaml/);

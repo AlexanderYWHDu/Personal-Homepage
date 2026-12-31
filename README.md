@@ -2,7 +2,10 @@
 
 Alexander Du 的个人主页，一座可以逛的岛。你在岛上醒来，不记得自己是谁，靠房间里的唱片、书和电影把自己想起来。中英文双语。
 
-游戏从醒来到结局都能走完。另有“靠岸”（`/ashore/`，英文在 `/ashore/en/`）：同样的房间，一间一页，不用玩也能看，文章也在那里。八间房各有各的样子。标题页、菜单、画不出 3D 时的提示和关掉 JavaScript 时的说明里，都有去那边的链接。
+一个网站，两个入口：
+
+- **直接看**（`/ashore/`，英文在 `/ashore/en/`）：普通网页，不用玩。主页是一张桌子，桌上每样东西通到一个栏目：唱片、书、电影、动漫、游戏、项目、论文、我的曲子；另有文章、近况、关于和 RSS。**给没玩过的人看，发这个地址：<https://alexanderywhdu.github.io/Personal-Homepage/ashore/>。**
+- **游戏**（根地址 `/`）：从醒来到结局都能走完。标题页、菜单、画不出 3D 时的提示和关掉 JavaScript 时的说明里，都有“直接看”的链接。
 
 **下面和 `content/` 里写着结局，还没玩过的话先别看。**
 
@@ -11,18 +14,20 @@ Alexander Du 的个人主页，一座可以逛的岛。你在岛上醒来，不�
 - 走廊两头：钥匙集齐以后，南面的门通动力室（压舱）；在那里找到第九把钥匙，打开北面的铁门，上一段楼梯就是船长室，读完日志，翻到最后一页，就是结局。之后登记簿、地图和岸边会有一点变化，还会多漂来一只瓶子。
 - 随时能打开：地图、人物、道具栏、漂流瓶。
 
-设计见 [游戏](docs/superpowers/specs/2026-12-28-offshore-design.md)和[靠岸](docs/superpowers/specs/2026-12-29-ashore-design.md)。
+设计见 [游戏](docs/superpowers/specs/2026-12-28-offshore-design.md)和[直接看的那一版](docs/superpowers/specs/2026-12-30-desk-design.md)（[更早的一稿](docs/superpowers/specs/2026-12-29-ashore-design.md)）。
 
 ## 运行
 
 ```
 npm install
-npm run dev        # http://localhost:5190，靠岸在 http://localhost:5190/ashore/
+npm run dev        # http://localhost:5190，直接看的在 http://localhost:5190/ashore/
 npm run build      # 检查类型和内容，输出到 dist/
 npm run preview    # 看构建结果，http://localhost:5191
 ```
 
-`?lang=zh`、`?lang=en` 指定语言；`?place=` 跳过标题，直接进房间：`record-shop`、`bookshop`、`screening-room`、`workshop`、`shore`，地下是 `arcade`、`contemplation`、`anime-room`、`composition-room`、`corridor`、`aft`（动力室）、`fore`（船长室）。最后两间要存档里已经有钥匙才进得去。
+**语言自己选**：先看读者有没有点过“中文 / English”；没有就看浏览器的语言里有没有中文，再看电脑的时区是不是国内；都不是就用英文。只在浏览器里判断，不查 IP，也不向别的网站打听。从别处来到主页时会直接换到那种语言；别的页不换，只在页首说一声另一种语言也有。
+
+`?lang=zh`、`?lang=en` 给游戏指定语言；`?place=` 跳过标题，直接进房间：`record-shop`、`bookshop`、`screening-room`、`workshop`、`shore`，地下是 `arcade`、`contemplation`、`anime-room`、`composition-room`、`corridor`、`aft`（动力室）、`fore`（船长室）。最后两间要存档里已经有钥匙才进得去。
 
 ## 改内容
 
@@ -32,21 +37,42 @@ npm run preview    # 看构建结果，http://localhost:5191
 |---|---|
 | `me.yaml` | 名字，显示在标题页、网页标题、联系方式和日志最后一页；仓库地址 `repo`，标题页的简介会链过去；出发地 `from` 和出发日期 `date`，见下面 |
 | `stats.yaml`、`skills.yaml` | 四项属性的数值；24 个技能的名字、数值、在意什么、自我介绍 `intro` |
-| `works/*.yaml` | 作品，一件一个文件，按文件名排序 |
+| `works/*.yaml` | 作品，一件一个文件，按文件名排序；两个入口共用，各用哪几行见下面 |
 | `talks/<地点>.yaml` | 房间里的对话 |
 | `bottles/*.yaml` | 漂流瓶，一只一个文件，按文件名排序 |
 | `papers/<编号>.zh.md`、`.en.md` | 论文全文 |
 | `thoughts/*.yaml` | 沉思阁抽屉里的短文，一篇一个文件，按文件名排序 |
 | `tracks.yaml` | 编曲间电脑里的曲子 |
 | `shelves/<地点>.yaml` | 展柜里只有图片和名字的东西 |
-| `keys.yaml`、`items.yaml` | 钥匙、想起来的物品，和它们带回的记忆 |
+| `keys.yaml`、`items.yaml` | 钥匙、想起来的物品，和它们带回的记忆；物品的 `plain` 是网页上的说明 |
 | `places.yaml`、`keepers.yaml` | 地点和机器人 |
 | `contact.yaml` | 联系方式，现在只有 GitHub |
 | `ui.yaml` | 按钮和提示；标题页那段简介是 `about` |
-| `posts/<编号>.zh.md`、`.en.md` | 长文章，只在靠岸里 |
-| `ashore.yaml` | 靠岸自己的按钮和提示；“关于我”最后那段是 `siteText` |
+| `about.yaml` | “关于”里的自我介绍；`who` 是一句“做什么的”，写了就出现在主页名字下面 |
+| `now.yaml` | 主页上的“近况”，几条都行，一条都不写就没有这块；改完把 `updated` 也改掉 |
+| `posts/<编号>.zh.md`、`.en.md` | 长文章，只在网页里 |
+| `ashore.yaml` | 网页自己的按钮、栏目名和提示；“关于”最后那段是 `siteText` |
 
-游戏和靠岸读的是同一份内容，改一处两边都变。瓶子、短文、论文和文章的编号就是网址（`/ashore/writing/<编号>/`），四种合在一起不能重复，发出去以后别改。
+瓶子、短文、论文和文章的编号就是网址（`/ashore/writing/<编号>/`），四种合在一起不能重复，发出去以后别改。
+
+**一件作品，两边各说各的**：标题、作者、年份、封面和链接共用；机器人和技能说的话（`talk`）只在游戏里，网页上用的是下面这几行平常话，都可以不写，不写的那块就不出现。
+
+```yaml
+added: "2027-01-15"        # 哪天放上来的；写了才会出现在主页的“最近”和 RSS 里
+plain: { zh: …, en: … }    # 代替 note 的一句话；note 离开游戏就看不懂时才写
+about:                     # 讲什么，一句一条。电影和游戏里一次放一句
+  - { zh: …, en: … }
+how: [ … ]                 # 只有项目用：怎么做
+state: [ … ]               # 只有项目用：做到哪一步
+facts:                     # 资料，一行一条
+  - { label: { zh: 片长, en: Length }, text: { zh: 109 分钟, en: 109 minutes } }
+mine: { zh: …, en: … }     # 我的话：你自己想说的一句
+```
+
+`talk` 也可以不写，游戏里会自动只说 `note` 那一句。
+
+**小车第一次自己上路以后**，这几处要一起改：`works/project-1-learning-ros2.yaml` 的 `state` 和对话里的 `state` 那段、`now.yaml`、`items.yaml` 里 `ros-car` 的 `memory`，还有 `bottles/10-car.yaml` 和 `bottles/15-rest.yaml`。
+
 **出发地和出发日期**：日志最后一页有这两栏，现在写着“被水泡开了”。想填的时候在 `me.yaml` 里加上，可以只填一个。都要加引号：地名里的逗号、日期里的点，不加引号会读错：
 
 ```yaml
@@ -62,7 +88,7 @@ date: "2026.10"
 
 **名字**：对话和瓶子里写 `{name}`，会换成 `me.yaml` 里的名字。
 
-**加一件作品**：复制一个同类文件，改 `id`、标题、链接和对话，并把 `featured` 改成 `false`。
+**加一件作品**：复制一个同类文件，改 `id`、标题、链接、`added` 和上面那几行，对话改掉或整段删掉，并把 `featured` 改成 `false`。网页上不用另外管：书多一根书脊，电影多一张票，项目多一张图纸。
 
 | 类型 | 从哪个文件复制 | 放在哪里能翻到 | 墙上位置 |
 |---|---|---|---|
@@ -109,18 +135,18 @@ image: cover.jpg                # 可以不写
 ![说明](photo.jpg)
 ```
 
-文章列表里有日期的在前，新的在上；没写日期的瓶子和短文排在后面。`introduction` 和 `rest` 两只瓶子不进列表，合起来放在“关于我”。标着 `draft` 的页面看得到，但会告诉搜索引擎不要收录。
+文章列表里有日期的在前，新的在上；没写日期的瓶子和短文（网页上都叫“随笔”）排在后面。`introduction`、`rest` 和 `finder` 三只瓶子只在游戏里。标着 `draft` 的页面看得到，但会告诉搜索引擎不要收录，也不进 RSS。
 
-加一件作品，它在靠岸的样子不用另外管：书多一根书脊，项目多一张图纸，游戏按 `wall` 分到“读的”或“打的”。项目的对话里，`start`、`how`、`state` 三段分别是蓝图上的“是什么”“怎么做”“做到哪一步”，没写的那段不出现。短文放在沉思阁“未回答”那只抽屉里。
+**RSS**：`/ashore/feed.xml` 和 `/ashore/en/feed.xml`，自动生成，有写了 `added` 的作品和写了完整日期（年月日）的随笔、长文，最多三十条。
 
-**重拍靠岸的房间画面**：靠岸用的房间、物品和首页预览图是从游戏里截的，放在 `public/ashore/img/`。房间改了样子，或加了房间、物品以后重拍：
+**重画网页上的图片**：桌子、各栏目的背景和四件东西的图，是用游戏的模型画出来的，放在 `public/ashore/img/`。房间改了样子、加了物品，或者换了最前面的两张唱片、给它们放了封面（桌上靠墙的就是这两张）以后重画，不用先 build：
 
 ```
-npm run build
-node scripts/ashore-pictures.mjs         # 也可以只拍一类：rooms、items、rest（休止打拍子）或 home
-npm run build
-node scripts/ashore-pictures.mjs home    # 首页预览图里有房间画面，所以最后再拍一次
+node scripts/ashore-pictures.mjs            # 全部，一分钟左右
+node scripts/ashore-pictures.mjs desk       # 只画桌子；也可以写 rooms（各栏目的背景）或 items（四件东西）
 ```
+
+桌上的东西点哪里算点到，也是这时算出来的，写在 `src/ashore/desk.json`，不用手改。
 
 **放封面**：把图片放进 `public/covers/`，文件名和作品里的 `image` 一致。唱片正方形，书和游戏 2:3，海报 27:40，长边 1200 像素左右。比例不同会居中裁切，不会变形。没有图片时显示写着标题的占位封面。全部文件名见 [public/covers/README.txt](public/covers/README.txt)。
 
@@ -200,7 +226,7 @@ before:
 ```
 npm test                          # 规则、内容、场景
 npm run e2e                       # 在浏览器里走一遍，默认用本机的 Edge
-node scripts/check-size.mjs       # 首屏体积，游戏和靠岸，先 build
+node scripts/check-size.mjs       # 首屏体积，游戏和网页，先 build
 node scripts/measure.mjs bookshop # 帧时间，先 build，会打开一个窗口；也可以写别的房间、shore、aft、fore 或 items，后面加数字是每个朝向录几秒
 ```
 

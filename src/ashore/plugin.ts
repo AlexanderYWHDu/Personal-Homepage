@@ -5,7 +5,7 @@ import type { Assets } from './Document.tsx';
 import type { Page } from './pages.tsx';
 
 const CLIENT = 'src/ashore/client.ts', ENTRY = '/src/ashore/entry.tsx';
-type Entry = { build(address: string): Page[] };
+type Entry = { build(address: string): Page[]; feeds(address: string): { path: string; text: string }[] };
 type Built = Rolldown.OutputChunk & { viteMetadata?: { importedCss: Set<string> } };
 
 /** The scripts and styles a page needs. What the game uses as well is split off, so its styles hang on the chunks that are imported. */
@@ -36,10 +36,15 @@ export function ashorePlugin(address: string, contentRoot = process.cwd()): Plug
       const assets = assetsOf(bundle);
       const { module } = await runnerImport<Entry>(ENTRY, { root, configFile: false, logLevel: 'error', plugins: [contentPlugin(contentRoot, true)] });
       for (const p of module.build(address)) this.emitFile({ type: 'asset', fileName: `${p.path}index.html`, source: p.render(assets) });
+      for (const o of module.feeds(address)) this.emitFile({ type: 'asset', fileName: o.path, source: o.text });
     } },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const { pathname, search } = new URL(req.url ?? '/', 'http://x'), path = decodeURI(pathname).slice(1);
+        if (/^ashore\/(en\/)?feed\.xml$/.test(path)) {
+          server.ssrLoadModule(ENTRY).then((m) => { res.setHeader('content-type', 'application/xml; charset=utf-8'); res.end((m as Entry).feeds(address).find((o) => o.path === path)!.text); }).catch(next);
+          return;
+        }
         if (!/^ashore(\/|$)/.test(path) || /\.\w+$/.test(path)) { next(); return; }
         if (!path.endsWith('/')) { res.writeHead(302, { location: `/${path}/${search}` }).end(); return; }
         (async () => {

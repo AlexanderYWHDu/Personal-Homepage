@@ -14,6 +14,17 @@ links: []
 note:
   zh: 一封写满恨意的长信。写着写着，恨松开了。
   en: A long letter full of hatred, which comes loose as he writes it.
+added: "2026-12-29"
+about:
+  - { zh: 法国作家莫里亚克的小说，主角是六十八岁的退休律师路易，有钱、吝啬，和家里人处得很僵。, en: "A novel by the French writer François Mauriac about Louis, a rich, miserly retired lawyer of sixty-eight who is on bad terms with his whole family." }
+  - { zh: 他给妻子写了一封很长的信，打算让她在自己死后读到，信里把几十年的怨恨一件件讲出来，还说要让家人拿不到遗产。, en: "He writes his wife a very long letter, meant to be read after he dies, going back over decades of resentment and explaining how he plans to cut the family out of his will." }
+  - { zh: 写着写着，这封信变成了日记。, en: "As he goes on, the letter turns into a diary." }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: Le Nœud de vipères，法语，意思是缠成一团的毒蛇, en: "Le Nœud de vipères, French for a knot of vipers" } }
+  - { label: { zh: 初版, en: First published }, text: { zh: 1932 年，巴黎，格拉塞出版社, en: "1932, by Grasset in Paris" } }
+  - { label: { zh: 故事地点, en: Setting }, text: { zh: 波尔多附近的一座乡间庄园，还有波尔多和巴黎, en: "A country estate near Bordeaux, Bordeaux itself, and Paris" } }
+  - { label: { zh: 英译本, en: In English }, text: { zh: 1933 年第一次译成英文，叫 Vipers’ Tangle；1951 年重译，改叫 The Knot of Vipers, en: "First translated in 1933 as Vipers’ Tangle, and again in 1951 as The Knot of Vipers" } }
+  - { label: { zh: 作者, en: Author }, text: { zh: 莫里亚克 1952 年获诺贝尔文学奖, en: Mauriac won the Nobel Prize in Literature in 1952 } }
 talk:
   start:
     lines:

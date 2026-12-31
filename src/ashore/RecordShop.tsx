@@ -1,5 +1,5 @@
-// The record shop: sleeves leaning on each other, the chosen one in front with its record half out, and what is printed inside it.
-import type { Work } from '../content/types.ts';
+// Records: sleeves leaning on each other, the chosen one in front with its record half out, and what is printed inside it.
+import type { SiteWork } from '../content/types.ts';
 import { word } from './Document.tsx';
 import { About, Cover, Pick } from './parts.tsx';
 import type { Look } from './Room.tsx';
@@ -8,7 +8,7 @@ import { maker, paperOf } from './rooms.ts';
 export const recordShop: Look = {
   picker: ({ view: v, works }) => {
     const hung = works.filter((w) => w.featured), rest = works.filter((w) => !w.featured), both = hung.length > 0 && rest.length > 0;
-    const strip = (w: Work) => { const { paper, ink } = paperOf(v.site, w); return <Pick work={w} first={w === works[0]}><span class="strip" style={{ background: paper, color: ink }}><b>{w.title[v.lang]}</b> {maker(w, v.lang)}</span></Pick>; };
+    const strip = (w: SiteWork) => { const { paper, ink } = paperOf(v.site, w); return <Pick work={w} first={w === works[0]}><span class="strip" style={{ background: paper, color: ink }}><b>{w.title[v.lang]}</b> {maker(w, v.lang)}</span></Pick>; };
     return (
       <>
         {both && (

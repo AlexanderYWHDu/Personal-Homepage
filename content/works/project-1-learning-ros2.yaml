@@ -11,6 +11,20 @@ links:
 note:
   zh: 不给它地图，看它怎么回家。
   en: No map. See how it gets home.
+added: "2026-12-29"
+about:
+  - { zh: 教一辆小车在一个陌生的家里自己找路，事先不给它地图。ROS 2 是给机器人写程序用的一套工具。, en: "Teaching a small car to find its own way around a home it has never seen, with no map to start from. ROS 2 is a set of tools for programming robots." }
+  - { zh: 它要边走边探，按 B、A、C 的顺序找到三个站点，再开回来。, en: "It has to explore as it goes, reach three stations in the order B, A, C, and then drive back." }
+  - { zh: 先 B 后 A，顺序没有写错：小车会先路过 A 去找 B，再回头找 A，所以得记住 A 在哪儿。, en: "B before A isn’t a typo: the car goes past A to find B, then comes back for it, so it has to remember where A was." }
+how:
+  - { zh: 车上的激光雷达（用激光量距离）一圈圈地量，看墙、椅子腿这些东西离它有多远。, en: "A lidar on the car, a sensor that measures distance with laser light, keeps measuring how far away things like walls and chair legs are." }
+  - { zh: 它要一边走，一边把量到的距离画成地图。, en: It has to turn those distances into a map while it’s moving. }
+  - { zh: 转弯的方式和汽车一样，前轮转向，后轮推着走，所以不能原地掉头，开进死胡同得自己想办法出来。, en: "It steers like a real car, with the front wheels turning and the back wheels pushing, so it can’t spin on the spot and has to work its own way out of dead ends." }
+state:
+  - { zh: 真车上雷达的数据已经收得到了。怎么转弯、什么时候该停，在电脑上的预览里跑通了。, en: "Data from the lidar on the real car is coming in. Turning, and knowing when to stop, both work in a preview on a computer." }
+  - { zh: 目前只从真车上读过数据，还没有给它发过指令，它也还没有自己开过。, en: "So far the real car has only been read from, never sent a command, and it hasn’t driven itself yet." }
+facts:
+  - { label: { zh: 要用到的, en: What’s involved }, text: { zh: ROS 2、激光雷达、边走边画地图, en: "ROS 2, a lidar, and mapping on the move" } }
 talk:
   start:
     lines:

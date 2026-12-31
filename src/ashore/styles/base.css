@@ -1,4 +1,4 @@
-/* The same island, on paper: the game's colours, but the page scrolls like any other. */
+/* An ordinary site in the game's colours: it scrolls like any other. */
 :root {
   --deep: #0c1a20; --ink: #14292f; --paper: #efe5cb; --faded: #5f5641; --bone: #f2ead6; --lamp: #ffbf6b;
   --port: #97291a; --mind: #0b5a3d; --spirit: #1b4d7e; --body: #6b400e; --hands: #6a2a5a;
@@ -19,6 +19,9 @@ img { max-width: 100%; }
 
 .skip { position: absolute; left: 12px; top: -80px; padding: 8px 16px; background: var(--lamp); color: var(--ink); z-index: 9; }
 .skip:focus { top: 12px; }
+.away body { visibility: hidden; }
+.also-in { display: none; padding: 5px 40px; text-align: center; font-size: 15px; background: var(--ink); color: var(--bone); }
+[data-reads=zh] .also-in:has([lang^=zh]), [data-reads=en] .also-in:has([lang=en]) { display: block; }
 .bar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; padding: 6px 40px; font-size: 15.5px; background: var(--tone, var(--deep)); }
 .bar a { padding: 7px 0 5px; text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; }
 .bar a:hover { border-color: #ffffff59; } .bar a[aria-current] { border-color: var(--lamp); }
@@ -27,7 +30,11 @@ img { max-width: 100%; }
 .menu { display: none; margin-left: auto; } .menu summary { padding: 9px 16px; border: 1px solid #ffffff59; border-radius: 3px; cursor: pointer; list-style: none; } .menu summary::-webkit-details-marker { display: none; }
 .menu nav { position: absolute; left: 14px; right: 14px; top: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px; padding: 14px 18px; background: var(--tone, var(--deep)); border: 1px solid #ffffff40; box-shadow: 0 16px 40px #000c; }
 .menu nav a { padding: 10px 0 8px; justify-self: start; white-space: normal; }
-@media (max-width: 1360px) { html:lang(en) .bar .wide:not(.more) { order: 3; width: 100%; } }      /* English names need a line of their own */
+@media (max-width: 1150px) { html:lang(en) .bar .wide:not(.more) { order: 3; width: 100%; } }      /* English names need a line of their own */
 @media (max-width: 1000px) { .bar { padding: 6px 14px; } .bar .wide { display: none !important; } .menu { display: block; } }
 main { flex: 1; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 40px; padding: 22px 40px; background: var(--tone, var(--ink)); color: var(--bone); font-size: 16px; }
+.to-island { display: flex; align-items: center; gap: 22px; max-width: 640px; text-decoration: none; line-height: 1.6; } .to-island img { flex: none; width: 138px; height: auto; } .to-island b { text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; } .to-island:hover b { color: var(--lamp); }
+.foot nav { display: flex; gap: 26px; } .foot nav a { padding: 10px 0; }
+@media (max-width: 700px) { .foot { padding: 18px 14px; } .to-island { gap: 14px; } .to-island img { width: 104px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

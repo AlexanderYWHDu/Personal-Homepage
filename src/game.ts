@@ -3,6 +3,7 @@ import type { Content, Lang, Work } from './content/types.ts';
 import { advance, atEnd, enter, options, type Entry, type Session } from './dialogue/engine.ts';
 import { readBottle, receive } from './state/bottles.ts';
 import { isReady, itemsHeld, letsIn, markSeen, takeKey, type Progress } from './state/progress.ts';
+import { rememberLang } from './state/lang.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
 export type Screen = 'title' | 'intro' | 'place' | 'map';
@@ -38,16 +39,16 @@ export interface Game {
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
   touch(talk: string): void; openBottles(id?: string): void; openNotice(): void; dropNotice(): void;
   open(talk: string): void; next(): void; choose(index: number): void;
-  setLang(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
+  /** Asked for with the button: kept, here and for the pages under ashore/. */ setLang(l: Lang): void; /** Only for this visit. */ showIn(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
 }
 
 /** The view from the shore with the houses in it. */
 const HOUSES = 1;
 const INTRO = 'shore:intro', SAND = 'shore:bottles', DRAWER = 'contemplation:unanswered', COMPUTER = 'composition-room:computer', HISTORY = 200;
 
-export function createGame(c: Content, storage: Storage | null, openLinks: (w: Work) => void, browserLang: string): Game {
+export function createGame(c: Content, storage: Storage | null, openLinks: (w: Work) => void, browserLang: Lang): Game {
   const progress = signal(receive(c, loadProgress(c, storage)).progress);
-  const lang = signal<Lang>(progress.value.lang ?? (browserLang.toLowerCase().startsWith('zh') ? 'zh' : 'en'));
+  const lang = signal<Lang>(browserLang);
   const screen = signal<Screen>('title'), place = signal('shore'), view = signal(0);
   const session = signal<Session | null>(null), history = signal<Entry[]>([]);
   const panel = signal<Panel | null>(null), justLit = signal<string | null>(null);
@@ -181,7 +182,8 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       if (choice.bottles) game.openBottles();
       if (found) announce(key.id);
     },
-    setLang(l) { lang.value = l; progress.value = { ...progress.value, lang: l }; },
+    setLang(l) { lang.value = l; progress.value = { ...progress.value, lang: l }; rememberLang(storage, l); },
+    showIn(l) { lang.value = l; },
     toggle(k) { progress.value = { ...progress.value, [k]: !progress.value[k] }; },
   };
   return game;

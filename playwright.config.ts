@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5191',
     viewport: { width: 1280, height: 720 },
+    locale: 'zh-CN', timezoneId: 'Asia/Shanghai',                 // the pages go by these; lang.spec.ts tries others
     ...(channel ? { channel } : {}),
     launchOptions: { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] },
   },

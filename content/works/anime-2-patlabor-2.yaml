@@ -14,6 +14,18 @@ links: []
 note:
   zh: 和平是不是假的，它问得很轻，没有人答。
   en: It asks, quietly, whether the peace is a fake. Nobody answers.
+added: "2026-12-29"
+about:
+  - { zh: 这是押井守 1993 年导演的动画电影，《机动警察》系列的第二部剧场版。, en: "An animated film from 1993 directed by Mamoru Oshii, the second film in the Patlabor series." }
+  - { zh: 在这个系列里，人们开着大型机器人盖楼修路，也有人拿它犯罪，所以东京警察有一支自己的机器人小队。, en: "In this world people use big piloted robots for construction work, and some use them for crime, so the Tokyo police have a robot unit of their own." }
+  - { zh: 故事发生在 2002 年冬天：一枚导弹击中横滨湾大桥，看上去像是自卫队干的，警察和自卫队开始互相猜疑，政府把部队派进了东京。, en: "It is set in the winter of 2002. A missile hits the Yokohama Bay Bridge, it looks like the work of Japan’s own armed forces, the police and the military stop trusting each other, and troops are sent into Tokyo." }
+  - { zh: 它更像一部政治惊悚片，机器人打斗不多。, en: "It plays more like a political thriller than a robot film, and there isn’t much robot fighting." }
+facts:
+  - { label: { zh: 原名, en: Original title }, text: { zh: 機動警察パトレイバー 2 the Movie, en: 機動警察パトレイバー 2 the Movie } }
+  - { label: { zh: 上映, en: Released }, text: { zh: 1993 年 8 月 7 日，日本, en: "7 August 1993, Japan" } }
+  - { label: { zh: 片长, en: Length }, text: { zh: 113 分钟, en: 113 minutes } }
+  - { label: { zh: 主创, en: Made by }, text: { zh: 编剧伊藤和典，音乐川井宪次，制作公司 Production I.G, en: "Written by Kazunori Itō, music by Kenji Kawai, animated at Production I.G" } }
+  - { label: { zh: 获奖, en: Award }, text: { zh: 第 48 届每日电影奖最佳动画电影, en: Best Animation Film at the 48th Mainichi Film Awards } }
 talk:
   start:
     lines:

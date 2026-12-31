@@ -20,18 +20,21 @@ function fill(): void {
   for (const f of ['wide.svg', 'tall.svg']) writeFileSync(join(at, 'public/covers', f), f === 'wide.svg' ? wide : wide.replace('width="800" height="400"', 'width="300" height="900"'));
   writeFileSync(join(at, 'public/posts/wide.svg'), wide);
   const end = [{ zh: '走', en: 'Go', end: true }], says = (...names: string[]) => Object.fromEntries(names.map((n) => [n, { lines: [{ who: 'narr', zh: '没有别的可说。', en: 'Nothing else to say.' }], choices: end }]));
-  /** Up to twenty in a room, all like one that is there: 1 has a very long name; 2 no maker, year or link and one line of talk; 3 a wide cover, 4 a tall one. */
+  const some = (n: number) => Array.from({ length: n }, (_, i) => ({ zh: `第 ${i + 1} 句，${long.slice(0, 60)}。`, en: `Sentence ${i + 1}. ${longer}.` })), nothing = { about: undefined, how: undefined, state: undefined, facts: undefined, mine: undefined, plain: undefined };
+  const much = { about: some(4), facts: Array.from({ length: 8 }, (_, i) => ({ label: { zh: `第 ${i + 1} 条资料`, en: `A fact, number ${i + 1}` }, text: { zh: long.slice(0, 50), en: longer } })), mine: some(1)[0] };
+  /** Up to twenty in a room, all like one that is there: 1 has a very long name; 2 no maker, year or link, and nothing said about it; 3 a wide cover; 4 a tall one, and all there can be to say. */
   const crowd = (prefix: string, model: string, n: number, more: (i: number) => object = () => ({})) => {
     for (let i = 1; i <= n; i++) put(`works/${prefix}-9${String(i).padStart(2, '0')}.yaml`, like(model, {
       id: `${prefix}-${i}`, featured: false, title: { zh: `没上墙的第 ${i} 件`, en: `Spare number ${i}` }, image: undefined,
-      ...(i === 1 ? { title: { zh: long, en: longer } } : {}), ...(i === 2 ? { links: [], by: '……', year: undefined, talk: says('start') } : {}), ...(i === 3 ? { image: 'wide.svg' } : {}), ...(i === 4 ? { image: 'tall.svg' } : {}), ...more(i),
+      ...(i === 1 ? { title: { zh: long, en: longer } } : {}), ...(i === 2 ? { links: [], by: '……', year: undefined, talk: says('start'), ...nothing } : {}), ...(i === 3 ? { image: 'wide.svg' } : {}), ...(i === 4 ? { image: 'tall.svg', ...much } : {}), ...more(i),
     }));
   };
   crowd('spare', '1-koibito-e.yaml', 17); crowd('book', 'book-1-the-trial.yaml', 16); crowd('anime', 'anime-1-tatami-galaxy.yaml', 17); crowd('paper', 'paper-2-self-control.yaml', 17, (i) => ({ talk: i === 5 ? undefined : says('start'), ...(i === 2 ? { abstract: undefined } : {}) }));
   // One project without “how”, one without “state”
-  crowd('project', 'project-1-learning-ros2.yaml', 17, (i) => (i === 5 ? { talk: says('start', 'state') } : i === 6 ? { talk: says('start', 'how') } : {}));
+  crowd('project', 'project-1-learning-ros2.yaml', 17, (i) => (i === 4 ? { how: some(3), state: some(2) } : i === 5 ? { how: undefined } : i === 6 ? { state: undefined } : {}));
   crowd('novel', 'game-1-seabed.yaml', 7); crowd('play', 'game-4-disco-elysium.yaml', 7);
-  for (let i = 1; i <= 3; i++) put(`works/film-9-${i}.yaml`, like('film-1-terrorizers.yaml', { id: `film-${i}`, title: { zh: i === 1 ? '名字很长很长很长很长很长的一部电影，下集' : `第 ${i} 部`, en: i === 1 ? 'A film with an exceedingly long name, part two' : `Film ${i}` }, image: undefined }));
+  for (let i = 1; i <= 3; i++) put(`works/film-9-${i}.yaml`, like('film-1-terrorizers.yaml', { id: `film-${i}`, title: { zh: i === 1 ? '名字很长很长很长很长很长的一部电影，下集' : `第 ${i} 部`, en: i === 1 ? 'A film with an exceedingly long name, part two' : `Film ${i}` }, image: undefined, ...(i === 2 ? nothing : i === 3 ? much : {}) }));
+  put('about.yaml', stringify({ ...(parse(readFileSync(join(at, 'content/about.yaml'), 'utf8')) as object), who: { zh: '在一个下雨比较多的城市念书，白天写代码，晚上听唱片，周末看电影', en: 'I study in a city where it rains a good deal, write code by day, play records by night, and see films at weekends' } }));
   put('tracks.yaml', '[]\n');
   const head = (zh: string, en: string, date: string, more = '') => `---\ntitle: { zh: ${zh}, en: ${en} }\ndate: "${date}"\n${more}---\n`;
   put('posts/both.zh.md', `${head('两种语言', 'In both', '2027-01-15')}第一段。\n\n## 小标题\n\n![一张图](wide.svg)\n\n<b>不是粗体</b>\n`); put('posts/both.en.md', `${head('两种语言', 'In both', '2027-01-15')}The first paragraph.\n`);

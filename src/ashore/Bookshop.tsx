@@ -1,10 +1,10 @@
-// The bookshop: spines on a shelf, and the one taken down lying open, with the library card still in the back of it.
-import type { Line, Work } from '../content/types.ts';
-import { speaker } from '../ui/names.ts';
+// Books: spines on a shelf, and the one taken down lying open, with the library card still in the back of it.
+import type { ComponentChildren } from 'preact';
+import type { SiteWork } from '../content/types.ts';
 import { word, type View } from './Document.tsx';
-import { Cover, Facts, lot, Pick } from './parts.tsx';
+import { Cover, Heading, lot, Pick, Sentences } from './parts.tsx';
 import type { Look } from './Room.tsx';
-import { paperOf, passages } from './rooms.ts';
+import { paperOf } from './rooms.ts';
 
 /** Thick or thin, tall or short: the same book is always the same size. */
 function size(id: string): { width: string; height: string } {
@@ -12,18 +12,14 @@ function size(id: string): { width: string; height: string } {
   return { width: `${42 + (n % 17)}px`, height: `${76 + (n % 7) * 3}%` };
 }
 
-/** Whoever speaks has borrowed it, and what they say is what they wrote. The rest is written straight across. */
-function Card({ view: v, lines }: { view: View; lines: Line[] }) {
-  return (
-    <table class="card">
-      <caption>{word(v, 'card')}</caption>
-      <thead><tr><th scope="col">{word(v, 'borrower')}</th><th scope="col">{word(v, 'remark')}</th></tr></thead>
-      <tbody>{lines.map((l, i) => {
-        const s = speaker(v.site, l.who, v.lang);
-        return <tr key={i}>{s.name ? <><th scope="row" class={s.kind}>{s.name[v.lang]}</th><td>{l[v.lang]}</td></> : <td colSpan={2}>{l[v.lang]}</td>}</tr>;
-      })}</tbody>
-    </table>
-  );
+/** What is known about it, a line for each; no card where there is nothing to put on it. */
+function Card({ view: v, work: w }: { view: View; work: SiteWork }) {
+  const rows: [string, ComponentChildren][] = [
+    ...(w.facts ?? []).map((o): [string, ComponentChildren] => [o.label[v.lang], o.text[v.lang]]),
+    ...(w.about?.length ? [[word(v, 'subject'), <Sentences view={v} list={w.about} />] as [string, ComponentChildren]] : []),
+    ...(w.mine ? [[word(v, 'mine'), w.mine[v.lang]] as [string, ComponentChildren]] : []),
+  ];
+  return rows.length ? <table class="card"><caption>{word(v, 'card')}</caption><tbody>{rows.map(([label, text]) => <tr key={label}><th scope="row">{label}</th><td>{text}</td></tr>)}</tbody></table> : null;
 }
 
 export const bookshop: Look = {
@@ -35,7 +31,7 @@ export const bookshop: Look = {
   detail: ({ view: v, work: w }) => (
     <div class="open-book">
       <div class="left"><Cover view={v} work={w} /></div>
-      <div class="right"><Facts view={v} work={w} /><Card view={v} lines={passages(v.site, w).flat()} /></div>
+      <div class="right"><Heading view={v} work={w} /><Card view={v} work={w} /></div>
     </div>
   ),
 };

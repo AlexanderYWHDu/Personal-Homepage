@@ -16,6 +16,18 @@ links:
 note:
   zh: 改过的地方，摸得出来。
   en: You can always feel where it’s been changed.
+added: "2026-12-29"
+plain: { zh: 一座被树盖住的城市，几个去查怪事的高中生。, en: "A city overrun by trees, and a few students looking into its strange rumours." }
+about:
+  - { zh: 一部日本视觉小说，也就是主要靠读的游戏。故事发生在虚构的城市风祭，那里种了太多树，整座城都被绿色盖住了。, en: "A Japanese visual novel, a game you mostly read. It is set in Kazamatsuri, a made-up city where so many trees have been planted that green has taken over." }
+  - { zh: 主角是高中生天王寺瑚太朗，他对城里关于怪异生物的传闻很好奇，就和神秘学研究会的会长还有几个同学一起去查。, en: "You play Kotarou Tennouji, a high school student curious about the rumours of strange creatures in town, who starts looking into them with the head of the school’s occult club and a few classmates." }
+  - { zh: 大部分时间是在读，中途要做选择，选得不同，故事会走上不同的路线。, en: "Most of it is reading, but you make choices as you go, and they send the story down different paths." }
+facts:
+  - { label: { zh: 制作, en: Made by }, text: { zh: 日本的 Key，属于 Visual Arts；这是它的第九部游戏，之前做过《Kanon》《AIR》《CLANNAD》, en: "Key, a Japanese brand of the company Visual Arts; this was its ninth game, after titles such as Kanon, Air and Clannad" } }
+  - { label: { zh: 剧本, en: Writers }, text: { zh: 田中罗密欧、龙骑士07（《寒蝉鸣泣之时》的作者）、都乃河勇人, en: "Romeo Tanaka, Ryukishi07 (who wrote Higurashi When They Cry) and Yuto Tonokawa" } }
+  - { label: { zh: 发售, en: Released }, text: { zh: 2011 年 6 月 24 日，日本，Windows, en: "24 June 2011 in Japan, for Windows" } }
+  - { label: { zh: 后来的版本, en: Later edition }, text: { zh: 《Rewrite+》，2016 年出的增订版；Steam 上卖的就是这一版，2021 年上架，只有英文, en: "Rewrite+, a revised and expanded edition from 2016; this is the one sold on Steam, in English, since 2021" } }
+  - { label: { zh: 动画, en: Anime }, text: { zh: 改编成 24 集电视动画，2016 年 7 月到 2017 年 3 月播出, en: "Adapted as a 24-episode TV series, shown from July 2016 to March 2017" } }
 talk:
   start:
     lines:

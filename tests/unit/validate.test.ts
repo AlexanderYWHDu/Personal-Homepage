@@ -126,7 +126,11 @@ test('论文什么都没有，也还有话说', () => {
   f['works/p.yaml'] = { ...rest, id: 'p', kind: 'paper', featured: false, links: [] };
   expect(validate(f).content!.talks['work:p']!.start!.choices).toHaveLength(1);
 });
-test('别的作品必须写对话', () => expect(errs((f) => { delete f['works/a.yaml'].talk; })).toMatch(/works\/a\.yaml.*talk/));
+test('作品可以不写对话，游戏里就用一句话的说明', () => {
+  const f = files(); delete f['works/a.yaml'].talk; const got = validate(f);
+  expect(got.errors).toEqual([]);
+  expect(got.content!.talks[`work:${f['works/a.yaml'].id}`]!.start!.lines.map((l) => l.zh)).toEqual([f['works/a.yaml'].note.zh]);
+});
 test('没有全文就不能有“读全文”', () => expect(errs((f) => { f['works/a.yaml'].talk.start.choices.push({ zh: '读', en: 'Read', read: true }); })).toMatch(/works\/a\.yaml.*read/));
 test('短文按文件名排，不能写条件', () => {
   const f = files(); f['thoughts/1.yaml'] = { id: 'why', title: { zh: '问', en: 'Q' }, body: { zh: '？' } };
@@ -172,3 +176,9 @@ test('出发日期只写了空引号，等于没写', () => {
   for (const blank of ['', '  ']) { const f = files(); f['me.yaml'].date = blank; expect(validate(f).content!.me.date).toBeUndefined(); }
 });
 test('翻到最后一页也是一种去向', () => expect(errs((f) => { f['talks/shop.yaml'].x.start.choices.push({ zh: '翻', en: 'Turn', page: true }); })).toBe(''));
+test('日期写到了月、日，就要是真有的；只写年、写到月都行', () => {
+  const post = (date: string) => validate({ ...files(), 'posts/a.zh.md': { meta: { title: { zh: '题', en: 'T' }, date }, body: '字' } });
+  for (const date of ['2027-02-30', '2027-13-01', '2027-13', '2027.2.30', '2027-01-32']) expect(post(date).errors.join('\n'), date).toMatch(/posts\/a\.zh\.md: date .*没有这一天/);
+  for (const date of ['2027', '2027-02', '2027-02-28', '2028-02-29', '2027.1.5', '2027 年 1 月 5 日', '那年夏天']) expect(post(date).errors, date).toEqual([]);
+  expect(errs((f) => { f['bottles/1.yaml'].date = '2026-02-30'; })).toMatch(/bottles\/1\.yaml: date/);
+});

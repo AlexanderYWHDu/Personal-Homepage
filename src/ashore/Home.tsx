@@ -1,46 +1,74 @@
-// The front page: the island, cut open down the middle. Every room is a door to its own page.
-import { link, HTML_LANG, otherLang, word, type View } from './Document.tsx';
+// The front page: a desk with something on it for every section, and below it what is new.
+import type { SiteWork } from '../content/types.ts';
+import type { Spot } from '../desk/scene.ts';
 import type { Article } from './articles.ts';
-import { Tracks } from './parts.tsx';
-import { count, type RoomInfo } from './rooms.ts';
+import desk from './desk.json';
+import { link, sectionName, word, type View } from './Document.tsx';
+import { Cover } from './parts.tsx';
+import { month, recent } from './recent.ts';
+import { lead, total, type RoomInfo } from './rooms.ts';
 
-const LATEST = 3;
+const RECENT = 6, LATEST = 3, INSIDE = 3;
+type Things = Record<string, Spot>;
+const WIDE = desk.wide.things as unknown as Things, TALL = desk.tall.things as unknown as Things;
 
-function Cell({ view: v, room: r }: { view: View; room: RoomInfo }) {
-  const { id, name, key } = r.place;
+/** Where it lies in one of the two paintings, for the stylesheet to choose between. */
+const lies = (name: 'w' | 't', things: Things, id: string): Record<string, string | number> => {
+  const { hit, tag } = things[id]!;
+  return { [`--${name}-hit`]: `polygon(${hit.map(([x, y]) => `${x}% ${y}%`).join(',')})`, [`--${name}-x`]: `${tag[0]}%`, [`--${name}-y`]: `${tag[1]}%`, [`--${name}-z`]: Object.keys(things).indexOf(id) + 1 };
+};
+
+function Thing({ view: v, room: r }: { view: View; room: RoomInfo }) {
+  const { id } = r.place, n = total(r), inside = [...r.works, ...r.tracks].slice(0, INSIDE).map((o) => o.title[v.lang]).join(v.lang === 'zh' ? '、' : ', ');
   return (
     <li>
-      <a class="cell" data-room={id} href={link(v, { kind: 'room', id })} aria-describedby={`says-${id}`}>
-        <img src={`${v.root}ashore/img/${id}-small.webp`} width="640" height="420" alt="" />
-        <span class="plate"><b>{name[v.lang]}</b> <small>{count(r, v.lang, v.site)}</small><i class="lamp" data-key={key} hidden><span class="hush">{word(v, 'lit')}</span></i></span>
-        <span class="says" id={`says-${id}`} aria-hidden="true"><b>{r.keeper.name[v.lang]}</b> {r.hello[v.lang]}</span>
+      <a class="thing" data-room={id} href={link(v, { kind: 'room', id })} style={{ ...lies('w', WIDE, id), ...lies('t', TALL, id) }}>
+        <span class="hit" /><span class="tag"><b>{sectionName(v, r.place)}</b>{n > 0 && <> <i>{n}</i></>}{inside && <small aria-hidden="true">{inside}</small>}</span>
       </a>
     </li>
   );
 }
 
-export function HomePage({ view: v, rooms, articles }: { view: View; rooms: RoomInfo[]; articles: Article[] }) {
-  const { site, lang } = v, other = otherLang(lang), latest = articles.filter((o) => o.kind !== 'paper').slice(0, LATEST), row = (level: string) => rooms.filter((r) => r.place.level === level).map((r) => <Cell key={r.place.id} view={v} room={r} />);
+function New({ view: v, work: w }: { view: View; work: SiteWork }) {
   return (
-    <main id="main" class="island">
-      <img class="sky" src={`${v.root}ashore/img/sky.webp`} alt="" />
-      <header class="sign">
-        <h1>{word(v, 'title')} <small lang={HTML_LANG[other]}>{site.copy.title![other]}</small></h1>
-        <p><b>{site.me.name}</b> {word(v, 'tagline')}</p>
-      </header>
-      <nav aria-label={word(v, 'rooms')}>
-        <ul class="row above">{row('ground')}</ul>
-        <div class="below"><img class="sea" src={`${v.root}ashore/img/sea.webp`} alt="" /><ul class="row">{row('below')}</ul></div>
-      </nav>
-      <div class="foot">
-        <section data-drifted><h2>{word(v, 'drifted')}</h2>
-          {latest.length ? <ul>{latest.map((o) => <li key={o.id}><a href={link(v, { kind: 'article', id: o.id })}>{o.title[lang]}</a></li>)}</ul> : <p>{word(v, 'empty')}</p>}
-          {articles.length > 0 && <p><a href={link(v, { kind: 'writing' })}>{word(v, 'allWriting')}</a></p>}
-        </section>
-        <section data-leaves><h2>{word(v, 'leaf')}</h2>
-          {rooms.flatMap((r) => r.works).map((w, i) => <p key={w.id} data-leaf hidden={i > 0}><a href={link(v, { kind: 'room', id: w.room }, w.id)}>{w.title[lang]}</a> {w.note[lang]}</p>)}
-        </section>
-        {site.tracks.length > 0 && <section><h2>{word(v, 'computer')}</h2><Tracks view={v} tracks={site.tracks} one /></section>}
+    <li>
+      <Cover view={v} work={w} />
+      <div><small>{word(v, `one-${w.kind}`)} <span>{month(w.added!, v.lang)}</span></small><h3><a href={link(v, { kind: 'room', id: w.room }, w.id)}>{w.title[v.lang]}</a></h3><p>{lead(w, v.lang)}</p></div>
+    </li>
+  );
+}
+
+export function HomePage({ view: v, rooms, articles }: { view: View; rooms: RoomInfo[]; articles: Article[] }) {
+  const { site, lang } = v, fresh = recent(site, RECENT), latest = articles.filter((o) => o.kind !== 'paper'), { now } = site;
+  const anywhere = [
+    ...rooms.flatMap((r) => [...r.works, ...r.tracks].map((o) => link(v, { kind: 'room', id: r.place.id }, o.id))),
+    ...latest.map((o) => link(v, { kind: 'article', id: o.id })),
+  ];
+  return (
+    <main id="main">
+      <section class="desktop">
+        <header class="hi"><h1>{word(v, 'hi')}{lang === 'en' && ' '}<br />{word(v, 'iAm')} {site.me.name}</h1>{site.about.who && <p class="who">{site.about.who[lang]}</p>}<p>{word(v, 'intro')}</p></header>
+        <div class="painting">
+          <picture><source media="(max-width: 700px)" srcset={`${v.root}ashore/img/desk-tall.webp`} width={desk.tall.width} height={desk.tall.height} /><img src={`${v.root}ashore/img/desk.webp`} width={desk.wide.width} height={desk.wide.height} alt="" /></picture>
+          <nav aria-label={word(v, 'sections')}><ul>{rooms.filter((r) => WIDE[r.place.id] && TALL[r.place.id]).map((r) => <Thing key={r.place.id} view={v} room={r} />)}</ul></nav>
+        </div>
+      </section>
+      <div class="lower">
+        {fresh.length > 0 && <section class="fresh"><h2>{word(v, 'recent')}</h2><ul>{fresh.map((w) => <New key={w.id} view={v} work={w} />)}</ul></section>}
+        <div class="side">
+          {now && (
+            <section id="now"><h2>{word(v, 'now')}</h2><p class="when">{word(v, 'updated').replace('{date}', month(now.updated, lang))}</p>
+              <dl>{now.items.map((o) => <div key={o.label.zh}><dt>{o.label[lang]}</dt><dd>{o.text[lang]}</dd></div>)}</dl>
+            </section>
+          )}
+          {articles.length > 0 && (
+            <section class="latest"><h2>{word(v, 'writing')}</h2>
+              <ul>{latest.slice(0, LATEST).map((o) => <li key={o.id}><a href={link(v, { kind: 'article', id: o.id })}>{o.title[lang]}</a>{o.date && <small>{o.date}</small>}</li>)}</ul>
+              <p><a href={link(v, { kind: 'writing' })}>{word(v, 'allWriting')}</a></p>
+            </section>
+          )}
+          {anywhere.length > 0 && <button type="button" data-random={anywhere.join(' ')} hidden>{word(v, 'random')}</button>}
+        </div>
       </div>
     </main>
   );

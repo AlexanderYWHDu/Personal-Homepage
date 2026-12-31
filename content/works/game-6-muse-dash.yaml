@@ -16,6 +16,15 @@ links:
 note:
   zh: 歌停了，手还没停。
   en: The song has stopped. The hands haven’t.
+added: "2026-12-29"
+about:
+  - { zh: 一款节奏游戏：角色自己往前跑，敌人跟着音乐从空中和地面两路过来，你踩着拍子打掉它们，再躲开障碍。, en: "A rhythm game: your character runs along by herself while enemies arrive in time with the music, in the air and on the ground, and you hit them on the beat and dodge what’s in the way." }
+  - { zh: 只用两个键，一个管上面，一个管下面，很容易上手；多数歌有几档难度，难的那些手要快得多。, en: "There are only two buttons, one for high and one for low, so it is easy to pick up; most songs come in several difficulties, and the hard ones ask for much faster hands." }
+facts:
+  - { label: { zh: 中文名, en: Chinese title }, text: { zh: 喵斯快跑, en: "喵斯快跑 (Miaosi Kuaipao): “Miaosi” sounds like “Muse”, and “kuaipao” means “run fast”" } }
+  - { label: { zh: 制作, en: Made by }, text: { zh: 广州的 PeroPeroGames，2018 年上线时只有四个人, en: "PeroPeroGames in Guangzhou, China, a team of just four when the game came out" } }
+  - { label: { zh: 上线, en: Released }, text: { zh: 2018 年 6 月，手机；2019 年 6 月，电脑和 Switch, en: June 2018 on phones; June 2019 on computers and the Nintendo Switch } }
+  - { label: { zh: 曲目, en: Songs }, text: { zh: 基础版 70 首，加上付费内容有七百首左右, en: "70 in the base game, and about 700 with the paid add-on" } }
 talk:
   start:
     lines:

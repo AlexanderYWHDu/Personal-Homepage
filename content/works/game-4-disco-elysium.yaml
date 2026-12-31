@@ -16,6 +16,19 @@ links:
 note:
   zh: 本岛如有雷同，不是巧合。
   en: Any resemblance to this island is not a coincidence.
+added: "2026-12-29"
+plain: { zh: 一个失忆的警探，和他脑子里吵个不停的声音。, en: "A detective with no memory, and the voices in his head that won’t stop arguing." }
+about:
+  - { zh: 一部主要靠对话推进的角色扮演游戏，几乎没有传统的打斗。, en: "A role-playing game that runs almost entirely on conversation, with no combat in the usual sense." }
+  - { zh: 你扮演一个警探，宿醉之后在旅馆房间里醒来，连自己是谁都不记得，外面还有一桩命案等着他查。, en: "You play a detective who wakes up in a hostel room with a terrible hangover and no idea who he is, and there is a murder waiting for him to solve." }
+  - { zh: 他的二十四项技能就像脑子里的二十四个声音，会插话、出主意，也会互相争论。, en: "His twenty-four skills are like voices in his head: they interrupt, give advice and argue with each other." }
+  - { zh: 事情能不能办成，看你把点数加在哪些技能上，也看掷骰子的运气。, en: "Whether something works out depends on which skills you have built up, and on a roll of the dice." }
+facts:
+  - { label: { zh: 制作, en: Made by }, text: { zh: ZA/UM；主笔和主设计是爱沙尼亚小说家罗伯特·库尔维茨，这是他第一次做电子游戏, en: "ZA/UM; the lead writer and designer was the Estonian novelist Robert Kurvitz, who had never made a video game before" } }
+  - { label: { zh: 发售, en: Released }, text: { zh: 2019 年 10 月 15 日，Windows；2021 年出了全程配音的“最终剪辑版”, en: "15 October 2019 for Windows; a fully voiced edition, The Final Cut, followed in 2021" } }
+  - { label: { zh: 音乐, en: Music }, text: { zh: 英国乐队 Sea Power，当时叫 British Sea Power, en: "By the English band Sea Power, then called British Sea Power" } }
+  - { label: { zh: 中文版, en: Chinese version }, text: { zh: 2020 年 3 月加入简体中文，要翻译的英文超过一百万词, en: "Simplified Chinese was added in March 2020, a job of translating more than a million English words" } }
+  - { label: { zh: 获奖, en: Awards }, text: { zh: 2019 年 The Game Awards 拿了四个奖，是那一届最多的，其中有最佳叙事, en: "Won four prizes at The Game Awards 2019, more than any other game that year, including Best Narrative" } }
 talk:
   start:
     lines:

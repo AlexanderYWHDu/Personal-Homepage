@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { broken, pictures } from '../ashore/markdown.ts';
-import type { Bottle, Choice, Lang, Needs, Post, ShelfEntry, Site, Talk, Text, Track, Work } from './types.ts';
+import type { Bottle, Choice, Lang, Needs, Post, ShelfEntry, Site, SiteWork, Talk, Text, Track, Work } from './types.ts';
 
 const str = z.string().refine((s) => s.trim() !== '', '不能为空');
 const text = z.strictObject({ zh: str, en: str });
@@ -17,20 +17,30 @@ const node = z.strictObject({
   instead: z.array(z.strictObject({ needs, go: z.string() })).optional(),
 });
 const talk = z.record(z.string(), node).refine((t) => 'start' in t, '缺少 start 节点');
+/** A day there really is, all of it written out. */
+const day = z.string('要写全年月日，加引号，比如 "2026-12-29"').refine((s) => { const at = new Date(`${s}T00:00:00Z`); return /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(+at) && at.toISOString().startsWith(s); }, '要写全年月日，比如 "2026-12-29"');
+const rows = z.array(z.strictObject({ label: text, text })).min(1), said = z.array(text).min(1);
 const work = z.strictObject({
   id, kind: z.enum(['album', 'book', 'film', 'anime', 'project', 'game', 'paper']), room: z.string(), wall: z.string().optional(), featured: z.boolean(),
   title: text, by: z.union([str.transform((s) => ({ zh: s, en: s })), text]).optional(), year: z.number().int().optional(), image: z.string().optional(),
   links: z.array(z.strictObject({ name: str, url })).default([]), note: text, abstract: text.optional(), talk: talk.optional(),
+  added: day.optional(), plain: text.optional(), about: said.max(4, '最多四句').optional(), facts: rows.optional(), mine: text.optional(), how: said.optional(), state: said.optional(),
 }).refine((w) => w.by || w.kind === 'project' || w.kind === 'paper', { path: ['by'], message: '缺少作者，只有项目和论文可以不写' })
-  .refine((w) => w.talk || w.kind === 'paper', { path: ['talk'], message: '缺少对话，只有论文可以不写' });
+  .refine((w) => !w.how || w.kind === 'project', { path: ['how'], message: '只有项目能写' }).refine((w) => !w.state || w.kind === 'project', { path: ['state'], message: '只有项目能写' });
 const point = z.strictObject({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) });
 const value5 = z.number().int().min(1).max(5);
 const skillTable = z.array(z.strictObject({ id, stat: z.enum(['mind', 'spirit', 'body', 'hands']), name: text, cares: text, intro: text, value: value5 }));
 const statTable = z.strictObject({ mind: value5, spirit: value5, body: value5, hands: value5 });
-const itemTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));
+const itemTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text, plain: text.optional() }));
 const shelf = z.record(z.string(), z.array(z.strictObject({ name: text, image: z.string().optional() })).nullable());
+/** Whether the calendar has it. A year alone, or words, may stand; a month or a day written out has to exist. */
+function there(date?: string): boolean {
+  const [, y, m, d] = /^(\d{4})\s*[-./年]\s*(\d+)(?:\s*[-./月]\s*(\d+))?/.exec(date ?? '') ?? []; if (!y) return true;
+  const at = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d ?? 1))); return at.getUTCMonth() === Number(m) - 1 && at.getUTCDate() === Number(d ?? 1);
+}
 /** Left empty is not written. YAML reads a bare 2026.10 as the number 2026.1, so only whole years may go without quotes. */
-const date = z.union([z.string().transform((s) => s.trim() || undefined), z.number().int().transform(String), z.null().transform(() => undefined)], '日期要加引号，比如 "2026.10"').optional();
+const date = z.union([z.string().transform((s) => s.trim() || undefined), z.number().int().transform(String), z.null().transform(() => undefined)], '日期要加引号，比如 "2026.10"')
+  .refine((s) => there(s), { error: (o) => `${String(o.input)}：没有这一天` }).optional();
 const meTable = z.strictObject({ name: str, repo: url.optional(), from: text.nullish().transform((v) => v ?? undefined), date });
 const letter = {
   id, draft: z.literal(true).optional(), title: text, date,
@@ -43,14 +53,16 @@ const wallTable = z.array(z.strictObject({ id, slots: z.number().int().min(0), b
 const keeperTable = z.array(z.strictObject({ id, place: z.string(), name: text }));
 const placeTable = z.array(z.strictObject({ id, name: text, open: z.boolean(), level: z.enum(['ground', 'below']).default('ground'), over: z.string().optional(), needs: needs.optional(), before: z.strictObject({ name: text, until: needs }).optional(), walls: wallTable, key: z.string().optional(), map: point }));
 const keyTable = z.array(z.strictObject({ id, place: z.string(), name: text, memory: text }));
+const aboutTable = z.strictObject({ draft: z.literal(true).optional(), who: text.nullish().transform((v) => v ?? undefined), text });
+const nowTable = z.strictObject({ updated: day, items: z.array(z.strictObject({ label: text, text })).nullish().transform((v) => v ?? []) });
 const uiTable = z.record(z.string(), text);
 const contactTable = z.array(z.strictObject({ name: text, url: z.string().regex(/^(https?:\/\/|mailto:)/) }));
 
-/** What a paper has to say when nobody has written it a talk: its note, and the ways into it. */
-function paperTalk(w: Omit<Work, 'wall'>): Talk {
+/** What a thing has to say when nobody has written it a talk: its note, and the ways into it. */
+function plainTalk(w: Omit<Work, 'wall'>): Talk {
   const ways: Choice[] = [
     ...(w.text ? [{ zh: '读全文。', en: 'Read the whole thing.', read: true as const }] : []),
-    ...(w.links.length ? [{ zh: '去看原文。', en: 'Read the original.', links: true as const }] : []),
+    ...(w.links.length ? [w.kind === 'paper' ? { zh: '去看原文。', en: 'Read the original.', links: true as const } : { zh: '去找来看看。', en: 'Go and look it up.', links: true as const }] : []),
     { zh: '放回墙上。', en: 'Leave it on the wall.', end: true as const },
   ];
   return {
@@ -80,10 +92,11 @@ export function validate(files: Record<string, unknown>): Result {
   const places = table('places.yaml', placeTable), keys = table('keys.yaml', keyTable);
   const ui = table('ui.yaml', uiTable), contact = table('contact.yaml', contactTable);
   const me = table('me.yaml', meTable), stats = table('stats.yaml', statTable), items = table('items.yaml', itemTable);
+  const about = table('about.yaml', aboutTable), now = files['now.yaml'] == null ? null : table('now.yaml', nowTable);
   const copy = files['ashore.yaml'] == null ? {} : table('ashore.yaml', uiTable);
   const found: { file: string; bottle: Bottle }[] = [], shelves: Record<string, ShelfEntry[]> = {}, cabinets: { file: string; place: string; holds: Record<string, ShelfEntry[] | null> }[] = [];
   const written: [string, string][] = [], thoughts: Bottle[] = [], papers = new Map<string, Partial<Text>>(), unread = new Set<string>();
-  const works: Work[] = [], talks: Record<string, Talk> = {}, source: Record<string, string> = {};
+  const works: SiteWork[] = [], talks: Record<string, Talk> = {}, source: Record<string, string> = {};
 
   const inOrder = Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1));   // by file name, whatever order the disk gives
   for (const [file, data] of inOrder) if (file.startsWith('papers/')) {
@@ -118,8 +131,9 @@ export function validate(files: Record<string, unknown>): Result {
       if (works.some((o) => o.id === w.id)) { errors.push(`${file}: id 作品编号重复 ${w.id}`); continue; }
       const whole = { ...rest, ...(text ? { text } : {}) };
       for (const l of ['zh', 'en']) if (text) unread.delete(`papers/${w.id}.${l}.md`);
-      works.push(whole as Work);                                                  // the wall is filled in below, once the places are known
-      talks[`work:${w.id}`] = { ...(w.kind === 'paper' ? paperTalk(whole) : {}), ...t }; source[`work:${w.id}`] = file;
+      works.push(whole as SiteWork);                                                // the wall is filled in below, once the places are known
+      talks[`work:${w.id}`] = { ...(w.kind === 'paper' || !t ? plainTalk(whole) : {}), ...t }; source[`work:${w.id}`] = file;
+      if (!w.added) warnings.push(`${file}: 没写 added，不会出现在主页的“最近”和 RSS 里`);
       if (!w.image && w.kind !== 'paper') warnings.push(`${file}: ${w.id} 没有封面，显示占位图`);
     } else if (file.startsWith('talks/')) {
       const set = parse(file, z.record(z.string(), talk), data);
@@ -142,9 +156,11 @@ export function validate(files: Record<string, unknown>): Result {
       if (holds) cabinets.push({ file, place: file.slice('shelves/'.length).replace(/\.ya?ml$/, ''), holds });
     }
   }
+  const wordless = works.filter((w) => !w.mine).map((w) => w.id);
+  if (wordless.length) warnings.push(`works/: 这些还没写“我的话”（mine）：${wordless.join('、')}`);
   for (const file of unread) errors.push(`${file}: 没有这篇论文，works/ 里找不到对应的编号`);
   const tracks: Track[] | undefined = files['tracks.yaml'] == null ? [] : table('tracks.yaml', trackTable) as Track[] | undefined;
-  if (!skills || !keepers || !places || !keys || !ui || !contact || !me || !stats || !items || !tracks || !copy) return { errors, warnings };
+  if (!skills || !keepers || !places || !keys || !ui || !contact || !me || !stats || !items || !tracks || !copy || !about || now === undefined) return { errors, warnings };
 
   const has = (list: { id: string }[], v: string) => list.some((o) => o.id === v);
   for (const [name, list] of Object.entries({ skills, keepers, places, keys, items, tracks })) {
@@ -179,12 +195,6 @@ export function validate(files: Record<string, unknown>): Result {
     if (p.needs || !keepers.some((k) => k.place === p.id)) continue;              // outdoors, the corridor, and what lies behind a door of its own: no key is counted there
     if (!p.key) errors.push(`places.yaml: ${p.id} 开放了，但没有写 key`);
     else if (!given.has(p.key)) errors.push(`places.yaml: ${p.id} 开放了，但没有任何对话给出 ${p.key}`);
-  }
-
-  // The first thing a keeper says is also what the room's page under ashore/ opens with
-  for (const k of keepers) {
-    const start = talks[`${k.place}:keeper`]?.start;
-    if (start && places.some((p) => p.id === k.place && p.open && p.key) && !start.lines.some((l) => l.who === k.id)) errors.push(`${source[`${k.place}:keeper`]}: keeper 的 start 里要有一句${k.name.zh}（${k.id}）自己说的话`);
   }
 
   for (const k of keys) if (!given.has(k.id) && !places.some((p) => p.key === k.id)) errors.push(`keys.yaml: ${k.id} 没有任何对话给出这把钥匙`);
@@ -237,5 +247,5 @@ export function validate(files: Record<string, unknown>): Result {
   for (const { file, bottle: b } of found) checkNeeds(`${file}:`, b.needs);
   const bottles = found.map((o) => o.bottle);
   if (errors.length) return { errors, warnings };
-  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves, copy, posts: [...posts.values()] } as Site, errors, warnings };
+  return { content: { skills, keepers, places, keys, works, talks: named(talks, me.name), ui, contact, me, stats, items, bottles: named(bottles, me.name), thoughts, tracks, shelves, copy, about: named(about, me.name), ...(now?.items.length ? { now } : {}), posts: [...posts.values()] } as Site, errors, warnings };
 }

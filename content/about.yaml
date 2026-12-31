@@ -1,0 +1,21 @@
+# “关于”这一页的自我介绍，只有直接看的那一版用。草稿，改好以后删掉 draft 那一行。{name} 会换成 me.yaml 里的名字
+draft: true
+# 你是做什么的，一句。写了就出现在主页名字下面和“关于”最上面：
+# who: { zh: …, en: … }
+text:
+  zh: |
+    我是 {name}。
+
+    这里放着我喜欢的唱片、书、电影、动漫和游戏。听得最多的一张是 Lamp 的《恋人へ》。
+
+    也放着几个项目：一辆学着自己认路的小车，语言模型 GPT-2 里专门负责“这句我见过”的几个零件，还有脑脊接口。旁边是哲学课上写的论文。
+
+    以前编过曲，很久没弄了，那时候写的几首也在这里，可以直接听。
+  en: |
+    I’m {name}.
+
+    This is where I keep the records, books, films, anime and games I like. The record I’ve played most is 恋人へ, by Lamp.
+
+    There are a few projects too: a small car learning to find its own way, the few parts of the language model GPT-2 whose job is “I’ve seen this before”, and a brain–spine interface. Next to them are the essays I wrote for philosophy classes.
+
+    I used to write music. I haven’t for a long time, but the pieces from back then are here to listen to.
