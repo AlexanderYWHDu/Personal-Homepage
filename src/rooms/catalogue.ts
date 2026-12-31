@@ -8,9 +8,9 @@ import type { Mood } from './types.ts';
 const COLUMNS = 3, ROWS = 4, W = 0.21, H = 0.145, FRONT = 0.21;
 
 export function buildCatalogue(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball } = kit;
-  const oak = mat('#a9713c', { roughness: 0.55 }), face = mat('#bf8649', { roughness: 0.5 }), dark = mat('#4a2f20'), black = mat('#22201f', { roughness: 0.5 });
-  const brass = mat('#c39a4e', { roughness: 0.35, metalness: 0.5 }), card = mat('#efe5c8', { roughness: 0.8 }), rubber = mat('#7c2c35', { roughness: 0.6 });
+  const { mat, stuff, add, box, cyl, rod, ball } = kit;
+  const oak = stuff('wood', '#a9713c', { worn: 0.6, under: '#cf9d62' }), face = stuff('wood', '#bf8649', { worn: 0.8, under: '#dcae74' }), dark = stuff('wood', '#4a2f20', { worn: 0.6 }), black = stuff('iron', '#22201f', { roughness: 0.5, under: '#6f6558', stain: '#22201f', relief: 0.4 });
+  const brass = stuff('brass', '#c39a4e', { roughness: 0.35 }), card = stuff('plain', '#efe5c8', { roughness: 0.8 }), rubber = stuff('plain', '#7c2c35', { roughness: 0.6 });
   const { body, beat } = buildChassis(kit, parent);
 
   // The cabinet, a little proud at the top and bottom like a proper piece of furniture
