@@ -59,7 +59,7 @@ const uiTable = z.record(z.string(), text);
 const contactTable = z.array(z.strictObject({ name: text, url: z.string().regex(/^(https?:\/\/|mailto:)/) }));
 
 /** What a thing has to say when nobody has written it a talk: its note, and the ways into it. */
-function plainTalk(w: Omit<Work, 'wall'>): Talk {
+export function plainTalk(w: Omit<Work, 'wall'>): Talk {
   const ways: Choice[] = [
     ...(w.text ? [{ zh: '读全文。', en: 'Read the whole thing.', read: true as const }] : []),
     ...(w.links.length ? [w.kind === 'paper' ? { zh: '去看原文。', en: 'Read the original.', links: true as const } : { zh: '去找来看看。', en: 'Go and look it up.', links: true as const }] : []),
