@@ -5,9 +5,9 @@ import type { Kit, P3 } from './kit.ts';
 import type { Mood } from './types.ts';
 
 export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball, texture } = kit;
-  const steel = mat('#4d6f8c', { roughness: 0.45 }), wood = mat('#c9a878', { roughness: 0.6 }), black = mat('#22201f', { roughness: 0.5 }), brass = mat('#c39a4e', { roughness: 0.35, metalness: 0.5 });
-  const orange = mat('#dd7a2f', { roughness: 0.5 }), graphite = mat('#3a3d42'), pink = mat('#d99a95', { roughness: 0.8 });
+  const { mat, stuff, add, box, cyl, rod, ball, texture } = kit;
+  const steel = stuff('iron', '#5b81a0', { under: '#a5a9a6', stain: '#4a4038', worn: 0.45, metalness: 0.2 }), wood = stuff('wood', '#cdb48c', { under: '#8f8474', worn: 0.75 }), black = mat('#22201f', { roughness: 0.5 }), brass = stuff('brass', '#c39a4e', { worn: 0.6 });
+  const enamel = { under: '#c9bfae', stain: '#6b3f24', worn: 0.4, metalness: 0.1, relief: 0.5 }, orange = stuff('iron', '#dd7a2f', enamel), graphite = stuff('iron', '#3a3d42'), pink = stuff('cloth', '#d99a95', { under: '#5f5a5c', worn: 0.6 });      // an eraser is as grey as what it has taken off
   const { body, beat } = buildChassis(kit, parent);
 
   // The board: always the same sheet, drawn on so often that it has gone grey
@@ -30,7 +30,7 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
   const head = new THREE.Group(); head.position.set(...top); body.add(head);
   ball(head, 0.04, brass, 0, 0, 0);
   const shade = new THREE.CylinderGeometry(0.15, 0.36, 0.26, 4, 1, true); shade.rotateY(Math.PI / 4); shade.rotateX(-Math.PI / 2);   // wide end forward
-  add(head, shade, mat('#dd7a2f', { roughness: 0.5, side: THREE.DoubleSide }), 0, 0.07, 0.13);
+  add(head, shade, stuff('iron', '#dd7a2f', { ...enamel, side: THREE.DoubleSide }), 0, 0.07, 0.13);
   box(head, 0.215, 0.215, 0.03, orange, 0, 0.07, 0.005); box(head, 0.09, 0.05, 0.06, black, 0, 0.2, 0);
   for (const s of [-1, 1]) { box(head, 0.53, 0.018, 0.018, brass, 0, 0.07 + s * 0.256, 0.262); box(head, 0.018, 0.53, 0.018, brass, s * 0.256, 0.07, 0.262); }
   const glow = kit.glow({ color: '#c98f4a', emissive: '#ffd27a', emissiveIntensity: 0.25, roughness: 0.6 });
