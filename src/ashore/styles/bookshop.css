@@ -21,8 +21,8 @@ html:lang(en) .spine b { text-orientation: sideways; }
 .open-book .by { color: var(--faded); font-size: 15.5px; } .open-book .note { margin-top: 10px; }
 .card { width: 100%; table-layout: fixed; margin-top: 22px; border-collapse: collapse; background: #ead9ae; font-size: 15.5px; line-height: 1.6; box-shadow: 0 3px 10px #0005; rotate: -.4deg; }
 .card caption { padding: 8px 14px 6px; text-align: left; font-weight: 700; letter-spacing: .12em; background: #ead9ae; border-bottom: 2px solid var(--port); box-shadow: 0 3px 10px #0005; } html:lang(en) .card caption { letter-spacing: .04em; }
-.card th, .card td { padding: 7px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid #14292f38; } .card thead th { font-size: 14px; font-weight: 600; padding-block: 3px; }
-.card thead th:first-child { width: 7.4em; } .card th { border-right: 1px solid #14292f38; } .card tbody th { padding-left: 14px; border-left: 0; color: var(--c, var(--port)); } .card tr:last-child > * { border-bottom: 0; }
+.card th, .card td { padding: 7px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid #14292f38; } .card th { width: 7.6em; border-right: 1px solid #14292f38; color: #7f2114; } .card tr:last-child > * { border-bottom: 0; }
+.card .said { margin: 0; font-size: inherit; line-height: inherit; }
 
 @media (max-width: 1100px) {
   [data-room=bookshop] .desk { grid-template-columns: minmax(0, 1fr); } [data-room=bookshop] .picker { position: static; max-height: none; } html.js [data-room=bookshop] .work { scroll-margin-top: 12px; }

@@ -191,12 +191,6 @@ export function validate(files: Record<string, unknown>): Result {
     else if (!given.has(p.key)) errors.push(`places.yaml: ${p.id} 开放了，但没有任何对话给出 ${p.key}`);
   }
 
-  // The first thing a keeper says is also what the room's page under ashore/ opens with
-  for (const k of keepers) {
-    const start = talks[`${k.place}:keeper`]?.start;
-    if (start && places.some((p) => p.id === k.place && p.open && p.key) && !start.lines.some((l) => l.who === k.id)) errors.push(`${source[`${k.place}:keeper`]}: keeper 的 start 里要有一句${k.name.zh}（${k.id}）自己说的话`);
-  }
-
   for (const k of keys) if (!given.has(k.id) && !places.some((p) => p.key === k.id)) errors.push(`keys.yaml: ${k.id} 没有任何对话给出这把钥匙`);
 
   for (const o of items) if (!(`${o.place}:${o.id}` in talks)) errors.push(`items.yaml: ${o.id} 对话不存在 ${o.place}:${o.id}`);

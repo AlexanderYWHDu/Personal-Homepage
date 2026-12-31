@@ -1,19 +1,18 @@
-/* A window on an old screen, and a picture that moves in time with it. */
+/* A window on an old screen, and pictures of what the music was made with. */
 .window { background: #d5ccc0; color: var(--ink); border: 3px solid; border-color: #f4eee4 #6f675e #6f675e #f4eee4; box-shadow: 0 0 0 1px #17121f, 0 18px 44px #000b; align-self: start; }
 .window h2 { display: flex; align-items: center; margin: 3px; padding: 5px 12px; background: linear-gradient(90deg, #3b2d57, #75658f); color: #fff; font-size: 17px; line-height: 1.5; }
 .window h2::after { content: ''; margin-left: auto; width: 58px; height: 16px; background: linear-gradient(#17121f, #17121f) 4px 11px / 8px 2px, linear-gradient(#17121f, #17121f) 24px 4px / 9px 2px, conic-gradient(#0000 0 0), linear-gradient(90deg, #d5ccc0 17px, #0000 17px 20px, #d5ccc0 20px 37px, #0000 37px 41px, #d5ccc0 41px); background-repeat: no-repeat; }
 .window .inside { margin: 3px; padding: 10px 24px 14px; background: #f5efe2; border: 2px solid; border-color: #6f675e #f4eee4 #f4eee4 #6f675e; } .window :focus-visible { outline-color: var(--port); }
 .window .tracks li { padding: 9px 0; } .window .tracks b { font-size: 18px; } .window .playing b { color: #5a3a86; }
-.rest-frame { justify-self: center; align-self: start; padding: 11px; background: linear-gradient(135deg, #8b7b63, #51452f 45%, #766648 60%, #3a301f); box-shadow: 0 14px 34px #000b, inset 0 0 0 2px #0005; }
-/* Eight pictures in a row, one beat there and back, as long as in the game */
-.rest { width: 264px; height: 396px; background: #1b1622 url(/ashore/img/rest.webp) 0 0 / 800% 100%; box-shadow: inset 0 3px 10px #0008; }
-main:has(.sounding) .rest { animation: beat 2.416s steps(8) infinite; } @keyframes beat { to { background-position-x: calc(800% / 7); } }      /* of the seven widths there are to go */
+.instruments { display: grid; gap: 22px; align-content: start; }
+.instruments figure { width: 236px; padding: 10px 10px 8px; background: linear-gradient(135deg, #8b7b63, #51452f 45%, #766648 60%, #3a301f); box-shadow: 0 14px 34px #000b, inset 0 0 0 2px #0005; }
+.instruments .belonging { display: block; width: 100%; height: 178px; object-fit: cover; object-position: 50% 62%; } .instruments figcaption { margin-top: 8px; padding: 3px 10px; background: var(--tone); font-size: 15px; line-height: 1.5; }
 
 @media (min-width: 861px) {
   [data-room=composition-room] main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 34px; align-content: start; width: min(1060px, 100% - 80px); margin: 0 auto; }
   [data-room=composition-room] main > :not(.back) { grid-column: 1 / -1; width: auto; margin-inline: 0; }
-  [data-room=composition-room] main > :is(.window, .alone) { grid-column: 1; } [data-room=composition-room] main > .alone { align-self: start; } [data-room=composition-room] main > .rest-frame { grid-column: 2; }
+  [data-room=composition-room] main > :is(.window, .alone) { grid-column: 1; } [data-room=composition-room] main > .alone { align-self: start; } [data-room=composition-room] main > .instruments { grid-column: 2; }
 }
 @media (max-width: 860px) {
-  .window { width: calc(100% - 28px); margin: 0 auto; } .window .inside { padding: 6px 14px 10px; } .rest-frame { width: max-content; margin: 24px auto 0; } .rest { width: 220px; height: 330px; }
+  .window { width: calc(100% - 28px); margin: 0 auto; } .window .inside { padding: 6px 14px 10px; } .instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: calc(100% - 28px); margin: 24px auto 0; } .instruments figure { width: auto; padding: 7px; } .instruments .belonging { height: 150px; }
 }

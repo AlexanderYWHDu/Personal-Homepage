@@ -27,7 +27,7 @@ test.describe('英文浏览器', () => {
     await page.goto('/'); await expect(page.getByTestId('lang')).toHaveText('English');
   });
   test('按后退回主页，停在原来那种语言', async ({ page }) => {
-    await page.goto('/ashore/en/'); await page.goto('/ashore/record-shop/'); await button(page, '靠岸').or(page.locator('.bar .home')).first().click();
+    await page.goto('/ashore/en/'); await page.goto('/ashore/record-shop/'); await page.locator('.bar .home').click();
     await expect(page).toHaveURL(/5191\/ashore\/$/); await page.waitForTimeout(150); await expect(page).toHaveURL(/5191\/ashore\/$/);             // from inside
     await page.goto('/ashore/writing/'); await page.goBack(); await expect(page).toHaveURL(/5191\/ashore\/$/); await page.waitForTimeout(150); await expect(page).toHaveURL(/5191\/ashore\/$/);
   });
@@ -58,7 +58,7 @@ test.describe('中文浏览器，人在美国', () => {
     const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message));
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('no'); } }));
     await page.goto('/ashore/'); await button(page, 'English').first().click(); await expect(page).toHaveURL(/\/ashore\/en\/$/);
-    await page.locator('main a[href*="record-shop"]').first().click(); await expect.poll(() => at(page)).toMatch(/^\/ashore\/en\/record-shop\//);
+    await page.locator('.thing[data-room="record-shop"] .tag').click(); await expect.poll(() => at(page)).toMatch(/^\/ashore\/en\/record-shop\//);
     await page.locator('.bar .home').click(); await expect(page).toHaveURL(/\/ashore\/en\/$/); await page.reload(); await page.waitForTimeout(150); await expect(page).toHaveURL(/\/ashore\/en\/$/); expect(bad).toEqual([]);
   });
   test('从英文的游戏点过来，停在英文', async ({ page }) => {

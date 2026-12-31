@@ -82,9 +82,9 @@ for (const lang of ['zh', 'en']) test(`动力室、船长室、最后一页和�
   await choose(page, lang === 'zh' ? '翻到最后一页。' : 'Turn to the last page.'); await expect(page.getByTestId('voyage')).toBeVisible(); expect(await violations(page)).toEqual([]); await page.keyboard.press('Escape');
   await btn(page, lang === 'zh' ? '地图' : 'Map').click(); for (const i of [0, 1]) { await page.locator('.floors button').nth(i).click(); expect(await violations(page)).toEqual([]); }
 });
-for (const lang of ['', 'en/']) for (const room of ['', 'record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room', 'writing', 'writing/loop', 'writing/self-control', 'about']) test(`靠岸 ${lang}${room}`, async ({ page }) => {
-  await page.goto(`/ashore/${lang}${room && `${room}/`}`); await page.waitForTimeout(500); expect(await violations(page)).toEqual([]);
+for (const lang of ['', 'en/']) for (const room of ['', 'record-shop', 'bookshop', 'screening-room', 'workshop', 'arcade', 'contemplation', 'anime-room', 'composition-room', 'writing', 'writing/loop', 'writing/heads', 'writing/self-control', 'about']) test(`直接看 ${lang}${room}`, async ({ page }) => {
+  await page.goto(`/ashore/${lang}${room && `${room}/`}`, { referer: 'http://localhost:5191/' }); await page.waitForTimeout(500); expect(await violations(page)).toEqual([]);
 });
-for (const page_ of ['record-shop/#spare-9', 'en/record-shop/', 'screening-room/#film-1', 'bookshop/#book-3', 'en/bookshop/#book-1', 'workshop/#project-3', 'contemplation/#paper-1', 'en/contemplation/#paper-3', 'anime-room/#anime-3', 'en/anime-room/#anime-1', 'composition-room/', 'arcade/', 'en/arcade/#novel-1', 'arcade/#play-3', 'en/workshop/#project-1', 'writing/', 'writing/both/']) test(`靠岸，东西多的时候 ${page_}`, async ({ page }) => {
+for (const page_ of ['record-shop/#spare-9', 'en/record-shop/', 'screening-room/#film-1', 'bookshop/#book-3', 'en/bookshop/#book-1', 'workshop/#project-3', 'contemplation/#paper-1', 'en/contemplation/#paper-3', 'anime-room/#anime-3', 'en/anime-room/#anime-1', 'composition-room/', 'arcade/', 'en/arcade/#novel-1', 'arcade/#play-3', 'en/workshop/#project-1', 'writing/', 'writing/both/']) test(`直接看，东西多的时候 ${page_}`, async ({ page }) => {
   await page.goto(`http://localhost:5194/ashore/${page_}`); await page.waitForTimeout(500); expect(await violations(page)).toEqual([]);
 });

@@ -1,14 +1,14 @@
-// The anime room: a pile of tapes, the television one of them is in, and who sits beside it.
+// Anime: a pile of tapes, the television one of them is in, and who sits beside it.
 import { word, type View } from './Document.tsx';
-import { Belonging, Links, lot, Passage, Pick } from './parts.tsx';
+import { Belonging, FactList, Links, lot, Mine, Pick, Says, Sentences } from './parts.tsx';
 import type { Look } from './Room.tsx';
-import { byline, paperOf, passages } from './rooms.ts';
+import { byline, lead, paperOf } from './rooms.ts';
 
 const DOLL = 'kotori';
 
 function Doll({ view: v }: { view: View }) {
   const doll = v.site.items.find((o) => o.id === DOLL);
-  return doll ? <details class="doll"><summary><Belonging view={v} id={DOLL} /><b>{doll.name[v.lang]}</b></summary><p>{doll.memory[v.lang]}</p></details> : null;
+  return doll ? <figure class="doll" id={DOLL}><Belonging view={v} id={DOLL} /><figcaption><Says view={v} item={doll} /></figcaption></figure> : null;
 }
 
 export const animeRoom: Look = {
@@ -22,8 +22,9 @@ export const animeRoom: Look = {
     return (
       <div class="tv"><div class="tube">
         <div class="title-card" style={{ background: paper, color: ink }}><h2 tabIndex={-1}>{w.title[v.lang]}</h2></div>
-        <div class="credits">{w.image && <img class="cover anime" src={`${v.root}covers/${w.image}`} alt="" loading="lazy" />}<div>{by && <p class="by">{by}</p>}<p>{w.note[v.lang]}</p><Links view={v} work={w} /></div></div>
-        <section class="next-time"><h3>{word(v, 'nextTime')}</h3>{v.lang === 'zh' && <span class="lettering" lang="en" aria-hidden="true">NEXT TIME</span>}<Passage view={v} lines={passages(v.site, w).flat()} /></section>
+        <div class="credits">{w.image && <img class="cover anime" src={`${v.root}covers/${w.image}`} alt="" loading="lazy" />}<div>{by && <p class="by">{by}</p>}<p>{lead(w, v.lang)}</p><Links view={v} work={w} /></div></div>
+        {!!w.about?.length && <section class="synopsis"><h3>{word(v, 'synopsis')}</h3><Sentences view={v} list={w.about} /></section>}
+        <FactList view={v} work={w} /><Mine view={v} work={w} />
       </div></div>
     );
   },

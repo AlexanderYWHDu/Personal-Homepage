@@ -36,3 +36,4 @@ html.js .wall a[aria-current] { box-shadow: inset 0 0 0 2px #ffbf6b80; backgroun
   .sleeve, .sleeve .cover { width: 224px; height: 224px; } .disc { width: 212px; height: 212px; left: 118px; } .sleeve .cover b { font-size: 27px; }
   .wall a, .wall .cover { width: 112px; height: 112px; }
 }
+@media (max-width: 370px) { .sleeve, .sleeve .cover { width: 186px; height: 186px; } .disc { width: 176px; height: 176px; left: 98px; } .wall a, .wall .cover { width: 96px; height: 96px; } .wall .cover b { font-size: 14px; } }

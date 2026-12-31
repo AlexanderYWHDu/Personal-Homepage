@@ -26,26 +26,25 @@ test('正文开头去掉记号', () => {
   for (const o of articles(site)) for (const lang of ['', 'en/']) { const d = of(`ashore/${lang}writing/${o.id}/`); expect(d.length, o.id).toBeGreaterThan(0); expect(d.length, o.id).toBeLessThanOrEqual(161); expect(d, o.id).not.toMatch(/\*|##/); }
 });
 test('草稿页写着 noindex，改完的没有；论文没有', () => {
-  const t = { zh: '字', en: 'words' }, some = (more: object) => edit({ bottles: ['introduction', 'b'].map((id) => ({ id, title: t, body: t, ...more })), works: [{ ...site.works[0]!, id: 'essay', kind: 'paper', text: t }] }), draft = some({ draft: true }), done = some({});
+  const t = { zh: '字', en: 'words' }, some = (more: object) => edit({ bottles: [{ id: 'b', title: t, body: t, ...more }], about: { text: t, ...more }, works: [{ ...site.works[0]!, id: 'essay', kind: 'paper', text: t }] }), draft = some({ draft: true }), done = some({});
   expect(html('ashore/writing/b/', draft)).toContain('content="noindex"'); expect(html('ashore/writing/b/', done)).not.toContain('noindex'); expect(html('ashore/writing/essay/', draft)).not.toContain('noindex');
   expect(html('ashore/about/', draft)).toContain('content="noindex"'); expect(html('ashore/about/', done)).not.toContain('noindex'); expect(html('ashore/writing/', draft)).not.toContain('noindex');
 });
-test('自我介绍两只瓶子接成一篇，中间不断开，只出现在关于我', () => {
-  const half = (id: string, zh: string, en: string) => ({ id, title: { zh: `${id}标题`, en: id }, body: { zh, en } }), first = half('introduction', '我是一个', 'I am a'), rest = half('rest', '写完的人。', 'person who finished.'), both = edit({ bottles: [rest, first] }), flat = (path: string, s: Site) => html(path, s).replace(/<\/p>\s*<p>/g, '|');
-  expect(flat('ashore/about/', both)).toContain('我是一个|写完的人。'); expect(flat('ashore/en/about/', both)).toContain('I am a|person who finished.');
-  expect(pages(both, '').some((p) => /writing\/(introduction|rest|finder)\//.test(p.path))).toBe(false); expect(html('ashore/writing/', both)).not.toContain('introduction标题');
-  const one = html('ashore/about/', edit({ bottles: [first] })); expect(one).toContain('我是一个'); expect(one).not.toContain('写完的人'); expect(html('ashore/about/', edit({ bottles: [] }))).toContain(site.me.name);
-});
-test('关于我：四项、24 个技能、四件东西各有一句、联系方式、源代码', () => {
+test('关于：写的那几段、“做什么的”、四件东西的平常话、联系方式、源代码；没有技能和属性，也没有游戏里的开场白', () => {
+  const who = { zh: '做什么的', en: 'what they do' }, first = { id: 'introduction', title: { zh: '瓶子标题', en: 'bottle' }, body: { zh: '瓶子里的话', en: 'x' } }, own = edit({ about: { text: { zh: '第一段\n\n第二段', en: 'One\n\nTwo' }, who }, bottles: [first] });
+  expect(html('ashore/about/', own)).toMatch(/做什么的.*<p>第一段<\/p><p>第二段<\/p>/); expect(html('ashore/en/about/', own)).toMatch(/what they do.*<p>One<\/p><p>Two<\/p>/); expect(html('ashore/about/', own)).not.toContain('瓶子');
   for (const lang of ['zh', 'en'] as const) {
     const h = html(lang === 'zh' ? 'ashore/about/' : 'ashore/en/about/').replaceAll('&#39;', "'"), has = (s: string) => expect(h).toContain(s);
-    expect(h.match(/<details[^>]*data-skill/g)).toHaveLength(24);
-    for (const s of site.skills) { has(s.name[lang]); has(s.intro[lang]); has(s.cares[lang]); }
-    for (const o of site.items) { has(o.name[lang]); has(o.memory[lang]); has(`ashore/img/item-${o.id}.webp`); }
-    for (const o of site.contact) has(`href="${o.url}"`); has(`href="${site.me.repo}"`); for (const s of ['mind', 'spirit', 'body', 'hands']) has(site.ui[s]![lang]);
-    has(site.copy.siteText![lang].split('\n')[0]!.trim()); has(`?lang=${lang}`);
+    for (const o of site.items) { has(o.name[lang]); has(o.plain![lang]); expect(h).not.toContain(o.memory[lang]); has(`ashore/img/item-${o.id}.webp`); }
+    for (const o of site.contact) has(`href="${o.url}"`); has(`href="${site.me.repo}"`); has(site.copy.siteText![lang].trim()); has(`?lang=${lang}`); has('arcade/#rewrite'); has('workshop/#learning-ros2'); has('img/table.webp');
+    for (const s of site.skills) { expect(h).not.toContain(s.intro[lang]); expect(h).not.toContain(s.cares[lang]); }
   }
 });
+test('文章：分三类，标题下写着相关的那一件，点过去就是它；说不出相关什么的不写', () => {
+  const list = html('ashore/writing/'), en = html('ashore/en/writing/'); expect(list).toContain('>随笔</a>'); expect(list).toContain('>论文</a>'); expect(en).toContain('>Notes</a>'); expect(en).toContain('>Essays</a>'); expect(list).not.toMatch(/漂流瓶|短文/); expect(list).toContain('img/table.webp');
+  const concerns = (id: string, lang = '') => /data-concerns[^>]*>(.*?)<\/p>/.exec(html(`ashore/${lang}writing/${id}/`))?.[1];
+  expect(concerns('loop')).toMatch(/^相关： <a href="[^"]*ashore\/record-shop\/">唱片<\/a>$/); expect(concerns('heads', 'en/')).toMatch(/^Related: <a href="[^"]*workshop\/#induction-heads">Induction Heads in GPT-2 Small/); expect(concerns('kotori')).toContain('anime-room/#kotori'); expect(concerns('lately')).toBeUndefined();
+});
 test('只看哪一类，由网址末尾定；不认识的就是全部', () => {
-  const kinds = ['bottle', 'paper']; expect(['#paper', '#bottle', '', '#post', '#%E0%A4%A'].map((h) => chosen(kinds, h))).toEqual(['paper', 'bottle', '', '', '']);
+  const kinds = ['note', 'paper']; expect(['#paper', '#note', '', '#post', '#%E0%A4%A'].map((h) => chosen(kinds, h))).toEqual(['paper', 'note', '', '', '']);
 });

@@ -1,10 +1,10 @@
 // What every page is wrapped in. All of it runs while the site is being built, none of it in the browser.
 import type { ComponentChildren } from 'preact';
-import type { Lang, Site } from '../content/types.ts';
+import type { Lang, Place, Site } from '../content/types.ts';
 import { LANG_KEY, prefer } from '../state/lang.ts';
 import { SAVE_KEY } from '../state/save.ts';
 import { rooms } from './rooms.ts';
-import { pathOf, type Route } from './routes.ts';
+import { feedPath, pathOf, type Route } from './routes.ts';
 
 export interface View { site: Site; lang: Lang; route: Route; /** the way back to the root of the site */ root: string }
 export interface Head { title: string; description: string; /** from the root of the site */ picture: string; draft?: boolean; /** the one language its text is written in, if there is only one */ only?: Lang }
@@ -20,6 +20,9 @@ export function word(v: View, key: string): string {
   if (!t) throw new Error(`ashore.yaml: 缺少 ${key}`);
   return t[v.lang];
 }
+
+/** What a section is called here, wherever it comes up. In the game it is a room, with a name of its own. */
+export const sectionName = (v: View, p: Place): string => (v.site.copy[`in-${p.id}`] ?? p.name)[v.lang];
 
 export const link = (v: View, r: Route, hash = ''): string => `${v.root}${pathOf(r, v.lang)}${hash && `#${hash}`}`;
 
@@ -45,16 +48,15 @@ function settle(prefer: (kept: string | null, save: string | null, languages: re
 export const early = (home: boolean, own: Lang, root: string): string => `${READY};(${settle})(${prefer},${JSON.stringify([LANG_KEY, SAVE_KEY])},${home},"${own}","${root}","${root}${pathOf({ kind: 'home' }, otherLang(own))}")`;
 
 export function Document({ view: v, head, assets, address, children }: { view: View; head: Head; assets: Assets; address: string; children: ComponentChildren }) {
-  const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), title = word(v, 'title');
-  const front = v.route.kind === 'home', full = front ? `${title} · ${v.site.me.name}` : `${head.title} · ${title}`;
+  const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), { name } = v.site.me;
+  const front = v.route.kind === 'home', full = front ? `${name} · ${head.title}` : `${head.title} · ${name}`;
   const go = (r: Route, name: string) => <a href={link(v, r)} {...(pathOf(r, v.lang) === pathOf(v.route, v.lang) ? { 'aria-current': 'page' as const } : r.kind === 'writing' && v.route.kind === 'article' ? { 'aria-current': 'true' as const } : {})}>{name}</a>;
-  const inside = rooms(v.site).map((r) => go({ kind: 'room', id: r.place.id }, r.place.name[v.lang]));
+  const inside = rooms(v.site).map((r) => go({ kind: 'room', id: r.place.id }, sectionName(v, r.place)));
   // Written out twice, once in a row and once folded up; only one of the two is ever on show
   const more = (
     <>
-      {go({ kind: 'writing' }, word(v, 'writing'))}{go({ kind: 'about' }, word(v, 'about'))}
+      {go({ kind: 'writing' }, word(v, 'writing'))}{v.site.now && <a href={link(v, { kind: 'home' }, 'now')}>{word(v, 'now')}</a>}{go({ kind: 'about' }, word(v, 'about'))}
       <a data-other href={`${v.root}${pathOf(v.route, other)}`} lang={HTML_LANG[other]} hreflang={HTML_LANG[other]}>{word(v, 'other')}</a>
-      <a href={`${v.root}?lang=${v.lang}`}>{word(v, 'island')}</a>
     </>
   );
   return (
@@ -71,6 +73,7 @@ export function Document({ view: v, head, assets, address, children }: { view: V
         <link rel="alternate" hreflang="zh-CN" href={at('zh')} />
         <link rel="alternate" hreflang="en" href={at('en')} />
         <link rel="alternate" hreflang="x-default" href={at('en')} />
+        <link rel="alternate" type="application/rss+xml" title={`${name}: ${word(v, 'feed')}`} href={v.root + feedPath(v.lang)} />
         <meta {...{ property: 'og:type' }} content={v.route.kind === 'article' ? 'article' : 'website'} />
         <meta {...{ property: 'og:url' }} content={at(v.lang)} />
         <meta {...{ property: 'og:title' }} content={full} />
@@ -88,12 +91,16 @@ export function Document({ view: v, head, assets, address, children }: { view: V
         <a class="skip" href="#main">{word(v, 'skip')}</a>
         {!(head.only && head.only !== other) && !front && <p class="also-in"><a data-other href={`${v.root}${pathOf(v.route, other)}`} lang={HTML_LANG[other]} hreflang={HTML_LANG[other]}>{v.site.copy.alsoIn![other]}</a></p>}
         <header class="bar">
-          {/* The front page is all rooms, and says its name in large letters */}
-          {!front && <><a class="home" href={link(v, { kind: 'home' })}>{title}</a><nav class="wide" aria-label={word(v, 'rooms')}>{inside}</nav></>}
+          <a class="home" href={link(v, { kind: 'home' })} {...(front ? { 'aria-current': 'page' as const } : {})}>{name}</a>
+          <nav class="wide" aria-label={word(v, 'sections')}>{inside}</nav>
           <nav class="wide more" aria-label={word(v, 'pages')}>{more}</nav>
-          {!front && <details class="menu"><summary>{word(v, 'menu')}</summary><nav aria-label={word(v, 'menu')}>{inside}{more}</nav></details>}
+          <details class="menu"><summary>{word(v, 'menu')}</summary><nav aria-label={word(v, 'menu')}>{inside}{more}</nav></details>
         </header>
         {children}
+        <footer class="foot">
+          <a class="to-island" href={`${v.root}?lang=${v.lang}`}><img src={`${v.root}ashore/img/island.webp`} width="345" height="200" alt="" loading="lazy" /><span>{word(v, 'footIsland')} <b>{word(v, 'island')}<span aria-hidden="true"> →</span></b></span></a>
+          <nav aria-label={word(v, 'elsewhere')}><a href={v.root + feedPath(v.lang)}>RSS</a>{v.site.contact.map((o) => <a key={o.url} href={o.url} target="_blank" rel="noopener">{o.name[v.lang]}</a>)}</nav>
+        </footer>
       </body>
     </html>
   );

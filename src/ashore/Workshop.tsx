@@ -1,8 +1,8 @@
-// The workshop: plans hung on clips, and the one that is unrolled, drawn on blue.
+// Projects: plans hung on clips, and the one that is unrolled, drawn on blue.
 import { word } from './Document.tsx';
-import { Belonging, Links, Passage, Pick } from './parts.tsx';
+import { Belonging, FactList, Links, Mine, Pick, Sentences } from './parts.tsx';
 import type { Look } from './Room.tsx';
-import { byline, paperOf, parts } from './rooms.ts';
+import { byline, lead, paperOf } from './rooms.ts';
 
 /** What stands on the bench next to its plan. */
 const MODELS: Partial<Record<string, string>> = { 'learning-ros2': 'ros-car' };
@@ -20,11 +20,12 @@ export const workshop: Look = {
         <h2 tabIndex={-1}>{w.title[v.lang]}</h2>
         <div class="block">
           {model && <Belonging view={v} id={model} />}
-          <div>{by && <p class="by">{by}</p>}<p>{w.note[v.lang]}</p><Links view={v} work={w} /></div>
+          <div>{by && <p class="by">{by}</p>}<p>{lead(w, v.lang)}</p><Links view={v} work={w} /></div>
         </div>
         {/* A project may have a cover too, some day */}
         {w.image && <img class="cover project" src={`${v.root}covers/${w.image}`} alt="" loading="lazy" />}
-        <div class="views">{parts(v.site, w).map((p) => <section key={p.name}><h3>{word(v, `part-${p.name}`)}</h3><Passage view={v} lines={p.lines} /></section>)}</div>
+        <div class="views">{(['about', 'how', 'state'] as const).map((part) => !!w[part]?.length && <section key={part}><h3>{word(v, `part-${part}`)}</h3><Sentences view={v} list={w[part]} /></section>)}</div>
+        {(w.facts?.length || w.mine) && <div class="legend"><FactList view={v} work={w} /><Mine view={v} work={w} /></div>}
       </div>
     );
   },
