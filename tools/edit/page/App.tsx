@@ -47,7 +47,7 @@ export function App({ s }: { s: State }) {
       {s.broken.value.length > 0 && <p class="warn banner">有个文件写坏了，请让 Claude 看一下。别的照样能改，你没存的字也都还在。</p>}
       {s.clashes.value.length > 0 && <section class="clashes" aria-label="撞上了"><h2>这几处别人也改过，留哪个？</h2>{s.clashes.value.map((c, i) => { const where = [files[c.file] ? list.find((o) => o.key === pieceAt(files, c.file, c.path))?.title : undefined, place(files, c.file, c.path)].filter(Boolean).join(' › '); return <div class="clash" key={i} role="group" aria-label={where}><p class="where">{where}</p>
         <div><h3>你写的</h3><p>{words(files, c.file, c.path, c.mine)}</p>{c.at !== undefined && <button type="button" onClick={() => s.settle(c, 'mine')}>用我写的</button>}</div>
-        {c.at !== undefined ? <div><h3>文件里现在的</h3><p>{words(files, c.file, c.path, c.theirs)}</p><button type="button" onClick={() => s.settle(c, 'theirs')}>用现在的</button></div>
+        {c.at !== undefined ? <div><h3>那里现在的</h3><p>{words(files, c.file, c.path, c.theirs)}</p><button type="button" onClick={() => s.settle(c, 'theirs')}>用现在的</button></div>
           : <div><h3>原来那一处已经没有了</h3><p>还要的话，先把左边的字复制走，放到别处。</p><button type="button" onClick={() => s.settle(c, 'theirs')}>不用了</button></div>}</div>; })}</section>}
       {here === 'changes' ? <Changes s={s} files={files} list={list} go={go} /> : here === 'new:work' ? <NewWorkPage s={s} files={files} go={go} /> : draft ? <DraftPage key={draft} s={s} files={files} name={draft} go={go} />
         : p ? <Piece key={p.key} s={s} files={files} p={p} go={go} play={play} /> : <article class="start"><h1>想改哪里？</h1>

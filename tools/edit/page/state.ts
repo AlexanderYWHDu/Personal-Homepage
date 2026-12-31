@@ -16,8 +16,12 @@ export interface Message { text: string; bad?: true; /** takes the last step bac
 /** Every open tab keeps what it hasn’t saved under a name of its own; what a closed one left behind is taken over by the next. */
 export interface Tab { id: string; alive(): Promise<string[]> }
 export type State = ReturnType<typeof createState>;
+/** Told before a file is drawn anew; what it gives back is done once it has been. */
+type Shift = (file: string, follow: (id: string) => string | undefined, /** its name by now */ to: string) => (() => void) | void;
+/** Something to be sent off. What the browser keeps is read when it goes: another tab may have written on, or have sent it already. */
+interface Job { n: number; kept: boolean; value?: unknown; send(value: unknown): Promise<unknown> }
 
-const KEEP = 'offshore-edit:', FILES = `${KEEP}file:`, CLASH = `${KEEP}clashes:`, NOTE = `${KEEP}note:`, DRAFT = `${KEEP}draft:`;
+const KEEP = 'offshore-edit:', FILES = `${KEEP}file:`, CLASH = `${KEEP}clashes:`, NOTE = `${KEEP}note:`, DRAFT = `${KEEP}draft:`, TICK = 'translate:';
 const RULES: Record<string, Rule> = { zh: 'zh', en: 'en', name: 'one', body: 'one', length: 'length', updated: 'day', added: 'day', url: 'url', repo: 'url', year: 'year' };
 const WORDS = new Set(['zh', 'en', 'name', 'url']), MAY_GO = new Set(['about', 'facts', 'how', 'state']);
 
@@ -53,7 +57,7 @@ export function faults(file: string, base: Graph, now: Graph): Trouble[] {
   for (const [id, path] of Object.entries(paths)) {
     const v = valueOf(now, id), was = valueOf(base, id), key = path.at(-1) ?? '';
     if (v === undefined || (base.nodes[id] && v === was)) continue;
-    const rule: Rule | undefined = path.includes('body') ? (key === 'body' ? 'body' : undefined) : file.startsWith('posts/') && key === 'date' ? 'day' : file === 'stats.yaml' || (file === 'skills.yaml' && key === 'value') ? 'five' : RULES[key], zh = siblings.get(id);
+    const rule: Rule | undefined = file === 'stats.yaml' || (file === 'skills.yaml' && key === 'value') ? 'five' : path.includes('body') ? (key === 'body' ? 'body' : undefined) : file.startsWith('posts/') && key === 'date' ? 'day' : RULES[key], zh = siblings.get(id);
     const text = rule && wrong(rule, key === 'en' && zh ? String(valueOf(now, zh) ?? '') : typeof was === 'string' ? was : key === 'en' || key === 'zh' ? '' : String(v), String(v ?? ''));
     if (text) out.push({ file, id, path, text });
   }
@@ -65,33 +69,48 @@ function likeness(a: Graph, b: Graph): number {
   const words = (g: Graph) => Object.values(g.nodes).flatMap((n) => ('v' in n && typeof n.v === 'string' && n.v.trim() ? [n.v.trim()] : [])), x = words(a), y = new Set(words(b));
   return x.length ? x.filter((w) => y.has(w)).length / x.length : 0;
 }
+/** What stands now where something didn’t fit. */
+const stands = (g: Graph, c: Clash): Json | undefined => { const id = c.key === undefined ? c.at : mapOf(g, c.at)[c.key]; return id === undefined ? undefined : json(g, id); };
 const kindOf = (file: string) => file.replace(/\/.*?((\.(zh|en))?\.\w+)$/, '/*$1');
 
 export function createState(api: Api, storage: Storage | null, tab: Tab = { id: '1', alive: async () => ['1'] }) {
   const FILE = `${FILES}${tab.id}:`, CLASHES = `${CLASH}${tab.id}`;
   const files = signal<Record<string, Opened>>({}), notes = signal<Notes>({ notes: {}, translate: [], stale: [] }), drafts = signal<Record<string, Json>>({}), broken = signal<string[]>([]), pictures = signal<Loaded['pictures']>({ covers: [], posts: [] }), waiting = signal<string[]>([]);
   const problems = signal<Trouble[]>([]), clashes = signal<FileClash[]>([]), message = signal<Message | null>(null), busy = signal(false), renamed = signal<Record<string, string>>({});
-  let shifted: ((file: string, follow: (id: string) => string | undefined, /** its name by now */ to: string) => void) | undefined;
+  let shifted: Shift | undefined, after: (() => void)[] | undefined;
   const dirty: ReadonlySignal<string[]> = computed(() => Object.entries(files.value).filter(([n, f]) => f.base !== f.now || awaits(n, f)).map(([n]) => n));
   /** A work can have named its cover long before there was one; then nothing in the file changes when it comes. */
   const awaits = (n: string, f: Opened) => waiting.value.length > 0 && n.startsWith('works/') && waiting.value.includes(String(valueOf(f.now, mapOf(f.now, f.now.root).image)));
   let count = 0, full = false, chain: Promise<unknown> = Promise.resolve(), timer: ReturnType<typeof setTimeout> | undefined;
-  const later = new Map<string, () => Promise<unknown>>(), start = Date.now().toString(36);
+  const later = new Map<string, Job>(), arrived = new Map<string, number>(), start = Date.now().toString(36);
+  let jobs = 0, sendings = 0;
   const name = () => `+${start}-${++count}`;
 
-  function keep(key: string, value: unknown): void {
-    try { if (value === undefined) storage?.removeItem(key); else storage?.setItem(key, JSON.stringify(value)); } catch { if (!full) { full = true; message.value = { bad: true, text: '浏览器存不下草稿了。写的字还在这一页上，先存一次，别关掉。' }; } }
+  /** False if the browser can’t. */
+  function keep(key: string, value: unknown): boolean {
+    try { if (value === undefined) storage?.removeItem(key); else storage?.setItem(key, JSON.stringify(value)); return !!storage; } catch { if (!full) { full = true; message.value = { bad: true, text: '浏览器存不下草稿了。写的字还在这一页上，先存一次，别关掉。' }; } return false; }
   }
   const kept = <T>(key: string): T | undefined => { try { const v = storage?.getItem(key); return v ? JSON.parse(v) as T : undefined; } catch { return undefined; } };
   const keptUnder = (prefix: string) => { const out: string[] = []; try { for (let i = 0; i < (storage?.length ?? 0); i++) { const k = storage!.key(i)!; if (k.startsWith(prefix)) out.push(k); } } catch { /* nothing to be had */ } return out; };
 
   function put(file: string, f: Opened): void {
-    const same = f.now === f.base || !diff(f.base, f.now).length, o = same ? { ...f, now: f.base } : f;
-    files.value = { ...files.value, [file]: o };
-    keep(FILE + file, same ? undefined : o);
+    const same = f.now === f.base || !diff(f.base, f.now).length;
+    files.value = { ...files.value, [file]: same ? { ...f, now: f.base } : f };
+    if (clashes.value.some((c) => c.file === file)) setClashes(clashes.value); else hold(file);
   }
+  /** What hasn’t been saved, and what a clash points into: without it nobody could tell later where that has gone. */
+  function hold(file: string): void { const f = files.value[file]; if (f) keep(FILE + file, f.base === f.now && !clashes.value.some((c) => c.file === file && c.at !== undefined) ? undefined : f); }
   const addClashes = (file: string, list: Clash[]) => { if (list.length) setClashes([...clashes.value, ...list.map((c) => ({ ...c, file }))]); };
-  const setClashes = (list: FileClash[]) => { clashes.value = list; keep(CLASHES, list.length ? list : undefined); };
+  /** Beside the words that didn’t fit there is always what stands in their place now. */
+  function setClashes(list: FileClash[]): void {
+    const about = new Set([...clashes.value, ...list].map((c) => c.file)), paths = new Map([...about].flatMap((n) => (files.value[n] ? [[n, pathsOf(files.value[n]!.now)] as const] : [])));
+    clashes.value = list.map((c) => { const home = c.at === undefined ? undefined : paths.get(c.file)?.[c.at]; if (!home) return c; const theirs = stands(files.value[c.file]!.now, c), path = [...home, ...(c.key === undefined ? [] : [c.key])]; return alike(theirs, c.theirs) && alike(path, c.path) ? c : { ...c, theirs, path }; });
+    keep(CLASHES, list.length ? clashes.value : undefined); about.forEach(hold);
+  }
+  /** The same clash in a file that has been read anew. */
+  function moved({ at: from, ...c }: FileClash, follow: (id: string) => string | undefined, file = c.file): FileClash { const to = from === undefined ? undefined : follow(from); return { ...c, file, ...(to === undefined ? {} : { at: to }) }; }
+  /** The cursor is looked for before anything is drawn and put back after. */
+  function along(file: string, follow: (id: string) => string | undefined, to: string, change: () => void): void { const then = shifted?.(file, follow, to); change(); if (then) { if (after) after.push(then); else then(); } }
 
   /** A file as it is on the disk by now, with what has been changed here brought over. False if something didn’t fit. */
   function take(file: string, print: string, graph: Graph, mine?: { base: Graph; now: Graph }): boolean {
@@ -99,9 +118,10 @@ export function createState(api: Api, storage: Storage | null, tab: Tab = { id: 
     let same: Map<string, string> | undefined;
     const follow = r?.follow ?? ((id: string) => (same ??= old ? matching(old, graph) : new Map()).get(id));
     if (was && was.print !== print && message.value?.file === file) message.value = null;                     // it would take back what somebody else has written since
-    if (clashes.value.some((c) => c.file === file && c.at !== undefined) && old) setClashes(clashes.value.map((c) => { if (c.file !== file || c.at === undefined) return c; const { at: from, ...rest } = c, to = follow(from); return to === undefined ? rest : { ...rest, at: to }; }));
-    put(file, { print, base: graph, now: r?.now ?? graph }); if (r) addClashes(file, r.clashes);
-    shifted?.(file, follow, file);
+    along(file, follow, file, () => {
+      if (old) clashes.value = clashes.value.map((c) => (c.file === file ? moved(c, follow) : c));
+      put(file, { print, base: graph, now: r?.now ?? graph }); if (r) addClashes(file, r.clashes);
+    });
     return !r?.clashes.length;
   }
   /** Where a file that isn’t there any more has gone: to one of its kind that is new here and says mostly the same. */
@@ -109,44 +129,69 @@ export function createState(api: Api, storage: Storage | null, tab: Tab = { id: 
     const [best] = Object.entries(l.files).filter(([n]) => !known.includes(n) && kindOf(n) === kindOf(file)).map(([n, f]) => [n, likeness(says, f.graph)] as const).sort((a, b) => b[1] - a[1]);
     return best && best[1] >= 0.5 ? best[0] : undefined;
   }
-  /** Words for a file that has gone: they go along to its new name, or are shown to be saved by hand. */
-  function gone(file: string, f: Opened, to: string | undefined): void {
-    keep(FILE + file, undefined);
-    if (to !== undefined) { renamed.value = { ...renamed.value, [file]: to }; setClashes(clashes.value.map((c) => (c.file === file ? { ...c, file: to } : c))); const t = files.value[to]!, r = carry(f.base, f.now, t.now); put(to, { ...t, now: r.now }); addClashes(to, r.clashes); shifted?.(file, r.follow, to); return; }
-    if (f.base === f.now) return;
+  /** Words for a file that has gone: they go along to its new name, or are shown to be saved by hand. Says how to find them there. */
+  function gone(file: string, f: Opened, to: string | undefined): ((id: string) => string | undefined) | undefined {
+    keep(FILE + file, undefined); if (message.value?.file === file) message.value = null;
+    if (to !== undefined) {
+      const t = files.value[to]!, r = carry(f.base, f.now, t.now);
+      along(file, r.follow, to, () => { renamed.value = { ...renamed.value, [file]: to }; clashes.value = clashes.value.map((c) => (c.file === file ? moved(c, r.follow, to) : c)); put(to, { ...t, now: r.now }); addClashes(to, r.clashes); });
+      return r.follow;
+    }
+    if (clashes.value.some((c) => c.file === file)) setClashes(clashes.value.map((c) => (c.file === file ? moved(c, () => undefined) : c)));
+    if (f.base === f.now) return undefined;
     const paths = pathsOf(f.now), was = pathsOf(f.base);
     addClashes(file, diff(f.base, f.now).flatMap((op): Clash[] => {
       if ('set' in op) return [{ path: paths[op.set] ?? was[op.set]!, was: valueOf(f.base, op.set)!, mine: op.to }];
       if ('put' in op) return op.to === undefined ? [] : [{ path: [...(paths[op.put] ?? was[op.put]!), op.key], mine: op.to }];
       return [{ path: paths[op.list] ?? was[op.list]!, mine: json(f.now, op.list) }];
     }));
+    return undefined;
   }
   /** All at once: half of it would show a page whose file has gone and not where to. */
-  const adopt = (l: Loaded, first: boolean): void => batch(() => {
-    const next = { ...files.value };
-    const lost = Object.entries(first ? Object.fromEntries(keptUnder(FILE).map((k) => [k.slice(FILE.length), kept<Opened>(k)!])) : next).filter(([n, f]) => f && !l.files[n] && !l.broken.includes(n)), known = first ? [] : Object.keys(files.value);
+  function adopt(l: Loaded, first: boolean): void {
+    const then: (() => void)[] = after = [];
+    try { batch(() => adoptAll(l, first)); } finally { after = undefined; }
+    for (const f of then) f();
+  }
+  function adoptAll(l: Loaded, first: boolean): void {
+    // What couldn’t be read when the page was opened is still only in the browser
+    const next = { ...files.value }, all = { ...Object.fromEntries(keptUnder(FILE).map((k) => [k.slice(FILE.length), k] as const).filter(([n]) => !next[n]).map(([n, k]) => [n, kept<Opened>(k)!])), ...next };
+    const lost = Object.entries(all).filter(([n, f]) => f && !l.files[n] && !l.broken.includes(n)), known = first ? [] : Object.keys(next);
     for (const [n] of lost) delete next[n];
     files.value = next; broken.value = l.broken; pictures.value = l.pictures; waiting.value = l.waiting;
     for (const [n, f] of Object.entries(l.files)) {
-      const here = first ? kept<Opened>(FILE + n) : files.value[n];
-      if (here && here.print === f.print) { if (first) put(n, { ...here, base: f.graph }); } else take(n, f.print, f.graph, here);
+      const here = all[n];
+      if (here && here.print === f.print) { if (!next[n]) put(n, { ...here, base: f.graph }); } else take(n, f.print, f.graph, here);
     }
     for (const [n, f] of lost) gone(n, f, heir(n, f.base, l, known));
-    notes.value = { ...l.notes, notes: { ...l.notes.notes } }; drafts.value = { ...l.drafts };
+    // Notes that can’t be read say nothing about what they were; and what is still to be sent counts more than what was read
+    const mine = notes.value, theirs = !first && l.broken.includes('notes.json') ? mine : l.notes, ticks = [...later].filter(([k]) => k.startsWith(TICK));
+    notes.value = { notes: { ...theirs.notes }, stale: later.has('stale') ? mine.stale : theirs.stale, translate: [...theirs.translate.filter((p) => !ticks.some(([k]) => k === TICK + p)), ...ticks.filter(([, j]) => j.value).map(([k]) => k.slice(TICK.length))] };
+    drafts.value = { ...l.drafts };
     // Written here but never sent off
+    for (const [k, j] of [...later]) if (!j.kept) { if (k.startsWith(NOTE)) note(k.slice(NOTE.length), j.value as string); else if (k.startsWith(DRAFT)) draft(k.slice(DRAFT.length), (j.value as { v: Json | null }).v); }
     for (const k of keptUnder(NOTE)) note(k.slice(NOTE.length), kept<string>(k) ?? '');
     for (const k of keptUnder(DRAFT)) draft(k.slice(DRAFT.length), kept<{ v: Json | null }>(k)?.v ?? null);
-  });
+  }
 
   /** What tabs that have been closed never saved. */
   async function inherit(l: Loaded): Promise<void> {
-    const alive = new Set([...await tab.alive(), tab.id]), left = (prefix: string) => keptUnder(prefix).filter((k) => !alive.has(k.slice(prefix.length).split(':')[0]!));
-    for (const k of left(FILES)) {
-      const n = k.slice(FILES.length).replace(/^[^:]*:/, ''), theirs = kept<Opened>(k), f = files.value[n];
-      if (theirs && f) { const r = theirs.print === f.print && f.base === f.now ? { now: theirs.now, clashes: [] } : carry(theirs.base, theirs.now, f.now); put(n, { ...f, now: r.now }); addClashes(n, r.clashes); } else if (theirs) gone(n, theirs, heir(n, theirs.base, l));
+    const alive = new Set([...await tab.alive(), tab.id]), left = (prefix: string) => keptUnder(prefix).flatMap((k) => { const [, id, n = ''] = /^([^:]*):?(.*)$/s.exec(k.slice(prefix.length))!; return alive.has(id!) ? [] : [{ k, id: id!, n }]; });
+    const been = new Map<string, { to: string; follow?: ((id: string) => string | undefined) | undefined }>(), wait = new Set<string>();
+    for (const { k, id, n } of left(FILES)) {
+      const theirs = kept<Opened>(k), f = files.value[n], own = `${id}:${n}`;
+      if (theirs && l.broken.includes(n)) { if (kept(FILE + n)) { wait.add(own); continue; } keep(FILE + n, theirs); been.set(own, { to: n, follow: (i) => i }); }      // until it can be read again
+      else if (theirs && f) {
+        const plain = theirs.print === f.print && f.base === f.now, r = plain ? { now: theirs.now, clashes: [], follow: (i: string) => i } : carry(theirs.base, theirs.now, f.now);
+        put(n, { ...f, now: r.now }); addClashes(n, r.clashes); been.set(own, { to: n, follow: r.follow });
+      } else if (theirs) { const to = heir(n, theirs.base, l); been.set(own, { to: to ?? n, follow: gone(n, theirs, to) }); }
       keep(k, undefined);
     }
-    for (const k of left(CLASH)) { setClashes([...clashes.value, ...kept<FileClash[]>(k) ?? []]); keep(k, undefined); }
+    for (const { k, id } of left(CLASH)) {
+      const all = kept<FileClash[]>(k) ?? [], rest = all.filter((c) => wait.has(`${id}:${c.file}`));
+      setClashes([...clashes.value, ...all.filter((c) => !rest.includes(c)).map((c) => { const b = been.get(`${id}:${c.file}`); return moved(c, b?.follow ?? (() => undefined), b?.to); })]);
+      keep(k, rest.length ? rest : undefined);
+    }
   }
 
   /** Every change to a file goes through here. Two languages of one post share what stands above the text. */
@@ -186,23 +231,31 @@ export function createState(api: Api, storage: Storage | null, tab: Tab = { id: 
 
   function flush(): Promise<unknown> {
     clearTimeout(timer); timer = undefined;
-    const now = [...later]; later.clear();
-    for (const [k, send] of now) chain = chain.then(() => send().then(() => { if (!later.has(k)) keep(k, undefined); }, () => { if (!later.has(k)) later.set(k, send); }));                 // it goes along next time
+    const now = [...later]; later.clear(); if (now.length) sendings++;
+    for (const [k, job] of now) chain = chain.then(async () => {
+      if ((arrived.get(k) ?? 0) > job.n) return;                          // something newer has got through meanwhile
+      const raw = job.kept ? storage?.getItem(k) ?? undefined : undefined;
+      if (job.kept && raw === undefined) return;                          // another tab has sent it
+      try { await job.send(raw === undefined ? job.value : JSON.parse(raw)); } catch { if ((later.get(k)?.n ?? 0) < job.n) later.set(k, job); return; }       // it goes along next time
+      arrived.set(k, job.n); if ((later.get(k)?.n ?? Infinity) < job.n) later.delete(k);
+      if (!later.has(k) && (!job.kept || storage?.getItem(k) === raw)) keep(k, undefined);
+    });
     return chain;
   }
-  const soon = (key: string, value: unknown, send: () => Promise<unknown>) => { keep(key, value); later.set(key, send); clearTimeout(timer); timer = setTimeout(() => void flush(), 400); };
+  const queue = (key: string, job: Omit<Job, 'n'>) => { later.set(key, { ...job, n: ++jobs }); };
+  const soon = (key: string, value: unknown, send: Job['send']) => { queue(key, { kept: keep(key, value), value, send }); clearTimeout(timer); timer = setTimeout(() => void flush(), 400); };
   function note(piece: string, text: string): void {
     const { [piece]: _, ...rest } = notes.value.notes; notes.value = { ...notes.value, notes: text.trim() ? { ...rest, [piece]: text } : rest };
-    soon(NOTE + piece, text, () => api.note(piece, text));
+    soon(NOTE + piece, text, (v) => api.note(piece, v as string));
   }
   function draft(key: string, value: Json | null): void {
     const { [key]: _, ...rest } = drafts.value; drafts.value = value === null ? rest : { ...rest, [key]: value };
-    soon(DRAFT + key, { v: value }, () => api.draft(key, value));
+    soon(DRAFT + key, { v: value }, (o) => api.draft(key, (o as { v: Json | null }).v));
   }
 
   async function save(more: Partial<Pick<Save, 'create' | 'drafts'>> = {}): Promise<boolean> {
     if (busy.value) return false;
-    busy.value = true;
+    busy.value = true; sendings++;
     try {
       for (let tries = 0; ; tries++) {
         for (const n of dirty.value) { const f = files.value[n]!; put(n, { ...f, now: ready(f.base, f.now) }); }
@@ -249,7 +302,13 @@ export function createState(api: Api, storage: Storage | null, tab: Tab = { id: 
     files, notes, drafts, broken, pictures, dirty, problems, clashes, message, busy, renamed, note, draft, save, name,
     async load() { clashes.value = kept<FileClash[]>(CLASHES) ?? []; const l = await api.all(); adopt(l, true); await inherit(l); },
     /** Looks whether anybody else has changed something meanwhile. */
-    async refresh() { if (busy.value) return; try { const l = await api.all(); if (!busy.value) adopt(l, false); if (later.size) void flush(); } catch { /* it will say so when it can’t save */ } },
+    async refresh() {
+      if (busy.value) return;
+      try {
+        // What is sent while it is being read isn’t in it yet
+        for (let i = 0; i < 4; i++) { await flush(); const n = sendings, l = await api.all(); if (busy.value) return; if (n === sendings) { adopt(l, false); return; } }
+      } catch { /* it will say so when it can’t save */ }
+    },
     /** The words of one box. */
     set(file: string, id: string, value: Scalar) { edit(file, (g) => { g.nodes[id] = { v: value }; }); },
     /** A field of its own; undefined takes it away. */
@@ -263,24 +322,27 @@ export function createState(api: Api, storage: Storage | null, tab: Tab = { id: 
     /** Puts a whole file back to something else. */
     swap(file: string, now: Graph) { edit(file, (g) => { g.nodes = { ...now.nodes }; }); },
     settle(c: FileClash, keepWhich: 'mine' | 'theirs') {
-      if (keepWhich === 'mine') {
-        const g = files.value[c.file]?.now, n = c.at === undefined ? undefined : g?.nodes[c.at], id = c.key === undefined ? c.at : n && 'map' in n ? n.map[c.key] : undefined;
-        if (!g || !n) { message.value = { bad: true, text: '原来那一处已经没有了，放不回去。把字复制走，自己找个地方写。' }; return; }
-        // Only over what was shown beside it, never over whatever may stand there by now
-        if (!near(id === undefined ? undefined : json(g, id), c.theirs)) { message.value = { bad: true, text: '那一处后来又变了，没有替换。要用就把字复制过去。' }; return; }
-        edit(c.file, (x) => {
-          if (c.key !== undefined) setField(x, c.at!, c.key, c.mine);
-          else if (Array.isArray(c.mine)) { const free = [...seqOf(x, c.at)]; x.nodes[c.at!] = { seq: c.mine.map((v) => { const i = free.findIndex((o) => alike(json(x, o), v)); return i < 0 ? plant(x, v, name) : free.splice(i, 1)[0]!; }) }; }      // what is still the same stays shared
-          else x.nodes[c.at!] = { v: c.mine as Scalar };
-        });
-      }
-      setClashes(clashes.value.filter((o) => o !== c));
+      if (!clashes.value.includes(c)) return;
+      const rest = clashes.value.filter((o) => o !== c), g = files.value[c.file]?.now;
+      const said = (text: string) => { message.value = { text, file: c.file, undo: () => { const f = files.value[c.file]; if (f && g) put(c.file, { ...f, now: g }); setClashes([...clashes.value, c]); message.value = null; } }; };
+      if (keepWhich === 'theirs') { setClashes(rest); said('你写的那份不要了'); return; }
+      // A line that has been taken out is still known, but nobody would see what is written there
+      if (!g || c.at === undefined || !pathsOf(g)[c.at]) { message.value = { bad: true, text: '原来那一处已经没有了，放不回去。把字复制走，自己找个地方写。' }; return; }
+      // Only over what was shown beside it, never over whatever may stand there by now
+      if (!near(stands(g, c), c.theirs)) { message.value = { bad: true, text: '那一处后来又变了，没有替换。要用就把字复制过去。' }; return; }
+      setClashes(rest);
+      edit(c.file, (x) => {
+        if (c.key !== undefined) setField(x, c.at!, c.key, c.mine);
+        else if (Array.isArray(c.mine)) { const free = [...seqOf(x, c.at)]; x.nodes[c.at!] = { seq: c.mine.map((v) => { const i = free.findIndex((o) => alike(json(x, o), v)); return i < 0 ? plant(x, v, name) : free.splice(i, 1)[0]!; }) }; }      // what is still the same stays shared
+        else x.nodes[c.at!] = { v: c.mine as Scalar };
+      });
+      said('换成你写的了，还没保存');
     },
     /** The English is fine as it is. */
-    settled(file: string, zh: string, en: string) { const post = (f: string) => (f.startsWith('posts/') ? f.replace(/\.(zh|en)\.md$/, '') : f); notes.value = { ...notes.value, stale: notes.value.stale.filter((s) => !(post(s.file) === post(file) && s.zh === zh.trimEnd() && s.en === en.trimEnd())) }; later.set('stale', () => api.stale(notes.value.stale)); void flush(); },
-    translate(piece: string, on: boolean) { notes.value = { ...notes.value, translate: [...notes.value.translate.filter((p) => p !== piece), ...(on ? [piece] : [])] }; later.set(`translate:${piece}`, () => api.translate(piece, on)); void flush(); },
-    /** Calls back whenever a file has been read anew, so that the cursor can go where its line has gone. */
-    onShift(f: NonNullable<typeof shifted>) { shifted = f; },
+    settled(file: string, zh: string, en: string) { const post = (f: string) => (f.startsWith('posts/') ? f.replace(/\.(zh|en)\.md$/, '') : f); notes.value = { ...notes.value, stale: notes.value.stale.filter((s) => !(post(s.file) === post(file) && s.zh === zh.trimEnd() && s.en === en.trimEnd())) }; queue('stale', { kept: false, send: () => api.stale(notes.value.stale) }); void flush(); },
+    translate(piece: string, on: boolean) { notes.value = { ...notes.value, translate: [...notes.value.translate.filter((p) => p !== piece), ...(on ? [piece] : [])] }; queue(TICK + piece, { kept: false, value: on, send: () => api.translate(piece, on) }); void flush(); },
+    /** Asks whenever a file has been read anew, so that the cursor can go where its line has gone. */
+    onShift(f: Shift) { shifted = f; },
     /** Until everything has been sent off. */
     idle: () => flush(),
   };

@@ -113,3 +113,9 @@ test('文章文件夹里混进了别的东西：照样打得开，说一声', ()
 test('说不清的错，不把英文原话搬出来', async () => {
   const s = await store().save({ files: [change('contact.yaml', ['0', 'url'], 'x')], create: [] }); expect('errors' in s && s.errors[0]!.text).toMatch(/^[^a-zA-Z]*Claude[^a-zA-Z]*$/);
 });
+test('留言文件只是一时被占着：等一等；等不到就报错，不把好好的文件当坏的挪走', () => {
+  const s = store(); s.note('me', '甲'); s.stale([{ file: B, was: '甲', zh: '乙', en: 'x' }]); const slip = join(root, '.edits/notes.json'), was = readFileSync(slip, 'utf8'), aside = () => readdirSync(join(root, '.edits')).filter((f) => f.startsWith('notes-broken'));
+  const read = (times: number) => { let n = 0; return store({ rename: renameSync, read: (f) => { if (f === slip && n++ < times) throw Object.assign(new Error('EBUSY: resource busy'), { code: 'EBUSY' }); return readFileSync(f, 'utf8'); } }); };
+  read(2).note('now', '乙'); expect(store().load().notes).toMatchObject({ notes: { me: '甲', now: '乙' }, stale: [{ zh: '乙' }] }); expect(aside()).toEqual([]); expect(read(2).load().broken).toEqual([]);
+  expect(() => read(99).note('about', '丙')).toThrow(/占用/); expect(() => read(99).load()).toThrow(/占用/); expect(aside()).toEqual([]); expect(JSON.parse(readFileSync(slip, 'utf8')).notes).toEqual({ ...JSON.parse(was).notes, now: '乙' });
+});

@@ -19,16 +19,19 @@ export function focusSoon(selector: string, pick?: string, tries = 20): void {
 export function keepCursor(s: State): void {
   s.onShift((file, follow, to) => {
     const el = document.activeElement, cell = el instanceof HTMLTextAreaElement ? el.dataset.cell : undefined;
-    if (!(el instanceof HTMLTextAreaElement) || !cell?.startsWith(`${file}|`)) return;
-    const id = follow(cell.slice(file.length + 1)), from = el.selectionStart, till = el.selectionEnd;
-    queueMicrotask(() => {                                                     // once it has been drawn
-      const next = id === undefined ? null : document.querySelector<HTMLTextAreaElement>(cellAt(to, id));
+    if (!(el instanceof HTMLTextAreaElement) || !cell?.startsWith(`${file}|`)) return undefined;
+    const id = follow(cell.slice(file.length + 1)), from = el.selectionStart, till = el.selectionEnd, part = partOf(el);
+    return () => queueMicrotask(() => {                                        // once it has been drawn
+      // What is shared stands in several passages: the one the cursor is in comes first
+      const all = id === undefined ? [] : [...document.querySelectorAll<HTMLTextAreaElement>(cellAt(to, id))], next = all.find((o) => o === el) ?? all.find((o) => partOf(o) === part) ?? all[0];
       if (!next) { el.blur(); return; }                                       // better nowhere than in somebody else’s line
-      if (next === document.activeElement) return;
-      next.focus({ preventScroll: true }); next.setSelectionRange(from, till); next.scrollIntoView({ block: 'nearest' });
+      if (next !== document.activeElement) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest' }); }
+      if (next.selectionStart !== from || next.selectionEnd !== till) next.setSelectionRange(from, till);
     });
   });
 }
+/** The passage something stands in, as the beginning of a selector; nothing outside of a conversation. */
+const partOf = (el: Element): string => { const id = el.closest('.passage')?.id; return id ? `#${CSS.escape(id)} ` : ''; };
 export const cellAt = (file: string, id: string) => `[data-cell="${CSS.escape(`${file}|${id}`)}"]`;
 /** The first box of something: where to begin writing in what has just been added. */
 export function firstBox(g: Graph, id: string): string { const m = mapOf(g, id), next = m.zh ?? Object.values(m).find((c) => !('v' in g.nodes[c]!)) ?? Object.values(m)[0]; return next === undefined || next === id ? id : firstBox(g, next); }
@@ -91,14 +94,14 @@ function Cover({ s, file, at, spec, title }: { s: State; file: string; at: strin
 /** Up, down and away, for one entry of a list. `what` is what it is called. */
 export function Tools({ s, file, list, index, count, what, keep, onGone }: { s: State; file: string; list: string; index: number; count: number; what: string; /** why it can’t go */ keep?: string; onGone?(): void }) {
   // The cursor goes along, to the same button; at either end that one is off, so to the other
-  const go = (to: number, way: 'up' | 'down') => { s.move(file, list, index, to); focusSoon(`[data-tool="${CSS.escape(`${file}|${list}|${to}|${to === 0 ? 'down' : to === count - 1 ? 'up' : way}`)}"]`); };
+  const go = (part: string, to: number, way: 'up' | 'down') => { s.move(file, list, index, to); focusSoon(`${part}[data-tool="${CSS.escape(`${file}|${list}|${to}|${to === 0 ? 'down' : to === count - 1 ? 'up' : way}`)}"]`); };
   /** Then to the one before it, or to the button that brings it back. */
-  const gone = () => { if (onGone) onGone(); else s.remove(file, list, index, `一${what}`); const near = Math.max(0, Math.min(index, count - 2)); focusSoon(count > 1 ? `[data-tool="${CSS.escape(`${file}|${list}|${near}|gone`)}"]:not(:disabled), .message button` : '.message button'); };
+  const gone = (part: string) => { if (onGone) onGone(); else s.remove(file, list, index, `一${what}`); const near = Math.max(0, Math.min(index, count - 2)); focusSoon(count > 1 ? `${part}[data-tool="${CSS.escape(`${file}|${list}|${near}|gone`)}"]:not(:disabled), .message button` : '.message button'); };
   const tool = (way: string) => ({ type: 'button' as const, 'data-tool': `${file}|${list}|${index}|${way}` });
   return <span class="tools">
-    <button {...tool('up')} disabled={index === 0} aria-label={`第 ${index + 1} ${what}，上移`} title="上移" onClick={() => go(index - 1, 'up')}>↑</button>
-    <button {...tool('down')} disabled={index === count - 1} aria-label={`第 ${index + 1} ${what}，下移`} title="下移" onClick={() => go(index + 1, 'down')}>↓</button>
-    <button {...tool('gone')} disabled={!!keep} aria-label={`删掉第 ${index + 1} ${what}`} title={keep ?? '删掉'} onClick={gone}>删</button>
+    <button {...tool('up')} disabled={index === 0} aria-label={`第 ${index + 1} ${what}，上移`} title="上移" onClick={(e) => go(partOf(e.currentTarget), index - 1, 'up')}>↑</button>
+    <button {...tool('down')} disabled={index === count - 1} aria-label={`第 ${index + 1} ${what}，下移`} title="下移" onClick={(e) => go(partOf(e.currentTarget), index + 1, 'down')}>↓</button>
+    <button {...tool('gone')} disabled={!!keep} aria-label={`删掉第 ${index + 1} ${what}`} title={keep ?? '删掉'} onClick={(e) => gone(partOf(e.currentTarget))}>删</button>
   </span>;
 }
 

@@ -1,4 +1,4 @@
-import { json, mapOf, plant, seqOf, valueOf, type Graph, type Json } from '../graph.ts';
+import { alike, json, mapOf, plant, seqOf, valueOf, type Graph, type Json } from '../graph.ts';
 import { homes, passages, talkId, type Home, type Passage } from '../talks.ts';
 import { effectText, needsText, nameOf, type Files } from '../words.ts';
 import { cellAt, firstBox, focusSoon, now, Pair, Tools } from './Field.tsx';
@@ -31,6 +31,8 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
   const begin = () => { const start = list.find((p) => p.name === 'start')!.generated!; s.put(file, g.root, root, { start }); focusSoon(`#${passageId('start')} textarea`); };
   const goto = (name: string) => focusSoon(`#${CSS.escape(passageId(name))}`);
 
+  /** Ways to say goodbye that others in this conversation already have, and one for when there is none. */
+  const byes = (x: Graph, from: string[], but?: string): Json[] => [...from.flatMap((n) => seqOf(x, mapOf(x, n).choices)).filter((c) => c !== but && Object.keys(mapOf(x, c)).sort().join() === 'en,end,zh' && zhOf(x, c).trim()).map((c) => json(x, c)), { zh: '先这样。', en: 'That’s all for now.', end: true }];
   /** Leads a choice somewhere else; to a passage made on the spot if asked for. */
   const lead = (shared: string, to: string, p: Passage, i: number) => {
     let name = to;
@@ -43,8 +45,7 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
       if (to === NEW) {
         for (let i = 1; name === NEW || nodes[name]; i++) name = `more-${i}`;
         const spoken = Object.values(nodes).flatMap((n) => seqOf(x, mapOf(x, n).lines)).map((l) => String(valueOf(x, mapOf(x, l).who))), keepers = files['keepers.yaml'], who = spoken.find((w) => w !== 'you' && keepers && seqOf(keepers, keepers.root).some((k) => valueOf(keepers, mapOf(keepers, k).id) === w)) ?? 'narr';
-        const byes = Object.values(nodes).flatMap((n) => seqOf(x, mapOf(x, n).choices)).filter((c) => c !== choice && Object.keys(mapOf(x, c)).sort().join() === 'en,end,zh' && zhOf(x, c).trim());
-        const bye: Json = byes[0] ? json(x, byes[0]) : { zh: '先这样。', en: 'That’s all for now.', end: true };
+        const bye = byes(x, Object.values(nodes), choice)[0]!;
         const t = x.nodes[talk!] as { map: Record<string, string> };
         x.nodes[talk!] = { ...t, map: { ...t.map, [name]: plant(x, { lines: [{ who, zh: '', en: '' }], choices: [bye] }, s.name) } };
       }
@@ -52,13 +53,14 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
       x.nodes[choice] = { ...x.nodes[choice]!, map } as Graph['nodes'][string];
       // A passage begun by mistake goes again, as long as nobody has written in it
       const t = x.nodes[talk!] as { map: Record<string, string> }, was = t.map[old], all = Object.values(t.map);
-      if (was && old !== name && !before.nodes[was] && !seqOf(x, mapOf(x, was).lines).some((l) => zhOf(x, l).trim() || String(valueOf(x, mapOf(x, l).en) ?? '').trim()) && !all.some((n) => [...seqOf(x, mapOf(x, n).choices), ...seqOf(x, mapOf(x, n).instead)].some((c) => valueOf(x, mapOf(x, c).go) === old))) { const { [old]: gone, ...left } = t.map; x.nodes[talk!] = { ...t, map: left }; }
+      const said = was ? seqOf(x, mapOf(x, was).choices).map((c) => json(x, c)) : [], asMade = said.length === 1 && byes(x, all.filter((n) => n !== was)).some((b) => alike(b, said[0]));
+      if (was && old !== name && !before.nodes[was] && asMade && !seqOf(x, mapOf(x, was).lines).some((l) => zhOf(x, l).trim() || String(valueOf(x, mapOf(x, l).en) ?? '').trim()) && !all.some((n) => [...seqOf(x, mapOf(x, n).choices), ...seqOf(x, mapOf(x, n).instead)].some((c) => valueOf(x, mapOf(x, c).go) === old))) { const { [old]: gone, ...left } = t.map; x.nodes[talk!] = { ...t, map: left }; }
     });
     if (!own) s.message.value = { text: '只改了这一段的去处，别处同样的选项没有动' };
     if (to === NEW) focusSoon(`#${CSS.escape(passageId(name))} textarea`);
   };
   const drop = (name: string) => { s.step(file, '删掉了一段', (x) => { const t = x.nodes[talk!] as { map: Record<string, string> }, { [name]: gone, ...left } = t.map; x.nodes[talk!] = { ...t, map: left }; }); focusSoon('.message button'); };
-  const add = (list_: string, value: Json) => { s.insert(file, list_, seqOf(g, list_).length, value); const x = now(s, file); focusSoon(cellAt(file, firstBox(x, seqOf(x, list_).at(-1)!))); };
+  const add = (part: string, list_: string, value: Json) => { s.insert(file, list_, seqOf(g, list_).length, value); const x = now(s, file); focusSoon(`#${CSS.escape(passageId(part))} ${cellAt(file, firstBox(x, seqOf(x, list_).at(-1)!))}`); };
 
   function Shared({ id, list: of, name, what }: { id: string; list?: string; name: string; what: string }) {
     const h = used[id] ?? [], whole = of !== undefined ? used[of] ?? [] : undefined;
@@ -85,7 +87,7 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
         <Tools s={s} file={file} list={n.lines!} index={i} count={lines.length} what="句" {...(lines.length === 1 ? { keep: '至少要留一句' } : {})} />
         <Shared id={l} list={n.lines!} name={p.name} what="改字、换人说" />
       </div>; })}
-        <button type="button" class="add" onClick={() => add(n.lines!, { who: lines.length ? String(valueOf(g, mapOf(g, lines.at(-1)!).who)) : 'narr', zh: '', en: '' })}>＋ 加一句</button></div>
+        <button type="button" class="add" onClick={() => add(p.name, n.lines!, { who: lines.length ? String(valueOf(g, mapOf(g, lines.at(-1)!).who)) : 'narr', zh: '', en: '' })}>＋ 加一句</button></div>
       <Sub class="name">你可以回答</Sub>
       <Whole id={n.choices!} name={p.name} what="选项" />
       <div class="choices" role="group" aria-label="回答的选项">{choices.map((c, i) => {
@@ -100,7 +102,7 @@ export function Talk({ s, files, file, root, under, onPlay }: { s: State; files:
           {needs && <span class="tag cond">{needs}才有</span>}
           <Shared id={c} list={n.choices!} name={p.name} what="改字" />
         </div>; })}
-        <button type="button" class="add" onClick={() => add(n.choices!, { zh: '', en: '', end: true })}>＋ 加一个选项</button></div>
+        <button type="button" class="add" onClick={() => add(p.name, n.choices!, { zh: '', en: '', end: true })}>＋ 加一个选项</button></div>
     </section>;
   };
   const Made = ({ p }: { p: Passage }) => {

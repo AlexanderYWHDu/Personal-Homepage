@@ -27,7 +27,7 @@ function check(name, page, kind, limit) {
 /** The editing page is for this computer only, and unfinished English is for nobody. */
 function clean() {
   const all = readdirSync('dist', { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/'));
-  const bad = all.filter((f) => /(^|\/)\.?edits?([/.]|$)/.test(f) || (/\.(html|js|css|xml|json|txt|map|webmanifest)$/.test(f) && /\/edit\/api|offshore-edit|【待译】/.test(readFileSync(`dist/${f}`, 'utf8'))));
+  const bad = all.filter((f) => /^(\.edits|edit|tools)(\/|$)/.test(f) || (/\.(html|js|css|xml|json|txt|map|webmanifest)$/.test(f) && /\/edit\/api|offshore-edit|【待译】/.test(readFileSync(`dist/${f}`, 'utf8'))));
   console.log(bad.length ? `编辑页的东西或没译完的字混进了网站：\n${bad.map((f) => `  dist/${f}`).join('\n')}` : '网站里没有编辑页的东西');
   return !bad.length;
 }

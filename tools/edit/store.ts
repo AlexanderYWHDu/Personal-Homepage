@@ -55,7 +55,7 @@ function same(a: Graph, b: Graph): boolean {
 const remarks = (text: string) => (text.match(/(?:^|\s)#.*$/gm) ?? []).map((s) => s.trim()).sort();
 
 /** The content on this disk, and what the editor keeps beside it in .edits/. */
-export function createStore(root = process.cwd(), io: { rename(from: string, to: string): void } = { rename: renameSync }) {
+export function createStore(root = process.cwd(), io: { rename(from: string, to: string): void; read?(file: string): string } = { rename: renameSync }) {
   const dir = resolve(root, 'content'), edits = resolve(root, '.edits'), shelf = (kind: Pictures) => resolve(root, 'public', kind), aside = (kind: Pictures) => join(edits, 'pictures', kind), fresh = join(edits, 'new'), slip = join(edits, 'notes.json');
   const listed = (d: string) => (existsSync(d) ? readdirSync(d) : []);
   const kindOk = (kind: Pictures) => (kind === 'covers' || kind === 'posts' ? kind : refuse(kind));
@@ -79,13 +79,16 @@ export function createStore(root = process.cwd(), io: { rename(from: string, to:
   function readNotes(): Notes | undefined {
     const none: Notes = { notes: {}, translate: [], stale: [] };
     if (!existsSync(slip)) return none;
-    try { return { ...none, ...JSON.parse(readFileSync(slip, 'utf8').replace(/^\uFEFF/, '')) as Notes }; } catch { return undefined; }
+    // In use for the moment is not the same as broken
+    let text = '';
+    for (let i = 0; ; i++) try { text = (io.read ?? ((f: string) => readFileSync(f, 'utf8')))(slip); break; } catch (e) { if (!isBusy(e)) throw e; if (i >= 5) throw new Error('留言文件正被别的程序占用，过一会儿再试'); nap(40 * (i + 1)); }
+    try { return { ...none, ...JSON.parse(text.replace(/^\uFEFF/, '')) as Notes }; } catch { return undefined; }
   }
   /** The same for something small that has to be there at once. */
   function swap(from: string, to: string): void { for (let i = 0; ; i++) try { io.rename(from, to); return; } catch (e) { if (!isBusy(e) || i >= 5) throw e; nap(40 * (i + 1)); } }
   const writeNotes = (change: (n: Notes) => void) => {
-    const n = readNotes() ?? { notes: {}, translate: [], stale: [] };
-    if (existsSync(slip) && !readNotes()) swap(slip, join(edits, `notes-broken-${Date.now()}.json`));                // kept, for Claude to look at
+    const read = readNotes(), n = read ?? { notes: {}, translate: [], stale: [] };
+    if (!read) swap(slip, join(edits, `notes-broken-${Date.now()}.json`));                // kept, for Claude to look at
     change(n); mkdirSync(edits, { recursive: true }); const tmp = join(edits, 'notes.tmp'); writeFileSync(tmp, `${JSON.stringify(n, null, 2)}\n`); swap(tmp, slip);
   };
 

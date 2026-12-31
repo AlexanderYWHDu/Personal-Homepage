@@ -146,3 +146,21 @@ test('撞上的那句已经没了：说清楚是哪里，不让写错地方；�
   const clash = page.getByRole('region', { name: '撞上了' }); await expect(clash).toContainText('原来那一处已经没有了'); await expect(clash).toContainText(/索引 › 开头 › 说的话/); await expect(clash.getByRole('button', { name: '用我写的' })).toHaveCount(0); await clash.getByRole('button', { name: '不用了' }).click(); await expect(clash).toHaveCount(0);
   await start.getByLabel('第 1 句，谁说').selectOption({ label: '你' }); await page.getByRole('button', { name: '我改了什么' }).click(); await expect(page.locator('.changes')).toContainText('旁白'); await expect(page.locator('.changes')).not.toContainText(/narr|you\b|true/);
 });
+test('光标在句子中间、在最后一句：前面加了一句以后，还在原来的字后面', async ({ page }) => {
+  await open(page, 'talk:bookshop:keeper'); const start = passage(page, '开头'), all = await start.getByRole('textbox', { name: /^第 \d+ 句，中文$/ }).count(), said = (n: number) => start.getByRole('textbox', { name: `第 ${n} 句，中文` });
+  for (const [round, n] of [3, all + 1].entries()) {
+    const was = await said(n).inputValue(); await said(n).focus(); await said(n).evaluate((e: HTMLTextAreaElement) => e.setSelectionRange(3, 3)); line(`插进来的${round}。`); await page.evaluate(() => dispatchEvent(new Event('focus')));
+    await expect(said(n + 1)).toHaveValue(was); await expect(said(n + 1)).toBeFocused(); await page.keyboard.type('着'); await expect(said(n + 1)).toHaveValue(`${was.slice(0, 3)}着${was.slice(3)}`);
+  }
+});
+test('共用的选项：存、删、移以后，光标还在这一段', async ({ page }) => {
+  await open(page, 'talk:bookshop:keeper'); const back = passage(page, /代替开头/), first = back.getByRole('textbox', { name: '第 1 个选项，中文' }); await first.click(); await page.keyboard.press('End'); await page.keyboard.type('嗯'); await save(page); await expect(first).toBeFocused();
+  await back.getByRole('button', { name: '第 1 个选项，下移' }).click(); await expect(back.getByRole('button', { name: '第 2 个选项，下移' })).toBeFocused();
+  await back.getByRole('button', { name: /^删掉第 \d+ 个选项$/ }).and(page.locator(':enabled')).first().click(); await expect(back.locator(':focus')).toHaveCount(1);
+  await back.getByRole('button', { name: '＋ 加一个选项' }).click(); await expect(back.locator('textarea:focus')).toHaveCount(1);
+});
+test('新的一段里只写了选项：改了去处也不收走', async ({ page }) => {
+  await open(page, 'talk:bookshop:keeper'); const look = passage(page, /打量它/), to = look.getByLabel('第 1 个选项，接到'), all = await page.locator('.passage').count(), next = page.locator('.passage').last();
+  await to.selectOption({ label: '＋ 新写一段' }); await expect(page.locator('.passage')).toHaveCount(all + 1); await next.getByRole('button', { name: '＋ 加一个选项' }).click(); await page.keyboard.type('写好的选项'); await to.selectOption({ label: '结束' });
+  await expect(page.locator('.passage')).toHaveCount(all + 1); await expect(next.getByRole('textbox', { name: '第 2 个选项，中文' })).toHaveValue('写好的选项'); await expect(next.getByRole('button', { name: '删掉这一段' })).toBeVisible();
+});

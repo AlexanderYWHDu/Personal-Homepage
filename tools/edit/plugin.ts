@@ -44,7 +44,7 @@ export function editPlugin({ root = process.cwd(), host = 'localhost:5190' }: { 
     name: 'offshore-edit',
     apply: 'serve',
     // What Vite keeps to itself anyway, and what hasn’t been put on the site yet
-    config: () => ({ server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.edits/**'] } } }),
+    config: () => ({ server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/.edits/**'] } } }),
     configureServer(server) {
       const store = createStore(root), repo = server.config.root, own = (f: string) => readFileSync(resolve(repo, HERE, 'page', f), 'utf8');
       async function answer(req: IncomingMessage, res: ServerResponse, path: string): Promise<void> {
