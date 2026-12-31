@@ -33,6 +33,21 @@ npm run preview    # serves the build at http://localhost:5191
 
 ## Changing the content
 
+### Edit it on a page
+
+Double-click `改内容.cmd` or run `npm run edit`, and <http://localhost:5190/edit/> opens in the browser. The page is in Chinese. It exists only on your own computer and is never published.
+
+1. **Find the place**: type half a sentence you saw on the site or in the game into the search box, or pick it from the list on the left.
+2. **Change it**: Chinese on the left, English on the right. English can stay empty and be filled in by Claude later. Conversations can get new lines, new answers and whole new passages; you can also add works, change covers, and write posts and bottles.
+3. **Save** (Ctrl+S): it goes into `content/`. Closing the page without saving loses nothing; it’s all there next time.
+4. **Look at it**: “看效果” at the top right opens the page, or plays the conversation, in a new window. Each passage of a conversation also has “从这里演” to play it from there.
+5. **If you don’t know how to change something**, leave a note for Claude at the bottom of that page.
+6. When you’re done, tell Claude “看一下我改的” (“have a look at what I changed”). It follows the notes, fills in the English, runs the tests, and asks before publishing.
+
+“我改了什么” (“what have I changed”) lists everything that differs from the last commit, and each change can be put back on its own.
+
+### Edit the files
+
 All the words are in `content/`. Edit, save, done; no code to touch. Every entry needs both `zh` and `en`. If something is missing, an id is wrong or a conversation leads nowhere, the build names the file and the place.
 
 | File | What’s in it |
