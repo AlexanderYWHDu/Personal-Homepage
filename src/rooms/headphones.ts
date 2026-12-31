@@ -5,7 +5,7 @@ import type { Kit, P3 } from './kit.ts';
 /** One unit tall, standing on y = 0. The band goes from side to side. Hung up somewhere, they have no use for a coil: whoever hangs them lays the cable. */
 export function buildHeadphones(kit: Kit, parent: THREE.Object3D, coiled: unknown = true): { update(t: number, calm: boolean): void } {
   const { mat, add, cyl, rod, ball } = kit, g = new THREE.Group(); parent.add(g);
-  const black = mat('#26232b', { roughness: 0.45 }), soft = mat('#8d8599', { roughness: 0.95 }), steel = mat('#a9a6b2', { roughness: 0.3, metalness: 0.5 }), cloth = mat('#5f5670', { roughness: 1 }), gold = mat('#d1a95a', { roughness: 0.3, metalness: 0.5 });
+  const black = mat('#26232b', { roughness: 0.45, worn: 0.6, under: '#7d7886' }), soft = mat('#8d8599', { roughness: 0.95 }), steel = mat('#a9a6b2', { roughness: 0.3, metalness: 0.5, worn: 0.75, under: '#e6e4ea', stain: '#2f2b33' }), cloth = mat('#5f5670', { roughness: 1 }), gold = mat('#d1a95a', { roughness: 0.3, metalness: 0.5 });
   const R = 0.36, MID = 0.62;
   const arc = (r: number, thick: number, m: THREE.Material, from: number, flat: number, y = MID) => { const o = add(g, new THREE.TorusGeometry(r, thick, 14, 48, Math.PI - from * 2), m, 0, y, 0); o.rotation.z = from; o.scale.z = flat; return o; };
   arc(R, 0.02, steel, -0.12, 2.1); arc(R - 0.018, 0.038, soft, 0.5, 2.0);

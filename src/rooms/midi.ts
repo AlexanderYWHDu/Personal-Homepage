@@ -7,7 +7,7 @@ const OCTAVES = 2, WHITES = OCTAVES * 7 + 1, STUCK = 6, BLACK = [0, 1, 3, 4, 5];
 /** One unit long, lying on y = 0 with its keys towards +z. */
 export function buildMidi(kit: Kit, parent: THREE.Object3D): { update(t: number, calm: boolean): void; /** whether the seventh key still has something under it */ jam(yes: boolean): void } {
   const { mat, box, cyl, rod } = kit, g = new THREE.Group(); parent.add(g);
-  const shell = mat('#35313d', { roughness: 0.55 }), top = mat('#4a4456', { roughness: 0.6 }), ivory = mat('#ece6d8', { roughness: 0.45 }), ebony = mat('#1c1a20', { roughness: 0.35 }), dust = mat('#a59cab', { roughness: 1 }), red = mat('#a03a34', { roughness: 0.7 }), pad = mat('#8d8498', { roughness: 0.7 });
+  const shell = mat('#35313d', { roughness: 0.55, worn: 0.6, under: '#857e92' }), top = mat('#4a4456', { roughness: 0.6, worn: 0.6, under: '#8f889c', dust: 0.5 }), ivory = mat('#ece6d8', { roughness: 0.45, under: '#b9a888', worn: 0.5 }), ebony = mat('#1c1a20', { roughness: 0.35 }), dust = mat('#a59cab', { roughness: 1 }), red = mat('#a03a34', { roughness: 0.7 }), pad = mat('#8d8498', { roughness: 0.7 });
   box(g, 1, 0.045, 0.31, shell, 0, 0.0225, 0); box(g, 1, 0.03, 0.115, top, 0, 0.058, -0.0975); for (const s of [-1, 1]) box(g, 0.022, 0.032, 0.195, top, s * 0.489, 0.058, 0.0575);
   box(g, 0.954, 0.004, 0.01, red, 0, 0.049, -0.036);
   const W = 0.956 / WHITES, x = (i: number) => (i - (WHITES - 1) / 2) * W, whites = Array.from({ length: WHITES }, (_, i) => {

@@ -35,7 +35,9 @@ interface Stuff {
 }
 const lighter = (k: number, to = '#d9c3a0'): [string, number] => [to, k], of = (hex: string): [string, number] => [hex, 1];
 const STUFF: Record<Kind, Stuff> = {
-  plain: { rough: 0.85, deep: 0.0015, peel: 0, run: 0, bare: -0.1, under: lighter(0.22), stain: '#2c2a26', face: 'h=fbm3(q*9.); id=fbm3(q*1.7+5.);' },
+  plain: { rough: 0.85, deep: 0.0015, peel: 0, run: 0, bare: -0.1, under: lighter(0.22), stain: '#2c2a26',
+    // (well worn, it is tarnished in patches and scratched along its length)
+    face: 'h=fbm3(q*9.); id=fbm3(q*1.7+5.); if(uWorn.x>.6) gap=smoothstep(.46,.62,fbm3(q*4.2+2.))*.7+smoothstep(.03,.0,abs(fbm3(vec2(q.x*9.+q.y*2.,q.y*1.6))-.5))*.45*smoothstep(.4,.55,fbm3(q*2.1+8.));' },
   wood: { rough: 0.72, deep: 0.004, peel: 0.25, run: 0, bare: -0.12, under: lighter(0.3, '#c49a6c'), stain: '#24180f',
     face: 'h=fbm3(vec2(q.x*30.,q.y*3.))*.8+fbm3(q*vec2(90.,7.))*.3; id=fbm3(q*vec2(3.,.7)); gap=smoothstep(.05,.0,abs(fbm3(vec2(q.x*11.,q.y*.9))-.5))*.6; h-=gap*.6;' },
   painted: { rough: 0.66, deep: 0.004, peel: 0.9, run: 0.6, bare: 0.18, under: of('#8d7354'), stain: '#2b2620',

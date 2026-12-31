@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import type { Kit } from './kit.ts';
 import { restSign } from './sign.ts';
 
+/** Handled for years: tarnished where fingers miss, bare along the edges. */
+const OLD = { worn: 0.9, under: '#ffe8b4', stain: '#33301c', relief: 2.5 };
 interface Metals { brass: THREE.Material; bright: THREE.Material }
 /** Draws a bow standing on the collar (y ≈ 0.28 and up) and a bit on the +x side of the shaft (y ≈ −0.8 to −1.4). */
 type Shape = (kit: Kit, model: THREE.Group, metals: Metals) => void;
@@ -27,7 +29,7 @@ const record: Shape = (kit, model, { brass, bright }) => {
 
 /** A small open book with nothing on its pages; the teeth step down like index tabs. */
 const book: Shape = ({ mat, add, box, cyl }, model, { brass, bright }) => {
-  const paper = mat('#e9dfc3', { roughness: 0.75 }), edge = mat('#bfae86'), cover = mat('#274a6b', { roughness: 0.5 });
+  const paper = mat('#e9dfc3', { roughness: 0.75 }), edge = mat('#bfae86'), cover = mat('#274a6b', { roughness: 0.5, worn: 0.6, under: '#8fa3ad' });
   const LOW = 0.4, TALL = 0.86, WIDE = 0.56;
   for (const side of [-1, 1]) {
     // One half in cross-section, seen from above: pages swell near the spine and thin out towards the edge.
@@ -70,7 +72,7 @@ const reel: Shape = (kit, model, { brass, bright }) => {
 
 /** An eight-toothed gear with a small hole; the teeth are square and even, like a rack for it to run along. */
 const gear: Shape = (kit, model, { brass, bright }) => {
-  const { mat, add, box, cyl } = kit, { ring } = rounds(kit, model), BOW = 0.86, TEETH = 8, steel = mat('#8b98a0', { roughness: 0.35, metalness: 0.45 });
+  const { mat, add, box, cyl } = kit, { ring } = rounds(kit, model), BOW = 0.86, TEETH = 8, steel = mat('#8b98a0', { roughness: 0.35, metalness: 0.45, ...OLD, under: '#d5dde0', stain: '#2b2624' });
   const face = new THREE.Shape(), hole = new THREE.Path();
   for (let i = 0; i < TEETH; i++) for (const [turn, r] of [[-0.3, 0.44], [-0.2, 0.58], [0.2, 0.58], [0.3, 0.44]] as const) {
     const a = (i + turn) / TEETH * Math.PI * 2, x = Math.sin(a) * r, y = Math.cos(a) * r;
@@ -87,7 +89,7 @@ const gear: Shape = (kit, model, { brass, bright }) => {
 /** A direction pad, its left arm worn brightest; the teeth are two round buttons. */
 const pad: Shape = (kit, model, { brass, bright }) => {
   const { mat, add, box, cyl } = kit, { ring, disc } = rounds(kit, model), BOW = 0.86, ARM = 0.4, WIDE = 0.34;
-  const dark = mat('#2b2937', { roughness: 0.45 }), worn = mat('#ffe9b8', { roughness: 0.12, metalness: 0.5 }), dent = mat('#8d6a33', { roughness: 0.5 });
+  const dark = mat('#2b2937', { roughness: 0.45, worn: 0.6, under: '#77738a' }), worn = mat('#ffe9b8', { roughness: 0.12, metalness: 0.5 }), dent = mat('#8d6a33', { roughness: 0.5 });
   box(model, ARM * 2 + 0.36, WIDE + 0.1, 0.1, dark, 0, BOW, 0); box(model, WIDE + 0.1, ARM * 2 + 0.36, 0.1, dark, 0, BOW, 0);
   box(model, WIDE, ARM * 2 + 0.26, 0.17, brass, 0, BOW, 0); box(model, ARM + 0.13, WIDE, 0.17, brass, (ARM + 0.13) / 2, BOW, 0); box(model, ARM + 0.13, WIDE, 0.176, worn, -(ARM + 0.13) / 2, BOW, 0);
   for (const s of [-1, 1]) {
@@ -104,7 +106,7 @@ const pad: Shape = (kit, model, { brass, bright }) => {
 /** A round-cornered little television with two aerials and nothing on; the teeth are “play” and “pause”. */
 const telly: Shape = (kit, model, { brass, bright }) => {
   const { mat, add, box, cyl, rod, ball } = kit, BOW = 0.74, W = 0.56, T = 0.42, R = 0.13;
-  const shell = mat('#d9803a', { roughness: 0.45 }), glass = mat('#2a3236', { roughness: 0.12, metalness: 0.2 }), dark = mat('#2a211d', { roughness: 0.6 });
+  const shell = mat('#d9803a', { roughness: 0.45, worn: 0.6, under: '#f0c493' }), glass = mat('#2a3236', { roughness: 0.12, metalness: 0.2 }), dark = mat('#2a211d', { roughness: 0.6 });
   const round = (w: number, h: number, r: number) => { const s = new THREE.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.absarc(w - r, -h + r, r, -Math.PI / 2, 0, false); s.lineTo(w, h - r); s.absarc(w - r, h - r, r, 0, Math.PI / 2, false); s.lineTo(-w + r, h); s.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-w, -h + r); s.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5, false); return s; };
   add(model, new THREE.ExtrudeGeometry(round(W, T, R), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 12 }), shell, 0, BOW, -0.1);
   for (const s of [-1, 1]) {
@@ -141,7 +143,7 @@ const rest: Shape = ({ mat, add, box, cyl }, model, { brass, bright }) => {
 
 /** A ship's wheel, worn bright on one side; the teeth are a little pennant. */
 const helm: Shape = ({ mat, add, box, cyl, rod, ball }, model, { brass, bright }) => {
-  const BOW = 0.92, R = 0.4, wood = mat('#6d3f28', { roughness: 0.4 }), on = (a: number, r: number): [number, number, number] => [Math.cos(a) * r, BOW + Math.sin(a) * r, 0];
+  const BOW = 0.92, R = 0.4, wood = mat('#6d3f28', { roughness: 0.4, worn: 0.6, under: '#b07a50' }), on = (a: number, r: number): [number, number, number] => [Math.cos(a) * r, BOW + Math.sin(a) * r, 0];
   add(model, new THREE.TorusGeometry(R, 0.065, 14, 64), wood, 0, BOW, 0); add(model, new THREE.TorusGeometry(R, 0.071, 14, 30, Math.PI * 0.7), bright, 0, BOW, 0).rotation.z = -Math.PI * 0.35;
   for (const s of [-1, 1]) add(model, new THREE.TorusGeometry(R, 0.016, 8, 60), brass, 0, BOW, s * 0.062);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; rod(model, on(a, 0.1), on(a, R + 0.17), 0.026, brass, 0.03); ball(model, 0.045, i % 2 ? brass : bright, ...on(a, R + 0.18)); }
@@ -152,7 +154,7 @@ const helm: Shape = ({ mat, add, box, cyl, rod, ball }, model, { brass, bright }
 
 const whole = (shape: Shape) => (kit: Kit, model: THREE.Group) => {
   const { mat, add, cyl } = kit;
-  const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5 }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5 });
+  const brass = mat('#c4954a', { roughness: 0.34, metalness: 0.5, ...OLD }), bright = mat('#ecc77c', { roughness: 0.22, metalness: 0.5, ...OLD, worn: 0.65 });
   shape(kit, model, { brass, bright });
   cyl(model, 0.13, 0.1, 0.16, brass, 0, 0.2, 0);                  // collar
   for (const y of [0.1, 0.02]) add(model, new THREE.TorusGeometry(0.1, 0.035, 12, 56), bright, 0, y, 0).rotation.x = Math.PI / 2;
