@@ -7,7 +7,7 @@ import { cover } from './covers.ts';
 import { PAPERS } from './papers.ts';
 import { dressing, mergeInto, seascape } from './dressing.ts';
 import { makeKit, type Draw, type P3 } from './kit.ts';
-import { bent, cushion, cut, own, panelled } from './shapes.ts';
+import { bent, cushion, cut, draped, own, panelled } from './shapes.ts';
 import { buildDoor, buildHatch, buildShell, opening } from './shell.ts';
 import type { Room, View } from './types.ts';
 
@@ -28,13 +28,6 @@ function facets(all: readonly (readonly P3[])[]): THREE.BufferGeometry {
   for (const q of all) { const i = at.length / 3; for (const c of q) at.push(...c); uv.push(0, 0, 1, 0, 1, 1, 0, 1); faces.push(i, i + 1, i + 2, i, i + 2, i + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(faces); g.computeVertexNormals(); return g;
 }
-/** Cloth hung in a tube: `at` says where the point is that is `a` of the way round and `v` of the way down. It is sewn up at the back. */
-function draped(around: number, along: number, at: (a: number, v: number) => P3): THREE.BufferGeometry {
-  const from = new THREE.CylinderGeometry(1, 1, 1, around, along, true), p = from.attributes.position!, uv = from.attributes.uv!, g = new THREE.BufferGeometry();
-  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...at((uv.getX(i) * 2 + 1) * Math.PI, 1 - uv.getY(i)));
-  from.computeVertexNormals(); for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, from.attributes[k]!); g.setIndex(from.index); return g;
-}
-
 /** One book a metre each way, its spine to the front: the case it is bound in, and what is inside it, with the bands and the label that are of the same colour. */
 function volume(): [THREE.BufferGeometry, THREE.BufferGeometry] {
   const round = [[-0.5, 0.455], [-0.2, 0.496], [0.2, 0.496], [0.5, 0.455]] as const, label = [[-0.35, 0.475], [-0.2, 0.496], [0.2, 0.496], [0.35, 0.475]] as const, shell: P3[][] = [[[-0.5, -0.5, -0.5], [-0.5, -0.5, 0.455], [-0.5, 0.5, 0.455], [-0.5, 0.5, -0.5]], [[0.5, -0.5, 0.455], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.455]]];

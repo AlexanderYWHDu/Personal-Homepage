@@ -25,9 +25,9 @@ export function buildStairs(kit: Kit, at: P3, yaw: number, steps: number, light:
   for (const s of [-1, 1]) { const m = add(g, new THREE.ShapeGeometry(flank), wall, s * HALF, 0, 0); m.rotation.y = -Math.PI / 2; m.castShadow = false; }
   const roof = (z0: number, y0: number, z1: number, y1: number) => { const len = Math.hypot(z1 - z0, y1 - y0), m = box(g, HALF * 2, 0.02, len, wall, 0, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.x = Math.atan2(y1 - y0, z0 - z1); m.castShadow = false; };
   roof(-open, tall, -open - long * 0.12, tall); roof(-open - long * 0.12, tall, -long, top + tall + 0.1); roof(-long, top + tall + 0.1, end, top + tall + 0.1);
-  // A cheek of plate along the ends of the steps, and a hoop of iron round the well every few of them
+  // A cheek of plate along the ends of the steps, and a hoop of iron round the well every few of them, where the well has walls
   const slope = Math.atan2(top, long), run = Math.hypot(top, long); for (const s of [-1, 1]) { const m = box(g, 0.03, 0.2, run, iron, s * (HALF - 0.015), top / 2 + 0.04, -long / 2); m.rotation.x = slope; for (let i = 0; i < n; i++) ball(g, 0.014, trod, s * (HALF - 0.032), top * (i + 0.5) / n + 0.08, -long * (i + 0.5) / n); }
-  for (const k of [0.3, 0.72]) for (const s of [-1, 1]) { const m = box(g, 0.035, tall - 0.2, 0.09, dark, s * (HALF - 0.018), top * k + tall / 2, -long * k); m.castShadow = false; }
+  for (const k of [0.3, 0.72].filter((o) => long * o > open)) for (const s of [-1, 1]) { const m = box(g, 0.035, tall - 0.2, 0.09, dark, s * (HALF - 0.018), top * k + tall / 2, -long * k); m.castShadow = false; }
   box(g, HALF * 2, 0.04, 0.9, iron, 0, top - 0.02, -long - 0.45);
   const glow = kit.glow({ color: '#0c1118', emissive: light, emissiveIntensity: dir > 0 ? 0.85 : 0.5 });
   if (dir > 0) add(g, new THREE.PlaneGeometry(HALF * 2, tall + 0.1), glow, 0, top + tall / 2 + 0.05, end + 0.01).castShadow = false;

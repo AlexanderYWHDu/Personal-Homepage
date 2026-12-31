@@ -22,6 +22,13 @@ export function cushion(w: number, h: number, d: number, { round = Math.min(w, h
   const out = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) out.setAttribute(k, box.attributes[k]!); out.setIndex(box.index); return out;
 }
 
+/** Cloth hung in a tube: `at` says where the point is that is `a` of the way round and `v` of the way down. It is sewn up at the back. */
+export function draped(around: number, along: number, at: (a: number, v: number) => P3): THREE.BufferGeometry {
+  const from = new THREE.CylinderGeometry(1, 1, 1, around, along, true), p = from.attributes.position!, uv = from.attributes.uv!, g = new THREE.BufferGeometry();
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...at((uv.getX(i) * 2 + 1) * Math.PI, 1 - uv.getY(i)));
+  from.computeVertexNormals(); for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, from.attributes[k]!); g.setIndex(from.index); return g;
+}
+
 /** What a thing looks like from the side, `wide` across: x is forwards, y is up. Faces +z. */
 export function cut(side: readonly (readonly [number, number])[], wide: number, bevel = 0.006): THREE.BufferGeometry {
   const g = new THREE.ExtrudeGeometry(new THREE.Shape(side.map(([a, b]) => new THREE.Vector2(a, b))), { depth: wide - bevel * 2, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 10 }); g.translate(0, 0, -wide / 2 + bevel); g.rotateY(-Math.PI / 2); return grained(g);

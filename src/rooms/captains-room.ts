@@ -1,6 +1,6 @@
 // The captain's room, half under the front of the island: dusk blue, windows on three sides, and the sea coming to meet you.
 import * as THREE from 'three';
-import { bent, cushion, cut, own } from './shapes.ts';
+import { bent, cushion, cut, draped, own } from './shapes.ts';
 import { grained } from './surface.ts';
 import { makeKit, type P3 } from './kit.ts';
 import { dressing, mergeInto, seascape } from './dressing.ts';
@@ -27,12 +27,6 @@ const plate = (points: readonly (readonly [number, number])[], deep: number): TH
 const knee = (w: number, h: number, deep: number) => plate([[0, 0], [w, 0], ...Array.from({ length: 7 }, (_, i): [number, number] => { const a = i / 6 * Math.PI / 2; return [w - (w - 0.03) * Math.sin(a), -h + (h - 0.03) * Math.cos(a)]; }), [0, -h]], deep);
 /** Boards that stand up, most of them in one length: the pattern has a joint in every metre or so, and here a metre is six. */
 const upright = <G extends THREE.BufferGeometry>(g: G): G => { const k = grained(g, 'y').attributes.grain!; for (let i = 0; i < k.count; i++) k.setXYZW(i, k.getX(i), k.getY(i) * 0.17, 0, 0); return g; };
-/** Cloth hung in a tube: `at` says where the point is that is `a` of the way round and `v` of the way down. */
-function draped(around: number, along: number, at: (a: number, v: number) => P3): THREE.BufferGeometry {
-  const from = new THREE.CylinderGeometry(1, 1, 1, around, along, true), p = from.attributes.position!, uv = from.attributes.uv!, g = new THREE.BufferGeometry();
-  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...at(uv.getX(i) * Math.PI * 2, 1 - uv.getY(i)));
-  from.computeVertexNormals(); for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, from.attributes[k]!); g.setIndex(from.index); return g;
-}
 
 export function buildCaptainsRoom(_: Outside): Room {
   const scene = new THREE.Scene();
@@ -190,8 +184,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   }
 
   // SOUTH: the stairs down to the corridor with a rail round them, and one empty chair
-  const well = buildStairs(kit, [WELL, 0, EDGE], Math.PI, -9, '#ffb469', Z - EDGE);
-  well.traverse((o) => { if (o instanceof THREE.Mesh) { const p = (o.geometry as THREE.BufferGeometry).attributes.position!; for (let i = 0; i < p.count; i++) if (p.getY(i) > 1 && p.getZ(i) > EDGE - Z + 0.05) p.setY(i, -0.06); } });      // its first iron hoop would stand up in the room: here it ends at the floor
+  buildStairs(kit, [WELL, 0, EDGE], Math.PI, -9, '#ffb469', Z - EDGE);
   const down = hotspot('fore:door', 2, [WELL, 0, Z - 0.06], Math.PI), front = Z - 0.06 - EDGE;
   put(down, (g) => {
     const post: [number, number][] = [[0, 0], [0.052, 0], [0.056, 0.014], [0.044, 0.03], [0.034, 0.05], [0.026, 0.08], [0.026, 0.44], [0.037, 0.455], [0.037, 0.545], [0.026, 0.56], [0.024, 0.86], [0.036, 0.88], [0.036, 0.96], [0.022, 0.972], [0.02, 0.985], [0, 0.985]];

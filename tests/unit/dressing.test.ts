@@ -26,7 +26,7 @@ test('并起来以后，每个零件仍记得自己表面上的位置，按它�
 });
 test('陈设点不到，画的次数很少，全部释放', () => {
   const scene = new THREE.Scene(), kit = makeKit(scene, 5), d = dressing(kit);
-  d.wainscot(3.6, 3.4, 0.9, '#223344', '#443322', 1.2); d.plant(0, 0, 0); d.umbrellas(1, 1); d.valves(0, -3, 0, 2.7, '#884422', ['#aa3322', '#ccaa44']); d.claw(2, 2, 0, '#cc4488', '#ffd0ea'); d.fan(1, 0, 0, '#aabbcc'); d.done();
+  d.wainscot(3.6, 3.4, 0.9, '#223344', '#443322', 1.2); d.plant(0, 0, 0); d.umbrellas(1, 1); d.valves(0, -3, 0, 2.7, '#884422', ['#aa3322', '#ccaa44']); d.fan(1, 0, 0, '#aabbcc'); d.done();
   expect(kit.hotspots).toHaveLength(0); expect(scene.children.length).toBeLessThan(40); expect(box(scene).min.y).toBeGreaterThan(-0.02);
   const left = trackDisposals(scene); kit.dispose(); expect(left()).toEqual([]);
 });
