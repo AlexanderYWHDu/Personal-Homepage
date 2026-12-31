@@ -2,6 +2,7 @@
 name: Alexander Du
 # 这个网站的源代码，标题页上有链接。不写就没有链接
 repo: https://github.com/AlexanderYWHDu/Personal-Homepage
+
 # 日志最后一页的出发地和出发日期。不写就显示“被水泡开了”。都要加引号
 # from: { zh: "…", en: "…" }
 # date: "2026.10"

@@ -1,0 +1,4 @@
+# The editor writes files back exactly as it found them, so line ends are fixed
+*.yaml text eol=lf
+*.md text eol=lf
+*.cmd text eol=crlf

@@ -1,5 +1,6 @@
-// Adds up what a page loads straight away (gzipped; fonts and pictures not counted): the game, and the pages under ashore/.
-import { readFileSync } from 'node:fs';
+// Looks at dist/ before it is published. Adds up what a page loads straight away (gzipped; fonts and pictures not counted):
+// the game, and the pages under ashore/. And makes sure that nothing of the editing page has got in.
+import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -23,5 +24,12 @@ function check(name, page, kind, limit) {
   console.log(`${(total / KB).toFixed(1).padStart(8)} KB  合计（上限 ${limit} KB）`);
   return total <= limit * KB;
 }
-const ok = [check('游戏：脚本和样式', 'index.html', /\.(js|css)$/, 500), check('直接看：脚本', 'ashore/index.html', /\.js$/, 40)];
+/** The editing page is for this computer only, and unfinished English is for nobody. */
+function clean() {
+  const all = readdirSync('dist', { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/'));
+  const bad = all.filter((f) => /^(\.edits|edit|tools)(\/|$)/.test(f) || (/\.(html|js|css|xml|json|txt|map|webmanifest)$/.test(f) && /\/edit\/api|offshore-edit|【待译】/.test(readFileSync(`dist/${f}`, 'utf8'))));
+  console.log(bad.length ? `编辑页的东西或没译完的字混进了网站：\n${bad.map((f) => `  dist/${f}`).join('\n')}` : '网站里没有编辑页的东西');
+  return !bad.length;
+}
+const ok = [clean(), check('游戏：脚本和样式', 'index.html', /\.(js|css)$/, 500), check('直接看：脚本', 'ashore/index.html', /\.js$/, 40)];
 process.exit(ok.every(Boolean) ? 0 : 1);

@@ -4,5 +4,5 @@
     "strict": true, "noEmit": true, "skipLibCheck": true, "isolatedModules": true, "verbatimModuleSyntax": true,
     "jsx": "react-jsx", "jsxImportSource": "preact", "types": ["vite/client", "node"], "allowImportingTsExtensions": true
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "tests", "tools", "vite.config.ts", "playwright.config.ts"]
 }

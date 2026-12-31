@@ -1,5 +1,7 @@
 # 离岸 / OFFSHORE
 
+**中文** | [English](README.en.md)
+
 Alexander Du 的个人主页，一座可以逛的岛。你在岛上醒来，不记得自己是谁，靠房间里的唱片、书和电影把自己想起来。中英文双语。
 
 一个网站，两个入口：
@@ -30,6 +32,21 @@ npm run preview    # 看构建结果，http://localhost:5191
 `?lang=zh`、`?lang=en` 给游戏指定语言；`?place=` 跳过标题，直接进房间：`record-shop`、`bookshop`、`screening-room`、`workshop`、`shore`，地下是 `arcade`、`contemplation`、`anime-room`、`composition-room`、`corridor`、`aft`（动力室）、`fore`（船长室）。最后两间要存档里已经有钥匙才进得去。
 
 ## 改内容
+
+### 用编辑页改
+
+双击 `改内容.cmd`，或者运行 `npm run edit`，浏览器会打开 <http://localhost:5190/edit/>。它只在自己的电脑上有，不会发布出去。
+
+1. **找到要改的地方**：在“找一句话”里打网站或游戏里看到的半句话，或者从左边的目录点进去。
+2. **改**：中文在左，英文在右。英文可以空着，以后由 Claude 补。对话里能加话、加选项、新写一段；也能加作品、换封面、写文章和瓶子。
+3. **保存**（Ctrl+S）：写进 `content/`。没保存就关掉也不会丢，下次打开还在。
+4. **看效果**：按右上角的“看效果”，在新窗口里看这一页或者演这段对话；对话里每一段旁边还有“从这里演”。
+5. **不知道怎么改的**，写在那一页最下面的“留言给 Claude”里。
+6. 改完，对 Claude 说“看一下我改的”。它会照留言改、补英文、跑测试，问过你再发布。
+
+“我改了什么”列出和上次提交不一样的每一处，都能单独还原。整份新加的作品、文章和瓶子，要拿掉就在那一页留言告诉 Claude。
+
+### 直接改文件
 
 所有文字都在 `content/`，改完保存即可，不用动代码。每条都要写 `zh` 和 `en`；漏写、编号写错或对话走不通时，构建会报出文件名和位置。
 
@@ -199,7 +216,7 @@ instead:
 ```yaml
 needs: { allKeys: true }
 before:
-  name: { zh: 锁着的门, en: Locked door }
+  name: { zh: 锁着的门, en: A locked door }
   until: { been: aft }
 ```
 
@@ -226,7 +243,7 @@ before:
 ```
 npm test                          # 规则、内容、场景
 npm run e2e                       # 在浏览器里走一遍，默认用本机的 Edge
-node scripts/check-size.mjs       # 首屏体积，游戏和网页，先 build
+node scripts/check-size.mjs       # 首屏体积，和编辑页有没有混进网站，先 build
 node scripts/measure.mjs bookshop # 帧时间，先 build，会打开一个窗口；也可以写别的房间、shore、aft、fore 或 items，后面加数字是每个朝向录几秒
 ```
 

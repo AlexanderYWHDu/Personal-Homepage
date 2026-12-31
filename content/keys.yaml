@@ -62,7 +62,7 @@
   memory:
     zh: 匙柄是一个休止符。它不是没有声音，是轮到安静了。
     en: The bow is a rest. It isn’t the absence of a note. It’s the quiet’s turn.
-- id: fore-key                    # 不属于哪间房，道具栏里单独一格
+- id: fore-key # 不属于哪间房，道具栏里单独一格
   place: fore
   name:
     zh: 船长室的钥匙
