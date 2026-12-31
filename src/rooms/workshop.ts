@@ -196,8 +196,8 @@ export function buildWorkshop(works: Work[], now = UNTOUCHED): Room {
   const d = dressing(kit);
   d.wainscot(X, Z, 0.92, '#7d949c', '#4d6b80', 1.5); d.doormat(0.5, Z - 0.5, '#54585a'); d.extinguisher(1.3, Z - 0.04, Math.PI); d.rolls(1.75, Z - 0.34, '#4d6b80', ['#dfe4dc', '#3f6f93', '#e8dcb8', '#d9e0dd', '#c96f34']); d.broom(2.95, Z - 0.05, Math.PI); d.plant(3.05, 0, -2.75, 1.1, '#c96f34'); d.stool(2.6, 1.55, '#c96f34', 0.56);
   {   // a shelf of jars over the coil of cable
-    const g = d.spot(2.15, 2.02, Z - 0.02, Math.PI), m = d.paint('#8a6a48'); box(g, 1.2, 0.035, 0.24, m, 0, 0, 0.12); for (const s of [-1, 1]) { box(g, 0.03, 0.18, 0.03, m, s * 0.48, -0.1, 0.02); rod(g, [s * 0.48, -0.17, 0.03], [s * 0.48, -0.02, 0.2], 0.01, m); }
-    ['#c96f34', '#d9d3bd', '#3f6f93', '#8a8f55', '#a93f30', '#e0b34c', '#5a6a70'].forEach((c, i) => { const x = -0.5 + i * 0.165, h = 0.13 + (i % 3) * 0.035; cyl(g, 0.055, 0.055, h, d.paint(c, { roughness: 0.4 }), x, 0.018 + h / 2, 0.12, 20); cyl(g, 0.057, 0.057, 0.025, d.paint('#2a2628'), x, 0.03 + h, 0.12, 20); });
+    const g = d.spot(2.15, 2.02, Z - 0.02, Math.PI), m = d.paint('plain', '#8a6a48'); box(g, 1.2, 0.035, 0.24, m, 0, 0, 0.12); for (const s of [-1, 1]) { box(g, 0.03, 0.18, 0.03, m, s * 0.48, -0.1, 0.02); rod(g, [s * 0.48, -0.17, 0.03], [s * 0.48, -0.02, 0.2], 0.01, m); }
+    ['#c96f34', '#d9d3bd', '#3f6f93', '#8a8f55', '#a93f30', '#e0b34c', '#5a6a70'].forEach((c, i) => { const x = -0.5 + i * 0.165, h = 0.13 + (i % 3) * 0.035; cyl(g, 0.055, 0.055, h, d.paint('plain', c, { roughness: 0.4 }), x, 0.018 + h / 2, 0.12, 20); cyl(g, 0.057, 0.057, 0.025, d.paint('plain', '#2a2628'), x, 0.03 + h, 0.12, 20); });
   }
   d.done();
 

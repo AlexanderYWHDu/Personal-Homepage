@@ -10,26 +10,28 @@ type Options = THREE.MeshStandardMaterialParameters;
 const both = { side: THREE.DoubleSide } as const, sharp = { transparent: true, opacity: 0.5, blending: THREE.NoBlending } as const;
 
 /** When a room starts to use something that is not here, palette.test.ts says so. Add it, or do without. */
-const INDOORS: readonly Kind[] = ['plain'], OUTDOORS: readonly Kind[] = ['plain'];
+const INDOORS: readonly Kind[] = ['plain', 'wood', 'painted', 'plaster', 'iron', 'brass', 'leather', 'cloth', 'stone'], OUTDOORS: readonly Kind[] = ['plain'];
 
 export function palette(where: Where): THREE.Scene {
   const scene = new THREE.Scene(), nz = { value: noiseTexture() as THREE.Texture }, white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
-  const dab = new THREE.BufferGeometry(); for (const [name, n, v] of [['position', 3, [-1, -1, 0, 1, -1, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0.5, 1]], ['grain', 4, [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0]]] as const) dab.setAttribute(name, new THREE.Float32BufferAttribute(v, n));
+  const dab = new THREE.BufferGeometry(); for (const [name, n, v] of [['position', 3, [-1, -1, 0, 1, -1, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0.5, 1]], ['color', 4, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], ['grain', 4, [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0]]] as const) dab.setAttribute(name, new THREE.Float32BufferAttribute(v, n));
   const put = (m: THREE.Material, many?: 'many' | 'tinted') => {
     const o = many ? new THREE.InstancedMesh(dab, m, 1) : new THREE.Mesh(dab, m); if (o instanceof THREE.InstancedMesh) { o.setMatrixAt(0, new THREE.Matrix4()); if (many === 'tinted') o.setColorAt(0, new THREE.Color()); }
-    o.position.z = -2; o.scale.setScalar(0.1); o.frustumCulled = false; o.castShadow = !m.transparent; o.receiveShadow = true; scene.add(o);
+    o.position.z = -2; o.scale.setScalar(0.1); o.frustumCulled = false; o.castShadow = !m.transparent; o.receiveShadow = true; scene.add(o); return m;
   };
   const stuff = (kind: Kind, o: Options = {}, many?: 'many' | 'tinted') => put(surface(nz, kind, '#888888', o), many);
   const lit = (kind: 'print' | 'glow', o: Options) => { const m = new THREE.MeshStandardMaterial(o); m.userData.kind = kind; put(m); };
   const flat = (o: THREE.MeshBasicMaterialParameters, many?: 'many') => { const m = new THREE.MeshBasicMaterial(o); m.userData.kind = 'glint'; put(m, many); };
 
   for (const kind of where === 'indoors' ? INDOORS : OUTDOORS) stuff(kind);
-  stuff('plain', { map: white }); stuff('plain', both); stuff('plain', { map: white, ...both }); stuff('plain', { transparent: true, ...both }); lit('glow', {});
+  const many = stuff('plain', {}, 'many');
+  // All shadows share one material, and three looks for its program again only between single things and many: so each of these comes right after a many.
+  for (const o of [{ map: white }, both, { map: white, ...both }]) { stuff('plain', o); put(many, 'many'); } stuff('plain', { transparent: true, ...both }); lit('glow', {});
   if (where === 'outdoors') put(openMaterial(-1));
   else {
-    stuff('plain', {}, 'many'); stuff('plain', {}, 'tinted'); stuff('plain', { transparent: true }); stuff('plain', { flatShading: true });
+    stuff('plain', {}, 'tinted'); stuff('plain', { transparent: true }); stuff('plain', { flatShading: true });
     lit('print', { map: white }); lit('print', { map: white, ...sharp }); lit('print', sharp); lit('print', { map: white, ...both }); lit('glow', { emissiveMap: white }); lit('glow', both);
-    flat({}); flat({ map: white }); flat({ map: white, ...sharp }); flat({ transparent: true }, 'many');
+    flat({}); flat({ map: white }); flat({ map: white, ...sharp }); flat({ transparent: true }, 'many'); flat({ map: white, transparent: true, vertexColors: true, ...both }); stuff('iron', both);
     put(windowMaterial()); put(openMaterial(1));
   }
 

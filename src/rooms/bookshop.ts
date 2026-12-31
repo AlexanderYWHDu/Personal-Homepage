@@ -172,10 +172,10 @@ export function buildBookshop(works: Work[]): Room {
   d.umbrellas(-0.42, Z - 0.26, ['#8c3a2c', '#5f6d45']); d.stool(-2.0, Z - 0.42, '#8c6243', 0.46); d.pile(-2.0, 0.485, Z - 0.42, 5, colors); d.pile(-2.55, 0, Z - 0.35, 7, colors); d.plant(-3.1, 0, Z - 0.5, 1.2, '#30506a');
   d.picture(-2.3, 1.72, Z - 0.03, Math.PI, 0.74, 0.52, seascape(kit, '#7d8fa8', '#22405a', '#eecf94'));
   {   // a globe on the ledge under the windows
-    const g = d.spot(X - 0.25, 0.77, 0.05, 0.4); d.lathe(g, [[0, 0], [0.09, 0], [0.085, 0.015], [0.03, 0.03], [0.015, 0.06], [0, 0.06]], d.paint('#5a3b29')); ball(g, 0.115, d.paint('#3f7f93', { roughness: 0.4 }), 0, 0.2, 0); for (const [a, b, s] of [[0.5, 0.2, 0.07], [2.2, -0.1, 0.06], [3.7, 0.3, 0.075], [5.0, -0.25, 0.05]] as const) ball(g, s, d.paint('#c9b06c'), Math.sin(a) * 0.055, 0.2 + b * 0.18, Math.cos(a) * 0.055); add(g, new THREE.TorusGeometry(0.132, 0.007, 8, 40), brass, 0, 0.2, 0).rotation.set(0, 0, 0.4);
+    const g = d.spot(X - 0.25, 0.77, 0.05, 0.4); d.lathe(g, [[0, 0], [0.09, 0], [0.085, 0.015], [0.03, 0.03], [0.015, 0.06], [0, 0.06]], d.paint('plain', '#5a3b29')); ball(g, 0.115, d.paint('plain', '#3f7f93', { roughness: 0.4 }), 0, 0.2, 0); for (const [a, b, s] of [[0.5, 0.2, 0.07], [2.2, -0.1, 0.06], [3.7, 0.3, 0.075], [5.0, -0.25, 0.05]] as const) ball(g, s, d.paint('plain', '#c9b06c'), Math.sin(a) * 0.055, 0.2 + b * 0.18, Math.cos(a) * 0.055); add(g, new THREE.TorusGeometry(0.132, 0.007, 8, 40), brass, 0, 0.2, 0).rotation.set(0, 0, 0.4);
   }
   {   // a chair pulled up to it
-    const g = d.spot(X - 0.92, 0, 0.25, -Math.PI / 2 + 0.3), m = d.paint('#7a5236'), c = d.paint('#8c3a2c'); box(g, 0.46, 0.05, 0.44, m, 0, 0.45, 0); box(g, 0.42, 0.05, 0.4, c, 0, 0.49, 0); for (const x of [-0.2, 0.2]) { rod(g, [x, 0, 0.19], [x, 0.44, 0.17], 0.02, m); rod(g, [x, 0, -0.21], [x, 0.98, -0.23], 0.02, m); } for (const y of [0.68, 0.82, 0.95]) box(g, 0.4, 0.06, 0.02, m, 0, y, -0.225); for (const z of [0.18, -0.2]) rod(g, [-0.2, 0.2, z], [0.2, 0.2, z], 0.012, m);
+    const g = d.spot(X - 0.92, 0, 0.25, -Math.PI / 2 + 0.3), m = d.paint('plain', '#7a5236'), c = d.paint('plain', '#8c3a2c'); box(g, 0.46, 0.05, 0.44, m, 0, 0.45, 0); box(g, 0.42, 0.05, 0.4, c, 0, 0.49, 0); for (const x of [-0.2, 0.2]) { rod(g, [x, 0, 0.19], [x, 0.44, 0.17], 0.02, m); rod(g, [x, 0, -0.21], [x, 0.98, -0.23], 0.02, m); } for (const y of [0.68, 0.82, 0.95]) box(g, 0.4, 0.06, 0.02, m, 0, y, -0.225); for (const z of [0.18, -0.2]) rod(g, [-0.2, 0.2, z], [0.2, 0.2, z], 0.012, m);
   }
   d.done();
 

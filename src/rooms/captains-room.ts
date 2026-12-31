@@ -97,7 +97,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   for (const [color, power, x, y, z] of [['#ffd9a8', 2.8, -0.2, 1.8, 0.7], ['#a8c4ea', 2.4, -0.9, 1.7, -0.6]] as const) { const l = new THREE.PointLight(color, power, 5, 1.5); l.position.set(x, y, z); scene.add(l); }
   const d = dressing(kit); d.picture(-1.35, 1.72, Z - 0.02, Math.PI, 0.72, 0.48, seascape(kit, '#8f9ab0', '#1f4560', '#f2d6a0')); d.plant(-2.0, 0, Z - 0.3, 0.8, '#8a6a30');
   {   // a barometer by the stairs
-    const g = d.spot(-0.52, 1.62, Z - 0.02, Math.PI); cyl(g, 0.13, 0.13, 0.05, wood, 0, 0, 0.025, 32).rotation.x = Math.PI / 2; cyl(g, 0.1, 0.1, 0.01, d.paint('#e6dcc0'), 0, 0, 0.055, 32).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.105, 0.012, 8, 32), brass, 0, 0, 0.055); rod(g, [0, -0.02, 0.065], [0.05, 0.06, 0.065], 0.005, d.paint('#8e2a1c'));
+    const g = d.spot(-0.52, 1.62, Z - 0.02, Math.PI); cyl(g, 0.13, 0.13, 0.05, wood, 0, 0, 0.025, 32).rotation.x = Math.PI / 2; cyl(g, 0.1, 0.1, 0.01, d.paint('plain', '#e6dcc0'), 0, 0, 0.055, 32).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.105, 0.012, 8, 32), brass, 0, 0, 0.055); rod(g, [0, -0.02, 0.065], [0.05, 0.06, 0.065], 0.005, d.paint('plain', '#8e2a1c'));
   }
   d.done();
   sideLamp('west', hotspot('fore:redlamp', 3, [-X + 0.06, (H + HEAD) / 2 + 0.02, 0], Math.PI / 2), 1); sideLamp('east', hotspot('fore:greenlamp', 1, [X - 0.06, (H + HEAD) / 2 + 0.02, 0], -Math.PI / 2), 1);

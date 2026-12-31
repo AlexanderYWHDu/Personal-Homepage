@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export type Where = 'indoors' | 'outdoors';
 type Sort = 'hemi' | 'dir' | 'point' | 'spot';
 /** What every scene has. What it doesn't need is there with no strength. */
-export const RIG: Record<Where, Record<Sort, number>> = { indoors: { hemi: 1, dir: 0, point: 6, spot: 3 }, outdoors: { hemi: 1, dir: 1, point: 4, spot: 0 } };
+export const RIG: Record<Where, Record<Sort, number>> = { indoors: { hemi: 1, dir: 0, point: 4, spot: 5 }, outdoors: { hemi: 1, dir: 1, point: 4, spot: 0 } };
 /** How many of those throw shadows. */
 export const THROWING: Record<Where, Record<Exclude<Sort, 'hemi'>, number>> = { indoors: { point: 1, spot: 1, dir: 0 }, outdoors: { point: 0, spot: 0, dir: 1 } };
 

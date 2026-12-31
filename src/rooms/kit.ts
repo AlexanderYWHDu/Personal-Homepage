@@ -1,6 +1,7 @@
 // Shapes, brushwork and lights shared by every room.
 import * as THREE from 'three';
 import { fit } from './covers.ts';
+import { makeFixtures } from './fixtures.ts';
 import { noiseTexture } from './noise.ts';
 import { makeRig } from './rig.ts';
 import { openMaterial, windowMaterial } from './sea.ts';
@@ -120,32 +121,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     }
   };
 
-  /** The lamp every room hangs on its west (red) or east (green) wall. */
-  const sideLamp = (side: 'west' | 'east', parent: Parent, power: number) => {
-    const color = side === 'west' ? '#ff4a35' : '#2fd08a';
-    box(parent, 0.2, 0.26, 0.08, mat('#2d2a2b'), 0, 0, 0);
-    const bulb = ball(parent, 0.1, glow({ color, emissive: color, emissiveIntensity: 1.1 }), 0, 0, 0.1);
-    bulb.castShadow = false;
-    const light = new THREE.PointLight(color, power, 5, 1.6);
-    light.position.z = 0.5; parent.add(light);
-  };
-  /** A shaded lamp on a cord that swings with the floor. */
-  const pendant = ([x, y, z]: P3, shade = '#24443f', power = 13, cord = 0.75) => {
-    const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
-    cyl(swing, 0.008, 0.008, cord, mat('#2d2a2b'), 0, -cord / 2, 0, 6);
-    add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat(shade, { side: THREE.DoubleSide }), 0, -cord - 0.05, 0).castShadow = false;
-    ball(swing, 0.07, glow({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -cord - 0.12, 0).castShadow = false;
-    const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7);
-    lamp.position.y = -cord - 0.2;
-    const tick = rig.moving(lamp);
-    swing.add(lamp);
-    return (t: number, calm: boolean) => {
-      tick();
-      const k = calm ? 0 : 1;
-      swing.rotation.z = Math.sin(t * 0.9) * 0.07 * k;
-      swing.rotation.x = Math.sin(t * 0.63 + 1) * 0.03 * k;
-    };
-  };
+  const fixtures = makeFixtures({ scene, rig, stuff, glow, glint, add, box, cyl, ball, rod });
 
   /** Evening sky over water that never stops sliding past. The horizon sits at the middle of the picture. */
   const sea = (w: number, h: number, [x, y, z]: P3, yaw: number) => {
@@ -183,5 +159,5 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     nz.value.dispose();
   };
 
-  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, ...rig, pendant, sea, openSea, dropSmallShadows, dispose };
+  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, ...fixtures, ...rig, sea, openSea, dropSmallShadows, dispose };
 }

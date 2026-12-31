@@ -18,6 +18,8 @@ export interface Wear {
   foot?: number; ground?: number;
   /** On whatever faces up. */
   dust?: number;
+  /** Half the width, half the depth and the height of the room this is a wall, the floor or the ceiling of: it darkens towards its corners. */
+  room?: readonly [number, number, number];
 }
 
 interface Stuff {
@@ -76,11 +78,11 @@ const VERTEX = `
 
 /** `kind` tells the program; everything else is only numbers. */
 export function surface(nz: { value: THREE.Texture }, kind: Kind, color: string, o: THREE.MeshStandardMaterialParameters & Wear = {}): THREE.MeshStandardMaterial {
-  const { under, stain, worn = 0.35, relief = 1, scale = 1, foot = 0, ground = 0, dust = 0, ...rest } = o, s = STUFF[kind], [below, far] = under ? [under, 1] : s.under, bare = new THREE.Color(below);
+  const { under, stain, worn = 0.35, relief = 1, scale = 1, foot = 0, ground = 0, dust = 0, room = [0, 0, 0], ...rest } = o, s = STUFF[kind], [below, far] = under ? [under, 1] : s.under, bare = new THREE.Color(below);
   const m = new THREE.MeshStandardMaterial({ color, roughness: s.rough, metalness: s.metal ?? 0, ...rest });
   const uniforms = {
     nz, uUnder: { value: new THREE.Vector4(bare.r, bare.g, bare.b, far) }, uStain: { value: new THREE.Color(stain ?? s.stain) },
-    uWorn: { value: new THREE.Vector3(worn, s.peel * worn, s.run * worn) }, uShape: { value: new THREE.Vector3(scale, s.deep * relief / scale, s.bare) }, uDirt: { value: new THREE.Vector3(foot, ground, dust) },
+    uWorn: { value: new THREE.Vector3(worn, s.peel * worn, s.run * worn) }, uShape: { value: new THREE.Vector3(scale, s.deep * relief / scale, s.bare) }, uDirt: { value: new THREE.Vector3(foot, ground, dust) }, uRoom: { value: new THREE.Vector3(...room) },
   };
   m.userData = { kind, uniforms };
   m.customProgramCacheKey = () => kind;
@@ -88,7 +90,7 @@ export function surface(nz: { value: THREE.Texture }, kind: Kind, color: string,
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 grain; ${HEAD}`).replace('#include <project_vertex>', `#include <project_vertex>${VERTEX}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-${HEAD} uniform vec4 uUnder; uniform vec3 uStain,uWorn,uShape,uDirt; ${NOISE}
+${HEAD} uniform vec4 uUnder; uniform vec3 uStain,uWorn,uShape,uDirt,uRoom; ${NOISE}
 float aBare,aHigh,aGap;
 float face(vec2 q,out float gap,out float id){ float h=0.; gap=0.; id=0.; ${s.face} return h; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
@@ -101,6 +103,7 @@ float face(vec2 q,out float gap,out float id){ float h=0.; gap=0.; id=0.; ${s.fa
     col=mix(col,uStain*.6,clamp(aGap,0.,1.)*.72);
     if(uDirt.x>0.) col=mix(col,vec3(.045,.045,.035),smoothstep(uDirt.x,0.,vW.y-uDirt.y-vn(q*5.)*.12)*.7);
     if(uDirt.z>0.) col=mix(col,vec3(.42,.39,.34),smoothstep(.35,.9,vUp)*uDirt.z*(.35+.65*smoothstep(.3,.65,fbm3(q*3.))));
+    if(uRoom.z>0.){ vec4 far=exp(-max(vec4(uRoom.xy-abs(vW.xz),vW.y,uRoom.z-vW.y),0.)*vec4(3.2,3.2,3.6,3.)); col*=mix(vec3(1.),vec3(.34,.28,.26),min(1.,dot(far,vec4(1.))-max(max(far.x,far.y),max(far.z,far.w)))); }
     diffuseColor.rgb=col; }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor=clamp(roughnessFactor+aBare*uShape.z-aHigh*.10+.05+aGap*.12,.12,1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
