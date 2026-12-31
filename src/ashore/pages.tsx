@@ -1,6 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import type { ComponentChildren } from 'preact';
-import type { Lang, Site } from '../content/types.ts';
+import type { Lang, Site, Text } from '../content/types.ts';
 import { Document, word, type Assets, type Head, type View } from './Document.tsx';
 import { AboutPage } from './About.tsx';
 import { articles, introduction } from './articles.ts';
@@ -9,6 +9,9 @@ import { RoomPage } from './Room.tsx';
 import { rooms } from './rooms.ts';
 import { pathOf, rootOf, type Route } from './routes.ts';
 import { ArticlePage, opening, WritingPage } from './Writing.tsx';
+
+/** A text with nothing in the other language. */
+const only = (body: Partial<Text>): Pick<Head, 'only'> => (body.zh === undefined ? { only: 'en' } : body.en === undefined ? { only: 'zh' } : {});
 
 export interface Page { path: string; render(assets: Assets): string }
 
@@ -37,7 +40,7 @@ export function pages(site: Site, address: string): Page[] {
       body: <WritingPage view={v} articles={written} />,
     }));
     written.forEach((o, i) => page(lang, { kind: 'article', id: o.id }, (v) => ({
-      head: { title: o.title[lang], description: opening(o.body, lang) || o.title[lang], picture: `ashore/img/${o.room ?? 'home'}.jpg`, draft: !!o.draft },
+      head: { title: o.title[lang], description: opening(o.body, lang) || o.title[lang], picture: `ashore/img/${o.room ?? 'home'}.jpg`, draft: !!o.draft, ...only(o.body) },
       body: <ArticlePage view={v} article={o} newer={written[i - 1]} older={written[i + 1]} />,
     })));
     page(lang, { kind: 'about' }, (v) => {

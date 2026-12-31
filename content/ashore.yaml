@@ -7,6 +7,7 @@ island: { zh: 去岛上, en: To the island }
 menu: { zh: 菜单, en: Menu }
 skip: { zh: 跳到正文, en: Skip to content }
 other: { zh: English, en: 中文 }        # 换语言的按钮，写的是另一种语言
+alsoIn: { zh: 这一页有中文版, en: This page is also in English }  # 读者看的语言和这一页不一样时，页首的一行小字
 rooms: { zh: 房间, en: Rooms }                      # 下面这几个只有读屏念
 pages: { zh: 别的页, en: Other pages }
 neighbours: { zh: 旁边的房间, en: The rooms next door }

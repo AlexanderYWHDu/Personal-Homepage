@@ -1,11 +1,13 @@
 // What every page is wrapped in. All of it runs while the site is being built, none of it in the browser.
 import type { ComponentChildren } from 'preact';
 import type { Lang, Site } from '../content/types.ts';
+import { LANG_KEY, prefer } from '../state/lang.ts';
+import { SAVE_KEY } from '../state/save.ts';
 import { rooms } from './rooms.ts';
 import { pathOf, type Route } from './routes.ts';
 
 export interface View { site: Site; lang: Lang; route: Route; /** the way back to the root of the site */ root: string }
-export interface Head { title: string; description: string; /** from the root of the site */ picture: string; draft?: boolean }
+export interface Head { title: string; description: string; /** from the root of the site */ picture: string; draft?: boolean; /** the one language its text is written in, if there is only one */ only?: Lang }
 /** From the root of the site. */
 export interface Assets { css: string[]; js: string; preload: string[] }
 
@@ -22,7 +24,25 @@ export function word(v: View, key: string): string {
 export const link = (v: View, r: Route, hash = ''): string => `${v.root}${pathOf(r, v.lang)}${hash && `#${hash}`}`;
 
 /** Runs before anything is drawn, so that nothing shows and then hides; taken back if the script never comes. (Preact leaves an `onerror` out of the HTML.) */
-const EARLY = "(function(c){c.add('js');addEventListener('error',function(e){if(e.target.tagName==='SCRIPT')c.remove('js')},true)})(document.documentElement.classList)";
+const READY = "(function(c){c.add('js');addEventListener('error',function(e){if(e.target.tagName==='SCRIPT')c.remove('js')},true)})(document.documentElement.classList)";
+
+/**
+ * Also before anything is drawn: works out the language the visitor reads and writes it on `<html data-reads>`, where the
+ * stylesheet finds it. The front page goes over to that language by itself, but only for somebody who has just come from
+ * elsewhere: inside the site, on the way back, or for a crawler, the address says which language it is.
+ */
+function settle(prefer: (kept: string | null, save: string | null, languages: readonly string[], zone: string) => Lang, keys: [string, string], home: boolean, own: Lang, root: string, other: string): void {
+  const h = document.documentElement, read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* no clock to go by */ }
+  const reads = prefer(read(keys[0]), read(keys[1]), navigator.languages || [], zone);
+  h.dataset.reads = reads;
+  const way = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (!home || reads === own || (way && way.type !== 'navigate') || document.referrer.startsWith(new URL(root, location.href).href) || /bot|crawl|spider|slurp|preview|externalhit/i.test(navigator.userAgent)) return;
+  h.classList.add('away'); setTimeout(() => h.classList.remove('away'), 3000);          // nothing of the wrong language flashes by; back in sight if the other page never comes
+  location.replace(other + location.search + location.hash);
+}
+export const early = (home: boolean, own: Lang, root: string): string => `${READY};(${settle})(${prefer},${JSON.stringify([LANG_KEY, SAVE_KEY])},${home},"${own}","${root}","${root}${pathOf({ kind: 'home' }, otherLang(own))}")`;
 
 export function Document({ view: v, head, assets, address, children }: { view: View; head: Head; assets: Assets; address: string; children: ComponentChildren }) {
   const at = (lang: Lang) => address + pathOf(v.route, lang), other = otherLang(v.lang), title = word(v, 'title');
@@ -50,7 +70,7 @@ export function Document({ view: v, head, assets, address, children }: { view: V
         <link rel="canonical" href={at(v.lang)} />
         <link rel="alternate" hreflang="zh-CN" href={at('zh')} />
         <link rel="alternate" hreflang="en" href={at('en')} />
-        <link rel="alternate" hreflang="x-default" href={at('zh')} />
+        <link rel="alternate" hreflang="x-default" href={at('en')} />
         <meta {...{ property: 'og:type' }} content={v.route.kind === 'article' ? 'article' : 'website'} />
         <meta {...{ property: 'og:url' }} content={at(v.lang)} />
         <meta {...{ property: 'og:title' }} content={full} />
@@ -59,13 +79,14 @@ export function Document({ view: v, head, assets, address, children }: { view: V
         <meta {...{ property: 'og:image:width' }} content="1200" />
         <meta {...{ property: 'og:image:height' }} content="630" />
         <meta name="twitter:card" content="summary_large_image" />
-        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
+        <script dangerouslySetInnerHTML={{ __html: early(front, v.lang, v.root) }} />
         {assets.css.map((f) => <link key={f} rel="stylesheet" href={v.root + f} />)}
         {assets.preload.map((f) => <link key={f} rel="modulepreload" href={v.root + f} />)}
         <script type="module" src={v.root + assets.js} />
       </head>
       <body class={v.route.kind} {...(v.route.kind === 'room' ? { 'data-room': v.route.id } : {})}>
         <a class="skip" href="#main">{word(v, 'skip')}</a>
+        {!(head.only && head.only !== other) && !front && <p class="also-in"><a data-other href={`${v.root}${pathOf(v.route, other)}`} lang={HTML_LANG[other]} hreflang={HTML_LANG[other]}>{v.site.copy.alsoIn![other]}</a></p>}
         <header class="bar">
           {/* The front page is all rooms, and says its name in large letters */}
           {!front && <><a class="home" href={link(v, { kind: 'home' })}>{title}</a><nav class="wide" aria-label={word(v, 'rooms')}>{inside}</nav></>}

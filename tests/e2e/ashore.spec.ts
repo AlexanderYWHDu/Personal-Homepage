@@ -3,6 +3,8 @@ import { articles } from '../../src/ashore/articles.ts';
 import { readContentDir } from '../../src/content/plugin.ts';
 import { validate } from '../../src/content/validate.ts';
 
+// The front page goes over to the visitor's language only for those who come from elsewhere
+const INSIDE = { referer: 'http://localhost:5191/' };
 const site = validate(readContentDir('content')).content!;
 
 test.describe('没有 JavaScript', () => {
@@ -116,7 +118,7 @@ const cell = (page: Page, id: string) => page.locator(`.cell[data-room=${id}]`);
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
 test('首页：八间房都点得到，上下对齐，名字和件数一直看得见', async ({ page }) => {
   for (const lang of ['', 'en/']) {
-    await page.goto(`/ashore/${lang}`); await expect(page.locator('.cell')).toHaveCount(8); await expect(page.locator('.plate:visible')).toHaveCount(8); await expect(page.locator('h1')).toBeVisible();
+    await page.goto(`/ashore/${lang}`, INSIDE); await expect(page.locator('.cell')).toHaveCount(8); await expect(page.locator('.plate:visible')).toHaveCount(8); await expect(page.locator('h1')).toBeVisible();
     for (let i = 0; i < 4; i++) { const [up, down] = [(await cell(page, ROOMS[i]!).boundingBox())!, (await cell(page, ROOMS[i + 4]!).boundingBox())!]; expect(Math.abs(up.x - down.x)).toBeLessThanOrEqual(1); expect(down.y).toBeGreaterThan(up.y + up.height); }
     expect(await wide(page)).toBeLessThanOrEqual(0);
   }
@@ -124,7 +126,7 @@ test('首页：八间房都点得到，上下对齐，名字和件数一直看�
 });
 test('首页：键盘走到一间，灯亮，说出那句话，整句放得下，不挡名牌', async ({ page }) => {
   for (const [lang, width] of [['', 1280], ['en/', 1280], ['en/', 900]] as const) {
-    await page.setViewportSize({ width, height: 800 }); await page.goto(`/ashore/${lang}`);
+    await page.setViewportSize({ width, height: 800 }); await page.goto(`/ashore/${lang}`, INSIDE);
     for (const id of ROOMS) {
       const c = cell(page, id), says = c.locator('.says'); await expect(says).toBeHidden(); const dark = await c.locator('img').evaluate((e) => getComputedStyle(e).filter); await c.focus(); await expect(says).toBeVisible();
       await expect.poll(() => c.locator('img').evaluate((e) => getComputedStyle(e).filter)).not.toBe(dark);

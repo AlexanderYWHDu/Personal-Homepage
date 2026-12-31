@@ -16,6 +16,7 @@ import './styles/writing.css';
 import { startArcade } from './client/arcade.ts';
 import { startFilter } from './client/filter.ts';
 import { startHome } from './client/home.ts';
+import { startLang } from './client/lang.ts';
 import { startMenu } from './client/menu.ts';
 import { startPicker } from './client/picker.ts';
 import { startSubtitles } from './client/subtitles.ts';
@@ -23,6 +24,7 @@ import { startTabs } from './client/tabs.ts';
 import { startTracks } from './client/tracks.ts';
 
 const main = document.getElementById('main')!;
+startLang();
 startMenu(document.querySelector('details.menu'));
 if (main.matches('.island')) startHome(main);
 const bringUp = startTabs(main), said = startSubtitles(main), arcade = startArcade(main);

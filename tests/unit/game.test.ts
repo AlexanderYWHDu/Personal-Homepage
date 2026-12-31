@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
-import type { Work } from '../../src/content/types.ts';
+import type { Lang, Work } from '../../src/content/types.ts';
 import { createGame, type Game } from '../../src/game.ts';
 import { files, content, ship } from './fixture.ts';
 import { validate } from '../../src/content/validate.ts';
@@ -8,7 +8,7 @@ import { options } from '../../src/dialogue/engine.ts';
 
 const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) } as unknown as Storage; };
 let opened: string[], storage: Storage, g: Game;
-const make = (lang = 'zh-CN') => createGame(content(), storage, (w: Work) => opened.push(w.id), lang);
+const make = (lang: Lang = 'zh') => createGame(content(), storage, (w: Work) => opened.push(w.id), lang);
 const finish = () => { for (let i = 0; i < 20; i++) g.next(); };
 const takeTheKey = () => { g.enter('shop'); g.open('work:a'); finish(); g.open('shop:keeper'); finish(); g.choose(1); };
 beforeEach(() => { opened = []; storage = store(); g = make(); });
@@ -70,7 +70,6 @@ test('重新开始清空剧情，保留设置', () => {
   expect(g.progress.value).toMatchObject({ started: false, seen: [], keys: [], paint: false, lang: 'en' }); expect(g.history.value).toEqual([]); expect(g.screen.value).toBe('title');
 });
 test('历史最多 200 条', () => { for (let i = 0; i < 300; i++) g.open('shop:x'); expect(g.history.value).toHaveLength(200); });
-test('语言跟随浏览器，非中文一律英文', () => { expect(make('zh-TW').lang.value).toBe('zh'); expect(make('fr').lang.value).toBe('en'); });
 test('重新开始后，开场总在岸边', () => { g.enter('shop'); g.restart(); g.start(); expect(g.place.value).toBe('shore'); expect(g.view.value).toBe(0); });
 test('开场选转身：到岸边，并请求转一次', () => {
   const f = files(); f['talks/shore.yaml'].intro.start.choices.push({ zh: '转身', en: 'Turn', turn: true });
