@@ -32,8 +32,9 @@ const drawFace = ({ lid, at, brow, up, mouth, tear, closed }: Look): Draw => (g,
 };
 
 export function buildCel(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball, texture } = kit;
-  const shell = mat('#d86b3c', { roughness: 0.5 }), cream = mat('#efe3c4', { roughness: 0.6 }), black = mat('#22201f', { roughness: 0.5 }), brass = mat('#c39a4e', { roughness: 0.35, metalness: 0.5 }), steel = mat('#8f9a9d', { roughness: 0.3, metalness: 0.45 });
+  const { mat, stuff, add, box, cyl, rod, ball, texture } = kit;
+  const shell = stuff('painted', '#cf5f30', { roughness: 0.45, under: '#d8b48a', stain: '#5a2412', worn: 0.4, relief: 0.4 }), cream = stuff('painted', '#e2d3ae', { roughness: 0.55, under: '#8f7a58', worn: 0.4, relief: 0.4 }), black = stuff('iron', '#22201f', { roughness: 0.5, under: '#6f6558', stain: '#22201f', worn: 0.35, relief: 0.4 });
+  const brass = stuff('brass', '#c39a4e'), steel = stuff('iron', '#a3a7a4', { roughness: 0.35, metalness: 0.45, under: '#6b655c', worn: 0.2, relief: 0.4 });
   const { body, beat } = buildChassis(kit, parent);
   const Y = 1.12;
   box(body, 0.78, 0.8, 0.17, shell, 0, Y, -0.03); box(body, 0.82, 0.06, 0.2, cream, 0, Y - 0.41, -0.03); box(body, 0.82, 0.05, 0.2, cream, 0, Y + 0.41, -0.03); box(body, 0.16, 0.14, 0.14, black, 0, 0.66, -0.03);
