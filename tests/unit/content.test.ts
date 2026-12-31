@@ -345,7 +345,7 @@ test('从地上的房间出门，回到岸边', () => {
     expect(out.some((o) => o.enter === 'shore'), p.id).toBe(true); expect(out.some((o) => o.map), p.id).toBe(false);
   }
 });
-test('靠岸自己的文字不提这座岛是什么', () => {
+test('网页自己的文字不提这座岛是什么', () => {
   const own = JSON.stringify(c.copy); expect(own.length).toBeGreaterThan(100);
   expect(own).not.toMatch(/船|航行|动力室|钥匙|\bship|\bsail|\bboat|captain|engine room|\bkeys?\b/i);
 });

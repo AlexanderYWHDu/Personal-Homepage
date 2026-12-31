@@ -23,5 +23,5 @@ function check(name, page, kind, limit) {
   console.log(`${(total / KB).toFixed(1).padStart(8)} KB  合计（上限 ${limit} KB）`);
   return total <= limit * KB;
 }
-const ok = [check('游戏：脚本和样式', 'index.html', /\.(js|css)$/, 500), check('靠岸：脚本', 'ashore/index.html', /\.js$/, 40)];
+const ok = [check('游戏：脚本和样式', 'index.html', /\.(js|css)$/, 500), check('直接看：脚本', 'ashore/index.html', /\.js$/, 40)];
 process.exit(ok.every(Boolean) ? 0 : 1);
