@@ -10,16 +10,16 @@ const wide = (up: number) => { const k = Math.min(1, Math.abs(up) / BULB); retur
 const LOW = 0.12, HIGH = 0.9;
 
 export function buildWhether(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void; /** how much of the sand is in the upper bulb, 0 to 1 */ sand(): number } {
-  const { mat, add, cyl, rod, ball } = kit;
-  const brass = mat('#c39a4e', { roughness: 0.3, metalness: 0.55 }), dark = mat('#2c2018', { roughness: 0.55 }), sand = mat('#e0a94e', { roughness: 1, emissive: '#7a4d14', emissiveIntensity: 0.4 });
+  const { mat, stuff, add, cyl, rod, ball } = kit;
+  const brass = stuff('brass', '#b98f48', { worn: 0.3, relief: 1.5 }), rim = stuff('brass', '#d3aa5a', { worn: 0.95, roughness: 0.3 }), dark = stuff('wood', '#3a2719', { worn: 0.7, under: '#8a5f3c' }), sand = mat('#dba24a', { roughness: 1, relief: 3, emissive: '#7a4d14', emissiveIntensity: 0.35 });
   const { body, beat } = buildChassis(kit, parent);
   const lathe = (points: [number, number][], m: THREE.Material, y: number, p: THREE.Object3D = body) => add(p, new THREE.LatheGeometry(points.map(([r, h]) => new THREE.Vector2(r, h)), 40), m, 0, y, 0);
 
   // Two plates and four posts
   for (const [y, s] of [[NECK - BULB - 0.035, 1], [NECK + BULB + 0.035, -1]] as const) {
-    cyl(body, 0.37, 0.37, 0.05, dark, 0, y, 0, 44); add(body, new THREE.TorusGeometry(0.37, 0.022, 10, 48), brass, 0, y, 0).rotation.x = Math.PI / 2; cyl(body, 0.27, 0.29, 0.02, brass, 0, y + s * 0.03, 0, 40);
+    cyl(body, 0.37, 0.37, 0.05, dark, 0, y, 0, 44); add(body, new THREE.TorusGeometry(0.37, 0.022, 10, 48), rim, 0, y, 0).rotation.x = Math.PI / 2; cyl(body, 0.27, 0.29, 0.02, brass, 0, y + s * 0.03, 0, 40);
   }
-  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * 0.33, z = Math.sin(a) * 0.33; rod(body, [x, NECK - BULB, z], [x, NECK + BULB, z], 0.017, brass); ball(body, 0.032, brass, x, NECK, z); }
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(a) * 0.33, z = Math.sin(a) * 0.33; rod(body, [x, NECK - BULB, z], [x, NECK + BULB, z], 0.017, brass); ball(body, 0.032, rim, x, NECK, z); }
   add(body, new THREE.TorusGeometry(WAIST + 0.016, 0.014, 8, 24), brass, 0, NECK, 0).rotation.x = Math.PI / 2;
 
   // The sand first, then the glass over it
@@ -30,7 +30,7 @@ export function buildWhether(kit: Kit, parent: THREE.Object3D): { update(t: numb
   const glass = lathe(Array.from({ length: 33 }, (_, i): [number, number] => { const h = (i / 16 - 1) * BULB; return [wide(h), h]; }), mat('#7fb79b', { transparent: true, opacity: 0.13, roughness: 0.08, depthWrite: false, side: THREE.DoubleSide }), NECK);
   glass.castShadow = glass.receiveShadow = false; glass.renderOrder = 2;
 
-  const glow = kit.glow({ color: '#fff3c4', emissive: '#ffe6a0', emissiveIntensity: 1.5 });
+  const glow = kit.glow({ color: '#3a2c14', emissive: '#ffd27a', emissiveIntensity: 1.15 });
   const eyes = [-1, 1].map((s) => { const e = ball(body, 0.036, glow, s * 0.088, NECK + 0.355, 0.15); e.castShadow = false; return e; });
 
   // The question on top of it all
