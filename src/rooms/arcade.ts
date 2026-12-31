@@ -29,7 +29,7 @@ export function buildArcade(works: Work[]): Room {
 
   const black = mat('#1b1824', { roughness: 0.5 }), plum = mat('#3b2c5c', { roughness: 0.6 }), violet = mat('#5b4490', { roughness: 0.55 }), cream = mat('#e2d8bd', { roughness: 0.6 }), brass = mat('#b58a45', { roughness: 0.4, metalness: 0.5 });
   const red = mat('#cf4038', { roughness: 0.4 }), teal = mat('#2f8d92', { roughness: 0.5 }), grey = mat('#5c5a66', { roughness: 0.6 });
-  const neon = (color: string, power = 1.7) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: power, roughness: 0.5 });
+  const neon = (color: string, power = 1.7) => kit.glow({ color, emissive: color, emissiveIntensity: power, roughness: 0.5 });
   const cyan = neon('#3fc9ea'), magenta = neon('#e254c8', 1.4), lilac = neon('#8d62ff');
   const wall = mat('#ffffff', { map: texture(1024, 512, strokes('#54407f', ['#463470', '#66509a', '#3c2d63', '#745aa0', '#4b4384'], 900, 190)) });
   const carpet: Draw = (g, w, h) => {
@@ -56,11 +56,11 @@ export function buildArcade(works: Work[]): Room {
     box(g, 0.7, 0.2, 0.02, sign, 0, 1.79, 0.33).castShadow = false; box(g, 0.5, 0.34, 0.02, black, 0, 0.45, 0.345); for (const s of [-1, 1]) box(g, 0.05, 0.09, 0.02, brass, s * 0.1, 0.5, 0.36);
     for (const s of [-1, 1]) { rod(g, [s * 0.2 - 0.08, 0.98, 0.36], [s * 0.2 - 0.08, 1.09, 0.38], 0.01, grey); ball(g, 0.03, s < 0 ? red : teal, s * 0.2 - 0.08, 1.1, 0.383); for (const k of [0, 1]) cyl(g, 0.022, 0.022, 0.02, k ? brass : red, s * 0.2 + 0.03 + k * 0.06, 1.02, 0.36, 16).rotation.x = 0.3; }
     const screen = new THREE.Group(); screen.position.set(0, 1.315, 0.152); screen.rotation.x = -0.316; g.add(screen);
-    box(screen, 0.72, 0.5, 0.02, black, 0, 0, 0); box(screen, 0.6, 0.42, 0.012, new THREE.MeshStandardMaterial({ color: '#0d1826', emissive: '#14304a', emissiveIntensity: 0.9 }), 0, 0, 0.012).castShadow = false;
+    box(screen, 0.72, 0.5, 0.02, black, 0, 0, 0); box(screen, 0.6, 0.42, 0.012, kit.glow({ color: '#0d1826', emissive: '#14304a', emissiveIntensity: 0.9 }), 0, 0, 0.012).castShadow = false;
     return screen;
   };
   const blocks = machine(-0.32, 0.1, violet, magenta, neon('#f0b13d', 1)), ripples = machine(0.72, -0.05, teal, cyan, neon('#ec6fae', 1));
-  const CELL = 0.041, bright = ['#ff6b5e', '#ffd05a', '#6fe0a0', '#5fb4ff', '#c98bff'].map((c) => new THREE.MeshBasicMaterial({ color: c }));
+  const CELL = 0.041, bright = ['#ff6b5e', '#ffd05a', '#6fe0a0', '#5fb4ff', '#c98bff'].map((c) => kit.glint({ color: c }));
   pixels(kit, blocks, ['#  ## ##  ##', '## ######## ', '#### #######'], CELL, bright[3]!).position.set(0, -0.145, 0.024); pixels(kit, blocks, [' #  ## #', '        ', '    #   '], CELL, bright[1]!).position.set(0.02, -0.145, 0.026);
   const falling = pixels(kit, blocks, [' # ', '###'], CELL, bright[0]!);
   const rings = [0, 1, 2, 3].map((i) => { const o = add(ripples, new THREE.TorusGeometry(0.17, 0.008, 6, 40), bright[2 + i % 3]!, 0, 0, 0.026); o.castShadow = false; return o; });
@@ -72,7 +72,7 @@ export function buildArcade(works: Work[]): Room {
     g.fillStyle = '#5f8fd0'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd977'; g.fillRect(186, 30, 34, 34); g.fillStyle = '#e9f0f2'; for (const [x, y, n] of [[26, 44, 60], [42, 32, 34], [116, 62, 48]] as const) g.fillRect(x, y, n, 14);
     g.fillStyle = '#4b9a5b'; for (let i = 0; i < 16; i++) { const y = 128 - Math.round(Math.sin(i * 0.5) * 2.4) * 10; g.fillRect(i * 16, y, 16, h); } g.fillStyle = '#7a5236'; g.fillRect(0, 168, w, 24); g.fillStyle = '#d14b3e'; g.fillRect(74, 82, 16, 24);
   };
-  add(stand, new THREE.PlaneGeometry(0.7, 0.54), new THREE.MeshBasicMaterial({ map: texture(256, 192, scenery) }), -0.08, 0.77, 0.274).castShadow = false; for (const y of [0.9, 0.78]) cyl(stand, 0.035, 0.035, 0.03, brass, 0.37, y, 0.28, 18).rotation.x = Math.PI / 2;
+  add(stand, new THREE.PlaneGeometry(0.7, 0.54), kit.glint({ map: texture(256, 192, scenery) }), -0.08, 0.77, 0.274).castShadow = false; for (const y of [0.9, 0.78]) cyl(stand, 0.035, 0.035, 0.03, brass, 0.37, y, 0.28, 18).rotation.x = Math.PI / 2;
   for (const s of [-1, 1]) rod(stand, [s * 0.05, 1.12, 0], [s * 0.3, 1.5, -0.05], 0.007, brass);
 
   const seats = hotspot('arcade:cushions', 0, [0, 0, 0]);
@@ -110,7 +110,7 @@ export function buildArcade(works: Work[]): Room {
   const scores = hotspot('arcade:scores', 2, [2.05, 1.52, Z - 0.05], Math.PI);
   box(scores, 0.98, 1.24, 0.06, black, 0, 0, 0); for (const s of [-1, 1]) { box(scores, 1.02, 0.03, 0.03, magenta, 0, s * 0.63, 0.03).castShadow = false; box(scores, 0.03, 1.28, 0.03, magenta, s * 0.5, 0, 0.03).castShadow = false; }
   // alpha .5 with NoBlending = "keep this sharp" for the paint filter
-  add(scores, new THREE.PlaneGeometry(0.9, 1.16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(400, 516, (g, w, h) => {
+  add(scores, new THREE.PlaneGeometry(0.9, 1.16), kit.glint({ transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(400, 516, (g, w, h) => {
     g.fillStyle = '#120f1c'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = '700 36px Consolas, monospace'; g.fillStyle = '#ff7fc4'; g.textAlign = 'center'; g.fillText('HIGH SCORES', w / 2, 40);
     for (let i = 0; i < 10; i++) { g.fillStyle = i ? '#7fe0ea' : '#ffd75e'; const y = 96 + i * 42; g.textAlign = 'right'; g.fillText(String(i + 1), 66, y); g.textAlign = 'left'; g.fillText('AAA', 112, y); g.textAlign = 'right'; g.fillText(String(99900 - i * 4700), 366, y); }
   }) }), 0, 0, 0.035).castShadow = false;

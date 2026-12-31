@@ -61,7 +61,7 @@ export function buildContemplation(works: Work[]): Room {
   const full = drawer('contemplation:unanswered', 0, 0.12, label('NOT YET\nANSWERED', '#d8c593', 0), brass);
   for (let i = 0; i < 16; i++) { const slip = box(full, 0.1 + rnd() * 0.12, 0.004, 0.14, i % 3 ? cream : mat('#d6c391'), -0.32 + i * 0.043, 0.27 + rnd() * 0.05, -0.05 + rnd() * 0.05, (rnd() - 0.5) * 0.8); slip.rotation.x = (rnd() - 0.5) * 1.3; slip.rotation.z = (rnd() - 0.5) * 0.9; }
   drawer('contemplation:unasked', 0.92, 0, label('BETTER\nNOT ASKED', '#f4eedb', 5), mat('#8d7444', { roughness: 0.75, metalness: 0.2 }));
-  const circle = add(scene, new THREE.PlaneGeometry(1.0, 0.86), mat('#ffffff', { map: texture(512, 440, (g, w, h) => {
+  const circle = add(scene, new THREE.PlaneGeometry(1.0, 0.86), kit.print({ map: texture(512, 440, (g, w, h) => {
     strokes('#e5dcc2', ['#d8cda9', '#eee6cf'], 60, 160)(g, w, h); g.lineCap = 'round'; g.strokeStyle = '#1c1a18';
     for (let k = 0; k < 26; k++) { g.globalAlpha = 0.3 + rnd() * 0.5; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.arc(w / 2 + (rnd() - 0.5) * 5, h / 2 + (rnd() - 0.5) * 5, 126 + k * 1.35, -0.55 + rnd() * 0.16, 4.95 - rnd() * 0.55 + k * 0.012); g.stroke(); } g.globalAlpha = 1;
   }) }), -1.0, 1.69, -Z + 0.075); circle.castShadow = false; for (const s of [-1, 1]) { box(scene, 0.05, 0.96, 0.05, dark, -1.0 + s * 0.52, 1.69, -Z + 0.07); box(scene, 1.09, 0.05, 0.05, dark, -1.0, 1.69 + s * 0.455, -Z + 0.07); }
@@ -80,7 +80,7 @@ export function buildContemplation(works: Work[]): Room {
   const candle = hotspot('contemplation:candle', 1, [table.x + 0.02, 0.7225, table.z - 0.04]);
   cyl(candle, 0.12, 0.13, 0.02, brass, 0, 0.01, 0, 36); for (let i = 0; i < 4; i++) cyl(candle, 0.014, 0.014, 0.012, black, Math.cos(i * 1.57 + 0.5) * 0.095, 0.025, Math.sin(i * 1.57 + 0.5) * 0.095, 8);
   rod(candle, [0, 0.02, 0], [0, 0.2, 0], 0.02, brass, 0.014); ball(candle, 0.032, brass, 0, 0.11, 0); cyl(candle, 0.09, 0.05, 0.03, brass, 0, 0.21, 0, 30); cyl(candle, 0.032, 0.034, 0.16, cream, 0, 0.3, 0, 20).castShadow = false;
-  const flame = add(candle, new THREE.SphereGeometry(0.034, 16, 14), new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffcf7a', emissiveIntensity: 3.2 }), 0, 0.435, 0); flame.scale.set(0.75, 1.75, 0.75); flame.castShadow = false;
+  const flame = add(candle, new THREE.SphereGeometry(0.034, 16, 14), kit.glow({ color: '#fff0c0', emissive: '#ffcf7a', emissiveIntensity: 3.2 }), 0, 0.435, 0); flame.scale.set(0.75, 1.75, 0.75); flame.castShadow = false;
   const chimney = add(candle, new THREE.CylinderGeometry(0.066, 0.082, 0.36, 28, 1, true), mat('#ffe9bd', { transparent: true, opacity: 0.2, roughness: 0.1, depthWrite: false, side: THREE.DoubleSide }), 0, 0.4, 0); chimney.castShadow = false; chimney.renderOrder = 2;
   const open = new THREE.Group(); open.position.set(table.x - 0.15, 0.725, table.z + 0.17); open.rotation.y = -Math.PI / 2 + 0.5; scene.add(open); for (const s of [-1, 1]) box(open, 0.14, 0.02, 0.2, cream, s * 0.072, 0.014, 0).rotation.z = s * 0.09; box(open, 0.3, 0.008, 0.215, leather, 0, 0.003, 0);
 
@@ -92,7 +92,7 @@ export function buildContemplation(works: Work[]): Room {
     g.globalAlpha = 0.24; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(40, 60 + i * 34); g.lineTo(120 + rnd() * 90, 58 + i * 34); g.stroke(); }
     g.globalAlpha = 0.5; g.beginPath(); g.arc(322, 138, 74, 0.5, 5.8); g.stroke(); g.beginPath(); g.moveTo(410, 150); g.lineTo(470, 150); g.stroke(); g.globalAlpha = 0.9; g.font = '700 92px Georgia, serif'; g.fillText('?', 300, 170); g.globalAlpha = 1;
   };
-  const board = add(scene, new THREE.PlaneGeometry(2.2, 0.8), mat('#ffffff', { map: texture(704, 256, wiped) }), X - 0.06, 1.7, 0); board.rotation.y = -Math.PI / 2; board.castShadow = false; for (const s of [-1, 1]) { box(scene, 0.05, 0.05, 2.3, wood, X - 0.05, 1.7 + s * 0.42, 0); box(scene, 0.05, 0.88, 0.05, wood, X - 0.05, 1.7, s * 1.125); } box(scene, 0.1, 0.03, 2.1, wood, X - 0.09, 1.25, 0); for (const z of [-0.4, -0.28, 0.5]) box(scene, 0.02, 0.02, 0.08, cream, X - 0.09, 1.275, z);
+  const board = add(scene, new THREE.PlaneGeometry(2.2, 0.8), kit.print({ map: texture(704, 256, wiped) }), X - 0.06, 1.7, 0); board.rotation.y = -Math.PI / 2; board.castShadow = false; for (const s of [-1, 1]) { box(scene, 0.05, 0.05, 2.3, wood, X - 0.05, 1.7 + s * 0.42, 0); box(scene, 0.05, 0.88, 0.05, wood, X - 0.05, 1.7, s * 1.125); } box(scene, 0.1, 0.03, 2.1, wood, X - 0.09, 1.25, 0); for (const z of [-0.4, -0.28, 0.5]) box(scene, 0.02, 0.02, 0.08, cream, X - 0.09, 1.275, z);
   for (const [x, z, n] of [[2.95, -1.95, 9], [3.05, 1.85, 6]] as const) for (let i = 0; i < n; i++) box(scene, 0.34 - rnd() * 0.06, 0.055, 0.25, mat(pick(SPINES), { roughness: 0.6 }), x + (rnd() - 0.5) * 0.05, 0.03 + i * 0.057, z, (rnd() - 0.5) * 0.7);
 
   // WEST: the papers, frames for the ones that aren't written yet, and a case of folders

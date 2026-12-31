@@ -106,7 +106,7 @@ export function buildCompositionRoom(_: Work[], now: Outside = UNTOUCHED): Room 
   for (let k = 0; k < 4; k++) { const loop = add(scene, new THREE.TorusGeometry(0.19 - k * 0.012, 0.012, 7, 44), black, -2.3 + k * 0.008, 1.62, Z - 0.07 - k * 0.016); loop.scale.y = 1.2; loop.castShadow = false; }
 
   // Dust in the air, never quite settling
-  const SPECKS = 46, dust = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0062, 5, 4), new THREE.MeshBasicMaterial({ color: '#e8dcc8', transparent: true, opacity: 0.55 }), SPECKS), put = new THREE.Matrix4(), specks = Array.from({ length: SPECKS }, () => { const a = rnd() * 6.28, r = 1.7 + rnd() * 1.2; return [Math.cos(a) * r, rnd() * 2.3, Math.min(1, Math.sin(a) * r), rnd() * 6.28] as const; });   // not right in front of anyone’s eye
+  const SPECKS = 46, dust = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0062, 5, 4), kit.glint({ color: '#e8dcc8', transparent: true, opacity: 0.55 }), SPECKS), put = new THREE.Matrix4(), specks = Array.from({ length: SPECKS }, () => { const a = rnd() * 6.28, r = 1.7 + rnd() * 1.2; return [Math.cos(a) * r, rnd() * 2.3, Math.min(1, Math.sin(a) * r), rnd() * 6.28] as const; });   // not right in front of anyone’s eye
   dust.castShadow = dust.receiveShadow = false; dust.frustumCulled = false; dust.raycast = () => {}; scene.add(dust);
   const settle = (t: number) => { specks.forEach(([x, y, z, a], i) => dust.setMatrixAt(i, put.makeTranslation(x + Math.sin(t * 0.21 + a) * 0.12, 0.1 + (((y - t * 0.022) % 2.3) + 2.3) % 2.3, z + Math.cos(t * 0.17 + a) * 0.1))); dust.instanceMatrix.needsUpdate = true; };
 

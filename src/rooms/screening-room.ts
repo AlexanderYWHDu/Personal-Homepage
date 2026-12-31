@@ -98,7 +98,7 @@ export function buildScreeningRoom(works: Work[]): Room {
   for (const r of [0.185, 0.11]) add(can, new THREE.TorusGeometry(r, 0.011, 8, 40), tin, 0, 0, 0.044).castShadow = false;
   const bench = new THREE.Group(); bench.position.set(X - 0.36, 0, 2.3); bench.rotation.y = -Math.PI / 2; scene.add(bench);
   box(bench, 1.35, 0.06, 0.6, rail, 0, 0.82, 0); for (const x of [-0.6, 0.6]) for (const z of [-0.24, 0.24]) box(bench, 0.06, 0.8, 0.06, wood, x, 0.4, z);
-  box(bench, 0.3, 0.04, 0.24, new THREE.MeshStandardMaterial({ color: '#f1e2b4', emissive: '#ffd98a', emissiveIntensity: 0.8 }), 0, 0.86, 0.08);
+  box(bench, 0.3, 0.04, 0.24, kit.glow({ color: '#f1e2b4', emissive: '#ffd98a', emissiveIntensity: 0.8 }), 0, 0.86, 0.08);
   const winders = [-0.42, 0.42].map((x) => {
     box(bench, 0.05, 0.4, 0.05, brass, x, 1.02, 0.02);
     const g = new THREE.Group(); g.position.set(x, 1.2, 0.09); bench.add(g);
@@ -132,7 +132,7 @@ export function buildScreeningRoom(works: Work[]): Room {
   // The rest of the house: panelling, a red carpet, two wall lamps, a rope nobody has to queue behind
   const d = dressing(kit);
   d.wainscot(X, Z, 0.92, '#3a1d26', '#241418'); d.rug(0.5, 1.75, 1.15, 2.5, ['#7a2430', '#c9983f', '#3a1420']); d.plant(3.05, 0, Z - 0.5, 1.25, '#8a6a30', '#48704a');
-  for (const x of [2.15, -2.6]) { const g = d.spot(x, 1.72, Z - 0.03, Math.PI); box(g, 0.1, 0.26, 0.03, brass, 0, 0, 0.015); rod(g, [0, -0.04, 0.03], [0, -0.04, 0.13], 0.012, brass); add(g, new THREE.CylinderGeometry(0.11, 0.055, 0.2, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#f0c98a', emissive: '#ffb45c', emissiveIntensity: 1, side: THREE.DoubleSide }), 0, 0.07, 0.13).castShadow = false; const l = new THREE.PointLight('#ffae5e', 1.8, 2.6, 1.6); l.position.set(x, 2.0, Z - 0.3); scene.add(l); }
+  for (const x of [2.15, -2.6]) { const g = d.spot(x, 1.72, Z - 0.03, Math.PI); box(g, 0.1, 0.26, 0.03, brass, 0, 0, 0.015); rod(g, [0, -0.04, 0.03], [0, -0.04, 0.13], 0.012, brass); add(g, new THREE.CylinderGeometry(0.11, 0.055, 0.2, 24, 1, true), kit.glow({ color: '#f0c98a', emissive: '#ffb45c', emissiveIntensity: 1, side: THREE.DoubleSide }), 0, 0.07, 0.13).castShadow = false; const l = new THREE.PointLight('#ffae5e', 1.8, 2.6, 1.6); l.position.set(x, 2.0, Z - 0.3); scene.add(l); }
   for (const z of [-0.5, 0.9, 2.3]) { const g = d.spot(-2.3, 0, z + SHIFT - 0.9); d.lathe(g, [[0, 0], [0.15, 0], [0.15, 0.015], [0.04, 0.05], [0.02, 0.08], [0.02, 0.86], [0, 0.86]], brass); ball(g, 0.04, brass, 0, 0.89, 0); }
   for (const z of [-0.5, 0.9]) { const z0 = z + SHIFT - 0.9; let a: [number, number, number] = [-2.3, 0.82, z0]; for (let i = 1; i <= 10; i++) { const k = i / 10, b: [number, number, number] = [-2.3, 0.82 - Math.sin(Math.PI * k) * 0.24, z0 + k * 1.4]; rod(d.root, a, b, 0.022, d.paint('#8a2433', { roughness: 0.9 })); a = b; } }
   d.done();

@@ -1,5 +1,6 @@
 // The captain's room, half under the front of the island: dusk blue, windows on three sides, and the sea coming to meet you.
 import * as THREE from 'three';
+import { grained } from './surface.ts';
 import { makeKit } from './kit.ts';
 import { dressing, seascape } from './dressing.ts';
 import { opening, pierced } from './shell.ts';
@@ -27,7 +28,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   const wall = mat('#ffffff', { map: texture(1024, 512, strokes('#40597a', ['#34496a', '#51698a', '#2f4260', '#5d7797', '#3a5273'], 700, 180)) });
   const ground = plane(X * 2, Z * 2, mat('#ffffff', { map: texture(1024, 1024, (g, w, h) => { planks(g, w, h); g.globalAlpha = 0.3; g.fillStyle = '#22304a'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }, [1, 1]) }), [0, 0, 0], -Math.PI / 2, 0);
   plane(X * 2, Z * 2, mat('#26364a'), [0, H, 0], Math.PI / 2, 0); const back = plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
-  ground.geometry.dispose(); ground.geometry = pierced(X * 2, Z * 2, [opening(WELL - HALF, -Z + 0.001, WELL + HALF, -EDGE)]); back.geometry.dispose(); back.geometry = pierced(X * 2, H, [opening(-WELL - HALF, -H / 2 + 0.001, -WELL + HALF, 2.0 - H / 2)]);
+  ground.geometry.dispose(); ground.geometry = grained(pierced(X * 2, Z * 2, [opening(WELL - HALF, -Z + 0.001, WELL + HALF, -EDGE)])); back.geometry.dispose(); back.geometry = grained(pierced(X * 2, H, [opening(-WELL - HALF, -H / 2 + 0.001, -WELL + HALF, 2.0 - H / 2)]));
 
   // Three walls that are mostly window. `side` turns each one's own frame, whose inside faces +z, into the room's
   for (const [yaw, half, off] of [[0, X, Z], [-Math.PI / 2, Z, X], [Math.PI / 2, Z, X]] as const) {
@@ -50,7 +51,7 @@ export function buildCaptainsRoom(_: Outside): Room {
   add(wheel, new THREE.TorusGeometry(R, 0.034, 14, 60), wood, 0, 0, 0); for (const s of [-1, 1]) add(wheel, new THREE.TorusGeometry(R, 0.01, 8, 56), brass, 0, 0, s * 0.034);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, at = (r: number): [number, number, number] => [Math.cos(a) * r, Math.sin(a) * r, 0]; rod(wheel, at(0.05), at(R), 0.018, wood); rod(wheel, at(R), at(R + 0.14), 0.021, i === 1 ? worn : wood, 0.026); }
   cyl(wheel, 0.07, 0.07, 0.07, brass, 0, 0, 0, 28).rotation.x = Math.PI / 2;
-  const compass = new THREE.Group(); compass.position.set(0.78, SILL + 0.03, -Z + 0.12); scene.add(compass); cyl(compass, 0.1, 0.12, 0.05, brass, 0, 0.025, 0, 30); add(compass, new THREE.CircleGeometry(0.085, 30), mat('#ffffff', { map: texture(128, 128, (g, w) => { g.fillStyle = '#efe6cd'; g.fillRect(0, 0, w, w); g.translate(64, 64); g.fillStyle = '#a5321f'; g.beginPath(); g.moveTo(0, -46); g.lineTo(9, 0); g.lineTo(-9, 0); g.fill(); g.fillStyle = '#22303c'; g.beginPath(); g.moveTo(0, 46); g.lineTo(9, 0); g.lineTo(-9, 0); g.fill(); }) }), 0, 0.053, 0).rotation.x = -Math.PI / 2;
+  const compass = new THREE.Group(); compass.position.set(0.78, SILL + 0.03, -Z + 0.12); scene.add(compass); cyl(compass, 0.1, 0.12, 0.05, brass, 0, 0.025, 0, 30); add(compass, new THREE.CircleGeometry(0.085, 30), kit.print({ map: texture(128, 128, (g, w) => { g.fillStyle = '#efe6cd'; g.fillRect(0, 0, w, w); g.translate(64, 64); g.fillStyle = '#a5321f'; g.beginPath(); g.moveTo(0, -46); g.lineTo(9, 0); g.lineTo(-9, 0); g.fill(); g.fillStyle = '#22303c'; g.beginPath(); g.moveTo(0, 46); g.lineTo(9, 0); g.lineTo(-9, 0); g.fill(); }) }), 0, 0.053, 0).rotation.x = -Math.PI / 2;
 
   // EAST: the chart table under the window, with the chart and the log on it, and its lamp
   const top = 0.92, desk = new THREE.Group(); desk.position.set(X - 0.52, 0, 0.0); scene.add(desk);
@@ -58,13 +59,13 @@ export function buildCaptainsRoom(_: Outside): Room {
   /** A sloped board on the table, tipped towards whoever is reading. Its own +y is the top of the page. */
   const board = (talk: string, z: number, w: number, h: number, tip: number) => { const g = hotspot(talk, 1, [X - 0.6, top, z], -Math.PI / 2), page = new THREE.Group(); page.position.set(0, h * Math.sin(tip) / 2 + 0.02, 0); page.rotation.x = -Math.PI / 2 + tip; g.add(page); box(page, w + 0.06, h + 0.06, 0.02, dark, 0, 0, -0.012); return page; };
   const map = board('fore:chart', -0.56, 1.06, 0.62, 0.42);
-  add(map, new THREE.PlaneGeometry(1.06, 0.62), mat('#ffffff', { map: texture(848, 496, (g, w, h) => {
+  add(map, new THREE.PlaneGeometry(1.06, 0.62), kit.print({ map: texture(848, 496, (g, w, h) => {
     strokes('#a9bfbe', ['#97b0b1', '#b8cbc6', '#9fb7b5'], 90, 170)(g, w, h); g.strokeStyle = '#6f9396'; g.lineWidth = 3; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, h); g.stroke(); } for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(0, i * h / 5); g.lineTo(w, i * h / 5); g.stroke(); }
     g.fillStyle = '#3f6067'; g.font = '22px Georgia, serif'; for (let i = 0; i < 60; i++) g.fillText(String(20 + Math.floor(rnd() * 70)), rnd() * w, rnd() * h);
     g.strokeStyle = '#1c2a33'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * 0.44, h); g.bezierCurveTo(w * 0.4, h * 0.82, w * 0.52, h * 0.72, w * 0.5, h * 0.5); g.stroke(); g.beginPath(); g.arc(w * 0.5, h * 0.5, 13, 0, 6.3); g.stroke();       // comes in from the edge and stops half-way
   }) }), 0, 0, 0.002).castShadow = false; for (const [x, y] of [[-0.48, 0.26], [0.48, 0.26], [-0.48, -0.26], [0.48, -0.26]] as const) cyl(map, 0.03, 0.03, 0.02, brass, x, y, 0.012, 18).rotation.x = Math.PI / 2;
   const log = board('fore:log', 0.55, 0.72, 0.48, 0.5);
-  for (const s of [-1, 1]) { const leaf = new THREE.Group(); leaf.position.x = s * 0.178; leaf.rotation.y = s * -0.1; log.add(leaf); box(leaf, 0.35, 0.46, 0.035, cream, 0, 0, 0.022).castShadow = false; add(leaf, new THREE.PlaneGeometry(0.33, 0.44), mat('#ffffff', { map: texture(256, 340, (g, w, h) => { strokes('#cfc4a6', ['#c0b390', '#dcd2b6'], 24, 90)(g, w, h); g.strokeStyle = '#33404a'; g.lineCap = 'round'; g.lineWidth = 5; for (let i = 0; i < (s < 0 ? 11 : 6); i++) { const y = 40 + i * 26; g.beginPath(); g.moveTo(26, y); for (let x = 26; x < 210 - rnd() * 40; x += 9) g.lineTo(x + 5, y + (rnd() - 0.5) * 9); g.stroke(); } }) }), 0, 0, 0.041).castShadow = false; }
+  for (const s of [-1, 1]) { const leaf = new THREE.Group(); leaf.position.x = s * 0.178; leaf.rotation.y = s * -0.1; log.add(leaf); box(leaf, 0.35, 0.46, 0.035, cream, 0, 0, 0.022).castShadow = false; add(leaf, new THREE.PlaneGeometry(0.33, 0.44), kit.print({ map: texture(256, 340, (g, w, h) => { strokes('#cfc4a6', ['#c0b390', '#dcd2b6'], 24, 90)(g, w, h); g.strokeStyle = '#33404a'; g.lineCap = 'round'; g.lineWidth = 5; for (let i = 0; i < (s < 0 ? 11 : 6); i++) { const y = 40 + i * 26; g.beginPath(); g.moveTo(26, y); for (let x = 26; x < 210 - rnd() * 40; x += 9) g.lineTo(x + 5, y + (rnd() - 0.5) * 9); g.stroke(); } }) }), 0, 0, 0.041).castShadow = false; }
   box(log, 0.03, 0.47, 0.012, mat('#8e2a1c'), 0.02, -0.02, 0.05).castShadow = false;
   rod(scene, [X - 0.8, top + 0.02, 1.02], [X - 0.62, top + 0.02, 1.1], 0.011, dark, 0.004);                                // the pen
   for (let i = 0; i < 4; i++) { const r = cyl(scene, 0.035, 0.035, 0.6, i % 2 ? cream : mat('#c9d6d4'), X - 0.3 + (i % 3) * 0.075, top + 0.04 + (i > 2 ? 0.06 : 0), -0.95 + (i % 3) * 0.02, 14); r.rotation.x = Math.PI / 2; }

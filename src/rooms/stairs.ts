@@ -22,7 +22,7 @@ export function buildStairs(kit: Kit, at: P3, yaw: number, steps: number, light:
   const roof = (z0: number, y0: number, z1: number, y1: number) => { const len = Math.hypot(z1 - z0, y1 - y0), m = box(g, HALF * 2, 0.02, len, wall, 0, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.x = Math.atan2(y1 - y0, z0 - z1); m.castShadow = false; };
   roof(-open, tall, -open - long * 0.12, tall); roof(-open - long * 0.12, tall, -long, top + tall + 0.1); roof(-long, top + tall + 0.1, end, top + tall + 0.1);
   box(g, HALF * 2, 0.04, 0.9, iron, 0, top - 0.02, -long - 0.45);
-  const glow = new THREE.MeshStandardMaterial({ color: '#0c1118', emissive: light, emissiveIntensity: dir > 0 ? 0.85 : 0.5 });
+  const glow = kit.glow({ color: '#0c1118', emissive: light, emissiveIntensity: dir > 0 ? 0.85 : 0.5 });
   if (dir > 0) add(g, new THREE.PlaneGeometry(HALF * 2, tall + 0.1), glow, 0, top + tall / 2 + 0.05, end + 0.01).castShadow = false;
   else {
     box(g, HALF * 2, tall + 0.1, 0.06, mat('#4a5a63', { roughness: 0.5, metalness: 0.3 }), 0, top + tall / 2 + 0.05, end + 0.03); box(g, HALF * 2 - 0.1, 0.03, 0.02, glow, 0, top + 0.03, end + 0.08).castShadow = false;

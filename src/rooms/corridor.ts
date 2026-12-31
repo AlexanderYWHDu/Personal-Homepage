@@ -1,5 +1,6 @@
 // The corridor under the island: iron grey, no windows, four rooms along the sides and at each end a door that takes some opening.
 import * as THREE from 'three';
+import { grained } from './surface.ts';
 import { makeKit, type Draw, type P3 } from './kit.ts';
 import { buildClock, buildDoor, opening, pierced } from './shell.ts';
 import { buildStairs, RISE } from './stairs.ts';
@@ -40,7 +41,7 @@ export function buildCorridor(now: Outside): Room {
   const floor = mat('#ffffff', { map: texture(512, 1024, strokes('#474d4f', ['#3a4042', '#555b5b', '#424b4d'], 500, 160)) });
 
   plane(X * 2, Z * 2, floor, [0, 0, 0], -Math.PI / 2, 0); plane(X * 2, Z * 2, mat('#4a5357'), [0, H, 0], Math.PI / 2, 0);
-  const end = plane(X * 2, H, wall, [0, H / 2, -Z], 0, 0); end.geometry.dispose(); end.geometry = pierced(X * 2, H, [opening(-0.56, RISE * 2 - H / 2, 0.56, 2.32 - H / 2)]); plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
+  const end = plane(X * 2, H, wall, [0, H / 2, -Z], 0, 0); end.geometry.dispose(); end.geometry = grained(pierced(X * 2, H, [opening(-0.56, RISE * 2 - H / 2, 0.56, 2.32 - H / 2)])); plane(X * 2, H, wall, [0, H / 2, Z], 0, Math.PI);
   for (const s of [-1, 1]) {
     plane(Z * 2, H, wall, [s * X, H / 2, 0], 0, -s * Math.PI / 2);
     box(scene, 0.05, 0.2, Z * 2, deep, s * (X - 0.03), 0.1, 0);
@@ -73,7 +74,7 @@ export function buildCorridor(now: Outside): Room {
       c.fillStyle = '#e4dcc4'; c.fillRect(0, 0, w, h); c.fillStyle = c.strokeStyle = leaf; c.lineWidth = 11; c.lineCap = c.lineJoin = 'round'; signs[id]!(c, w, h);
     }) }), -0.19, 2.32, 0.035);
     plate.castShadow = false; box(g, 0.31, 0.31, 0.03, deep, -0.19, 2.32, 0.012);
-    const m = new THREE.MeshStandardMaterial({ color: '#4d4a44', emissive: glow, emissiveIntensity: 0, roughness: 0.4 });
+    const m = kit.glow({ color: '#4d4a44', emissive: glow, emissiveIntensity: 0, roughness: 0.4 });
     const bulb = ball(g, 0.075, m, 0.2, 2.31, 0.09); bulb.userData.part = 'lamp'; bulb.castShadow = false;
     box(g, 0.2, 0.2, 0.05, dark, 0.2, 2.31, 0.02); for (const x of [-0.055, 0.055]) rod(g, [0.2 + x, 2.21, 0.13], [0.2 + x, 2.41, 0.13], 0.006, brass);
     lamps.push({ id, m });
@@ -102,9 +103,9 @@ export function buildCorridor(now: Outside): Room {
   const aft = hotspot('corridor:aft', 2, [0, 0, Z - 0.06], Math.PI);
   box(aft, 1.5, 2.2, 0.1, dark, 0, 1.1, 0);
   const leaf = new THREE.Group(); leaf.position.x = -0.65; aft.add(leaf);                    // hinged on the left, and only ever ajar
-  const gap = add(aft, new THREE.PlaneGeometry(0.3, 1.94), new THREE.MeshStandardMaterial({ color: '#2a0f05', emissive: '#ff8a3a', emissiveIntensity: 1.9 }), 0.5, 1.14, 0.055);
+  const gap = add(aft, new THREE.PlaneGeometry(0.3, 1.94), kit.glow({ color: '#2a0f05', emissive: '#ff8a3a', emissiveIntensity: 1.9 }), 0.5, 1.14, 0.055);
   box(leaf, 1.3, 1.96, 0.15, mat('#6a4a3c', { roughness: 0.55, metalness: 0.3 }), 0.65, 1.14, 0.03);
-  const ember = new THREE.MeshStandardMaterial({ color: '#2a0f05', emissive: '#ff7a2c', emissiveIntensity: 2.2 });
+  const ember = kit.glow({ color: '#2a0f05', emissive: '#ff7a2c', emissiveIntensity: 2.2 });
   box(aft, 1.24, 0.05, 0.02, ember, 0, 0.13, 0.12).castShadow = false; box(aft, 1.5, 0.1, 0.18, iron, 0, 0.05, 0.05);
   aft.userData.way = { kind: 'door', open: (k: number) => { leaf.rotation.y = -0.6 - k; } };
   const panel = new THREE.Group(); panel.position.set(0.65, 1.32, 0.12); leaf.add(panel); box(panel, 1.04, 0.58, 0.03, deep, 0, 0, 0);
@@ -128,7 +129,7 @@ export function buildCorridor(now: Outside): Room {
 
   // Light: two caged lamps overhead, the red and the green, and what comes from under the south door
   scene.add(new THREE.HemisphereLight('#a9bcc4', '#3a3230', 1.25));
-  const cage = new THREE.MeshStandardMaterial({ color: '#ffe0a8', emissive: '#ffd08a', emissiveIntensity: 1.8 });
+  const cage = kit.glow({ color: '#ffe0a8', emissive: '#ffd08a', emissiveIntensity: 1.8 });
   for (const z of [-2.6, 2.6]) {
     const lamp = cyl(scene, 0.09, 0.09, 0.2, cage, 0, H - 0.2, z, 18); lamp.castShadow = false; cyl(scene, 0.13, 0.13, 0.05, dark, 0, H - 0.07, z);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; rod(scene, [Math.cos(a) * 0.115, H - 0.08, z + Math.sin(a) * 0.115], [Math.cos(a) * 0.08, H - 0.33, z + Math.sin(a) * 0.08], 0.007, dark); }

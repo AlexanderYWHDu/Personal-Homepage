@@ -13,7 +13,7 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
   // The board: always the same sheet, drawn on so often that it has gone grey
   const board = new THREE.Group(); board.position.set(0, 0.94, 0.02); board.rotation.x = -0.12; body.add(board);
   box(board, 0.66, 0.64, 0.05, wood, 0, 0, 0); box(board, 0.7, 0.045, 0.09, steel, 0, -0.33, 0.03);
-  const page = add(board, new THREE.PlaneGeometry(0.56, 0.54), mat('#c9ccc6', { map: texture(256, 256, (g, w, h) => {
+  const page = add(board, new THREE.PlaneGeometry(0.56, 0.54), kit.print({ color: '#c9ccc6', map: texture(256, 256, (g, w, h) => {
     g.fillStyle = '#e9e5d6'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#a9adaa'; g.lineWidth = 9; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(30, 40 + i * 22); g.lineTo(226, 34 + i * 24); g.stroke(); }
     g.strokeStyle = '#4a5560'; g.lineWidth = 4; g.beginPath(); g.arc(104, 100, 44, 0, 6.3); g.stroke(); g.beginPath(); g.arc(104, 100, 14, 0, 6.3); g.stroke();
@@ -33,14 +33,14 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
   add(head, shade, mat('#dd7a2f', { roughness: 0.5, side: THREE.DoubleSide }), 0, 0.07, 0.13);
   box(head, 0.215, 0.215, 0.03, orange, 0, 0.07, 0.005); box(head, 0.09, 0.05, 0.06, black, 0, 0.2, 0);
   for (const s of [-1, 1]) { box(head, 0.53, 0.018, 0.018, brass, 0, 0.07 + s * 0.256, 0.262); box(head, 0.018, 0.53, 0.018, brass, s * 0.256, 0.07, 0.262); }
-  const glow = new THREE.MeshStandardMaterial({ color: '#c98f4a', emissive: '#ffd27a', emissiveIntensity: 0.25, roughness: 0.6 });
+  const glow = kit.glow({ color: '#c98f4a', emissive: '#ffd27a', emissiveIntensity: 0.25, roughness: 0.6 });
   box(head, 0.3, 0.3, 0.012, glow, 0, 0.07, 0.06).castShadow = false;
-  const lids: THREE.Object3D[] = [], iris = new THREE.MeshStandardMaterial({ color: '#2d5e86', emissive: '#3f86bd', emissiveIntensity: 0.4, roughness: 0.3 });
+  const lids: THREE.Object3D[] = [], iris = kit.glow({ color: '#2d5e86', emissive: '#3f86bd', emissiveIntensity: 0.4, roughness: 0.3 });
   for (const s of [-1, 1]) {
     const eye = new THREE.Group(); eye.position.set(s * 0.105, 0.07, 0.19); head.add(eye); lids.push(eye);
     ball(eye, 0.094, mat('#fbf7ea', { roughness: 0.3 }), 0, 0, 0);
     ball(eye, 0.06, iris, -s * 0.008, 0, 0.05).castShadow = false; ball(eye, 0.036, black, -s * 0.01, 0, 0.082).castShadow = false;
-    ball(eye, 0.009, new THREE.MeshBasicMaterial({ color: '#fff6dc' }), 0.014, 0.026, 0.11);
+    ball(eye, 0.009, kit.glint({ color: '#fff6dc' }), 0.014, 0.026, 0.11);
   }
 
   // A drafting arm of paired rods with a pencil, and a plain one with an eraser

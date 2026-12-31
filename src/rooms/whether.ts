@@ -30,7 +30,7 @@ export function buildWhether(kit: Kit, parent: THREE.Object3D): { update(t: numb
   const glass = lathe(Array.from({ length: 33 }, (_, i): [number, number] => { const h = (i / 16 - 1) * BULB; return [wide(h), h]; }), mat('#7fb79b', { transparent: true, opacity: 0.13, roughness: 0.08, depthWrite: false, side: THREE.DoubleSide }), NECK);
   glass.castShadow = glass.receiveShadow = false; glass.renderOrder = 2;
 
-  const glow = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffe6a0', emissiveIntensity: 1.5 });
+  const glow = kit.glow({ color: '#fff3c4', emissive: '#ffe6a0', emissiveIntensity: 1.5 });
   const eyes = [-1, 1].map((s) => { const e = ball(body, 0.036, glow, s * 0.088, NECK + 0.355, 0.15); e.castShadow = false; return e; });
 
   // The question on top of it all

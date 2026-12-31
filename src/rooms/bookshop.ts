@@ -1,5 +1,6 @@
 // The bookshop: deep blue, narrow windows like spines, and everything buckled down for the night.
 import * as THREE from 'three';
+import { grained } from './surface.ts';
 import type { Work } from '../content/types.ts';
 import { buildCatalogue } from './catalogue.ts';
 import { cover } from './covers.ts';
@@ -43,7 +44,7 @@ export function buildBookshop(works: Work[]): Room {
 
   // Books by the hundred: every one a box, no two quite the same height
   const colors = ['#8c3a2c', '#c79a4e', '#d9cda9', '#5f6d45', '#a45f34', '#3b2a35', '#b9b094', '#73403a', '#2f5a5c', '#e0b35c'];
-  const spines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#ffffff'), 1100);
+  const spines = new THREE.InstancedMesh(grained(new THREE.BoxGeometry(1, 1, 1), 'y'), mat('#ffffff'), 1100);
   let n = 0; const m4 = new THREE.Matrix4(), turn = new THREE.Quaternion(), lean = new THREE.Quaternion(), e = new THREE.Euler();
   /** A case of shelves against a wall, `yaw` facing into the room; x runs along it. */
   const bookcase = (cx: number, cz: number, yaw: number, width: number, levels: number[], top: number, wood = walnut) => {
@@ -78,7 +79,7 @@ export function buildBookshop(works: Work[]): Room {
   const ledger = hotspot('bookshop:ledger', 0, [0.95, 0.97, -1.98], -0.12);
   const slope = new THREE.Group(); slope.rotation.x = 0.42; slope.position.y = 0.14; ledger.add(slope);
   box(ledger, 0.9, 0.16, 0.1, pale, 0, 0.09, -0.2); box(slope, 1.0, 0.03, 0.62, pale, 0, -0.02, 0);
-  const ruled = (written: boolean) => mat('#ffffff', { map: texture(256, 320, (g, w, h) => {
+  const ruled = (written: boolean) => kit.print({ map: texture(256, 320, (g, w, h) => {
     g.fillStyle = '#ece2c4'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#9fb2b4'; g.lineWidth = 2;
     for (let y = 40; y < h; y += 30) { g.beginPath(); g.moveTo(14, y); g.lineTo(w - 14, y); g.stroke(); }

@@ -37,7 +37,7 @@ export function buildCel(kit: Kit, parent: THREE.Object3D): { update(t: number, 
   const { body, beat } = buildChassis(kit, parent);
   const Y = 1.12;
   box(body, 0.78, 0.8, 0.17, shell, 0, Y, -0.03); box(body, 0.82, 0.06, 0.2, cream, 0, Y - 0.41, -0.03); box(body, 0.82, 0.05, 0.2, cream, 0, Y + 0.41, -0.03); box(body, 0.16, 0.14, 0.14, black, 0, 0.66, -0.03);
-  const glow = new THREE.MeshStandardMaterial({ color: '#fff0c8', emissive: '#ffe2a0', emissiveIntensity: 0.7 });
+  const glow = kit.glow({ color: '#fff0c8', emissive: '#ffe2a0', emissiveIntensity: 0.7 });
   box(body, 0.7, 0.71, 0.02, glow, 0, Y, 0.06).castShadow = false;
   for (const x of [-0.3, 0.3]) { cyl(body, 0.035, 0.035, 0.04, x < 0 ? brass : black, x, Y - 0.41, 0.08, 18).rotation.x = Math.PI / 2; for (const y of [-0.3, 0, 0.3]) box(body, 0.012, 0.09, 0.012, black, Math.sign(x) * 0.395, Y + y, -0.03); }
   // Spare faces in a rack behind, sticking up over the top
@@ -47,7 +47,7 @@ export function buildCel(kit: Kit, parent: THREE.Object3D): { update(t: number, 
 
   const sheets = FACES.map((look) => {
     // alpha .5 with NoBlending = "keep this sharp" for the paint filter
-    const s = add(body, new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(256, 256, drawFace(look)) }), 0, Y, 0.078);
+    const s = add(body, new THREE.PlaneGeometry(0.62, 0.62), kit.glint({ transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(256, 256, drawFace(look)) }), 0, Y, 0.078);
     s.castShadow = false; return s;
   });
   for (const x of [-0.2, 0.2]) { box(body, 0.1, 0.06, 0.04, black, x, Y + 0.325, 0.09); for (const s of [-1, 1]) rod(body, [x + s * 0.03, Y + 0.35, 0.09], [x + s * 0.012, Y + 0.41, 0.1], 0.006, steel); }

@@ -72,7 +72,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
   patch(0, ['#c9ae7c', ['#dcc491', '#b0925f', '#e6d2a2', '#a98f66']], -0.1);
 
   const cork = mat('#9a6b3f'), paper = mat('#efe2bd'), soot = mat('#1b1817');
-  const glow = new THREE.MeshStandardMaterial({ color: '#ffd592', emissive: '#ffb347', emissiveIntensity: 2.6 });
+  const glow = kit.glow({ color: '#ffd592', emissive: '#ffb347', emissiveIntensity: 2.6 });
   const outline = [[0, 0], [0.092, 0.004], [0.1, 0.03], [0.1, 0.32], [0.086, 0.38], [0.04, 0.44], [0.034, 0.47], [0.034, 0.55], [0.045, 0.555], [0.045, 0.585]].map(([x, y]) => new THREE.Vector2(x, y));
   /** x, z, which way it points, how far it leans over (0 = upright), its glass, and whether its mouth is blackened. */
   const heap = ([
@@ -108,7 +108,7 @@ export function buildShore({ lit, bottles }: Outside): Room {
 
   const roof = mat('#5b3b35'), slate = mat('#3b4a50'), door = mat('#3a2a26'), post = mat('#1a2529'), dim = mat('#8fa39c', { roughness: 0.4 });
   const pane = mat('#22343a', { roughness: 0.35 });
-  const flame = (k: number) => new THREE.MeshStandardMaterial({ color: '#ffbf6b', emissive: '#ffa034', emissiveIntensity: k });
+  const flame = (k: number) => kit.glow({ color: '#ffbf6b', emissive: '#ffa034', emissiveIntensity: k });
   const walls: Record<string, string> = { 'record-shop': '#5f7f78', bookshop: '#a08d6c', 'screening-room': '#7a5450', workshop: '#8c9088' };
   const lamps: THREE.Group[] = [];
   for (const { id, x, z, w, h, post: hand } of HOMES) {

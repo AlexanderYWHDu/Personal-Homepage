@@ -1,6 +1,8 @@
 // Shapes, brushwork and lights shared by every room.
 import * as THREE from 'three';
 import { fit } from './covers.ts';
+import { noiseTexture } from './noise.ts';
+import { chamfered, grained, surface, type Kind, type Tag, type Wear } from './surface.ts';
 
 export type P3 = [number, number, number];
 export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -18,15 +20,28 @@ export function makeKit(scene: THREE.Scene, seed: number) {
   const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
   let gone = false;
 
-  const mat = (color: string, o: MatOptions = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+  const nz = { value: noiseTexture() as THREE.Texture };
+  const tagged = <M extends THREE.Material>(m: M, kind: Tag): M => { m.userData.kind = kind; return m; };
+  /** Something made of this. */
+  const stuff = (kind: Kind, color: string, o: MatOptions & Wear = {}) => surface(nz, kind, color, o);
+  /** A picture, a page, a screen: shown as it was drawn, with no grain over it. */
+  const print = (o: MatOptions) => tagged(new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }), 'print');
+  /** Something that gives light of its own. */
+  const glow = (o: MatOptions) => tagged(new THREE.MeshStandardMaterial(o), 'glow');
+  /** A colour no lamp changes: the spark in an eye, the dark behind a door. */
+  const glint = (o: THREE.MeshBasicMaterialParameters) => tagged(new THREE.MeshBasicMaterial(o), 'glint');
+  /** Nothing in particular. What is marked to be kept sharp (see paint.ts) is a picture. */
+  const mat = (color: string, o: MatOptions & Wear = {}) => o.blending === THREE.NoBlending ? print({ color, ...o }) : stuff('plain', color, o);
   const add = <M extends THREE.Material | THREE.Material[]>(p: Parent, geo: THREE.BufferGeometry, m: M, x: number, y: number, z: number, ry = 0) => {
+    if (!geo.attributes.grain) grained(geo);
     const mesh = new THREE.Mesh(geo, m);
     mesh.position.set(x, y, z); mesh.rotation.y = ry;
     mesh.castShadow = mesh.receiveShadow = true;
     p.add(mesh); return mesh;
   };
+  /** Anything big enough to see it on has its edges taken off. */
   const box = (p: Parent, w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number, ry = 0) =>
-    add(p, new THREE.BoxGeometry(w, h, d), m, x, y, z, ry);
+    add(p, Math.min(w, h, d) >= 0.04 && Math.max(w, h, d) >= 0.25 ? chamfered(w, h, d) : new THREE.BoxGeometry(w, h, d), m, x, y, z, ry);
   const cyl = (p: Parent, top: number, bottom: number, h: number, m: THREE.Material, x: number, y: number, z: number, seg = 28) =>
     add(p, new THREE.CylinderGeometry(top, bottom, h, seg), m, x, y, z);
   const ball = (p: Parent, r: number, m: THREE.Material, x: number, y: number, z: number) =>
@@ -109,7 +124,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
   const sideLamp = (side: 'west' | 'east', parent: Parent, power: number) => {
     const color = side === 'west' ? '#ff4a35' : '#2fd08a';
     box(parent, 0.2, 0.26, 0.08, mat('#2d2a2b'), 0, 0, 0);
-    const bulb = ball(parent, 0.1, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1 }), 0, 0, 0.1);
+    const bulb = ball(parent, 0.1, glow({ color, emissive: color, emissiveIntensity: 1.1 }), 0, 0, 0.1);
     bulb.castShadow = false;
     const light = new THREE.PointLight(color, power, 5, 1.6);
     light.position.z = 0.5; parent.add(light);
@@ -127,7 +142,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
     const swing = new THREE.Group(); swing.position.set(x, y, z); scene.add(swing);
     cyl(swing, 0.008, 0.008, cord, mat('#2d2a2b'), 0, -cord / 2, 0, 6);
     add(swing, new THREE.ConeGeometry(0.3, 0.22, 32, 1, true), mat(shade, { side: THREE.DoubleSide }), 0, -cord - 0.05, 0).castShadow = false;
-    ball(swing, 0.07, new THREE.MeshStandardMaterial({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -cord - 0.12, 0).castShadow = false;
+    ball(swing, 0.07, glow({ emissive: '#ffcf87', emissiveIntensity: 5 }), 0, -cord - 0.12, 0).castShadow = false;
     const lamp = new THREE.PointLight('#ffb25e', power, 9, 1.7);
     lamp.position.y = -cord - 0.2;
     const tick = throwing(lamp);
@@ -142,7 +157,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
 
   /** Evening sky over water that never stops sliding past. The horizon sits at the middle of the picture. */
   const sea = (w: number, h: number, [x, y, z]: P3, yaw: number) => {
-    const m = new THREE.ShaderMaterial({
+    const m = tagged(new THREE.ShaderMaterial({
       uniforms: { t: { value: 0 } },
       vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 v; uniform float t;
@@ -162,7 +177,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
             c+=vec3(.9,.5,.24)*smoothstep(.66,.85,w)*exp(-d*7.)*1.1;
           }
           gl_FragColor=vec4(pow(c,vec3(2.2))*1.1,1.); }`,
-    });
+    }), 'sea');
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
     mesh.position.set(x, y, z); mesh.rotation.y = yaw; scene.add(mesh);
     return (t: number) => { m.uniforms.t!.value = t; };
@@ -171,7 +186,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
   /** The same evening seen from outdoors: sky and water all the way round. The water slides away towards the stern, which is at −z (−1) or +z (1),
    *  and the sun hangs a little to the west of it. */
   const openSea = (astern: 1 | -1 = -1) => {
-    const m = new THREE.ShaderMaterial({
+    const m = tagged(new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       uniforms: { t: { value: 0 } },
       vertexShader: 'varying vec3 w; void main(){ w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }',
@@ -201,7 +216,7 @@ export function makeKit(scene: THREE.Scene, seed: number) {
             c+=vec3(1.,.62,.28)*road*mix(.55,smoothstep(.4,.72,v),smoothstep(.0,.08,d))*exp(-d*2.2);
           }
           gl_FragColor=vec4(pow(c,vec3(2.2))*1.1,1.); }`,
-    });
+    }), 'sea');
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(45, 48, 24), m);
     mesh.renderOrder = -1; mesh.userData = { part: 'sea', astern }; scene.add(mesh);
     return (t: number) => { m.uniforms.t!.value = t; };
@@ -225,9 +240,10 @@ export function makeKit(scene: THREE.Scene, seed: number) {
       if (o instanceof THREE.InstancedMesh) o.dispose();
       if (!(o instanceof THREE.Mesh)) return;
       o.geometry.dispose();
-      for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) { m.map?.dispose(); m.dispose(); }
+      for (const m of [o.material].flat() as THREE.Material[]) { for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose(); m.dispose(); }
     });
+    nz.value.dispose();
   };
 
-  return { scene, hotspots, rnd, pick, mat, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, throwing, pendant, sea, openSea, dropSmallShadows, dispose };
+  return { scene, hotspots, rnd, pick, mat, stuff, print, glow, glint, add, box, cyl, ball, rod, plane, hotspot, texture, picture, strokes, planks, sideLamp, throwing, pendant, sea, openSea, dropSmallShadows, dispose };
 }

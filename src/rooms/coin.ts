@@ -25,15 +25,15 @@ export function buildCoin(kit: Kit, parent: THREE.Object3D): { update(t: number,
   const SIDE = [[-0.24, 0.6], [0.2, 0.6], [0.22, 1.0], [0.36, 1.05], [0.36, 1.1], [0.2, 1.14], [0.12, 1.54], [0.25, 1.6], [0.25, 1.75], [-0.24, 1.75]] as const;
   add(body, cabinet(SIDE, 0.62), mint, 0, 0, 0);
   for (const s of [-1, 1]) add(body, cabinet(SIDE.map(([z, y]) => [z * 1.07, 1.175 + (y - 1.175) * 1.02] as const), 0.03), cream, s * 0.325, 0, 0);
-  const sign = new THREE.MeshStandardMaterial({ color: '#d9a43a', emissive: '#ffb53f', emissiveIntensity: 0.9, roughness: 0.5 });
+  const sign = kit.glow({ color: '#d9a43a', emissive: '#ffb53f', emissiveIntensity: 0.9, roughness: 0.5 });
   box(body, 0.58, 0.12, 0.02, sign, 0, 1.675, 0.255).castShadow = false;
   for (let i = -2; i <= 2; i++) box(body, 0.035, 0.035, 0.012, i % 2 ? red : black, i * 0.1, 1.675, 0.27, 0).rotation.z = Math.PI / 4;
 
   // The face: a tilted screen with two square eyes and a line for a mouth; or, when it gets excited, a sign
   const screen = new THREE.Group(); screen.position.set(0, 1.34, 0.172); screen.rotation.x = -0.197; body.add(screen);
   box(screen, 0.58, 0.39, 0.02, black, 0, 0, -0.004);
-  box(screen, 0.5, 0.32, 0.012, new THREE.MeshStandardMaterial({ color: '#12313a', emissive: '#1d5a63', emissiveIntensity: 0.8, roughness: 0.25 }), 0, 0, 0.01).castShadow = false;
-  const lit = new THREE.MeshBasicMaterial({ color: '#c9ffe6' }), hot = new THREE.MeshBasicMaterial({ color: '#ffd75e' }), pink = new THREE.MeshBasicMaterial({ color: '#ff8f9e' });
+  box(screen, 0.5, 0.32, 0.012, kit.glow({ color: '#12313a', emissive: '#1d5a63', emissiveIntensity: 0.8, roughness: 0.25 }), 0, 0, 0.01).castShadow = false;
+  const lit = kit.glint({ color: '#c9ffe6' }), hot = kit.glint({ color: '#ffd75e' }), pink = kit.glint({ color: '#ff8f9e' });
   const face = new THREE.Group(); face.position.z = 0.024; screen.add(face);
   const eyes = [-1, 1].map((s) => { const e = pixels(kit, face, ['##', '##', '##'], 0.037, lit); e.position.set(s * 0.105, 0.045, 0); return e; });
   for (const s of [-1, 1]) pixels(kit, face, ['##'], 0.026, pink).position.set(s * 0.175, -0.055, 0);

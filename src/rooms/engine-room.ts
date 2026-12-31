@@ -39,7 +39,7 @@ export function buildEngineRoom(now: Outside): Room {
   box(furnace, 1.5, 0.16, 0.86, dark, 0, 0.08, 0); cyl(furnace, 0.72, 0.72, 0.8, iron, 0, 1.0, -0.02, 48).rotation.x = Math.PI / 2; box(furnace, 1.2, 0.7, 0.78, iron, 0, 0.45, -0.02);
   add(furnace, new THREE.TorusGeometry(0.72, 0.045, 12, 56), brass, 0, 1.0, 0.38); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; ball(furnace, 0.024, brass, Math.cos(a) * 0.62, 1 + Math.sin(a) * 0.62, 0.385); }
   const mouth = cyl(furnace, 0.43, 0.43, 0.05, black, 0, 1.0, 0.375, 44); mouth.rotation.x = Math.PI / 2; add(furnace, new THREE.TorusGeometry(0.44, 0.05, 12, 48), dark, 0, 1.0, 0.41);
-  const hot = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.5, emissiveMap: texture(256, 256, (g, w) => {
+  const hot = kit.glow({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.5, emissiveMap: texture(256, 256, (g, w) => {
     g.fillStyle = '#1a0805'; g.fillRect(0, 0, w, w);
     for (let i = 0; i < 260; i++) { const y = w * (0.56 + rnd() * 0.44), deep = (y / w - 0.56) / 0.44; g.globalAlpha = 0.35 + rnd() * 0.5; g.fillStyle = ['#ff6a1e', '#d93d12', '#ffae4a', '#7a1f0c'][Math.floor(rnd() * 4)]!; g.beginPath(); g.ellipse(rnd() * w, y, 7 + rnd() * 15, 5 + rnd() * 9, rnd() * 3, 0, 6.3); g.fill(); if (deep < 0.12) { g.globalAlpha = 0.16; g.beginPath(); g.ellipse(rnd() * w, y - 22, 12, 30, 0, 0, 6.3); g.fill(); } } g.globalAlpha = 1;
   }) }); hot.color.set('#1a0805');
@@ -56,7 +56,7 @@ export function buildEngineRoom(now: Outside): Room {
   box(last, 0.66, 0.05, 0.36, dark, 0, 1.05, 0); box(last, 0.66, 0.05, 0.05, brass, 0, 1.13, 0.17); for (const s of [-1, 1]) { box(last, 0.05, 1.05, 0.05, iron, s * 0.29, 0.52, 0.12); rod(last, [s * 0.29, 0.6, 0.12], [s * 0.29, 1.02, -0.12], 0.018, iron); }
   const glass = mat('#7fae95', { roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.62 }), profile = [[0, 0], [0.085, 0], [0.095, 0.02], [0.095, 0.2], [0.075, 0.26], [0.034, 0.3], [0.032, 0.38], [0.042, 0.385], [0.042, 0.405], [0, 0.405]].map(([x, y]) => new THREE.Vector2(x, y));
   const bottle = add(last, new THREE.LatheGeometry(profile, 32), glass, 0, 1.08, 0.02); bottle.castShadow = false; cyl(last, 0.036, 0.036, 0.05, black, 0, 1.45, 0.02, 20).castShadow = false;
-  add(last, new THREE.CylinderGeometry(0.0975, 0.0975, 0.13, 24, 1, true, -0.85, 1.7), mat('#ffffff', { side: THREE.DoubleSide, map: texture(256, 128, (g, w, h) => {
+  add(last, new THREE.CylinderGeometry(0.0975, 0.0975, 0.13, 24, 1, true, -0.85, 1.7), kit.print({ side: THREE.DoubleSide, map: texture(256, 128, (g, w, h) => {
     strokes('#eadfc0', ['#dccfa9', '#f3ead2'], 14, 60)(g, w, h); g.fillStyle = '#2b1d16'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 700 40px "Noto Serif SC Variable", Georgia, serif'; g.fillText('burn this', w / 2, 40); g.fillText('one last', w / 2, 88);
   }) }), 0, 1.19, 0.02).castShadow = false;
   const cork = cyl(last, 0.03, 0.026, 0.06, mat('#b98d5a'), 0, 1.5, 0.02, 18), inside = new THREE.Group(); cork.userData.part = 'cork'; last.add(inside);
@@ -68,7 +68,7 @@ export function buildEngineRoom(now: Outside): Room {
   const needles = DIALS.map(({ en, at }, i) => {
     const g = new THREE.Group(); g.position.set((i - 1.5) * 0.85, 0.02, 0.04); gauges.add(g);
     cyl(g, 0.37, 0.37, 0.07, black, 0, 0, 0, 48).rotation.x = Math.PI / 2; add(g, new THREE.TorusGeometry(0.36, 0.035, 12, 52), brass, 0, 0, 0.045);
-    add(g, new THREE.CircleGeometry(0.345, 48), mat('#ffffff', { map: texture(384, 384, (c, w) => {
+    add(g, new THREE.CircleGeometry(0.345, 48), kit.print({ map: texture(384, 384, (c, w) => {
       c.fillStyle = '#eadfc4'; c.fillRect(0, 0, w, w); c.translate(w / 2, w / 2); c.strokeStyle = c.fillStyle = '#2a201a'; c.lineCap = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle';
       for (let k = 0; k <= 20; k++) { const a = Math.PI * (0.8 + k / 20 * 1.4), long = k % 5 ? 12 : 24; c.lineWidth = k % 5 ? 4 : 8; c.beginPath(); c.moveTo(Math.cos(a) * 168, Math.sin(a) * 168); c.lineTo(Math.cos(a) * (168 - long), Math.sin(a) * (168 - long)); c.stroke(); }
       if (en === 'HEADING') { c.font = '700 40px Georgia, serif'; c.fillText('N', 0, -118); }
@@ -83,7 +83,7 @@ export function buildEngineRoom(now: Outside): Room {
 
   // WEST: racks from wall to wall, black round every hole
   const racks = hotspot('aft:racks', 3, [-X + 0.16, 0.24, 0], Math.PI / 2), long = COLS * CELL, tall = ROWS * CELL, wood = mat('#6e4730', { roughness: 0.75 });
-  add(racks, new THREE.PlaneGeometry(long, tall), mat('#ffffff', { roughness: 1, map: texture(COLS * 96, ROWS * 96, (g, w, h) => {
+  add(racks, new THREE.PlaneGeometry(long, tall), kit.print({ roughness: 1, map: texture(COLS * 96, ROWS * 96, (g, w, h) => {
     strokes('#5a3a29', ['#4a2e21', '#6a4632'], 200, 120)(g, w, h);
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const cx = (x + 0.5) * 96, cy = (y + 0.5) * 96, soot = g.createRadialGradient(cx, cy, 22, cx, cy, 46) as CanvasGradient | undefined; soot?.addColorStop(0, '#0b0706'); soot?.addColorStop(0.6, '#140c0acc'); soot?.addColorStop(1, '#140c0a00'); if (soot) g.fillStyle = soot; g.fillRect(cx - 48, cy - 48, 96, 96); }
   }) }), 0, tall / 2, 0.02).castShadow = false;

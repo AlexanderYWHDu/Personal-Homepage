@@ -1,5 +1,6 @@
 // The record shop: one room, four fixed views. North is the bow, so the west lamp is red and the east one green.
 import * as THREE from 'three';
+import { grained } from './surface.ts';
 import type { Work } from '../content/types.ts';
 import { cover } from './covers.ts';
 import { PAPERS } from './papers.ts';
@@ -49,7 +50,7 @@ export function buildRecordShop(works: Work[]): Room {
 
   // NORTH: stock shelf, counter, turntable, keeper
   const spineColors = ['#a8492f', '#d8b46a', '#37585c', '#c9c4ae', '#7d8f6b', '#24343c', '#8a5a6a', '#d07f45', '#4f7480'];
-  const spines = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.3), mat('#ffffff'), 900);
+  const spines = new THREE.InstancedMesh(grained(new THREE.BoxGeometry(1, 1, 0.3), 'y'), mat('#ffffff'), 900);
   let n = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const shelf = (x0: number, x1: number, y: number, z: number) => {
     box(scene, x1 - x0 + 0.08, 0.05, 0.4, wood, (x0 + x1) / 2, y - 0.025, z);

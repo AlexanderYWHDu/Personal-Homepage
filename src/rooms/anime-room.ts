@@ -41,7 +41,7 @@ export function buildAnimeRoom(works: Work[], now = UNTOUCHED): Room {
   box(tv, 1.06, 0.8, 0.44, rust, 0, 0.85, -0.02); box(tv, 1.1, 0.84, 0.05, dark, 0, 0.85, 0.2); box(tv, 0.2, 0.74, 0.02, cream, 0.42, 0.85, 0.232); for (const y of [1.08, 0.94]) cyl(tv, 0.045, 0.045, 0.04, brass, 0.42, y, 0.25, 20).rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) box(tv, 0.13, 0.012, 0.01, dark, 0.42, 0.62 + i * 0.035, 0.245);
   const noise = texture(192, 160, (g, w, h) => { g.fillStyle = '#8c989c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = pick(['#e9efee', '#39454b', '#aab6ba', '#5a686f']); g.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 6, 2.5); } });
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
-  add(tv, new THREE.PlaneGeometry(0.78, 0.64), new THREE.MeshBasicMaterial({ map: noise, color: '#cfe0e4' }), -0.1, 0.85, 0.235).castShadow = false;
+  add(tv, new THREE.PlaneGeometry(0.78, 0.64), kit.glint({ map: noise, color: '#cfe0e4' }), -0.1, 0.85, 0.235).castShadow = false;
   ball(tv, 0.045, dark, 0, 1.28, 0); rod(tv, [0, 1.28, 0], [-0.32, 1.66, 0], 0.008, steel); rod(tv, [0, 1.28, 0], [0.2, 1.74, -0.02], 0.008, steel); rod(tv, [0.2, 1.74, -0.02], [0.34, 1.7, 0.02], 0.007, steel);   // one of them bent
   const board: Draw = (g, w, h) => {
     g.fillStyle = '#efe7d2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4c4038'; g.lineWidth = 3;
@@ -64,20 +64,20 @@ export function buildAnimeRoom(works: Work[], now = UNTOUCHED): Room {
   const spot = hotspot('anime-room:keeper', 0, [1.42, 0, -1.4], -0.3); spot.scale.setScalar(0.94);
   const cel = buildCel(kit, spot);
   for (let i = 0; i < 9; i++) box(scene, 0.42 - (i % 3) * 0.05, 0.06, 0.3, pick([cream, rust, blue, moss]), 2.75 + (i % 2) * 0.03, 0.03 + i * 0.06, -2.75, (rnd() - 0.5) * 0.3);   // a stack of magazines
-  const lampStand = new THREE.Group(); lampStand.position.set(-3.05, 0, -2.85); scene.add(lampStand); cyl(lampStand, 0.16, 0.18, 0.03, dark, 0, 0.015, 0); rod(lampStand, [0, 0, 0], [0, 1.35, 0], 0.014, brass); add(lampStand, new THREE.CylinderGeometry(0.15, 0.24, 0.3, 28, 1, true), new THREE.MeshStandardMaterial({ color: '#f2d9a4', emissive: '#ffc873', emissiveIntensity: 0.7, side: THREE.DoubleSide }), 0, 1.45, 0).castShadow = false;
+  const lampStand = new THREE.Group(); lampStand.position.set(-3.05, 0, -2.85); scene.add(lampStand); cyl(lampStand, 0.16, 0.18, 0.03, dark, 0, 0.015, 0); rod(lampStand, [0, 0, 0], [0, 1.35, 0], 0.014, brass); add(lampStand, new THREE.CylinderGeometry(0.15, 0.24, 0.3, 28, 1, true), kit.glow({ color: '#f2d9a4', emissive: '#ffc873', emissiveIntensity: 0.7, side: THREE.DoubleSide }), 0, 1.45, 0).castShadow = false;
 
   // EAST: the light table, with paints on a shelf above it
   const table = hotspot('anime-room:lightbox', 1, [X - 0.62, 0, 0], -Math.PI / 2);
   box(table, 2.1, 0.06, 0.86, pine, 0, 0.74, 0); for (const x of [-0.95, 0.95]) for (const z of [-0.34, 0.34]) box(table, 0.07, 0.72, 0.07, oak, x, 0.36, z); box(table, 1.9, 0.1, 0.04, oak, 0, 0.62, 0.36); box(table, 2.1, 0.03, 0.03, oak, 0, 0.785, 0.42);
   const slope = new THREE.Group(); slope.position.set(-0.18, 0.92, 0.02); slope.rotation.x = 0.36; table.add(slope); box(slope, 1.16, 0.12, 0.72, cream, 0, -0.04, 0);
-  box(slope, 1.02, 0.02, 0.6, new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#fff0c4', emissiveIntensity: 1.1 }), 0, 0.03, 0).castShadow = false;
+  box(slope, 1.02, 0.02, 0.6, kit.glow({ color: '#fff4d8', emissive: '#fff0c4', emissiveIntensity: 1.1 }), 0, 0.03, 0).castShadow = false;
   const hand: Draw = (g, w, h) => {
     g.fillStyle = '#fbf3dc'; g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round';
     for (let i = 0; i < 5; i++) { g.globalAlpha = 0.16 + i * 0.2; g.strokeStyle = i === 4 ? '#243a66' : '#7d95bd'; g.lineWidth = i === 4 ? 7 : 5; g.save(); g.translate(150, 230); g.rotate(-0.95 + i * 0.24); g.beginPath(); g.moveTo(-16, 0); g.lineTo(-14, -90); g.lineTo(-30, -128); g.moveTo(16, 0); g.lineTo(14, -90); g.lineTo(34, -112); for (const [x, y] of [[-16, -152], [0, -160], [15, -152]] as const) { g.moveTo(x, -104); g.lineTo(x, y); } g.stroke(); g.restore(); }
     g.globalAlpha = 1; g.fillStyle = '#c4552f'; for (const x of [130, 160, 190]) g.fillRect(x - 6, 6, 12, 8);
   };
   // alpha .5 with NoBlending = "keep this sharp" for the paint filter
-  const drawn = add(slope, new THREE.PlaneGeometry(0.66, 0.5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(320, 242, hand) }), 0, 0.062, 0); drawn.rotation.x = -Math.PI / 2; drawn.castShadow = false;
+  const drawn = add(slope, new THREE.PlaneGeometry(0.66, 0.5), kit.glint({ transparent: true, opacity: 0.5, blending: THREE.NoBlending, map: texture(320, 242, hand) }), 0, 0.062, 0); drawn.rotation.x = -Math.PI / 2; drawn.castShadow = false;
   for (let i = 0; i < 4; i++) box(slope, 0.68, 0.004, 0.52, i % 2 ? cream : steel, (i - 1.5) * 0.012, 0.042 + i * 0.005, (i % 2) * 0.008, (i - 1.5) * 0.02); box(slope, 0.5, 0.018, 0.03, steel, 0, 0.066, -0.265);
   cyl(table, 0.055, 0.05, 0.13, blue, 0.72, 0.835, -0.15, 20); for (const [dx, m] of [[-0.02, rust], [0.012, pine], [0.03, dark]] as const) rod(table, [0.72 + dx, 0.8, -0.15], [0.72 + dx * 2.6, 1.06, -0.17], 0.009, m); cyl(table, 0.05, 0.045, 0.1, cream, 0.9, 0.82, 0.12, 20); add(table, new THREE.TorusGeometry(0.03, 0.009, 8, 20), cream, 0.955, 0.82, 0.12);
   const shelf = new THREE.Group(); shelf.position.set(X - 0.16, 1.62, 0); shelf.rotation.y = -Math.PI / 2; scene.add(shelf); box(shelf, 2.3, 0.04, 0.26, oak, 0, 0, 0); box(shelf, 2.3, 0.025, 0.02, brass, 0, 0.06, 0.12);
@@ -101,7 +101,7 @@ export function buildAnimeRoom(works: Work[], now = UNTOUCHED): Room {
     const tones = ['#7fb0c9', '#e6a15a', '#d98aa0', '#7ea24a', '#edc64a', '#5a6f9a']; for (let i = 0; i < 6; i++) { const x = (i % 3 - 1) * 0.31, y = i < 3 ? 0.17 : -0.17, p = box(g, 0.25, 0.2 + (i % 2) * 0.05, 0.004, cream, x, y, 0.034); p.rotation.z = (i * s % 3) * 0.05; const c = box(g, 0.2, 0.1, 0.004, d.paint(tones[(i + (s > 0 ? 2 : 0)) % 6]!), x, y + 0.02, 0.038); c.rotation.z = p.rotation.z; ball(g, 0.012, rust, x, y + 0.1, 0.045); }
   }
   {   // paper lanterns on a string over the way out
-    const tones = ['#f2c069', '#ea8a5a', '#f0dfae', '#e7a0a0', '#b9cf9a']; let from: [number, number, number] = [3.3, 2.5, Z - 0.3]; for (let i = 1; i <= 12; i++) { const k = i / 12, to: [number, number, number] = [3.3 - k * 3.5, 2.5 - Math.sin(k * Math.PI) * 0.2, Z - 0.3]; rod(d.root, from, to, 0.005, dark); from = to; if (i % 2 && i < 12) { const y = to[1] - 0.14, m = new THREE.MeshStandardMaterial({ color: tones[(i - 1) / 2 % 5]!, emissive: tones[(i - 1) / 2 % 5]!, emissiveIntensity: 0.4 }); ball(d.root, 0.1, m, to[0], y, to[2]).castShadow = false; for (const s of [-1, 1]) cyl(d.root, 0.04, 0.04, 0.02, dark, to[0], y + s * 0.095, to[2], 14); } }
+    const tones = ['#f2c069', '#ea8a5a', '#f0dfae', '#e7a0a0', '#b9cf9a']; let from: [number, number, number] = [3.3, 2.5, Z - 0.3]; for (let i = 1; i <= 12; i++) { const k = i / 12, to: [number, number, number] = [3.3 - k * 3.5, 2.5 - Math.sin(k * Math.PI) * 0.2, Z - 0.3]; rod(d.root, from, to, 0.005, dark); from = to; if (i % 2 && i < 12) { const y = to[1] - 0.14, m = kit.glow({ color: tones[(i - 1) / 2 % 5]!, emissive: tones[(i - 1) / 2 % 5]!, emissiveIntensity: 0.4 }); ball(d.root, 0.1, m, to[0], y, to[2]).castShadow = false; for (const s of [-1, 1]) cyl(d.root, 0.04, 0.04, 0.02, dark, to[0], y + s * 0.095, to[2], 14); } }
   }
   d.done();
 

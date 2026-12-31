@@ -1,27 +1,33 @@
 // Things that are only there to be looked at: panelling, plants, pictures, lamps, pipes. Nothing here can be clicked.
 import * as THREE from 'three';
 import type { Draw, Kit, P3 } from './kit.ts';
+import { stretched } from './surface.ts';
 
 /** Everything in `from` that is made of the same stuff becomes one mesh in `to`, so a roomful of small things costs a handful of draws. */
 export function mergeInto(to: THREE.Object3D, from: THREE.Object3D): void {
   from.updateMatrixWorld(true);
   const heaps = new Map<THREE.Material, THREE.Mesh[]>();
   from.traverse((o) => { if (o instanceof THREE.Mesh) { const m = o.material as THREE.Material; heaps.set(m, [...(heaps.get(m) ?? []), o]); } });
-  const v = new THREE.Vector3(), turn = new THREE.Matrix3();
+  const v = new THREE.Vector3(), turn = new THREE.Matrix3(), size = new THREE.Vector3(), n = new THREE.Vector3();
   for (const [m, all] of heaps) {
-    const at: number[] = [], up: number[] = [], uv: number[] = [], faces: number[] = [];
+    const kept = new Map<string, number>(); for (const o of all) for (const [name, a] of Object.entries((o.geometry as THREE.BufferGeometry).attributes)) kept.set(name, a.itemSize);
+    const out = new Map([...kept.keys()].map((name) => [name, [] as number[]])), faces: number[] = []; let base = 0;
     for (const o of all) {
-      const g = o.geometry as THREE.BufferGeometry, p = g.attributes.position!, n = g.attributes.normal!, t = g.attributes.uv!, base = at.length / 3;
-      turn.getNormalMatrix(o.matrixWorld);
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); at.push(v.x, v.y, v.z);
-        v.fromBufferAttribute(n, i).applyMatrix3(turn).normalize(); up.push(v.x, v.y, v.z); uv.push(t.getX(i), t.getY(i));
+      const g = o.geometry as THREE.BufferGeometry, count = g.attributes.position!.count; turn.getNormalMatrix(o.matrixWorld); o.getWorldScale(size);
+      for (const [name, wide] of kept) {
+        const a = g.attributes[name], to = out.get(name)!;
+        for (let i = 0; i < count; i++) {
+          if (!a) { for (let k = 0; k < wide; k++) to.push(0); continue; }
+          if (name === 'position') { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); to.push(v.x, v.y, v.z); }
+          else if (name === 'normal') { v.fromBufferAttribute(a, i).applyMatrix3(turn).normalize(); to.push(v.x, v.y, v.z); }
+          else if (name === 'grain') to.push(...stretched(n.fromBufferAttribute(g.attributes.normal!, i), [a.getX(i), a.getY(i), a.getZ(i), a.getW(i)], size));
+          else for (let k = 0; k < wide; k++) to.push(a.getComponent(i, k));
+        }
       }
-      if (g.index) for (let i = 0; i < g.index.count; i++) faces.push(base + g.index.getX(i)); else for (let i = 0; i < p.count; i++) faces.push(base + i);
-      g.dispose();
+      if (g.index) for (let i = 0; i < g.index.count; i++) faces.push(base + g.index.getX(i)); else for (let i = 0; i < count; i++) faces.push(base + i);
+      base += count; g.dispose();
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(faces);
+    const geo = new THREE.BufferGeometry(); for (const [name, wide] of kept) geo.setAttribute(name, new THREE.Float32BufferAttribute(out.get(name)!, wide)); geo.setIndex(faces);
     const one = new THREE.Mesh(geo, m); one.castShadow = all.some((o) => o.castShadow); one.receiveShadow = true; one.userData.part = 'dressing'; to.add(one);
   }
 }
@@ -74,11 +80,11 @@ export function dressing(kit: Kit) {
     picture(x: number, y: number, z: number, yaw: number, w: number, h: number, draw: Draw, frame = '#6a4a30') {
       const g = spot(x, y, z, yaw), f = paint(frame, { roughness: 0.5 });
       for (const s of [-1, 1]) { box(g, w + 0.09, 0.045, 0.045, f, 0, s * (h / 2 + 0.022), 0.022); box(g, 0.045, h, 0.045, f, s * (w / 2 + 0.022), 0, 0.022); }
-      add(g, new THREE.PlaneGeometry(w, h), mat('#ffffff', { map: texture(256, Math.round(256 * h / w), draw) }), 0, 0, 0.02).castShadow = false;
+      add(g, new THREE.PlaneGeometry(w, h), kit.print({ map: texture(256, Math.round(256 * h / w), draw) }), 0, 0, 0.02).castShadow = false;
     },
     floorLamp(x: number, z: number, shade: string, glow: string, h = 1.55) {
       const g = spot(x, 0, z); lathe(g, [[0, 0], [0.17, 0], [0.17, 0.02], [0.05, 0.05], [0.02, 0.09], [0, 0.09]], brass()); rod(g, [0, 0.05, 0], [0, h, 0], 0.015, brass());
-      add(g, new THREE.CylinderGeometry(0.13, 0.23, 0.28, 28, 1, true), new THREE.MeshStandardMaterial({ color: shade, emissive: glow, emissiveIntensity: 0.55, side: THREE.DoubleSide }), 0, h + 0.05, 0).castShadow = false;
+      add(g, new THREE.CylinderGeometry(0.13, 0.23, 0.28, 28, 1, true), kit.glow({ color: shade, emissive: glow, emissiveIntensity: 0.55, side: THREE.DoubleSide }), 0, h + 0.05, 0).castShadow = false;
       const light = new THREE.PointLight(glow, 2.6, 3.4, 1.6); light.position.set(x, h - 0.02, z); kit.scene.add(light);
     },
     umbrellas(x: number, z: number, colors = ['#30506a', '#8c3a2c']) {
@@ -118,7 +124,7 @@ export function dressing(kit: Kit) {
     },
     /** A glass case with a claw in it. */
     claw(x: number, z: number, yaw: number, body: string, glow: string) {
-      const g = spot(x, 0, z, yaw), m = paint(body, { roughness: 0.45 }), lit = new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.9 }); box(g, 0.86, 0.78, 0.72, m, 0, 0.39, 0.38); box(g, 0.86, 0.2, 0.72, m, 0, 1.92, 0.38); box(g, 0.7, 0.1, 0.012, lit, 0, 1.92, 0.745).castShadow = false; box(g, 0.8, 0.02, 0.66, lit, 0, 1.81, 0.38).castShadow = false;
+      const g = spot(x, 0, z, yaw), m = paint(body, { roughness: 0.45 }), lit = kit.glow({ color: glow, emissive: glow, emissiveIntensity: 0.9 }); box(g, 0.86, 0.78, 0.72, m, 0, 0.39, 0.38); box(g, 0.86, 0.2, 0.72, m, 0, 1.92, 0.38); box(g, 0.7, 0.1, 0.012, lit, 0, 1.92, 0.745).castShadow = false; box(g, 0.8, 0.02, 0.66, lit, 0, 1.81, 0.38).castShadow = false;
       for (const s of [-1, 1]) for (const zz of [0.05, 0.71]) box(g, 0.035, 1.04, 0.035, steel(), s * 0.41, 1.3, zz); box(g, 0.8, 1.04, 0.02, paint('#2b2350'), 0, 1.3, 0.04);
       const toys = ['#e58aa5', '#7fc4d6', '#e9c84f', '#9ad07c', '#d9d2ec', '#e0704e']; for (let i = 0; i < 24; i++) { const s = ball(g, 0.075 + (i % 3) * 0.012, paint(toys[i % 6]!), -0.31 + (i % 6) * 0.124, 0.84 + Math.floor(i / 12) * 0.1, 0.16 + (Math.floor(i / 6) % 2) * 0.2 + (i % 2) * 0.09); s.castShadow = false; if (i > 11 && i % 3 === 0) for (const e of [-1, 1]) ball(g, 0.028, paint(toys[i % 6]!), s.position.x + e * 0.055, s.position.y + 0.075, s.position.z).castShadow = false; }
       rod(g, [0.1, 1.8, 0.36], [0.1, 1.46, 0.36], 0.012, steel()); cyl(g, 0.05, 0.035, 0.07, steel(), 0.1, 1.43, 0.36, 16); for (let i = 0; i < 3; i++) { const a = i * 2.094; rod(g, [0.1, 1.41, 0.36], [0.1 + Math.cos(a) * 0.09, 1.33, 0.36 + Math.sin(a) * 0.09], 0.01, steel()); rod(g, [0.1 + Math.cos(a) * 0.09, 1.33, 0.36 + Math.sin(a) * 0.09], [0.1 + Math.cos(a) * 0.04, 1.24, 0.36 + Math.sin(a) * 0.04], 0.009, steel()); }

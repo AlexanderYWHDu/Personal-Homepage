@@ -26,7 +26,7 @@ export function buildBallast(kit: Kit, parent: THREE.Object3D): { update(t: numb
     for (let i = 0; i <= 10; i++) { const a = 2.52 + i / 10 * 4.38, x = Math.cos(a), y = Math.sin(a); g.lineWidth = i % 2 ? 3 : 6; g.beginPath(); g.moveTo(x * 108, y * 108); g.lineTo(x * 92, y * 92); g.stroke(); if (i % 2 === 0) g.fillText(String(i), x * 74, y * 74); }
   });
   add(face, new THREE.CircleGeometry(0.235, 44), mat('#ffffff', { map: dial, transparent: true, opacity: 0.6, blending: THREE.NoBlending }), 0, 0, 0.076).castShadow = false;
-  const glow = new THREE.MeshStandardMaterial({ color: '#ffe3b0', emissive: '#ff9a3d', emissiveIntensity: 1.7 });
+  const glow = kit.glow({ color: '#ffe3b0', emissive: '#ff9a3d', emissiveIntensity: 1.7 });
   const eyes = [-1, 1].map((s) => { cyl(face, 0.052, 0.052, 0.012, dark, s * 0.09, 0.05, 0.08, 24).rotation.x = Math.PI / 2; const e = ball(face, 0.037, glow, s * 0.09, 0.05, 0.088); e.castShadow = false; return e; });
   const needle = new THREE.Group(); needle.position.set(0, -0.035, 0.092); face.add(needle);
   rod(needle, [0, -0.045, 0], [0, 0.17, 0], 0.011, mat('#8e2a1c'), 0.004); cyl(needle, 0.028, 0.028, 0.03, brass, 0, 0, 0, 20).rotation.x = Math.PI / 2;

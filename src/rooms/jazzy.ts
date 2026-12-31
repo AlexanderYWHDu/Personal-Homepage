@@ -41,10 +41,10 @@ export function buildJazzy(kit: Kit, parent: THREE.Object3D): { update(t: number
   const eye = new THREE.Group(); eye.position.set(0, 0, 0.33); head.add(eye);
   ball(eye, 0.115, mat('#f0e6c8', { roughness: 0.3 }), 0, 0, 0);
   const look = new THREE.Group(); eye.add(look);
-  const irisMat = new THREE.MeshStandardMaterial({ color: '#1d6f73', emissive: '#1d8f8a', emissiveIntensity: 0.6, roughness: 0.3 });
+  const irisMat = kit.glow({ color: '#1d6f73', emissive: '#1d8f8a', emissiveIntensity: 0.6, roughness: 0.3 });
   const cap = (r: number, th: number, m: THREE.Material) => { const c = add(look, new THREE.SphereGeometry(r, 28, 10, 0, 6.2832, 0, th), m, 0, 0, 0); c.rotation.x = Math.PI / 2; c.castShadow = false; };
   cap(0.118, 0.62, irisMat); cap(0.121, 0.3, black);
-  ball(look, 0.014, new THREE.MeshBasicMaterial({ color: '#fff6dc' }), 0.035, 0.04, 0.112);
+  ball(look, 0.014, kit.glint({ color: '#fff6dc' }), 0.035, 0.04, 0.112);
   const lid = add(eye, new THREE.SphereGeometry(0.127, 28, 12, 0, 6.2832, 0, Math.PI / 2), brass, 0, 0, 0);
 
   const arm = (side: number) => {
