@@ -13,7 +13,7 @@ export type Op =
 export const childId = (parent: string, key: string | number): string => `${parent}/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`;
 
 export const mapOf = (g: Graph, id: string | undefined): Record<string, string> => { const n = id === undefined ? undefined : g.nodes[id]; return n && 'map' in n ? n.map : {}; };
-export const seqOf = (g: Graph, id: string | undefined): string[] => { const n = id === undefined ? undefined : g.nodes[id]; return n && 'seq' in n ? n.seq : []; };
+export const seqOf = (g: Graph, id: string | undefined): readonly string[] => { const n = id === undefined ? undefined : g.nodes[id]; return n && 'seq' in n ? n.seq : []; };
 export const valueOf = (g: Graph, id: string | undefined): Scalar | undefined => { const n = id === undefined ? undefined : g.nodes[id]; return n && 'v' in n ? n.v : undefined; };
 
 export function json(g: Graph, id: string): Json {

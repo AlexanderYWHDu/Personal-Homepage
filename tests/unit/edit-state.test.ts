@@ -9,7 +9,7 @@ import { TODO } from '../../tools/edit/words.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'offshore-state-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
-beforeEach(() => { rmSync(join(root, 'content'), { recursive: true, force: true }); rmSync(join(root, '.edits'), { recursive: true, force: true }); cpSync('content', join(root, 'content'), { recursive: true }); });
+beforeEach(() => { rmSync(join(root, 'content'), { recursive: true, force: true }); rmSync(join(root, '.edits'), { recursive: true, force: true }); rmSync(join(root, 'public'), { recursive: true, force: true }); cpSync('content', join(root, 'content'), { recursive: true }); });
 
 const B = 'talks/bookshop.yaml', FIRST = ['keeper', 'start', 'lines', '0', 'zh'], EN = ['keeper', 'start', 'lines', '0', 'en'], text = (f: string) => readFileSync(join(root, 'content', f), 'utf8'), outside = (f: string, a: string, b: string) => { const t = text(f); expect(t).toContain(a); writeFileSync(join(root, 'content', f), t.replace(a, b)); };
 function box(): Storage { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); }, key: (i: number) => [...m.keys()][i] ?? null, get length() { return m.size; }, clear: () => m.clear() } as Storage; }
@@ -78,8 +78,8 @@ test('存不了的时候，字还在，说得出为什么', async () => {
   const busy = await open(box(), api({ save: async () => ({ busy: '没存上，文件正被别的程序占用。' }) })); type(busy, B, FIRST, '我的'); expect(await busy.save()).toBe(false); expect(busy.message.value!.text).toMatch(/占用/);
 });
 test('存的时候还在打字，后打的不丢', async () => {
-  let go = () => {}; const a = api(), slow = api({ save: async (o) => { await new Promise<void>((r) => { go = r; }); return a.save(o); } }), s = await open(box(), slow); type(s, B, FIRST, '第一');
-  const saving = s.save(); type(s, B, FIRST, '第一第二'); go(); expect(await saving).toBe(true); expect(text(B)).toContain('zh: 第一\n'); expect(says(s, B, FIRST)).toBe('第一第二'); expect(s.dirty.value).toEqual([B]);
+  let go = () => {}, there = () => {}; const asked = new Promise<void>((r) => { there = r; }), a = api(), slow = api({ save: async (o) => { await new Promise<void>((r) => { go = r; there(); }); return a.save(o); } }), s = await open(box(), slow); type(s, B, FIRST, '第一');
+  const saving = s.save(); await asked; type(s, B, FIRST, '第一第二'); go(); expect(await saving).toBe(true); expect(text(B)).toContain('zh: 第一\n'); expect(says(s, B, FIRST)).toBe('第一第二'); expect(s.dirty.value).toEqual([B]);
 });
 test('浏览器不让存草稿：说一声，字还在页面里', async () => {
   const st = { ...box(), setItem: () => { throw new Error('full'); } } as Storage, s = await open(st); type(s, B, FIRST, '我的'); expect(says(s, B, FIRST)).toBe('我的'); expect(s.message.value!.text).toMatch(/草稿/);
@@ -92,4 +92,16 @@ test('留言和没放上去的稿子：先记在浏览器里，再送出去', as
   const again = await open(st); expect(again.notes.value.notes).toEqual({ me: '加一句' }); expect(again.drafts.value).toEqual({ d1: { kind: 'post' } }); await again.idle(); expect(createStore(root).load().notes.notes).toEqual({ me: '加一句' }); expect(st.length).toBe(0);
   again.note('me', ''); again.draft('d1', null); await again.idle(); expect(createStore(root).load()).toMatchObject({ drafts: {}, notes: { notes: {} } });
   expect(valueOf(again.files.value['me.yaml']!.now, mapOf(again.files.value['me.yaml']!.now, '').name)).toBeTruthy();
+});
+test('图换了、名字没变：也算没保存，刷新也记得，存了就进网站', async () => {
+  const W = 'works/book-1-the-trial.yaml', st = box(), store = createStore(root), before = text(W), s = await open(st);
+  expect(says(s, W, ['image'])).toBe('the-trial.jpg'); expect(s.dirty.value).toEqual([]);
+  expect(store.picture('covers', 'the-trial.jpg', new Uint8Array([1, 2]))).toBe('the-trial.jpg'); s.shown('covers', 'the-trial.jpg'); expect(s.dirty.value).toEqual([W]); expect(s.pictures.value.covers).toContain('the-trial.jpg');
+  const again = await open(st); expect(again.dirty.value).toEqual([W]); expect(await again.save()).toBe(true); expect(again.message.value?.text).toBe('存好了');
+  expect([...readFileSync(join(root, 'public/covers/the-trial.jpg'))]).toEqual([1, 2]); expect(text(W)).toBe(before); expect(again.dirty.value).toEqual([]); expect((await open(st)).dirty.value).toEqual([]);
+});
+test('放上去以后，晚到的草稿不会又冒出来', async () => {
+  const a = api(), s = await open(box(), { ...a, draft: async (k, v) => { await new Promise((r) => setTimeout(r, 60)); await a.draft(k, v); } });
+  s.draft('post-1', { kind: 'post' }); expect(await s.save({ create: [{ file: 'posts/rain.zh.md', value: { meta: { title: { zh: '雨', en: 'Rain' }, date: '2027-01-01' }, body: '下雨。\n' } }], drafts: ['post-1'] })).toBe(true);
+  await new Promise((r) => setTimeout(r, 120)); expect((await a.all()).drafts).toEqual({}); expect(s.drafts.value).toEqual({});
 });

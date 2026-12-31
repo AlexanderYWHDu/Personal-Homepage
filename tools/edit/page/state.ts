@@ -1,7 +1,7 @@
 import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { alike, at, diff, json, mapOf, plant, seqOf, valueOf, type Graph, type Json, type Scalar } from '../graph.ts';
 import { carry, pathsOf, type Clash } from '../merge.ts';
-import type { Loaded, Notes, Save, Saved } from '../store.ts';
+import type { Loaded, Notes, Pictures, Save, Saved } from '../store.ts';
 import { restale, TODO, wrong, type Rule, type Stale } from '../words.ts';
 
 export interface Api {
@@ -58,9 +58,11 @@ export function faults(file: string, base: Graph, now: Graph): Trouble[] {
 }
 
 export function createState(api: Api, storage: Storage | null) {
-  const files = signal<Record<string, Opened>>({}), notes = signal<Notes>({ notes: {}, translate: [], stale: [] }), drafts = signal<Record<string, Json>>({}), broken = signal<string[]>([]), pictures = signal<Loaded['pictures']>({ covers: [], posts: [] });
+  const files = signal<Record<string, Opened>>({}), notes = signal<Notes>({ notes: {}, translate: [], stale: [] }), drafts = signal<Record<string, Json>>({}), broken = signal<string[]>([]), pictures = signal<Loaded['pictures']>({ covers: [], posts: [] }), waiting = signal<string[]>([]);
   const problems = signal<Trouble[]>([]), clashes = signal<FileClash[]>([]), message = signal<Message | null>(null), busy = signal(false);
-  const dirty: ReadonlySignal<string[]> = computed(() => Object.entries(files.value).filter(([, f]) => f.base !== f.now).map(([n]) => n));
+  const dirty: ReadonlySignal<string[]> = computed(() => Object.entries(files.value).filter(([n, f]) => f.base !== f.now || awaits(n, f)).map(([n]) => n));
+  /** A work can have named its cover long before there was one; then nothing in the file changes when it comes. */
+  const awaits = (n: string, f: Opened) => waiting.value.length > 0 && n.startsWith('works/') && waiting.value.includes(String(valueOf(f.now, mapOf(f.now, f.now.root).image)));
   let count = 0, full = false, chain: Promise<unknown> = Promise.resolve(), timer: ReturnType<typeof setTimeout> | undefined;
   const later = new Map<string, () => Promise<unknown>>(), start = Date.now().toString(36);
   const name = () => `+${start}-${++count}`;
@@ -89,7 +91,7 @@ export function createState(api: Api, storage: Storage | null) {
   function adopt(l: Loaded, first: boolean): void {
     const next = { ...files.value };
     for (const n of Object.keys(next)) if (!l.files[n] && !l.broken.includes(n)) delete next[n];
-    files.value = next; broken.value = l.broken; pictures.value = l.pictures;
+    files.value = next; broken.value = l.broken; pictures.value = l.pictures; waiting.value = l.waiting;
     for (const [n, f] of Object.entries(l.files)) {
       const here = first ? kept<Opened>(FILE + n) : files.value[n];
       if (here && here.print === f.print) { if (first) put(n, { ...here, base: f.graph }); } else take(n, f.print, f.graph, here);
@@ -163,7 +165,7 @@ export function createState(api: Api, storage: Storage | null) {
         if (!sent.length && !more.create?.length) { message.value = { text: '没有要存的' }; void flush(); return true; }
         let stale = notes.value.stale;
         for (const [n, f] of sent) stale = restale(stale, n, f.base, f.now);
-        void flush();
+        await flush();                                                      // a draft must not come in after it has been put on the site
         const r = await api.save({ files: sent.map(([file, f]) => ({ file, print: f.print, ops: diff(f.base, f.now) })), create: more.create ?? [], stale, ...(more.drafts ? { drafts: more.drafts } : {}) });
         if ('changed' in r) {
           const fits = Object.entries(r.changed).map(([n, f]) => take(n, f.print, f.graph, files.value[n])).every(Boolean);
@@ -179,6 +181,7 @@ export function createState(api: Api, storage: Storage | null) {
           const mine = sent.find(([o]) => o === n)?.[1], here = files.value[n];
           take(n, f.print, f.graph, mine && here && here.now !== mine.now ? { base: mine.now, now: here.now } : undefined);
         }
+        waiting.value = waiting.value.filter((p) => !sent.some(([, f]) => valueOf(f.now, mapOf(f.now, f.now.root).image) === p));
         notes.value = { ...notes.value, stale };
         if (more.drafts?.length) { drafts.value = Object.fromEntries(Object.entries(drafts.value).filter(([k]) => !more.drafts!.includes(k))); for (const k of more.drafts) { later.delete(DRAFT + k); keep(DRAFT + k, undefined); } }
         message.value = { text: r.also.length ? `存好了。另外看出来几处原来就有的问题，请让 Claude 看一下：${r.also.join('；')}` : '存好了' };
@@ -203,6 +206,8 @@ export function createState(api: Api, storage: Storage | null) {
     remove(file: string, list: string, index: number, what = '一条') { step(file, `删掉了${what}`, (g) => listed(g, list, (s) => s.splice(index, 1))); },
     move(file: string, list: string, from: number, to: number) { edit(file, (g) => listed(g, list, (s) => { s.splice(to, 0, ...s.splice(from, 1)); })); },
     edit, step,
+    /** A picture that has just been handed over. */
+    shown(kind: Pictures, name: string) { pictures.value = { ...pictures.value, [kind]: [...pictures.value[kind], name] }; if (kind === 'covers') waiting.value = [...waiting.value, name]; },
     /** Puts a whole file back to something else. */
     swap(file: string, now: Graph) { edit(file, (g) => { g.nodes = { ...now.nodes }; }); },
     settle(c: FileClash, keepWhich: 'mine' | 'theirs') {

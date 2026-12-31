@@ -9,7 +9,7 @@ import { alike, json, mapOf, seqOf, type Graph, type Json, type Op } from './gra
 import type { Stale } from './words.ts';
 import { apply, open, write } from './yaml.ts';
 
-export interface Loaded { files: Record<string, { print: string; graph: Graph }>; /** files that can’t be read at all */ broken: string[]; notes: Notes; drafts: Record<string, Json>; pictures: Record<Pictures, string[]> }
+export interface Loaded { files: Record<string, { print: string; graph: Graph }>; /** files that can’t be read at all */ broken: string[]; notes: Notes; drafts: Record<string, Json>; pictures: Record<Pictures, string[]>; /** covers that aren’t on the site yet */ waiting: string[] }
 export interface Notes { /** by the piece they are about */ notes: Record<string, string>; /** pieces to be translated */ translate: string[]; stale: Stale[] }
 export type Pictures = 'covers' | 'posts';
 export interface Save { files: { file: string; /** of the text these changes were made to */ print: string; ops: Op[] }[]; create: { file: string; value: Json }[]; stale?: Stale[]; /** drafts that are done with once this is saved */ drafts?: string[] }
@@ -153,7 +153,7 @@ export function createStore(root = process.cwd(), io: { rename(from: string, to:
       const drafts: Record<string, Json> = {};
       for (const f of listed(fresh)) if (/^[a-z0-9-]+\.json$/.test(f)) try { drafts[f.slice(0, -5)] = JSON.parse(readFileSync(join(fresh, f), 'utf8')) as Json; } catch { /* half written: the browser still has it */ }
       const all = (kind: Pictures) => [...new Set([...listed(shelf(kind)), ...listed(aside(kind))])];
-      return { ...files(readTexts(dir)), notes: readNotes(), drafts, pictures: { covers: all('covers'), posts: all('posts') } };
+      return { ...files(readTexts(dir)), notes: readNotes(), drafts, pictures: { covers: all('covers'), posts: all('posts') }, waiting: listed(aside('covers')).filter((n) => !existsSync(join(shelf('covers'), n))) };
     },
     head(): Record<string, Graph> | undefined { const t = committed(); return t && Object.fromEntries(Object.entries(files(t).files).map(([n, f]) => [n, f.graph])); },
     /** One at a time: the second waits, and then finds the file changed. */
