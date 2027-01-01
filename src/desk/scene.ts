@@ -151,9 +151,10 @@ export async function drawDesk(shape: Shape): Promise<{ png: string; width: numb
   await Promise.all(['700 96px "Noto Serif SC Variable"', '600 32px "Noto Serif SC Variable"'].map((f) => document.fonts.load(f, RECORDS.map((w) => `${w.title.en} ${w.by?.en ?? ''}`).join(' '))));
   let covers = Promise.resolve(); const loads = THREE.DefaultLoadingManager;
   loads.onStart = () => { covers = new Promise((done) => { loads.onLoad = done; }); };                 // the real covers, once there are any
-  const [width, height] = SIZES[shape], scene = new THREE.Scene(), kit = makeKit(scene, 77), { mat, plane, texture, strokes } = kit, tall = shape === 'tall';
-  plane(30, 12, mat('#ffffff', { map: texture(1024, 512, strokes('#5f8791', ['#6d959e', '#52798a', '#78a09f', '#5a8290', '#83a39a'], 420, 210), [2, 1]) }), [0, 4, WALL], 0, 0);
-  plane(30, 15, mat('#ffffff', { map: texture(1024, 512, strokes('#94694a', ['#a27855', '#80583d', '#ab835f', '#8b6246', '#9d7a63'], 260, 420), [3, 1.6]) }), [0, 0, WALL + 7.5], -Math.PI / 2, 0);
+  const [width, height] = SIZES[shape], scene = new THREE.Scene(), kit = makeKit(scene, 77), { stuff, plane, box } = kit, tall = shape === 'tall';
+  // A wall washed over by hand, thinner in places (no cracks: the words of the page stand on it), and a table of planks that has been used for years
+  plane(30, 12, stuff('cloth', '#5f8a92', { under: '#83a29a', stain: '#3f6672', worn: 0.45, scale: 0.4 }), [0, 4, WALL], 0, 0);
+  for (let i = 0; i < 11; i++) box(scene, 70, 0.12, 1.34, stuff('wood', ['#96694a', '#8a5f43', '#9f7252', '#8f6547'][i % 4]!, { under: '#c39a6c', stain: '#5f3d29', worn: 0.45 }), i * 3.7 - 18, -0.06, WALL + 0.68 + i * 1.355);
   // Late light from a window on the left
   scene.add(new THREE.HemisphereLight('#cfe0e4', '#6b4a34', 1.35));
   const sun = new THREE.DirectionalLight('#ffd9a0', 3.6), z = tall ? 3 : 0;

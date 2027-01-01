@@ -244,37 +244,47 @@ Once published, anyone can read the full essays, hear the music and read every b
 npm test                          # rules, content, scenes
 npm run e2e                       # a walk through the site in a browser, the local Edge by default
 node scripts/check-size.mjs       # size of what loads first, and that nothing of the editing page got in; build first
-node scripts/measure.mjs bookshop # frame times; build first, opens a window. Also takes another room, shore, aft, fore or items; a number after it is the seconds recorded in each direction
+node scripts/measure.mjs bookshop # frame times; builds first, then opens a window. Also takes another room, shore, aft, fore, items or all
+node scripts/measure.mjs --entry  # the longest the picture stands still for somebody who comes for the first time
 ```
 
 Adding, replacing and removing works, essays, music and short pieces, and rewriting the bottles or the reason for the voyage, needs no change to `npm test`. For the conversations in the rooms, some tests guard the story (that a key can be got, that nothing is given away early). When one fails it names the line; if you do mean the change, change that test with it. `npm run e2e` names a few things that are there now (such as 恋人へ, the two tracks called Plato and Nietzsche, the essay on self-control and the titles of some bottles). If you remove or rename one, change its name in `tests/e2e/`.
+
+`measure.mjs` records every direction three times and takes the middle one. Going over the limits below, or an error on the page, counts as a failure. `--seconds 2` records two seconds at a time, `--large` measures only the larger window, and `--dist folder` measures a build you already have. Close other programs while it runs.
 
 Without Edge, run `npx playwright install chromium` first and set the environment variable `PW_CHANNEL` to an empty string.
 
 ## Performance
 
-2026-12-29, a laptop with Intel integrated graphics, a 3200×2000 screen, Edge, frame rate cap off, one second recorded in each of four directions, average per frame:
+2027-01-01, a laptop with Intel integrated graphics, a 3200×2000 screen, Edge, frame rate cap off, every lamp lit. Each direction is recorded three times for a second, and the average per frame of the middle one counts; the table gives the fastest and the slowest direction:
 
 | View | 1280×720 | 1600×1000 at 2× scaling (full screen on this display) |
 |---|---|---|
-| Record shop | 7.7–9.4 ms | 13.1–14.1 ms |
-| Bookshop | 8.4–9.2 ms | 13.6–14.9 ms |
-| Screening room | 8.2–8.9 ms | 12.3–13.3 ms |
-| Workshop | 8.0–8.2 ms | 12.1–12.6 ms |
-| Shore | 7.7–8.9 ms | 11.9–13.3 ms |
-| Arcade | 8.4–8.8 ms | 12.4–13.1 ms |
-| Contemplation room | 8.3–8.6 ms | 12.6–13.2 ms |
-| Anime room | 8.2–8.7 ms | 12.3–13.5 ms |
-| Composition room | 8.1–8.5 ms | 12.1–12.8 ms |
-| Corridor | 7.4–7.6 ms | 11.4–11.7 ms |
-| Engine room | 8.5–8.6 ms | 12.4–12.9 ms |
-| Captain’s room | 8.1–8.5 ms | 12.3–12.7 ms |
-| Items, nine keys and four things | 5.6 ms | 8.6 ms |
+| Record shop | 8.2–10.0 ms | 11.5–14.2 ms |
+| Bookshop | 8.3–10.7 ms | 11.5–14.3 ms |
+| Screening room | 8.3–9.6 ms | 11.4–13.4 ms |
+| Workshop | 8.6–9.2 ms | 12.1–12.6 ms |
+| Shore | 7.9–8.2 ms | 10.8–11.0 ms |
+| Arcade | 8.6–9.3 ms | 12.3–13.7 ms |
+| Contemplation room | 8.9–9.2 ms | 12.6–13.1 ms |
+| Anime room | 8.5–10.3 ms | 11.9–13.9 ms |
+| Composition room | 8.8–9.9 ms | 11.7–13.4 ms |
+| Corridor | 8.0–9.3 ms | 11.4–13.0 ms |
+| Engine room | 9.1–10.3 ms | 12.5–14.3 ms |
+| Captain’s room | 8.7–10.0 ms | 11.9–13.5 ms |
+| Items, nine keys and four things | 7.0 ms | 9.6 ms |
 
-While a panel is open the room behind it is only drawn every other frame, which is why items is faster. The target is no more than 16 ms per frame. With other programs running in the background, some views measure around 20 ms.
+While a panel is open the room behind it is only drawn every other frame, which is why items is faster. The limits are 12 ms in the small window and 18 ms in the large one. With other programs running in the background, some views measure around 20 ms.
 
-During long runs of measuring, the browser page crashed a few times, and the cause was never found. It only happens with the frame rate cap off and the graphics card at full load. At the normal frame rate, in a window of the same size, 32 room changes went by without a crash.
+In the past the browser page crashed a few times during long runs of measuring, only with the frame rate cap off and the graphics card at full load. The cause was never found. Since then, 30 minutes at the normal frame rate with 299 room changes went by without a crash, and what the page holds on the graphics card did not keep growing. While the page was being opened over and over, Edge’s own graphics process did crash (it is in the Windows log) and came back a few seconds later. When that happens the game waits up to four seconds for it and then opens as usual.
 
-Scripts and styles loaded at the start are 179 KB (gzip), against a limit of 500 KB. At 4 Mbps with 150 ms of delay and nothing cached: the title page has readable words after 1 second and downloads 0.39 MB; going on to the shore adds 0.6 MB; opening the record shop directly takes 3 seconds and 1 MB in all.
+On a first visit the browser has to compile the programs that draw the picture. That starts on the title page, while there is something to read. Opening a link straight into a room takes about two or three seconds longer. On the laptop above, with nothing compiled beforehand, the picture stands still for about 0.3 seconds at most on the way from the title page to the shore, and about the same when a room is opened directly. The limit is 0.5 seconds.
+
+**When you change or add a room**, breaking either of these makes the picture freeze at the door, and `npm test` says so:
+
+- **The number of lamps is fixed**, in `src/rooms/rig.ts`: indoors 4 point lights and 5 spots, one of each casting shadows. One more is an error; missing ones are filled in with lamps that stay dark. Lighting a lamp changes its brightness, never the number.
+- **Every material has to be on the list in `src/stage/palette.ts`**, so that it is compiled ahead of time. If one is missing, add it or use another.
+
+Scripts and styles loaded at the start are 179 KB (gzip), against a limit of 500 KB. At 4 Mbps with 150 ms of delay and nothing cached: the title page has readable words after 1 second and goes on downloading behind them, 1 MB in all; the shore adds 0.3 MB; opening the record shop directly takes 4 to 5 seconds and 1.2 MB.
 
 **Phones: not measured.** The requirement is at least 30 frames a second on a mid-range phone from the last three years. It hasn’t been checked on a real one.

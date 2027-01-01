@@ -84,7 +84,7 @@ async function desk() {
   // The four houses, out of the picture the game shows of itself
   const share = readFileSync('public/share.jpg').toString('base64'), island = await page.evaluate(async (src) => {
     const m = new Image(); m.src = `data:image/jpeg;base64,${src}`; await m.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: 690, height: 400 }); canvas.getContext('2d').drawImage(m, -290, -105); return canvas.toDataURL('image/png');
+    const canvas = Object.assign(document.createElement('canvas'), { width: 690, height: 400 }); canvas.getContext('2d').drawImage(m, 257, 72, 724, 420, 0, 0, 690, 400); return canvas.toDataURL('image/png');
   }, share);
   await write(page, Buffer.from(island.split(',')[1], 'base64'), 'island.webp', 345, 200, 0.82);
   await page.close();
