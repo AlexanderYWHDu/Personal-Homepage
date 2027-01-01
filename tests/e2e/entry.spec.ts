@@ -78,6 +78,32 @@ for (const [from, url] of [['标题页', '/?lang=zh'], ['一间房的链接', '/
   await near(page); await expect.poll(() => contrast(page)).toBeGreaterThan(60); await expect(page.getByText('WebGL 2')).toHaveCount(0);
 });
 
+for (const [what, lost] of [['有一份程序没做成', false], ['编到一半画面丢了，一秒后回来', true]] as const) test(`${what}：${lost ? '自己接着编，门照样开' : '再试一次就好，不会从此哪间都进不去'}`, async ({ page }) => {
+  await count(page); await preload(page, KEYS, [], OPEN);
+  await page.addInitScript((lost) => {
+    const w = window as unknown as Counted, gl = WebGL2RenderingContext.prototype, make = gl.createShader, link = gl.linkProgram; let n = 0, done = false;
+    gl.createShader = function (kind) { const mine = this.canvas === w.main; return mine && (lost ? this.isContextLost() : ++n === 41) ? null : make.call(this, kind); };      // as some browsers answer while a picture is lost
+    if (lost) gl.linkProgram = function (p) { link.call(this, p); if (this.canvas !== w.main || done || ++n !== 17) return; done = true; const e = this.getExtension('WEBGL_lose_context')!; e.loseContext(); setTimeout(() => e.restoreContext(), 1000); };
+  }, lost);
+  await page.goto('/?place=bookshop&lang=zh'); if (!lost) await page.locator('.loading').getByRole('button', { name: '再试一次' }).click();
+  await near(page); await expect.poll(() => contrast(page)).toBeGreaterThan(60);
+});
+test('道具栏装满了，整页也只用两张 WebGL 画布：手机上岛不会被挤掉', async ({ page }) => {
+  await page.addInitScript(() => { const all = new Set<WebGL2RenderingContext>(), open = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown; (window as unknown as { alive: () => number }).alive = () => [...all].filter((c) => !c.isContextLost()).length; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, o?: unknown) { const c = open.call(this, kind, o); if (kind === 'webgl2' && c) all.add(c as WebGL2RenderingContext); return c; } as typeof HTMLCanvasElement.prototype.getContext; });
+  const alive = () => page.evaluate(() => (window as unknown as { alive: () => number }).alive());
+  await preload(page, KEYS, [], OPEN); await page.goto('/?place=bookshop&lang=zh'); await near(page); expect(await alive()).toBe(1);
+  await btn(page, '道具栏').click(); const drawn = page.getByTestId('items').locator('canvas[data-ready]'); await expect(drawn).toHaveCount(KEYS.length); expect(await alive()).toBe(2);
+  const flat = await drawn.evaluateAll((all) => all.filter((c) => { const g = new OffscreenCanvas(20, 30).getContext('2d')!; g.drawImage(c as HTMLCanvasElement, 0, 0, 20, 30); const d = g.getImageData(0, 0, 20, 30).data, l = Array.from({ length: 600 }, (_, i) => d[i * 4]! + d[i * 4 + 1]! + d[i * 4 + 2]!); return Math.max(...l) - Math.min(...l) < 60; }).length); expect(flat, '每把钥匙都画出来了').toBe(0);
+  await page.keyboard.press('Escape'); await expect(page.getByTestId('items')).toHaveCount(0); await expect.poll(alive).toBe(1);
+});
+test('每个地方的名字都读得清', async ({ page }) => {
+  test.setTimeout(60_000); await preload(page, KEYS, [], OPEN); await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const id of ['shore', 'workshop', 'contemplation', 'fore']) { await page.goto(`/?place=${id}&lang=zh`); await near(page); await page.waitForTimeout(300); const turns = await page.getByTestId('turn-right').count() ? (id === 'shore' ? 2 : 4) : 1;
+    for (let i = 0; i < turns; i++) { const h = page.locator('.stage h1'), ink = await h.evaluate((o) => { const c = getComputedStyle(o).color; (o as HTMLElement).style.color = 'transparent'; (o as HTMLElement).style.textShadow = 'none'; return c.match(/\d+/g)!.slice(0, 3).map(Number); }), png = (await h.screenshot()).toString('base64');
+      const worst = await page.evaluate(async ([src, ink]) => { const im = await createImageBitmap(await (await fetch(src as string)).blob()), g = new OffscreenCanvas(im.width, im.height).getContext('2d')!; g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data, lin = (v: number) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, lum = (r: number, gr: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(gr) + 0.0722 * lin(b); let high = 0; const all: number[] = []; for (let i = 0; i < d.length; i += 4) all.push(lum(d[i]!, d[i + 1]!, d[i + 2]!)); all.sort((a, b) => a - b); high = all[Math.floor(all.length * 0.95)]!; const [r, gr, b] = ink as number[]; return (lum(r!, gr!, b!) + 0.05) / (high + 0.05); }, [`data:image/png;base64,${png}`, ink] as const);
+      expect(worst, `${id} ${i}`).toBeGreaterThan(4.5); await h.evaluate((o) => { (o as HTMLElement).style.cssText = ''; }); if (turns > 1) { await page.getByTestId('turn-right').click(); await page.waitForTimeout(250); } } }
+});
+
 test('直接打开一间房：先有载入提示，再出现画面，没有报错', async ({ page }) => {
   const wrong = complaints(page); await count(page, true); await page.goto('/?place=bookshop&lang=zh'); await expect(page.locator('.loading')).toBeVisible(); await page.waitForTimeout(800); await expect(page.locator('.loading')).toBeVisible();
   await page.evaluate(() => { (window as unknown as Counted).slow = false; }); await near(page); await expect(page.locator('.loading')).toHaveCount(0); await expect.poll(() => contrast(page)).toBeGreaterThan(60); expect(wrong).toEqual([]);

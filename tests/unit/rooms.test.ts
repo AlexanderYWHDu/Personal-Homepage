@@ -131,8 +131,7 @@ describe.each(Object.keys(builders))('%s', (id) => {
   test('开了减弱动态效果，时间过去画面不动', () => {
     const pose = () => { const out: number[] = []; room.scene.updateMatrixWorld(true); room.scene.traverse((o) => out.push(...o.matrixWorld.elements)); return out; };
     room.update(1.3, { calm: true, talking: false }); const a = pose();
-    room.update(9.1, { calm: true, talking: false });
-    expect(pose()).toEqual(a);
+    for (const t of [3.5, 6.2, 9.1]) { room.update(t, { calm: true, talking: false }); expect(pose(), `${t}`).toEqual(a); }
   });
 
   test('dispose 释放全部几何体和材质', () => {

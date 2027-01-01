@@ -15,6 +15,8 @@ export interface Outline {
 }
 
 const LAYER = 1;
+/** Whether something has an edge to draw a line round: smoke, halos and light lying on the ground have none. */
+export const edged = (o: THREE.Object3D): boolean => !(o instanceof THREE.Light) && !(o instanceof THREE.Mesh && [o.material].flat().every((m: THREE.Material) => m.userData.kind === 'glint' && m.transparent && !m.depthWrite));
 
 export function createOutline(renderer: THREE.WebGLRenderer): Outline {
   const mask = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, samples: 4 }), texel = { value: new THREE.Vector2() };
@@ -45,7 +47,7 @@ export function createOutline(renderer: THREE.WebGLRenderer): Outline {
       for (const o of marked) o.layers.disable(LAYER);
       marked = []; unseen = [];
       for (const thing of things) thing.traverse((o) => {
-        if (o instanceof THREE.Light) return;                      // the white needs no lamps, and with them it would be another program
+        if (!edged(o)) return;                                     // the white needs no lamps either: with them it would be another program
         o.layers.enable(LAYER); marked.push(o);
         // a pane that is only there to be clicked is what the visitor points at, so it has an edge too
         if (o instanceof THREE.Mesh && !Array.isArray(o.material) && !o.material.visible) unseen.push(o.material as THREE.Material);

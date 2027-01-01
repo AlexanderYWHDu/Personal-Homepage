@@ -31,7 +31,7 @@ function bare(homes: Homes): (x: number, z: number) => { path: number; house: nu
 
 /** The tongue of sand in front of the slabs. What is lower than `userData.uniforms.uDirt.y` is wet. */
 export function buildBeach(kit: Kit, group: THREE.Group): THREE.MeshStandardMaterial {
-  const g = new THREE.PlaneGeometry(10.4, 6.2, 84, 52).rotateX(-Math.PI / 2).translate(-0.35, 0, -5.4), at = g.attributes.position!;
+  const g = new THREE.PlaneGeometry(10.4, 8.7, 84, 72).rotateX(-Math.PI / 2).translate(-0.35, 0, -6.65), at = g.attributes.position!;
   for (let i = 0; i < at.count; i++) at.setY(i, sand(at.getX(i), at.getZ(i)));
   g.computeVertexNormals(); const m = kit.stuff('sand', '#c0a273', { foot: 0.03 }), mesh = kit.add(group, g, m, 0, 0, 0); mesh.castShadow = false; mesh.userData.part = 'beach'; return m;
 }

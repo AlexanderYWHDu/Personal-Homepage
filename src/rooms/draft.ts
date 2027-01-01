@@ -67,7 +67,7 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
       const turn = (t * 0.22) % 1, drawing = turn < 0.6;
       const up = talking ? 1 : 0;
       head.rotation.set((talking ? 0.02 + Math.sin(t * 4.2) * 0.03 * k : 0.34), Math.sin(t * 0.5) * 0.12 * k, sway * 0.014);
-      right.g.rotation.set(-0.22 * up, 0, !talking && drawing ? Math.sin(t * 3.1) * 0.1 * k : 0.02);
+      right.g.rotation.set(-0.22 * up, 0, !talking && drawing && !calm ? Math.sin(t * 3.1) * 0.1 : 0.02);
       left.g.rotation.set(talking ? -0.05 : 0, 0, !talking && !drawing ? Math.sin(t * 9) * 0.05 * k : talking ? Math.sin(t * 2.1) * 0.04 * k : 0);
       for (const eye of lids) eye.scale.y = k && t % 4.7 < 0.12 ? 0.12 : 1;
       glow.emissiveIntensity = talking ? 0.55 : 0.25;

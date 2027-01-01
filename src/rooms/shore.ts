@@ -6,7 +6,7 @@ import { makeKit } from './kit.ts';
 import { SUN_LIGHT } from './sky.ts';
 import { buildHouse, HOMES, site } from './town/index.ts';
 import { buildLamp } from './town/lamp.ts';
-import { LEVEL, sand, wet } from './water.ts';
+import { LEVEL, reach, sand, wet } from './water.ts';
 import type { Outside, Room } from './types.ts';
 
 /** Whose lamp is whose, in the order of places.yaml. */
@@ -15,6 +15,13 @@ export const LAMPS = ['record-shop', 'bookshop', 'screening-room', 'workshop'];
 const SEA = 0, ISLAND = 1;
 /** How long a lamp takes to catch, and how it does: it warms, falters, and is there. */
 const CATCH = 0.8, flare = (k: number) => k >= 1 ? 1 : k < 0.4 ? 0.5 * THREE.MathUtils.smoothstep(k, 0, 0.4) : k < 0.55 ? 0.5 - 0.32 * THREE.MathUtils.smoothstep(k, 0.4, 0.55) : 0.18 + 0.82 * THREE.MathUtils.smoothstep(k, 0.55, 1);
+/** A sheet lying just over the water from the slabs to the horizon, only there to be pointed at. Fine near the sand, coarse far out. */
+function overWater(): THREE.BufferGeometry {
+  const spread = (near: number, step: number, far: number[]) => [...Array.from({ length: Math.round(near / step) + 1 }, (_, i) => i * step), ...far];
+  const out = spread(12, 0.4, [16, 24, 40, 80, 200, 700]), xs = [...out.slice(1).reverse().map((v) => -v), ...out], zs = spread(10, 0.4, [14, 20, 32, 60, 120, 380]).map((v) => -2.6 - v), at: number[] = [], index: number[] = [], n = xs.length;
+  zs.forEach((z, j) => xs.forEach((x, i) => { at.push(x, reach(x, z), z); if (i && j) index.push((j - 1) * n + i - 1, (j - 1) * n + i, j * n + i - 1, (j - 1) * n + i, j * n + i, j * n + i - 1); }));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(index); g.computeVertexNormals(); return g;
+}
 export function buildShore({ lit, bottles, fresh: news }: Outside): Room {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#0c1a20');
@@ -22,8 +29,7 @@ export function buildShore({ lit, bottles, fresh: news }: Outside): Room {
   const { mat, add, box, cyl, ball, rod, hotspot, rnd, pick } = kit;
 
   const sea = kit.openSea({ astern: -1, level: LEVEL, coast: true });
-  const water = hotspot('shore:sea', SEA, [0, -7.4, -15.9]);
-  water.add(new THREE.Mesh(new THREE.PlaneGeometry(72, 18), new THREE.MeshBasicMaterial({ visible: false })));
+  hotspot('shore:sea', SEA, [0, 0, 0]).add(new THREE.Mesh(overWater(), new THREE.MeshBasicMaterial({ visible: false })));
 
   // The shelf: big slabs with a dead straight edge towards the water
   const rocks = hotspot('shore:rocks', SEA, [0, 0, 0]); buildShelf(kit, rocks);

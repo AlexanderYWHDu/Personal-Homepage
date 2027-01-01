@@ -104,7 +104,7 @@ export function createStage(st: Studio, o: { calm: boolean; mobile: boolean }): 
   const onClick = (e: MouseEvent) => pick(hit(e));
   const onLost = () => { lost = true; };
   // What this room needs has to be made again before it can be seen again, and its shadows with it
-  const onRestored = () => { if (room) void st.ready(room.where).then(() => { lost = st.lost; if (!lost) { size(); room?.redraw(); } }); else lost = false; };
+  const onRestored = () => { if (room) st.ready(room.where).then(() => { lost = st.lost; if (!lost) { size(); room?.redraw(); } }, () => {}); else lost = false; };
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('click', onClick);

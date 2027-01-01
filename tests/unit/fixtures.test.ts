@@ -68,3 +68,7 @@ test.each([[3.6, 3.4, 0.42, -1.14], [3.2, 3.9, -0.6, 1.2]])('暗格合上时，�
   const slope = (pick: 1 | 2, axis: 'x' | 'z') => { const other = axis === 'x' ? 'z' : 'x', b = at.find((q) => Math.abs(q[0][axis] - o[axis]) > 0.1 && Math.abs(q[0][other] - o[other]) < 1e-6)!; return (b[pick] - at[0]![pick]) / (b[0][axis] - o[axis]); };
   for (const [p, u, v] of read(slab, (i) => i >= 8 && i < 12)) { expect(u).toBeCloseTo(u0 + slope(1, 'x') * (p.x - o.x) + slope(1, 'z') * (p.z - o.z), 3); expect(v).toBeCloseTo(v0 + slope(2, 'x') * (p.x - o.x) + slope(2, 'z') * (p.z - o.z), 3); }
 });
+test('地上的活板门都一个样：只有一道缝和一线光，没有拉环', () => {
+  const lids = ['record-shop', 'bookshop', 'screening-room', 'workshop'].map((id) => { const room = SCENES[id]!(STATES[0]![1]); let n = -1; room.scene.traverse((o) => { if (o.userData.part === 'hatch') n = o.children.length; }); room.dispose(); return n; });
+  expect(lids[0]).toBeGreaterThan(0); expect(new Set(lids).size).toBe(1);
+});

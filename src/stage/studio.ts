@@ -9,7 +9,7 @@ import { palette } from './palette.ts';
 export interface Studio {
   readonly canvas: HTMLCanvasElement; readonly renderer: THREE.WebGLRenderer; readonly paint: Paint; readonly outline: Outline;
   /** Resolves once everything for rooms of this sort is ready. Asked again it does nothing, unless the picture has been lost since.
-   *  `later`: nobody is waiting for it, so whatever somebody does wait for goes first. */
+   *  `later`: nobody is waiting for it, so after a loss whatever somebody does wait for is made again first. */
   ready(where: Where, later?: boolean): Promise<void>;
   /** Something is being got ready: slow frames are not the picture's fault. */
   readonly busy: boolean;
@@ -61,16 +61,25 @@ function open(): Studio | null {
       if (ended) return;
       if (away) await new Promise<void>((ok) => waiting.add(ok));
       const now = era; let scene = samples.get(where); if (!scene) samples.set(where, scene = palette(where));
-      if (tools !== now) { await make([...paint.tools(), ...outline.tools()], now); tools = now; }
-      await make(scene.children.filter((o) => o instanceof THREE.Mesh).map((object) => ({ object, camera: cam, scene })), now);
-      if (now !== era || away || ended) continue;
-      tryOut(scene); await breath(); if (now === era && !away) { canvas.dataset.prepared = [...(canvas.dataset.prepared ?? '').split(' ').filter(Boolean), where].join(' '); return; }      // for the tests; nothing reads it
+      try {
+        if (tools !== now) { await make([...paint.tools(), ...outline.tools()], now); tools = now; }
+        await make(scene.children.filter((o) => o instanceof THREE.Mesh).map((object) => ({ object, camera: cam, scene })), now);
+        if (now !== era || away || ended) continue;
+        tryOut(scene);
+      } catch (e) {                                            // half made when the picture was lost: that is no fault, it is made again
+        if (now === era && !away && !renderer.getContext().isContextLost()) throw e;
+        await breath(); continue;
+      }
+      await breath(); if (now === era && !away) { canvas.dataset.prepared = [...(canvas.dataset.prepared ?? '').split(' ').filter(Boolean), where].join(' '); return; }      // for the tests; nothing reads it
     }
   };
   const ready = (where: Where, later = false) => {
     if (!later) front = where;
     let p = asked.get(where);
-    if (!p) { busy++; asked.set(where, p = queue = queue.then(() => prepare(where)).finally(() => { busy--; })); }
+    if (!p) {
+      const mine = queue.then(() => prepare(where)).finally(() => { busy--; }); busy++; asked.set(where, p = mine);
+      queue = mine.catch(() => { if (asked.get(where) === mine) asked.delete(where); });        // what went wrong once may be asked for again, and holds nobody else up
+    }
     return p;
   };
 
@@ -80,7 +89,7 @@ function open(): Studio | null {
   };
   const onRestored = () => {
     clearInterval(clock); away = false; era++; delete canvas.dataset.prepared;
-    const again = [...asked.keys()].sort((a, b) => Number(b === front) - Number(a === front)); asked.clear(); for (const where of again) void ready(where, true);
+    const again = [...asked.keys()].sort((a, b) => Number(b === front) - Number(a === front)); asked.clear(); for (const where of again) ready(where, true).catch(() => { for (const gone of [...watchers]) gone(); });
     for (const go of [...waiting]) { waiting.delete(go); go(); }
   };
   canvas.addEventListener('webglcontextlost', onLost); canvas.addEventListener('webglcontextrestored', onRestored);

@@ -4,7 +4,7 @@ import { readContentDir } from '../../src/content/plugin.ts';
 import { validate } from '../../src/content/validate.ts';
 import type * as Shore from '../../src/rooms/shore.ts';
 import { SUN_SEEN } from '../../src/rooms/sky.ts';
-import { coast, sand, wet } from '../../src/rooms/water.ts';
+import { coast, height, LEVEL, sand, wet } from '../../src/rooms/water.ts';
 import { hidden, onScreen, stubDocument, trackDisposals } from './scene.ts';
 
 const content = validate(readContentDir('content')).content!;
@@ -44,6 +44,27 @@ test('六只瓶子在电脑和手机上都看得见', () => {
     for (const aspect of [0.95, 1.23, 1.7]) { const p = onScreen(r, 0, centre, aspect); expect(Math.abs(p.x)).toBeLessThan(0.9); expect(p.y).toBeLessThan(0); expect(p.y).toBeGreaterThan(-0.85); }
     expect(hidden(r, 0, b, [centre, top])).toBe(0);
   }
+});
+
+test('水退下去的时候，沙和水之间不漏出天', () => {
+  const r = shore.buildShore(none), eye = new THREE.Vector3(...r.views[0]!.eye), solid: THREE.Object3D[] = []; r.scene.updateMatrixWorld(true); r.scene.traverse((o) => { if (['beach', 'slab'].includes(o.userData.part as string)) solid.push(o); });
+  const run = (x: number, z: number, t: number) => 0.2 + 0.25 * Math.sin(t * 0.55 + Math.sin(x * 0.8) * 0.7 + z * 0.2) + 0.1 * Math.sin(x * 2.1 + t * 0.2);       // as the painter has it: no water nearer the land than this
+  const open: string[] = []; let met = 0;
+  for (let u = -0.48; u <= 0.48; u += 0.04) for (let v = -0.34; v <= -0.1; v += 0.004) {
+    const way = new THREE.Vector3(u, v, -1), at = new THREE.Vector3(); let s = 3; do { s += 0.01; at.copy(way).multiplyScalar(s).add(eye); } while (s < 16 && at.y > (coast(at.x, at.z) < 1 ? sand(at.x, at.z) : LEVEL) + 0.008 && at.y > LEVEL);
+    const c = coast(at.x, at.z); if (c < -0.2 || c > 0.6) continue; met++;
+    if (!new THREE.Raycaster(eye, way.clone().normalize()).intersectObjects(solid, false).length) for (const t of [0, 2, 4, 5.4, 7, 9]) if (c < run(at.x, at.z, t)) open.push(`${u.toFixed(2)} ${v.toFixed(3)} ${t}`);
+  }
+  expect(met).toBeGreaterThan(50); expect(open).toEqual([]);
+});
+test('指着近处的水，点到的就是那片水，不是远处的一块板；瓶子和沙还是瓶子和沙', () => {
+  const r = shore.buildShore({ ...none, bottles: Array(6).fill(true) } as typeof none), eye = new THREE.Vector3(...r.views[0]!.eye); r.scene.updateMatrixWorld(true);
+  const hit = (to: THREE.Vector3) => { const h = new THREE.Raycaster(eye, to.clone().sub(eye).normalize()).intersectObjects(r.hotspots, true)[0]; let o: THREE.Object3D | null = h?.object ?? null; while (o && !o.userData.talk) o = o.parent; return [o?.userData.talk as string, h?.point] as const; };
+  for (const [x, z] of [[0, -9.5], [-5, -7], [5, -6], [-12, -12], [3, -25], [-30, -60], [60, -200]] as const) {
+    const [talk, at] = hit(new THREE.Vector3(x, LEVEL, z)); expect(talk, `${x} ${z}`).toBe('shore:sea'); expect(Math.abs(at!.y - LEVEL), `${x} ${z}`).toBeLessThan(0.3);
+    for (let t = 0; t < 12; t += 1.5) expect(new THREE.Raycaster(new THREE.Vector3(x, 5, z), new THREE.Vector3(0, -1, 0)).intersectObject(r.hotspots[0]!, true)[0]!.point.y, '水面不高过它').toBeGreaterThan(LEVEL + height(x, z, t, -1));
+  }
+  for (const [x, z] of [[0, -4.2], [-1.5, -5], [1, -5.4]] as const) expect(hit(new THREE.Vector3(x, sand(x, z), z))[0]).toBe('shore:bottles');
 });
 
 test('石台朝海的边是直的', () => {

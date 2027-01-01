@@ -15,6 +15,8 @@ export const LEVEL = -0.3;
 const ISLE = { half: 9.4, front: -2.6, back: 26 }, TONGUE = { x: -0.35, wide: 3.5, long: 4.4 }, MELT = 0.5;
 /** How fast the sand rises out of the water, how far, and how fast it goes on down. */
 const RISE = 0.8, TOP = 0.27, CALM = 3.2;
+/** From here on out the bed lies flat: deep enough to be out of sight, and not so deep that the sky shows over it when the water draws back. */
+const FLAT = 0.6;
 
 const ease = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** How far it is to the edge of the land, negative on it. */
@@ -26,7 +28,7 @@ export function coast(x: number, z: number): number {
 }
 /** Height of the beach. It comes out of the water exactly where `coast` is 0. */
 export function sand(x: number, z: number): number {
-  const c = coast(x, z); if (c >= 0) return LEVEL - RISE * TOP * c;
+  const c = coast(x, z); if (c >= 0) return LEVEL - RISE * TOP * Math.min(c, FLAT);
   return LEVEL + TOP * (1 - Math.exp(RISE * c)) + 0.018 * ease(0.4, 1.4, -c) * (Math.sin(x * 1.9 + z * 0.7) + Math.sin(z * 2.3 - x * 1.1 + 2));
 }
 /** How high the sand is wet: a little above wherever the last wave got to, sinking slowly while the next one gathers. */
@@ -36,6 +38,11 @@ export function height(x: number, z: number, t: number, astern: 1 | -1, n = WAVE
   let y = 0;
   WAVES.slice(0, n).forEach((w, i) => { const k = 2 * Math.PI / w.long, len = Math.hypot(w.x, w.z); y += w.high * Math.cos(k * (w.x * x + w.z * z) * astern / len - Math.sqrt(9.8 * k) * t * PACE + i * APART); });
   return astern < 0 ? y * ease(0, CALM, coast(x, z)) : y;
+}
+
+/** A little over the highest the water ever gets, and under the sand where there is no water: what you point at when you point at the sea. */
+export function reach(x: number, z: number): number {
+  const c = coast(x, z); return LEVEL + 0.012 + (c > 0 ? WAVES.reduce((n, w) => n + w.high, 0) * ease(0, CALM, c) : 0.35 * c);
 }
 
 const f = (n: number) => n < 0 ? `(${n.toFixed(4)})` : n.toFixed(4);

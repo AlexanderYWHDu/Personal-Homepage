@@ -39,6 +39,7 @@ test('音频打不开时，那一行写着放不出来，别的还能放', async
 });
 
 test('弹音阶，拿到钥匙；道具栏里有键盘和耳机', async ({ page }) => {
+  test.setTimeout(30_000);                                         // a long way: two rooms, three things, a key and the drawer
   await page.goto('/?place=workshop&lang=zh'); await look(page, '地板上的暗格'); await choose(page, '掀开，下去。');
   await expect(page.getByTestId('lines')).toContainText('防尘布'); await readToEnd(page); await choose(page, '先看看别的。');
   await look(page, '耳机'); await choose(page, '先看看别的。'); await look(page, 'MIDI 键盘');

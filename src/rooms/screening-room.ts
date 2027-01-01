@@ -188,10 +188,7 @@ export function buildScreeningRoom(works: Work[]): Room {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(at.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('grain', new THREE.Float32BufferAttribute(grain, 4)); g.setIndex(faces); add(d.root, g, paint('boards', '#614b45', { worn: 0.6, under: '#7d685c', relief: 0.7 }), 0, 0, 0).castShadow = false;
   }
 
-  const trap = hotspot('screening-room:hatch', 0, [HATCH[0], 0, HATCH[1]]); buildHatch(kit, trap, { x: X, z: Z, floor }, '#ff9a45');
-  {   // and a ring to lift it by, let into the boards
-    const lid = trap.children.find((o) => o.userData.part === 'hatch')!, ring = add(lid, new THREE.TorusGeometry(0.052, 0.009, 8, 28), brass, 0.02, 0.012, 0.82); ring.rotation.x = Math.PI / 2; ring.castShadow = false; box(lid, 0.15, 0.004, 0.15, dark, 0.02, 0.003, 0.82).castShadow = false; box(lid, 0.05, 0.016, 0.022, brass, 0.02, 0.012, 0.768).castShadow = false;
-  }
+  buildHatch(kit, hotspot('screening-room:hatch', 0, [HATCH[0], 0, HATCH[1]]), { x: X, z: Z, floor }, '#ff9a45');
 
   const spot = hotspot('screening-room:keeper', 0, [-1.74, 0, -1.9], 0.45);
   spot.scale.setScalar(0.92);
