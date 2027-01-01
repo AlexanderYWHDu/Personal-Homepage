@@ -5,6 +5,7 @@ import { expectRoom, loadRoom } from '../rooms/index.ts';
 import type { Outside, Room } from '../rooms/types.ts';
 import { onSand } from '../state/bottles.ts';
 import type { Hover, Stage } from '../stage/stage.ts';
+import { knowsWebgl, patiently } from '../stage/patience.ts';
 import type { Studio } from '../stage/studio.ts';
 import { Collection } from './Collection.tsx';
 import { takeFocus, useKeys } from './keys.ts';
@@ -57,7 +58,8 @@ export function Place({ game, onNoWebgl }: { game: Game; onNoWebgl: (lost: boole
     void (async () => {
       const [{ studio }, { createStage }, next] = await Promise.all([import('../stage/studio.ts'), import('../stage/stage.ts'), loadRoom(place, c.works, outside())]);
       if (!live) { next.dispose(); return; }
-      const work = studio();
+      const work = await patiently(studio, knowsWebgl());
+      if (!live) { next.dispose(); return; }
       if (!work) { next.dispose(); onNoWebgl(false); return; }
       here.current ??= { st: work, unwatch: work.watch(() => { work.end(); onNoWebgl(true); }) };
       if (work.canvas.parentNode !== frame.current) frame.current!.append(work.canvas);

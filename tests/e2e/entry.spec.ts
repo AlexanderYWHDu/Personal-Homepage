@@ -72,6 +72,12 @@ for (const returns of [true, false]) test(`停在地图上时上下文丢了：$
   await btn(page, '再试一次').click(); await near(page); await expect.poll(() => contrast(page)).toBeGreaterThan(60);
 });
 
+for (const [from, url] of [['标题页', '/?lang=zh'], ['一间房的链接', '/?place=bookshop&lang=zh']] as const) test(`显卡头两秒不答应（刚重新启动时会这样）：从${from}进来，不说画不出，等它好了照常进门`, async ({ page }) => {
+  await page.addInitScript(() => { const open = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, o?: unknown) { return kind === 'webgl2' && performance.now() < 2000 ? null : open.call(this, kind, o); } as typeof HTMLCanvasElement.prototype.getContext; });
+  await preload(page, KEYS, [], OPEN); await page.goto(url); if (from === '标题页') { await btn(page, '继续').click(); await page.getByTestId('map').getByRole('button', { name: /^书店/ }).first().click(); }
+  await near(page); await expect.poll(() => contrast(page)).toBeGreaterThan(60); await expect(page.getByText('WebGL 2')).toHaveCount(0);
+});
+
 test('直接打开一间房：先有载入提示，再出现画面，没有报错', async ({ page }) => {
   const wrong = complaints(page); await count(page, true); await page.goto('/?place=bookshop&lang=zh'); await expect(page.locator('.loading')).toBeVisible(); await page.waitForTimeout(800); await expect(page.locator('.loading')).toBeVisible();
   await page.evaluate(() => { (window as unknown as Counted).slow = false; }); await near(page); await expect(page.locator('.loading')).toHaveCount(0); await expect.poll(() => contrast(page)).toBeGreaterThan(60); expect(wrong).toEqual([]);

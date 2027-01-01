@@ -10,6 +10,7 @@ import { createPlayer, follow } from './audio/player.ts';
 import { createTide } from './audio/tide.ts';
 import { createGame } from './game.ts';
 import { readerLang } from './state/lang.ts';
+import { knowsWebgl, patiently } from './stage/patience.ts';
 import { letsIn } from './state/progress.ts';
 import { App } from './ui/App.tsx';
 
@@ -52,8 +53,9 @@ function hasWebgl(): boolean {
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return gl !== null;
 }
-const webgl = hasWebgl();
-render(<App game={game} player={player} webgl={webgl} />, document.getElementById('app')!);
+const show = (webgl: boolean) => render(<App game={game} player={player} webgl={webgl} />, document.getElementById('app')!);
+const draws = hasWebgl();
+show(draws || knowsWebgl());                          // a no may only be for now: nobody is sent away until it has been asked for a while
 
 // While the title is being read, the paints for outdoors are got ready, then those for indoors: walking in should not mean waiting.
 const warm = async () => {
@@ -61,4 +63,6 @@ const warm = async () => {
   await st?.ready(out ? 'outdoors' : 'indoors', true); await st?.ready(out ? 'indoors' : 'outdoors', true);
 };
 const soon = () => { ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => void warm().catch(() => {})); };
-if (webgl) { if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); }
+const whenLoaded = () => { if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); };
+if (draws) whenLoaded();
+else if (knowsWebgl()) void patiently(() => hasWebgl() || null, true).then((ok) => { if (ok) whenLoaded(); else show(false); });
