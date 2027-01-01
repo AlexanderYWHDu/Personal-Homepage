@@ -7,9 +7,9 @@ import type { Mood } from './types.ts';
 const FOOT = 0.66, TALL = 0.98, LOW = 0.36, TOP = 0.15;           // the case: where it starts, how high, half as wide at the foot and at the top
 
 export function buildRest(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood, playing: boolean): void } {
-  const { mat, add, box, cyl, ball, rod, texture, strokes } = kit;
-  const wood = mat('#8a5230', { roughness: 0.4 }), dark = mat('#42281c', { roughness: 0.6 }), pale = mat('#e3d3ac', { roughness: 0.7 }), brass = mat('#c39a4e', { roughness: 0.3, metalness: 0.55 }), black = mat('#1d1815', { roughness: 0.6 });
-  const sheet = mat('#ffffff', { roughness: 1, side: THREE.DoubleSide, map: texture(512, 512, strokes('#c3bbcb', ['#b3aabd', '#d3ccd8', '#a89fb4', '#cbc4d2'], 340, 130)) });
+  const { stuff, add, box, cyl, ball, rod } = kit;
+  const wood = stuff('wood', '#7f4a30', { worn: 0.55, under: '#b98a62', roughness: 0.5 }), dark = stuff('wood', '#3f2a24', { worn: 0.5, dust: 0.45 }), pale = stuff('painted', '#d6c7a4', { worn: 0.35, under: '#9a805c' }), brass = stuff('brass', '#b98f48', { worn: 0.7 }), black = stuff('iron', '#1d1815', { worn: 0.1 });
+  const sheet = stuff('cloth', '#aca2b6', { worn: 0.2, under: '#cfc4c0', stain: '#6e6470', dust: 0.45 });
   const { body } = buildChassis(kit, parent);
 
   // The case: four sloping sides on a plinth, a lid, and an open front with a scale down the middle
@@ -30,15 +30,23 @@ export function buildRest(kit: Kit, parent: THREE.Object3D): { update(t: number,
 
   // The sheet: over the top and down the back like a hood, open in front, longer on one side
   const cloth = new THREE.Group(); cloth.position.y = FOOT; body.add(cloth);
-  const NU = 96, NV = 28, geo = new THREE.PlaneGeometry(1, 1, NU, NV), at = geo.attributes.position!;
+  const KNEE = { x: Math.cos(0.55), z: Math.sin(0.55) }, NU = 96, NV = 28, geo = new THREE.PlaneGeometry(1, 1, NU, NV), at = geo.attributes.position!;
   for (let i = 0; i < at.count; i++) {
     const u = at.getX(i) + 0.5, v = 0.5 - at.getY(i), gap = 0.95 * Math.max(0, (v - 0.2) / 0.8) ** 0.7, a = gap + u * (Math.PI * 2 - gap * 2);   // 0 is straight ahead
     const hem = -0.13 + Math.sin(a * 0.5 + 0.7) * 0.13 + Math.sin(a * 7) * 0.02, peak = TALL + 0.115, y = v < 0.2 ? peak - (v / 0.2) ** 2 * 0.05 : peak - 0.05 - (v - 0.2) / 0.8 * (peak - 0.05 - hem);
     const side = v < 0.2 ? (v / 0.2) * (TOP + 0.065) : TOP + 0.065 + (LOW - TOP + 0.075) * Math.min(1, (v - 0.2) / 0.62), square = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), round = 0.45 + 0.55 * square;
     const fold = 1 + (Math.sin(a * 11 + v * 2.2) * 0.05 + Math.sin(a * 5 + 1.3) * 0.045) * Math.max(0, v - 0.15);
-    at.setXYZ(i, Math.sin(a) * side * round * fold, y, Math.cos(a) * side * round * fold * 0.92);
+    let x = Math.sin(a) * side * round * fold, z = Math.cos(a) * side * round * fold * 0.92;
+    // It lies over both knees, and on its long side down the outside of the leg
+    { const s = Math.sign(x), far = s * x * KNEE.x + z * KNEE.z, by = z * KNEE.x - s * x * KNEE.z, over = 0.585 + Math.max(0, 0.06 - y) * 0.15 - by * by * 3 - Math.max(0, y - 0.06) ** 2 * 8 - far; if (over > 0) { x += s * over * KNEE.x; z += over * KNEE.z; } }
+    // In front it hangs clear of the weight, which swings behind it
+    z += Math.max(0, 0.43 - y * 0.176 - z) * Math.min(1, Math.max(0, z / 0.2)) * Math.min(1, Math.max(0, (peak - 0.05 - y) / 0.1));
+    at.setXYZ(i, x, y, z);
   }
-  geo.computeVertexNormals(); add(cloth, geo, sheet, 0, 0, 0);
+  // Two skins back to back, since you see into it: thrown over from outside, and its lining
+  const uv = geo.attributes.uv!, skins = new THREE.BufferGeometry(), here = Array.from(at.array), faces = Array.from(geo.index!.array), weave = Array.from({ length: at.count }, (_, i) => [uv.getX(i) * 2.2, uv.getY(i) * 1.3, 0, 0]).flat();
+  skins.setAttribute('position', new THREE.Float32BufferAttribute([...here, ...here], 3)); skins.setAttribute('grain', new THREE.Float32BufferAttribute([...weave, ...weave], 4)); skins.setIndex([...faces, ...faces.map((k) => k + at.count).reverse()]);
+  geo.dispose(); skins.computeVertexNormals(); add(cloth, skins, sheet, 0, 0, 0);
   // Two hands that came out to pull it closer, and stayed there
   for (const s of [-1, 1]) { const hand: P3 = [s * 0.27, 0.3, 0.36]; rod(cloth, [s * 0.36, 0.24, 0.2], hand, 0.024, dark); ball(cloth, 0.045, brass, ...hand); for (const k of [-1, 0, 1]) rod(cloth, hand, [s * 0.27 - s * 0.045, 0.3 + k * 0.03, 0.385], 0.012, brass).castShadow = false; }
 

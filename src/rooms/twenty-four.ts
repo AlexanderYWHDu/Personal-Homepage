@@ -1,6 +1,7 @@
 // Twenty-Four: a film projector on three legs. The lens is the face, the iris inside it blinks, and the two reels stand
 // up behind like ears. The lens is never lit: whatever is on the screen isn't coming from here.
 import * as THREE from 'three';
+import { grained } from './surface.ts';
 import { buildChassis } from './chassis.ts';
 import type { Kit } from './kit.ts';
 import type { Mood } from './types.ts';
@@ -8,9 +9,9 @@ import type { Mood } from './types.ts';
 const BLADES = 8;
 
 export function buildTwentyFour(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball } = kit;
-  const black = mat('#2b2b30', { roughness: 0.42 }), trim = mat('#3d3c42', { roughness: 0.5 }), brass = mat('#c09549', { roughness: 0.35, metalness: 0.5 });
-  const cream = mat('#e2d6b4'), wine = mat('#8a2b3a', { roughness: 0.5 }), film = mat('#1b1517', { roughness: 0.25 });
+  const { mat, stuff, add, box, cyl, rod, ball } = kit;
+  const black = stuff('iron', '#34343b', { roughness: 0.4, metalness: 0.3, under: '#8b8579', stain: '#1b1a1c', worn: 0.5, relief: 0.5 }), trim = stuff('iron', '#4a484f', { roughness: 0.5, under: '#8b8579', stain: '#1b1a1c', worn: 0.4, relief: 0.5 }), brass = stuff('brass', '#a88040', { roughness: 0.46 });
+  const cream = stuff('painted', '#d9cca8', { under: '#7d776a', worn: 0.4, relief: 0.4 }), wine = stuff('painted', '#8a2b3a', { roughness: 0.5, under: '#b08050', worn: 0.4, relief: 0.4 }), film = mat('#1b1517', { roughness: 0.25 });
   const { body, beat } = buildChassis(kit, parent);
   /** A cylinder lying along z. */
   const barrel = (p: THREE.Object3D, r0: number, r1: number, len: number, m: THREE.Material, z: number) => {
@@ -30,19 +31,19 @@ export function buildTwentyFour(kit: Kit, parent: THREE.Object3D): { update(t: n
   }
   const face = new THREE.Group(); face.position.set(0, 0, 0.2); head.add(face);
   barrel(face, 0.175, 0.165, 0.09, trim, 0.045); barrel(face, 0.145, 0.145, 0.16, black, 0.16); barrel(face, 0.155, 0.17, 0.08, brass, 0.27);
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.142, 40), mat('#24414c', { roughness: 0.12 })); glass.position.z = 0.312; face.add(glass);
-  const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.06, 32), mat('#0b1114', { roughness: 0.1 })); pupil.position.z = 0.314; face.add(pupil);
+  const glass = new THREE.Mesh(grained(new THREE.CircleGeometry(0.142, 40)), mat('#24414c', { roughness: 0.12 })); glass.position.z = 0.312; face.add(glass);
+  const pupil = new THREE.Mesh(grained(new THREE.CircleGeometry(0.06, 32)), mat('#0b1114', { roughness: 0.1 })); pupil.position.z = 0.314; face.add(pupil);
   // The iris: blades hinged at the rim that swing over the middle
   const cut = new THREE.Shape();
   cut.moveTo(0, 0.035); cut.quadraticCurveTo(-0.09, 0.05, -0.165, 0); cut.quadraticCurveTo(-0.09, -0.035, 0, -0.03); cut.closePath();
-  const blade = new THREE.ShapeGeometry(cut, 10), steel = mat('#8a8b8c', { roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide });
+  const blade = grained(new THREE.ShapeGeometry(cut, 10)), steel = stuff('iron', '#8a8b8c', { roughness: 0.4, metalness: 0.4, worn: 0.2, relief: 0.3, side: THREE.DoubleSide });
   const blades = Array.from({ length: BLADES }, (_, i) => {
     const a = i / BLADES * Math.PI * 2, hinge = new THREE.Group();
     hinge.position.set(Math.cos(a) * 0.142, Math.sin(a) * 0.142, 0.318 + i * 0.0008); hinge.rotation.z = a; face.add(hinge);
     const m = new THREE.Mesh(blade, steel); hinge.add(m); return m;
   });
   const rim = add(face, new THREE.TorusGeometry(0.152, 0.021, 12, 48), brass, 0, 0, 0.32); rim.castShadow = false;
-  ball(face, 0.015, new THREE.MeshBasicMaterial({ color: '#f3f0df' }), 0.055, 0.06, 0.325).castShadow = false;
+  ball(face, 0.015, kit.glint({ color: '#f3f0df' }), 0.055, 0.06, 0.325).castShadow = false;
 
   const reel = (side: number) => {
     const g = new THREE.Group(); g.position.set(side * 0.235, 0.47, -0.16); g.rotation.y = side * 0.14; head.add(g);
@@ -71,7 +72,7 @@ export function buildTwentyFour(kit: Kit, parent: THREE.Object3D): { update(t: n
   const guide = arm(1, [0.17, -0.07, 0.06], [0.16, -0.05, 0.3]);
   const torch = new THREE.Group(); torch.position.set(0.16, -0.05, 0.32); torch.rotation.x = 0.55; guide.add(torch);
   barrel(torch, 0.026, 0.026, 0.18, wine, 0.03); barrel(torch, 0.028, 0.052, 0.07, brass, 0.15);
-  const bulb = barrel(torch, 0.045, 0.045, 0.01, new THREE.MeshStandardMaterial({ color: '#ffe2a0', emissive: '#ffcf7a', emissiveIntensity: 1.6 }), 0.187); bulb.castShadow = false;
+  const bulb = barrel(torch, 0.045, 0.045, 0.01, kit.glow({ color: '#ffe2a0', emissive: '#ffcf7a', emissiveIntensity: 1.6 }), 0.187); bulb.castShadow = false;
 
   let turned = 0, spun = 0, last = 0;
   return {

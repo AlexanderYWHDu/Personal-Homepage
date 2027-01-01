@@ -17,8 +17,8 @@ import { Tracks } from './Tracks.tsx';
 import { Voyage } from './Voyage.tsx';
 
 export function App({ game, player, webgl }: { game: Game; player: Player; webgl: boolean }) {
-  const [draws, setDraws] = useState<'yes' | 'never' | 'no more'>(webgl ? 'yes' : 'never');
-  if (draws !== 'yes') return <NoWebgl game={game} lost={draws === 'no more'} />;
+  const [draws, setDraws] = useState<'yes' | 'never' | 'no more'>('yes');
+  if (!webgl || draws !== 'yes') return <NoWebgl game={game} lost={draws === 'no more'} />;
   const screen = game.screen.value, panel = game.panel.value;
   return <>
     {screen === 'title' ? <Title game={game} />

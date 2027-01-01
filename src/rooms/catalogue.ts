@@ -8,9 +8,9 @@ import type { Mood } from './types.ts';
 const COLUMNS = 3, ROWS = 4, W = 0.21, H = 0.145, FRONT = 0.21;
 
 export function buildCatalogue(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball } = kit;
-  const oak = mat('#a9713c', { roughness: 0.55 }), face = mat('#bf8649', { roughness: 0.5 }), dark = mat('#4a2f20'), black = mat('#22201f', { roughness: 0.5 });
-  const brass = mat('#c39a4e', { roughness: 0.35, metalness: 0.5 }), card = mat('#efe5c8', { roughness: 0.8 }), rubber = mat('#7c2c35', { roughness: 0.6 });
+  const { mat, stuff, add, box, cyl, rod, ball } = kit;
+  const oak = stuff('wood', '#a9713c', { worn: 0.6, under: '#cf9d62' }), face = stuff('wood', '#bf8649', { worn: 0.8, under: '#dcae74' }), dark = stuff('wood', '#4a2f20', { worn: 0.6 }), black = stuff('iron', '#22201f', { roughness: 0.5, under: '#6f6558', stain: '#22201f', relief: 0.4 });
+  const brass = stuff('brass', '#c39a4e', { roughness: 0.35 }), card = stuff('plain', '#efe5c8', { roughness: 0.8 }), rubber = stuff('plain', '#7c2c35', { roughness: 0.6 });
   const { body, beat } = buildChassis(kit, parent);
 
   // The cabinet, a little proud at the top and bottom like a proper piece of furniture
@@ -40,13 +40,13 @@ export function buildCatalogue(kit: Kit, parent: THREE.Object3D): { update(t: nu
   for (const y of [-0.075, 0.075]) box(head, 0.5, 0.006, 0.006, mat('#9db0b4'), 0, y, 0.044);   // ruled lines
   box(head, 0.2, 0.05, 0.07, brass, 0, -0.19, 0.03); box(head, 0.15, 0.03, 0.04, dark, 0, -0.205, 0.045);          // the pull, for a chin
   const eyes = new THREE.Group(); eyes.position.z = 0.04; head.add(eyes);
-  const iris = new THREE.MeshStandardMaterial({ color: '#234f86', emissive: '#2f74b8', emissiveIntensity: 0.5, roughness: 0.3 });
+  const iris = kit.glow({ color: '#234f86', emissive: '#2f74b8', emissiveIntensity: 0.5, roughness: 0.3 });
   const lids: THREE.Object3D[] = [];
   for (const x of [-0.085, 0.085]) {
     const eye = new THREE.Group(); eye.position.x = x; eyes.add(eye); lids.push(eye);
     ball(eye, 0.064, mat('#fbf5e2', { roughness: 0.3 }), 0, 0, 0);
     ball(eye, 0.042, iris, 0.006, -0.004, 0.032).castShadow = false; ball(eye, 0.025, black, 0.008, -0.005, 0.054).castShadow = false;
-    ball(eye, 0.008, new THREE.MeshBasicMaterial({ color: '#fff6dc' }), 0.018, 0.014, 0.074);
+    ball(eye, 0.008, kit.glint({ color: '#fff6dc' }), 0.018, 0.014, 0.074);
   }
 
   // Two stamps, one round and one square

@@ -16,13 +16,17 @@ const known = ['rooms', 'items', 'desk'], asked = process.argv.slice(2), wrong =
 if (wrong.length) { console.error(`不认识 ${wrong.join(' ')}，可以写：${known.join(' ')}`); process.exit(1); }
 const wants = (what) => !asked.length || asked.includes(what);
 
-/** The pages are for people who have never met the robots, so the rooms are taken while nobody is in. Each room builds its own in one line. */
-const alone = new Set(), empty = {
+/** The pages are for people who have never met the robots, so the rooms are taken while nobody is in. Each room builds its own in one line.
+ *  Nor do they give away the ways down: the floors are laid without them. */
+const alone = new Set(), flat = new Set(), empty = {
   name: 'nobody-in', enforce: 'pre',
   transform(code, id) {
-    const file = /[\\/]src[\\/]rooms[\\/]([a-z-]+)\.ts$/.exec(id.split('?')[0])?.[1], line = /const \w+ = build(?:Jazzy|Catalogue|TwentyFour|Draft|Coin|Cel|Rest|Whether)\(kit, (\w+)\);/;
-    if (!file || !line.test(code)) return null;
-    alone.add(file); return code.replace(line, (all, spot) => `${all} ${spot}.visible = false;`);
+    const room = /[\\/]src[\\/]rooms[\\/]([a-z-]+)\.ts$/.exec(id.split('?')[0])?.[1];
+    if (room === 'shell') for (const [was, is] of [['if (hatch) {', 'if (false) {'], ["parent.userData.way = { kind: 'hatch'", "parent.visible = false; parent.userData.way = { kind: 'hatch'"]]) { if (!code.includes(was)) throw new Error(`shell.ts: 没找到 ${was}`); code = code.replace(was, is); flat.add(was); }
+    if (room === 'screening-room') { const round = /\n  \/\/ Round the hatch the boards are darker[\s\S]*?(?=\n\};)/; if (!round.test(code)) throw new Error('screening-room.ts: 没找到画在地板上的活板门'); code = code.replace(round, ''); flat.add(room); }
+    const line = /const \w+ = build(?:Jazzy|Catalogue|TwentyFour|Draft|Coin|Cel|Rest|Whether)\(kit, (\w+)\);/;
+    if (!room || !line.test(code)) return room === 'shell' ? code : null;
+    alone.add(room); return code.replace(line, (all, spot) => `${all} ${spot}.visible = false;`);
   },
 };
 mkdirSync(OUT, { recursive: true });
@@ -52,9 +56,10 @@ async function write(page, png, name, width, height, quality, over = 1.02) {
 
 async function room(id) {
   const page = await open(`/?place=${id}&lang=en`, { width: 2060, height: 900 }), stage = page.locator('.stage');
-  await page.addStyleTag({ content: '.stage > :not(canvas), .log { visibility: hidden !important }' });
+  await page.addStyleTag({ content: '.stage > :not(.picture), .log { visibility: hidden !important }' });
   const look = async (turns) => { for (let i = 0; i < turns; i++) await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); return stage.screenshot(); };
   const front = await look(0), turns = TURNS[id] ?? 0;
+  if (flat.size < 2 || (id === 'screening-room' && !flat.has(id))) throw new Error('地上的活板门还在');
   if (!alone.has(id)) throw new Error(`${id}: 没找到看店的是在哪一行造出来的`);
   await write(page, front, `${id}.jpg`, 1200, 630, 0.82); await write(page, turns ? await look(turns) : front, `${id}.webp`, 1600, 900, 0.84);
   await page.context().close();
@@ -84,7 +89,7 @@ async function desk() {
   // The four houses, out of the picture the game shows of itself
   const share = readFileSync('public/share.jpg').toString('base64'), island = await page.evaluate(async (src) => {
     const m = new Image(); m.src = `data:image/jpeg;base64,${src}`; await m.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: 690, height: 400 }); canvas.getContext('2d').drawImage(m, -290, -105); return canvas.toDataURL('image/png');
+    const canvas = Object.assign(document.createElement('canvas'), { width: 690, height: 400 }); canvas.getContext('2d').drawImage(m, 257, 72, 724, 420, 0, 0, 690, 400); return canvas.toDataURL('image/png');
   }, share);
   await write(page, Buffer.from(island.split(',')[1], 'base64'), 'island.webp', 345, 200, 0.82);
   await page.close();

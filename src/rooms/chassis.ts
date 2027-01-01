@@ -5,8 +5,8 @@ import type { Kit, P3 } from './kit.ts';
 export interface Chassis { body: THREE.Group; beat(t: number, calm: boolean): number }
 
 export function buildChassis(kit: Kit, parent: THREE.Object3D): Chassis {
-  const { mat, rod, ball, cyl } = kit;
-  const black = mat('#22201f', { roughness: 0.5 }), brass = mat('#b58a45', { roughness: 0.4, metalness: 0.5 }), cream = mat('#e2d6b4');
+  const { mat, stuff, rod, ball, cyl } = kit;
+  const black = stuff('iron', '#22201f', { roughness: 0.5, under: '#6f6558', stain: '#22201f', worn: 0.35, relief: 0.4 }), brass = stuff('brass', '#b58a45'), cream = mat('#e2d6b4', { foot: 0.05 });
   for (const a of [0.55, Math.PI - 0.55, -Math.PI / 2]) {
     const at = (r: number, y: number): P3 => [Math.cos(a) * r, y, Math.sin(a) * r];
     rod(parent, at(0.24, 0.6), at(0.5, 0.72), 0.04, black);

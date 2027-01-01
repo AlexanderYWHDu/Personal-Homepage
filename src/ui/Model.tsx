@@ -20,8 +20,9 @@ export function Model({ id, painted, live = true, outline }: { id: string; paint
   wanted.current = live;
   useEffect(() => {
     let here = true;
-    import('../stage/modelview.ts').then(({ createModelView }) => {
-      if (here) view.current = createModelView(canvas.current!, { id, live: wanted.current, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, painted });
+    import('../stage/modelview.ts').then(async ({ createModelView }) => {
+      const made = await createModelView(canvas.current!, { id, live: wanted.current, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, painted, wanted: () => here });
+      if (here) { view.current = made; made?.setLive(wanted.current); } else made?.dispose();
     }).catch((e: unknown) => console.warn(e));                    // the outline stays
     return () => { here = false; view.current?.dispose(); view.current = null; };
   }, [id]);

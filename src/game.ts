@@ -2,7 +2,7 @@ import { effect, signal, type Signal } from '@preact/signals';
 import type { Content, Lang, Work } from './content/types.ts';
 import { advance, atEnd, enter, options, type Entry, type Session } from './dialogue/engine.ts';
 import { readBottle, receive } from './state/bottles.ts';
-import { isReady, itemsHeld, letsIn, markSeen, takeKey, type Progress } from './state/progress.ts';
+import { isLit, isReady, itemsHeld, letsIn, markSeen, takeKey, type Progress } from './state/progress.ts';
 import { rememberLang } from './state/lang.ts';
 import { clearProgress, loadProgress, saveProgress } from './state/save.ts';
 
@@ -38,6 +38,7 @@ export interface Game {
   /** Being somewhere, with nobody saying hello. */ arrive(place: string): void; openMap(level?: Level): void; /** The storey the map was asked to open at. */ level: Signal<Level | null>;
   /** Whatever has been clicked: a house, a cabinet, the sand, or something to talk about. */
   touch(talk: string): void; openBottles(id?: string): void; openNotice(): void; dropNotice(): void;
+  /** The places lit since the shore was last left. Only remembered while the page is open: what was lit before that is nothing new. */ fresh(): string[];
   open(talk: string): void; next(): void; choose(index: number): void;
   /** Asked for with the button: kept, here and for the pages under ashore/. */ setLang(l: Lang): void; /** Only for this visit. */ showIn(l: Lang): void; toggle(k: 'sound' | 'paint'): void;
 }
@@ -59,6 +60,8 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
   const track = signal<{ id: string; on: boolean } | null>(null), failed = signal<string | null>(null);
   const going = signal(false);
   let run = 0, trip = 0;
+  const lamps = () => c.places.filter((o) => isLit(c, progress.value, o.id)).map((o) => o.id);
+  let known = lamps(); const leave = () => { if (screen.value === 'place' && place.value === 'shore') known = lamps(); };
 
   effect(() => saveProgress(progress.value, storage));
 
@@ -91,7 +94,8 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
     content: c, screen, place, view, lang, progress, session, history, panel, justLit, newKey, turns, notices, bottle, chosen, cabinet, thought, paper, track, failed, level, going, way: null,
     start() { reset(); place.value = 'shore'; view.value = 0; screen.value = 'intro'; game.open(INTRO); },
     resume() { reset(); game.openMap(); notices.value = doors(progress.value); },
-    restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; },
+    restart() { reset(); progress.value = receive(c, clearProgress(progress.value, storage)).progress; screen.value = 'title'; known = lamps(); },
+    fresh: () => lamps().filter((id) => !known.includes(id)),
     skipIntro() { if (screen.value === 'intro') leaveIntro(); },
     enter(id, facing = 0) {
       if (going.value || !letsIn(c, progress.value, id)) return;
@@ -106,14 +110,14 @@ export function createGame(c: Content, storage: Storage | null, openLinks: (w: W
       game.silence(); going.value = true; session.value = null; panel.value = null;
     },
     arrive(id) {
-      trip++; going.value = false;
+      trip++; going.value = false; if (id !== 'shore') leave();
       game.silence();
       place.value = id; view.value = 0; session.value = null; panel.value = null; screen.value = 'place';
       notices.value = notices.value.filter((n) => n.kind !== 'door' || n.id !== id);
       const p = progress.value;
       move({ ...p, started: true, visited: p.visited.includes(id) ? p.visited : [...p.visited, id] });
     },
-    openMap(at) { trip++; going.value = false; level.value = at ?? null; game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
+    openMap(at) { leave(); trip++; going.value = false; level.value = at ?? null; game.silence(); session.value = null; panel.value = null; screen.value = 'map'; },
     finish() { if (!progress.value.ended) move({ ...progress.value, ended: true }); },
     touch(talk) {
       if (going.value) return;

@@ -1,8 +1,11 @@
 // The green line round whatever is pointed at. The things are drawn white into a mask of their own, except where something
 // stands in front of them, and the edge of that mask is drawn over the finished picture, so the line stays clean over the paint.
 import * as THREE from 'three';
+import type { Tool } from './paint.ts';
 
 export interface Outline {
+  /** What it draws with, to be got ready: the line, and the white for things that come one by one and by the hundred. */
+  tools(): Tool[];
   setSize(w: number, h: number): void;
   /** Which things have a line round them. */
   set(things: THREE.Object3D[]): void;
@@ -12,6 +15,8 @@ export interface Outline {
 }
 
 const LAYER = 1;
+/** Whether something has an edge to draw a line round: smoke, halos and light lying on the ground have none. */
+export const edged = (o: THREE.Object3D): boolean => !(o instanceof THREE.Light) && !(o instanceof THREE.Mesh && [o.material].flat().every((m: THREE.Material) => m.userData.kind === 'glint' && m.transparent && !m.depthWrite));
 
 export function createOutline(renderer: THREE.WebGLRenderer): Outline {
   const mask = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, samples: 4 }), texel = { value: new THREE.Vector2() };
@@ -34,12 +39,15 @@ export function createOutline(renderer: THREE.WebGLRenderer): Outline {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), line); quad.frustumCulled = false;
   const sheet = new THREE.Scene().add(quad), still = new THREE.Camera();
   let marked: THREE.Object3D[] = [], unseen: THREE.Material[] = [];
+  const one = new THREE.PlaneGeometry(1, 1), marks = [new THREE.Mesh(one, flat), new THREE.InstancedMesh(one, flat, 1)];
   return {
+    tools: () => [quad, ...marks].map((object) => ({ object, camera: still, scene: sheet })),
     setSize(w, h) { mask.setSize(w, h); texel.value.set(1 / w, 1 / h); },
     set(things) {
       for (const o of marked) o.layers.disable(LAYER);
       marked = []; unseen = [];
       for (const thing of things) thing.traverse((o) => {
+        if (!edged(o)) return;                                     // the white needs no lamps either: with them it would be another program
         o.layers.enable(LAYER); marked.push(o);
         // a pane that is only there to be clicked is what the visitor points at, so it has an edge too
         if (o instanceof THREE.Mesh && !Array.isArray(o.material) && !o.material.visible) unseen.push(o.material as THREE.Material);
@@ -56,6 +64,6 @@ export function createOutline(renderer: THREE.WebGLRenderer): Outline {
       world.background = background; world.overrideMaterial = null; camera.layers.mask = layers; renderer.shadowMap.autoUpdate = shadows;
       renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(sheet, still); renderer.autoClear = clear;
     },
-    dispose() { mask.dispose(); flat.dispose(); line.dispose(); quad.geometry.dispose(); },
+    dispose() { mask.dispose(); flat.dispose(); line.dispose(); quad.geometry.dispose(); one.dispose(); },
   };
 }

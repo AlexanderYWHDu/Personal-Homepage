@@ -26,8 +26,8 @@ export function trackDisposals(scene: THREE.Scene): () => string[] {
     watch(o.geometry, `${o.geometry.type}`);
     for (const m of [o.material].flat() as THREE.Material[]) {
       watch(m, m.type);
-      const map = (m as THREE.MeshStandardMaterial).map;
-      if (map) watch(map, 'texture');
+      for (const [key, v] of Object.entries(m)) if (v instanceof THREE.Texture) watch(v, key);
+      for (const [key, u] of Object.entries((m.userData.uniforms ?? {}) as Record<string, THREE.IUniform>)) if (u.value instanceof THREE.Texture) watch(u.value, key);
     }
   });
   if (!held.size) throw new Error('nothing to track');

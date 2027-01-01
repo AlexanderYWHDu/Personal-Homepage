@@ -5,15 +5,15 @@ import type { Kit, P3 } from './kit.ts';
 import type { Mood } from './types.ts';
 
 export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball, texture } = kit;
-  const steel = mat('#4d6f8c', { roughness: 0.45 }), wood = mat('#c9a878', { roughness: 0.6 }), black = mat('#22201f', { roughness: 0.5 }), brass = mat('#c39a4e', { roughness: 0.35, metalness: 0.5 });
-  const orange = mat('#dd7a2f', { roughness: 0.5 }), graphite = mat('#3a3d42'), pink = mat('#d99a95', { roughness: 0.8 });
+  const { mat, stuff, add, box, cyl, rod, ball, texture } = kit;
+  const steel = stuff('iron', '#5b81a0', { under: '#a5a9a6', stain: '#4a4038', worn: 0.45, metalness: 0.2 }), wood = stuff('wood', '#cdb48c', { under: '#8f8474', worn: 0.75 }), black = mat('#22201f', { roughness: 0.5 }), brass = stuff('brass', '#c39a4e', { worn: 0.6 });
+  const enamel = { under: '#c9bfae', stain: '#6b3f24', worn: 0.4, metalness: 0.1, relief: 0.5 }, orange = stuff('iron', '#dd7a2f', enamel), graphite = stuff('iron', '#3a3d42'), pink = stuff('cloth', '#d99a95', { under: '#5f5a5c', worn: 0.6 });      // an eraser is as grey as what it has taken off
   const { body, beat } = buildChassis(kit, parent);
 
   // The board: always the same sheet, drawn on so often that it has gone grey
   const board = new THREE.Group(); board.position.set(0, 0.94, 0.02); board.rotation.x = -0.12; body.add(board);
   box(board, 0.66, 0.64, 0.05, wood, 0, 0, 0); box(board, 0.7, 0.045, 0.09, steel, 0, -0.33, 0.03);
-  const page = add(board, new THREE.PlaneGeometry(0.56, 0.54), mat('#c9ccc6', { map: texture(256, 256, (g, w, h) => {
+  const page = add(board, new THREE.PlaneGeometry(0.56, 0.54), kit.print({ color: '#c9ccc6', map: texture(256, 256, (g, w, h) => {
     g.fillStyle = '#e9e5d6'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#a9adaa'; g.lineWidth = 9; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(30, 40 + i * 22); g.lineTo(226, 34 + i * 24); g.stroke(); }
     g.strokeStyle = '#4a5560'; g.lineWidth = 4; g.beginPath(); g.arc(104, 100, 44, 0, 6.3); g.stroke(); g.beginPath(); g.arc(104, 100, 14, 0, 6.3); g.stroke();
@@ -30,17 +30,17 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
   const head = new THREE.Group(); head.position.set(...top); body.add(head);
   ball(head, 0.04, brass, 0, 0, 0);
   const shade = new THREE.CylinderGeometry(0.15, 0.36, 0.26, 4, 1, true); shade.rotateY(Math.PI / 4); shade.rotateX(-Math.PI / 2);   // wide end forward
-  add(head, shade, mat('#dd7a2f', { roughness: 0.5, side: THREE.DoubleSide }), 0, 0.07, 0.13);
+  add(head, shade, stuff('iron', '#dd7a2f', { ...enamel, side: THREE.DoubleSide }), 0, 0.07, 0.13);
   box(head, 0.215, 0.215, 0.03, orange, 0, 0.07, 0.005); box(head, 0.09, 0.05, 0.06, black, 0, 0.2, 0);
   for (const s of [-1, 1]) { box(head, 0.53, 0.018, 0.018, brass, 0, 0.07 + s * 0.256, 0.262); box(head, 0.018, 0.53, 0.018, brass, s * 0.256, 0.07, 0.262); }
-  const glow = new THREE.MeshStandardMaterial({ color: '#c98f4a', emissive: '#ffd27a', emissiveIntensity: 0.25, roughness: 0.6 });
+  const glow = kit.glow({ color: '#c98f4a', emissive: '#ffd27a', emissiveIntensity: 0.25, roughness: 0.6 });
   box(head, 0.3, 0.3, 0.012, glow, 0, 0.07, 0.06).castShadow = false;
-  const lids: THREE.Object3D[] = [], iris = new THREE.MeshStandardMaterial({ color: '#2d5e86', emissive: '#3f86bd', emissiveIntensity: 0.4, roughness: 0.3 });
+  const lids: THREE.Object3D[] = [], iris = kit.glow({ color: '#2d5e86', emissive: '#3f86bd', emissiveIntensity: 0.4, roughness: 0.3 });
   for (const s of [-1, 1]) {
     const eye = new THREE.Group(); eye.position.set(s * 0.105, 0.07, 0.19); head.add(eye); lids.push(eye);
     ball(eye, 0.094, mat('#fbf7ea', { roughness: 0.3 }), 0, 0, 0);
     ball(eye, 0.06, iris, -s * 0.008, 0, 0.05).castShadow = false; ball(eye, 0.036, black, -s * 0.01, 0, 0.082).castShadow = false;
-    ball(eye, 0.009, new THREE.MeshBasicMaterial({ color: '#fff6dc' }), 0.014, 0.026, 0.11);
+    ball(eye, 0.009, kit.glint({ color: '#fff6dc' }), 0.014, 0.026, 0.11);
   }
 
   // A drafting arm of paired rods with a pencil, and a plain one with an eraser
@@ -67,7 +67,7 @@ export function buildDraft(kit: Kit, parent: THREE.Object3D): { update(t: number
       const turn = (t * 0.22) % 1, drawing = turn < 0.6;
       const up = talking ? 1 : 0;
       head.rotation.set((talking ? 0.02 + Math.sin(t * 4.2) * 0.03 * k : 0.34), Math.sin(t * 0.5) * 0.12 * k, sway * 0.014);
-      right.g.rotation.set(-0.22 * up, 0, !talking && drawing ? Math.sin(t * 3.1) * 0.1 * k : 0.02);
+      right.g.rotation.set(-0.22 * up, 0, !talking && drawing && !calm ? Math.sin(t * 3.1) * 0.1 : 0.02);
       left.g.rotation.set(talking ? -0.05 : 0, 0, !talking && !drawing ? Math.sin(t * 9) * 0.05 * k : talking ? Math.sin(t * 2.1) * 0.04 * k : 0);
       for (const eye of lids) eye.scale.y = k && t % 4.7 < 0.12 ? 0.12 : 1;
       glow.emissiveIntensity = talking ? 0.55 : 0.25;

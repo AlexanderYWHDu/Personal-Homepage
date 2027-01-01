@@ -7,8 +7,8 @@ import type { Mood } from './types.ts';
 const MID = 0.98, R = 0.34, FACE = 1.12;
 
 export function buildBallast(kit: Kit, parent: THREE.Object3D): { update(t: number, mood: Mood): void } {
-  const { mat, add, box, cyl, rod, ball, texture } = kit;
-  const iron = mat('#4d7068', { roughness: 0.55, metalness: 0.25 }), band = mat('#3a2a25', { roughness: 0.5, metalness: 0.3 }), brass = mat('#c39a4e', { roughness: 0.3, metalness: 0.55 }), dark = mat('#241c1a');
+  const { mat, stuff, add, box, cyl, rod, ball, texture } = kit;
+  const iron = stuff('iron', '#42706a', { under: '#4f4a42', stain: '#33241e', worn: 0.4, relief: 0.8, metalness: 0.2 }), band = stuff('iron', '#3a2a25', { under: '#8a5a3c', worn: 0.6 }), brass = stuff('brass', '#b98f48', { worn: 0.5 }), dark = mat('#241c1a');
   const { body, beat } = buildChassis(kit, parent);
 
   cyl(body, R, R, 0.72, iron, 0, MID, 0, 40);
@@ -26,10 +26,10 @@ export function buildBallast(kit: Kit, parent: THREE.Object3D): { update(t: numb
     for (let i = 0; i <= 10; i++) { const a = 2.52 + i / 10 * 4.38, x = Math.cos(a), y = Math.sin(a); g.lineWidth = i % 2 ? 3 : 6; g.beginPath(); g.moveTo(x * 108, y * 108); g.lineTo(x * 92, y * 92); g.stroke(); if (i % 2 === 0) g.fillText(String(i), x * 74, y * 74); }
   });
   add(face, new THREE.CircleGeometry(0.235, 44), mat('#ffffff', { map: dial, transparent: true, opacity: 0.6, blending: THREE.NoBlending }), 0, 0, 0.076).castShadow = false;
-  const glow = new THREE.MeshStandardMaterial({ color: '#ffe3b0', emissive: '#ff9a3d', emissiveIntensity: 1.7 });
+  const glow = kit.glow({ color: '#ffe3b0', emissive: '#ff9a3d', emissiveIntensity: 1.7 });
   const eyes = [-1, 1].map((s) => { cyl(face, 0.052, 0.052, 0.012, dark, s * 0.09, 0.05, 0.08, 24).rotation.x = Math.PI / 2; const e = ball(face, 0.037, glow, s * 0.09, 0.05, 0.088); e.castShadow = false; return e; });
   const needle = new THREE.Group(); needle.position.set(0, -0.035, 0.092); face.add(needle);
-  rod(needle, [0, -0.045, 0], [0, 0.17, 0], 0.011, mat('#8e2a1c'), 0.004); cyl(needle, 0.028, 0.028, 0.03, brass, 0, 0, 0, 20).rotation.x = Math.PI / 2;
+  rod(needle, [0, -0.045, 0], [0, 0.17, 0], 0.011, stuff('iron', '#8e2a1c', { worn: 0.2, metalness: 0.1 }), 0.004); cyl(needle, 0.028, 0.028, 0.03, brass, 0, 0, 0, 20).rotation.x = Math.PI / 2;
 
   // The safety valve, and what comes out of it
   cyl(body, 0.05, 0.07, 0.12, brass, 0.1, MID + 0.55, -0.02, 20); rod(body, [0.1, MID + 0.6, -0.02], [0.1, MID + 0.74, -0.02], 0.022, band); cyl(body, 0.045, 0.03, 0.035, brass, 0.1, MID + 0.75, -0.02, 18);
@@ -39,11 +39,11 @@ export function buildBallast(kit: Kit, parent: THREE.Object3D): { update(t: numb
   const wheels = [-1, 1].map((s) => {
     const g = new THREE.Group(); g.position.set(s * (R + 0.02), MID + 0.12, 0.02); body.add(g);
     const elbow: P3 = [s * 0.1, -0.2, 0.06], hand: P3 = [s * 0.06, -0.13, 0.28]; ball(g, 0.052, brass, 0, 0, 0); rod(g, [0, 0, 0], elbow, 0.026, band); ball(g, 0.04, brass, ...elbow); rod(g, elbow, hand, 0.024, band);
-    const w = new THREE.Group(); w.position.set(...hand); g.add(w); const paint = mat(s < 0 ? '#a83a26' : '#2b2523', { roughness: 0.45 });
+    const w = new THREE.Group(); w.position.set(...hand); g.add(w); const paint = stuff('iron', s < 0 ? '#a83a26' : '#2b2523', { roughness: 0.4, under: '#b9b1a4', worn: 0.85, relief: 0.5 });
     add(w, new THREE.TorusGeometry(0.088, 0.018, 10, 32), paint, 0, 0, 0.03); cyl(w, 0.026, 0.026, 0.07, brass, 0, 0, 0.02, 18).rotation.x = Math.PI / 2; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; rod(w, [0, 0, 0.03], [Math.cos(a) * 0.088, Math.sin(a) * 0.088, 0.03], 0.011, paint); }
     return w;
   });
-  box(body, 0.2, 0.09, 0.012, brass, 0, 0.77, R + 0.006).castShadow = false;                                              // maker's plate, rubbed smooth
+  box(body, 0.2, 0.09, 0.012, stuff('brass', '#cfa455', { worn: 0.95, roughness: 0.3 }), 0, 0.77, R + 0.006).castShadow = false;                                              // maker's plate, rubbed smooth
 
   return {
     update(t, { calm, talking }) {

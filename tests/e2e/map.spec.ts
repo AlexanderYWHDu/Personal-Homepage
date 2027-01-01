@@ -58,29 +58,32 @@ test('不支持 WebGL 时显示联系方式面板', async ({ page }) => {
   await expect(page.getByTestId('contact')).toContainText('Alexander Du');
 });
 
-async function brightness(page: Page): Promise<number> {
+/** How light a square of the picture is; `down` is how far from the top its middle lies. */
+async function brightness(page: Page, size = 20, down = 0.5): Promise<number> {
   const box = (await page.getByTestId('stage').boundingBox())!;
-  const png = await page.screenshot({ clip: { x: box.width / 2 - 10, y: box.height / 2 - 10, width: 20, height: 20 } });
-  return page.evaluate(async (src) => {
+  const png = await page.screenshot({ clip: { x: box.width / 2 - size / 2, y: box.height * down - size / 2, width: size, height: size } });
+  return page.evaluate(async ({ src, size }) => {
     const image = await createImageBitmap(await (await fetch(src)).blob());
-    const g = new OffscreenCanvas(20, 20).getContext('2d')!;
+    const g = new OffscreenCanvas(size, size).getContext('2d')!;
     g.drawImage(image, 0, 0);
-    const d = g.getImageData(0, 0, 20, 20).data;
+    const d = g.getImageData(0, 0, size, size).data;
     let sum = 0;
     for (let i = 0; i < d.length; i += 4) sum += (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
-    return sum / 400;
-  }, `data:image/png;base64,${png.toString('base64')}`);
+    return sum / size ** 2;
+  }, { src: `data:image/png;base64,${png.toString('base64')}`, size });
 }
 
-test('上下文丢失后恢复', async ({ page }) => {
+test('上下文丢失后恢复，影子也在，画面和之前一样', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?place=record-shop&lang=zh');
   await page.getByTestId('near').getByRole('button', { name: '爵士' }).waitFor();
+  await page.getByTestId('turn-right').click(); await page.waitForTimeout(500); const was = await brightness(page, 200, 0.85);
   await page.evaluate(async () => {
     const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
     const lose = document.querySelector('canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
     await wait(300); lose.loseContext(); await wait(300); lose.restoreContext(); await wait(700);
   });
-  expect(await brightness(page)).toBeGreaterThan(8);
+  expect(was).toBeGreaterThan(8); expect(Math.abs(await brightness(page, 200, 0.85) - was) / was).toBeLessThan(0.05);
 });
 
 test('横屏手机能走到选项', async ({ page }) => {

@@ -69,7 +69,7 @@ export function buildKotori(kit: Kit, parent: THREE.Object3D): { update(t: numbe
   const sewn = (round: number, y: number, lift: number) => { const g = new THREE.Group(), p = on(face, round, y, 1, false); g.position.set(p.x, p.y - 0.015, p.z + 0.012); g.lookAt(g.position.x * 2.2, g.position.y + (y - C) * 0.8, g.position.z * 2.4); g.translateZ(lift); head.add(g); return g; };
   const patch = (g: THREE.Object3D, shape: THREE.Shape, m: THREE.Material, x: number, y: number, z: number) => { const o = add(g, new THREE.ShapeGeometry(shape, 24), m, x, y, z); o.castShadow = false; return o; };
   const oval = (a: number, b: number, flat = 1) => { const s = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const t = i / 40 * Math.PI * 2; s.lineTo(Math.cos(t) * a, Math.min(Math.sin(t) * b, b * flat)); } return s; };
-  const iris = new THREE.MeshStandardMaterial({ color: '#a9d23a', emissive: '#7fae22', emissiveIntensity: 0.35, roughness: 0.9 });
+  const iris = kit.glow({ color: '#a9d23a', emissive: '#7fae22', emissiveIntensity: 0.35, roughness: 0.9 });
   for (const s of [-1, 1]) {
     const eye = sewn(s * 0.5, 0.178, 0.012); eye.userData.part = 'eye'; eye.rotateZ(-s * 0.13);
     patch(eye, oval(0.07, 0.069, 0.76), black, 0, 0, 0); patch(eye, oval(0.058, 0.056, 0.72), iris, 0, 0, 0.002);

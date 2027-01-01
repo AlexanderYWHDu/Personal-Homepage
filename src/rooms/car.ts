@@ -1,5 +1,6 @@
 // The ROS 2 car: two black decks on brass posts, red-rimmed wheels, eyes in front and a lidar turning on the roof.
 import * as THREE from 'three';
+import { grained } from './surface.ts';
 import type { Kit } from './kit.ts';
 
 export interface Car { update(t: number, calm: boolean): void }
@@ -9,7 +10,7 @@ const TURN = 3;                                                   // seconds for
 /** One unit long, nose towards +x, standing on y = 0. */
 export function buildCar(kit: Kit, parent: THREE.Object3D): Car {
   const { mat, add, box, cyl, rod } = kit, car = new THREE.Group(); parent.add(car);
-  const plate = mat('#2b2d33', { roughness: 0.42 }), edge = mat('#474b54', { roughness: 0.4 }), rubber = mat('#1d1d20', { roughness: 0.95 }), red = mat('#d63a34', { roughness: 0.45 });
+  const plate = mat('#2b2d33', { roughness: 0.42, worn: 0.4, dust: 0.1 }), edge = mat('#474b54', { roughness: 0.4, worn: 0.4 }), rubber = mat('#1d1d20', { roughness: 0.95, worn: 0.12, dust: 0.2 }), red = mat('#d63a34', { roughness: 0.45, worn: 0.5 });
   const brass = mat('#c4954a', { roughness: 0.35, metalness: 0.5 }), steel = mat('#c9ccd0', { roughness: 0.3, metalness: 0.4 }), green = mat('#2f7d4f', { roughness: 0.6 });
   const glass = mat('#101418', { roughness: 0.15 }), glint = mat('#7fb4c8', { roughness: 0.2 });
 
@@ -20,7 +21,7 @@ export function buildCar(kit: Kit, parent: THREE.Object3D): Car {
     wheel.position.set(x, R, z); wheel.rotation.y = x > 0 ? STEER : 0; wheel.userData.part = 'wheel'; car.add(wheel);
     const lie = (o: THREE.Object3D) => { o.rotation.x = Math.PI / 2; return o; };
     lie(cyl(wheel, R - 0.008, R - 0.008, WIDE, rubber, 0, 0, 0, 40)); lie(cyl(wheel, 0.108, 0.108, WIDE + 0.004, plate, 0, 0, 0, 40));
-    const treads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.024, 0.014, WIDE * 0.42), rubber, TREADS * 2), at = new THREE.Object3D();
+    const treads = new THREE.InstancedMesh(grained(new THREE.BoxGeometry(0.024, 0.014, WIDE * 0.42)), rubber, TREADS * 2), at = new THREE.Object3D();
     for (let i = 0; i < TREADS * 2; i++) {
       const row = i % 2 ? 1 : -1, a = ((i >> 1) + (row > 0 ? 0.5 : 0)) / TREADS * Math.PI * 2;
       at.position.set(Math.sin(a) * (R - 0.008), Math.cos(a) * (R - 0.008), row * WIDE * 0.24); at.rotation.set(0, 0, -a); at.updateMatrix(); treads.setMatrixAt(i, at.matrix);
